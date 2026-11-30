@@ -162,8 +162,30 @@ global nula e só falham em tempo de execução. Nenhum dos dois substitui o
 
 A cada envio, `.github/workflows/verificacao.yml` roda no GitHub: os verificadores
 em Python, a compilação de todos os scripts com `luau-compile`, os testes de regra
-(`tests/inventory.spec.luau` e `tests/progression.spec.luau`) e o `rojo build`.
-O resultado aparece na aba Actions do repositório. Não usa segredos nem publica
-o jogo. A verificação cobre sintaxe, regras e a montagem do lugar; o
-comportamento em jogo (telas, 3D, DataStore) ainda precisa de teste no Studio.
+(`tests/inventory.spec.luau` e `tests/progression.spec.luau`), os **testes de
+jogabilidade** e o `rojo build`. O resultado aparece na aba Actions do
+repositório. Não usa segredos nem publica o jogo.
+
+### Testes de jogabilidade (`tests/smoke`)
+
+`tools/build_smoke_bundle.py` lê o `default.project.json` como o Rojo e gera a
+árvore do lugar (cenário + scripts) em `build/smoke_bundle.luau`.
+`tests/smoke/roblox.luau` simula a parte da API do Roblox que o jogo usa
+(instâncias, sinais, `task`, relógio virtual, Vector3/CFrame/Color3/UDim2,
+DataStore em memória, raycast por caixas) e executa os **scripts reais**:
+
+- `server.smoke.luau`: um jogador entra, minera, vende, compra, abre ovos, pega o
+  prêmio diário, tenta renascer, sai e volta (o progresso precisa voltar igual).
+- `client.smoke.luau`: servidor e cliente juntos; minera clicando pela câmera,
+  vende pelo prompt, aperta os atalhos e clica em todos os botões da interface.
+
+```
+python3 tools/build_smoke_bundle.py
+luau tests/smoke/server.smoke.luau
+luau tests/smoke/client.smoke.luau
+```
+
+Qualquer erro em script, sinal ou tarefa reprova o teste. A simulação não
+desenha nada nem tem física: aparência, câmera, toque e o DataStore real ainda
+precisam de teste no Studio.
 

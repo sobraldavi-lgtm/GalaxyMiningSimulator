@@ -82,6 +82,19 @@ local function press(fields)
 	UserInputService.InputEnded:Fire(input(fields), false)
 end
 
+-- O Prêmio Diário abre sozinho na primeira entrada: fechar pelo botão ✕,
+-- como um jogador, e confirmar que a interface libera a mineração.
+local function closeWindows()
+	for _, object in ipairs(playerGui:GetDescendants()) do
+		if object:IsA("GuiButton") and object.Name == "Close" then
+			object.Activated:Fire(input({ UserInputType = H.Enum.UserInputType.MouseButton1 }), 1)
+		end
+	end
+	H.advance(1)
+end
+closeWindows()
+check(not playerGui:GetAttribute("GalaxyMenuOpen"), "Janela inicial fecha pelo botão ✕")
+
 -- ---------- Minerar clicando ----------
 local world = Game.workspace.TerraNova
 local base = world.OreDeposits.Iron.Base0
@@ -146,8 +159,7 @@ triggerPrompt(world.Shop.PurchaseDesk:FindFirstChild("OpenShop"), world.Shop.Pur
 triggerPrompt(world.PetShop.Terminal:FindFirstChild("OpenPets"), world.PetShop.Terminal)
 local hangar = world:FindFirstChild("Hangar") and world.Hangar:FindFirstChild("Terminal")
 if hangar then triggerPrompt(hangar:FindFirstChild("OpenHangar"), hangar) end
-press({ KeyCode = H.Enum.KeyCode.Escape })
-H.advance(1)
+closeWindows()
 
 -- ---------- Atalhos de teclado ----------
 for _, key in ipairs({ "L", "B", "M", "G", "R", "P", "Escape", "Tab", "H", "Q", "E", "One", "Two", "Three" }) do
@@ -183,8 +195,7 @@ for pass = 1, 3 do
 	local count = clickAll()
 	total += count
 	print(string.format("Passada %d: %d botões clicados", pass, count))
-	press({ KeyCode = H.Enum.KeyCode.Escape })
-	H.advance(1)
+	closeWindows()
 end
 Game.moveTo(character, world.PetShop.Terminal.Position + H.Vector3.new(0, 0, 5))
 triggerPrompt(world.PetShop.Terminal:FindFirstChild("OpenPets"), world.PetShop.Terminal)

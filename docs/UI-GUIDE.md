@@ -5,7 +5,7 @@ Direção visual **"Elegância Cósmica"** (Design System 6.0): espaço profundo
 ### Regras do neon
 
 - **Interface:** bordas internas e anéis de cor ficam sutis (transparência 0,7 ou mais). O brilho forte é reservado para botões, medidores e destaques de estado.
-- **Mundo** (`VisualWorld.client.luau`): peças em neon com mais de 6 studs no maior lado viram foscas na mesma cor, só no cliente. Depósitos e peças mineráveis não são alterados.
+- **Mundo** (`VisualWorld.client.luau`): peças em neon com mais de 2,5 studs no maior lado viram foscas na mesma cor e as menores ficam 22% mais escuras, só no cliente. Vale para todo o workspace (cenário, flora, pets, ferramentas, mochilas); o céu continua em neon, 30% mais escuro. Depósitos e peças mineráveis não são alterados. Bloom 0,22 com limiar 2,4.
 - **Iluminação:** bloom com limiar alto (1,8) e intensidade 0,4, para só os pontos realmente brilhantes irradiarem; saturação baixa e reflexo metálico maior.
 - **Modelos:** cristais são de vidro e plástico liso, com pontas brilhantes; pets usam neon só em antenas, raios e chamas; ferramentas ganham neon a partir do 10º nível.
 
