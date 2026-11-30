@@ -57,6 +57,14 @@ jobs:
           python3 tools/build_smoke_bundle.py
           luau tests/smoke/server.smoke.luau
 
+      # Servidor e cliente juntos: todos os LocalScripts, cliques em todos os
+      # botões, atalhos, mineração pela câmera e um minuto de animações.
+      - name: Teste de jogabilidade - cliente
+        if: always()
+        run: |
+          python3 tools/build_smoke_bundle.py
+          luau tests/smoke/client.smoke.luau
+
       - name: Build do Rojo
         if: always()
         run: |

@@ -15,7 +15,12 @@ local now = 0
 local queue = {}
 local typeOfMeta = {}
 
+-- Erros repetidos (ex.: dentro de um Heartbeat) contam uma vez só.
+local seenErrors = {}
 local function report(message)
+	local key = message:match("^[^\n]*")
+	if seenErrors[key] then return end
+	seenErrors[key] = true
 	table.insert(H.errors, message)
 	print("[ERRO] " .. message)
 end
