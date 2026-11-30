@@ -47,23 +47,35 @@ end)
 local world = workspace:WaitForChild("TerraNova")
 
 -- ---------- Orçamento de neon ----------
--- O neon fica como acento (lâmpadas, orbes, pontas). Superfícies grandes em
--- neon (faixas, bordas, hologramas, anéis do chão) viram foscas na mesma cor,
--- só neste cliente. Depósitos de minério e peças mineráveis não são alterados.
-local NEON_MAX_SIZE = 6
+-- O neon fica só como acento pequeno (lâmpadas, pontas, chaveiros). Vale para
+-- todo o workspace, inclusive o que os outros scripts do cliente criam (flora,
+-- pets, ferramentas, mochilas, céu): peças grandes em neon viram foscas na
+-- mesma cor e as pequenas ficam com a cor um pouco mais escura, o que reduz o
+-- brilho do bloom. Depósitos e peças mineráveis não são alterados (leitura do jogo).
+local NEON_MAX_SIZE = 2.5
+local MATTE_TINT = Color3.fromHex("#1A1440")
+local DIM = Color3.new(0, 0, 0)
 local function tame(part)
 	if not part:IsA("BasePart") or part.Material ~= Enum.Material.Neon then return end
+	if part:GetAttribute("GalaxyTamed") or part:GetAttribute("Mineable") then return end
 	-- Sem esperar OreDeposits: a checagem é feita na hora, para não atrasar o cenário.
 	local deposits = world:FindFirstChild("OreDeposits")
-	if part:GetAttribute("Mineable") or (deposits and part:IsDescendantOf(deposits)) then return end
+	if deposits and part:IsDescendantOf(deposits) then return end
+	part:SetAttribute("GalaxyTamed", true)
 	local size = part.Size
-	if math.max(size.X, size.Y, size.Z) > NEON_MAX_SIZE then
+	-- O céu fica longe: continua em neon (senão some na noite), só mais escuro.
+	local sky = workspace:FindFirstChild("GalaxySky")
+	if sky and part:IsDescendantOf(sky) then
+		part.Color = part.Color:Lerp(DIM, 0.3)
+	elseif math.max(size.X, size.Y, size.Z) > NEON_MAX_SIZE then
 		part.Material = Enum.Material.SmoothPlastic
-		part.Color = part.Color:Lerp(Color3.fromHex("#1A1440"), 0.25)
+		part.Color = part.Color:Lerp(MATTE_TINT, 0.25)
+	else
+		part.Color = part.Color:Lerp(DIM, 0.22)
 	end
 end
-for _, descendant in ipairs(world:GetDescendants()) do tame(descendant) end
-world.DescendantAdded:Connect(tame)
+for _, descendant in ipairs(workspace:GetDescendants()) do tame(descendant) end
+workspace.DescendantAdded:Connect(tame)
 
 -- Pulso suave nos neons da praça (anéis e núcleos orbitais)
 local pulse = TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)

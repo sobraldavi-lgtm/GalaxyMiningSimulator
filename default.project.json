@@ -44,7 +44,7 @@
         "ClockTime": 0,
         "GeographicLatitude": 23,
         "Brightness": 1.8,
-        "ExposureCompensation": 0.15,
+        "ExposureCompensation": 0.08,
         "Ambient": [
           0.24,
           0.21,
@@ -90,9 +90,9 @@
       "TerraNovaBloom": {
         "$className": "BloomEffect",
         "$properties": {
-          "Intensity": 0.4,
-          "Size": 22,
-          "Threshold": 1.8
+          "Intensity": 0.22,
+          "Size": 18,
+          "Threshold": 2.4
         }
       },
       "TerraNovaSunRays": {

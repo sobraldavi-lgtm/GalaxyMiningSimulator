@@ -29,14 +29,14 @@ jobs:
       - name: Verificadores em Python
         if: always()
         run: |
-          python3 tools/check_blocks.py src/*/*.luau tests/*.luau
+          python3 tools/check_blocks.py src/*/*.luau tests/*.luau tests/smoke/*.luau
           python3 tools/lint_luau.py src/*/*.luau
 
       - name: Compilar todos os scripts (erros de sintaxe)
         if: always()
         run: |
           status=0
-          for file in src/*/*.luau tests/*.luau; do
+          for file in src/*/*.luau tests/*.luau tests/smoke/*.luau; do
             luau-compile --binary "$file" > /dev/null || { echo "ERRO em $file"; status=1; }
           done
           exit $status
@@ -48,6 +48,14 @@ jobs:
       - name: Testes de regra - progressão
         if: always()
         run: luau tests/progression.spec.luau
+
+      # Executa os scripts reais do servidor sobre o cenário simulado e joga uma
+      # sessão curta (minerar, vender, comprar, ovos, salvar e voltar).
+      - name: Teste de jogabilidade - servidor
+        if: always()
+        run: |
+          python3 tools/build_smoke_bundle.py
+          luau tests/smoke/server.smoke.luau
 
       - name: Build do Rojo
         if: always()
