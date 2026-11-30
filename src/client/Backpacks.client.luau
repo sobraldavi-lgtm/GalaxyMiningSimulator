@@ -45,6 +45,18 @@ local function design(info)
 	for _, side in ipairs({ -1, 1 }) do
 		add("Strap", CFrame.new(side * 0.5, 0.95, -0.05), Vector3.new(0.2, 0.18, 0.75), STRAP, Enum.Material.Fabric)
 	end
+	-- Alça de mão no topo e friso escuro na borda do bolso: silhueta mais legível.
+	add("Handle", CFrame.new(0, 1.02, 0.15), Vector3.new(0.7, 0.12, 0.16), STRAP, Enum.Material.Fabric)
+	add("PocketTrim", CFrame.new(0, -0.02, 0.81), Vector3.new(1.09, 0.06, 0.24), color:Lerp(STRAP, 0.55), bodyMaterial)
+	if metal then
+		-- Rebites nos cantos do corpo metálico.
+		for _, x in ipairs({ -0.68, 0.68 }) do
+			for _, y in ipairs({ -0.78, 0.5 }) do
+				add("Rivet", CFrame.new(x, y, 0.73), Vector3.new(0.1, 0.1, 0.1), Color3.fromHex("#C9D4E8"),
+					Enum.Material.Metal, ball)
+			end
+		end
+	end
 	-- Chaveiro de estrela em todas as mochilas.
 	add("Charm", CFrame.new(-0.6, -0.8, 0.9) * CFrame.Angles(0, 0, math.rad(45)), Vector3.new(0.2, 0.2, 0.06),
 		Color3.fromHex("#FFC531"), Enum.Material.Neon)

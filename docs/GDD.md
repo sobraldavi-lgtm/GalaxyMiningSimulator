@@ -641,3 +641,15 @@ em `MiningConfig.Perks`:
 O bônus de vendas soma com o do renascimento; o de poder multiplica ferramenta e pet
 (o treino continua somado depois); a carga arredonda para baixo.
 
+
+## Neon suave e testes de jogabilidade — 30/11/2026
+
+- Pedido do usuário: menos brilho neon. Bloom 0,22 (limiar 2,4) e exposição 0,08;
+  o orçamento de neon do cliente passa a valer para todo o workspace (peças em neon
+  maiores que 2,5 studs ficam foscas; as menores, 22% mais escuras; o céu, 30%).
+  Luzes e partículas dos depósitos mais discretas. Sem mudança de regras.
+- Pedido do usuário: "corrigir o código para ficar jogável". Criado `tests/smoke`,
+  que executa os scripts reais do servidor e do cliente sobre o cenário do Rojo
+  simulado e joga uma sessão no CI. Ele encontrou um erro real: a aba da Loja de
+  Fragmentos quebrava ao abrir (melhorias tratadas como ferramentas) — corrigido.
+- Mochilas ganharam alça de mão, friso no bolso e rebites nas versões metálicas.
