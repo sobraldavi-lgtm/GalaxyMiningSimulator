@@ -118,16 +118,16 @@ local function act(action, argument, extra)
 end
 
 -- Loja: compra longe é recusada; perto, processada.
-snapshot = act("BuyUpgrade", Config.Upgrades[2].Id)
+snapshot = act("BuyUpgrade", "TitaniumDrill")
 if (character.HumanoidRootPart.Position - world.Shop.Floor.Position).Magnitude > 45 then
 	check(snapshot and snapshot.Message and snapshot.Message:find("Loja") ~= nil, "Compra longe da loja recusada")
 end
 Game.moveTo(character, world.Shop.Floor.Position + H.Vector3.new(0, 3, 0))
 local creditsBefore = snapshot and snapshot.Credits or 0
-snapshot = act("BuyUpgrade", Config.Upgrades[2].Id)
+snapshot = act("BuyUpgrade", "TitaniumDrill")
 check(snapshot and snapshot.Message ~= nil, "Compra de ferramenta respondida: " .. tostring(snapshot and snapshot.Message))
-if creditsBefore >= Config.Upgrades[2].Price then
-	check(snapshot.Credits == creditsBefore - Config.Upgrades[2].Price, "Ferramenta debitada corretamente")
+if creditsBefore >= Config.Upgrades.TitaniumDrill.Price then
+	check(snapshot.Credits == creditsBefore - Config.Upgrades.TitaniumDrill.Price, "Ferramenta debitada corretamente")
 end
 snapshot = act("BuyBackpack", Config.Backpacks[2].Id)
 check(snapshot and snapshot.Message ~= nil, "Compra de mochila respondida: " .. tostring(snapshot and snapshot.Message))
