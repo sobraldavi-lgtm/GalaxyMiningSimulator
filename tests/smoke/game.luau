@@ -397,6 +397,13 @@ function Game.create(mode)
 	state[Game.workspace].extra.Raycast = raycast
 	state[Game.workspace].extra.GetServerTimeNow = function() return H.now() end
 	state[Game.workspace].props.Gravity = 196.2
+	state[Game.workspace].extra.BulkMoveTo = function(_, parts, cframes)
+		assert(#parts == #cframes, "BulkMoveTo: listas de tamanhos diferentes")
+		for index, part in ipairs(parts) do
+			assert(H.typeof(cframes[index]) == "CFrame", "BulkMoveTo espera CFrames")
+			part.CFrame = cframes[index]
+		end
+	end
 	H.RunService = gameObject:GetService("RunService")
 	state[H.RunService].extra.IsStudio = function() return true end
 	state[H.RunService].extra.IsServer = function() return Game.mode == "server" end

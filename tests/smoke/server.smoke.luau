@@ -127,7 +127,9 @@ local creditsBefore = snapshot and snapshot.Credits or 0
 snapshot = act("BuyUpgrade", "TitaniumDrill")
 check(snapshot and snapshot.Message ~= nil, "Compra de ferramenta respondida: " .. tostring(snapshot and snapshot.Message))
 if creditsBefore >= Config.Upgrades.TitaniumDrill.Price then
-	check(snapshot.Credits == creditsBefore - Config.Upgrades.TitaniumDrill.Price, "Ferramenta debitada corretamente")
+	-- A compra pode concluir a missão "Tecnologia aprimorada" (recompensa na mesma resposta).
+	check(snapshot.Credits < creditsBefore and snapshot.Credits >= creditsBefore - Config.Upgrades.TitaniumDrill.Price,
+		"Ferramenta debitada (" .. creditsBefore .. " → " .. snapshot.Credits .. ")")
 end
 snapshot = act("BuyBackpack", Config.Backpacks[2].Id)
 check(snapshot and snapshot.Message ~= nil, "Compra de mochila respondida: " .. tostring(snapshot and snapshot.Message))

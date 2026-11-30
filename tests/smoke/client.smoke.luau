@@ -103,6 +103,19 @@ end
 local snapshot = lastSnapshot()
 local items = 0
 for _, count in pairs(snapshot and snapshot.Items or {}) do items += count end
+if items == 0 then
+	-- Diagnóstico: o que o raio da câmera atinge e se algum menu bloqueia a mineração.
+	local params = H.RaycastParams.new()
+	params.FilterType = H.Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character }
+	local hit = Game.workspace:Raycast(camera.CFrame.Position, (aim - camera.CFrame.Position).Unit * 300, params)
+	print("Raio da câmera atinge: " .. (hit and H.fullName(hit.Instance) or "nada"))
+	print("GalaxyMenuOpen = " .. tostring(playerGui:GetAttribute("GalaxyMenuOpen")))
+	local list = H.sent[player] or {}
+	for index = math.max(1, #list - 3), #list do
+		print("Última mensagem: " .. tostring(list[index] and list[index].args[1].Message))
+	end
+end
 check(items > 0, "Clique na tela minera o depósito (" .. items .. " minérios)")
 
 -- ---------- Vender pelo prompt ----------

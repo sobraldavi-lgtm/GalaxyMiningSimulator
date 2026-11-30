@@ -422,7 +422,7 @@ local function refresh()
 				end
 				card.number.Text = allRare and "SEMPRE RARO+" or left == 1 and "RARO GARANTIDO!" or ("Raro em " .. left)
 				card.number.TextColor3 = (allRare or left == 1) and C.Gold or C.White
-			else
+			elseif item.Kind == "Tool" then
 				card.primary.Text = "Poder " .. Theme.format(item.Power) .. delta(item.Power, state.ToolPower)
 				card.secondary.Text = "Ferramenta"
 				if state.OwnedUpgrades[item.Id] then

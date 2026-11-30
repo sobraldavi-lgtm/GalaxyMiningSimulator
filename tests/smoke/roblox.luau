@@ -770,7 +770,14 @@ InstanceMeta.__newindex = function(object, key, value)
 	if old ~= value then
 		local signal = s.propSignals[key]
 		if signal then signal:Fire() end
-		if s.signals.Changed then s.signals.Changed:Fire(key) end
+		-- ValueBase.Changed entrega o novo valor; nas demais classes, o nome da propriedade.
+		if s.signals.Changed then
+			if isA(s.class, "ValueBase") then
+				if key == "Value" then s.signals.Changed:Fire(value) end
+			else
+				s.signals.Changed:Fire(key)
+			end
+		end
 	end
 end
 
@@ -980,7 +987,7 @@ end
 local function noop() end
 for _, name in ipairs({ "Play", "Stop", "Pause", "Resume", "Cancel", "Emit", "BreakJoints", "SetNetworkOwner",
 	"ApplyImpulse", "MoveTo", "ChangeState", "SetStateEnabled", "LoadCharacter", "CaptureFocus", "ReleaseFocus",
-	"TweenPosition", "TweenSize", "TweenSizeAndPosition" }) do
+	"TweenPosition", "TweenSize", "TweenSizeAndPosition", "InputHoldBegin", "InputHoldEnd", "Preload" }) do
 	methods[name] = noop
 end
 function methods.GetMass() return 1 end
