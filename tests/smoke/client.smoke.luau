@@ -57,7 +57,8 @@ local started = Game.runScripts("LocalScript", {
 	Game.game:GetService("StarterPlayer"),
 })
 print("Scripts do cliente iniciados: " .. #started)
-H.advance(6)
+-- O Prêmio Diário abre 6 s depois da entrada (após a vinheta).
+H.advance(9)
 check(#H.errors == 0, "Cliente carregou sem erros")
 local guis = 0
 for _, child in ipairs(playerGui:GetChildren()) do
