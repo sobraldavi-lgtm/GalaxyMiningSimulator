@@ -65,6 +65,10 @@ jobs:
         if: always()
         run: sh tools/run_clientstate_test.sh
 
+      - name: Linha de visão da mineração no mapa (informativo)
+        if: always()
+        run: python3 tools/check_mining_sight.py
+
       - name: Build do Rojo
         if: always()
         run: |

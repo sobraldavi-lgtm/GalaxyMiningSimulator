@@ -23,11 +23,11 @@
             -8
           ],
           "Color": [
-            0.625,
-            0.815,
-            0.966
+            0.163,
+            0.339,
+            0.514
           ],
-          "Material": "SmoothPlastic"
+          "Material": "Metal"
         }
       },
       "Core": {
@@ -49,11 +49,11 @@
             -8
           ],
           "Color": [
-            0.188,
-            0.462,
-            0.941
+            0.138,
+            0.233,
+            0.432
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Shape": "Ball"
         }
       },
@@ -108,11 +108,11 @@
             -8
           ],
           "Color": [
-            1.0,
-            0.701,
-            0.126
+            0.391,
+            0.307,
+            0.178
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -139,11 +139,11 @@
             -7.55
           ],
           "Color": [
-            0.625,
-            0.815,
-            0.966
+            0.163,
+            0.339,
+            0.514
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -170,11 +170,11 @@
             -7.220577136594005
           ],
           "Color": [
-            0.625,
-            0.815,
-            0.966
+            0.163,
+            0.339,
+            0.514
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -201,11 +201,11 @@
             -7.1
           ],
           "Color": [
-            1.0,
-            0.701,
-            0.126
+            0.391,
+            0.307,
+            0.178
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -232,11 +232,11 @@
             -7.220577136594005
           ],
           "Color": [
-            0.625,
-            0.815,
-            0.966
+            0.163,
+            0.339,
+            0.514
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -263,11 +263,11 @@
             -7.55
           ],
           "Color": [
-            0.625,
-            0.815,
-            0.966
+            0.163,
+            0.339,
+            0.514
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -294,11 +294,11 @@
             -8
           ],
           "Color": [
-            1.0,
-            0.701,
-            0.126
+            0.391,
+            0.307,
+            0.178
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -325,11 +325,11 @@
             -8.45
           ],
           "Color": [
-            0.625,
-            0.815,
-            0.966
+            0.163,
+            0.339,
+            0.514
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -356,11 +356,11 @@
             -8.779422863405994
           ],
           "Color": [
-            0.625,
-            0.815,
-            0.966
+            0.163,
+            0.339,
+            0.514
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -387,11 +387,11 @@
             -8.9
           ],
           "Color": [
-            1.0,
-            0.701,
-            0.126
+            0.391,
+            0.307,
+            0.178
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -418,11 +418,11 @@
             -8.779422863405994
           ],
           "Color": [
-            0.625,
-            0.815,
-            0.966
+            0.163,
+            0.339,
+            0.514
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -449,11 +449,11 @@
             -8.450000000000001
           ],
           "Color": [
-            0.625,
-            0.815,
-            0.966
+            0.163,
+            0.339,
+            0.514
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -483,11 +483,11 @@
             -522.6
           ],
           "Color": [
-            0.36,
-            0.562,
-            0.966
+            0.149,
+            0.244,
+            0.467
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Shape": "Ball"
         }
       },
@@ -510,11 +510,11 @@
             -522.6
           ],
           "Color": [
-            0.55,
-            0.707,
-            0.983
+            0.16,
+            0.273,
+            0.504
           ],
-          "Material": "SmoothPlastic",
+          "Material": "Metal",
           "Shape": "Cylinder",
           "Orientation": [
             22,

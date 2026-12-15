@@ -48,11 +48,11 @@
             0
           ],
           "Color": [
-            0.16,
-            0.2,
-            0.5
+            0.177,
+            0.199,
+            0.276
           ],
-          "Material": "SmoothPlastic",
+          "Material": "DiamondPlate",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": false,
@@ -78,11 +78,11 @@
             -4.6
           ],
           "Color": [
-            0.3,
-            0.85,
-            0.62
+            0.192,
+            0.216,
+            0.3
           ],
-          "Material": "SmoothPlastic",
+          "Material": "DiamondPlate",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": false,
@@ -108,11 +108,11 @@
             -3.6
           ],
           "Color": [
-            0.3,
-            0.85,
-            0.62
+            0.192,
+            0.216,
+            0.3
           ],
-          "Material": "SmoothPlastic",
+          "Material": "DiamondPlate",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": false,
@@ -138,11 +138,11 @@
             4.8
           ],
           "Color": [
-            0.3,
-            0.85,
-            0.62
+            0.192,
+            0.216,
+            0.3
           ],
-          "Material": "SmoothPlastic",
+          "Material": "DiamondPlate",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": false,
@@ -168,11 +168,11 @@
             4
           ],
           "Color": [
-            0.3,
-            0.85,
-            0.62
+            0.192,
+            0.216,
+            0.3
           ],
-          "Material": "SmoothPlastic",
+          "Material": "DiamondPlate",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": false,
@@ -198,11 +198,11 @@
             0
           ],
           "Color": [
-            1.0,
-            0.86,
-            0.45
+            0.201,
+            0.226,
+            0.315
           ],
-          "Material": "SmoothPlastic",
+          "Material": "DiamondPlate",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": false,
@@ -233,11 +233,11 @@
             0
           ],
           "Color": [
-            0.13,
-            0.88,
-            1.0
+            0.191,
+            0.215,
+            0.299
           ],
-          "Material": "SmoothPlastic",
+          "Material": "DiamondPlate",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": false,
@@ -268,11 +268,11 @@
             3
           ],
           "Color": [
-            0.9,
-            0.92,
-            1.0
+            0.215,
+            0.242,
+            0.337
           ],
-          "Material": "SmoothPlastic",
+          "Material": "DiamondPlate",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": false,
@@ -332,11 +332,11 @@
             0
           ],
           "Color": [
-            0.13,
-            0.88,
-            1.0
+            0.191,
+            0.215,
+            0.299
           ],
-          "Material": "SmoothPlastic",
+          "Material": "DiamondPlate",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": false,
@@ -379,9 +379,9 @@
               -33.919
             ],
             "Color": [
-              0.86,
-              0.42,
-              0.3
+              0.382,
+              0.206,
+              0.194
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -404,9 +404,9 @@
               -33.919
             ],
             "Color": [
-              0.96,
-              0.93,
-              0.85
+              0.474,
+              0.406,
+              0.255
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -438,11 +438,11 @@
               -34.748
             ],
             "Color": [
-              0.1,
-              0.08,
-              0.18
+              0.14,
+              0.128,
+              0.241
             ],
-            "Material": "SmoothPlastic",
+            "Material": "Metal",
             "TopSurface": "Smooth",
             "BottomSurface": "Smooth",
             "CanCollide": false,
@@ -496,9 +496,9 @@
               -35.738
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -530,9 +530,9 @@
               -35.738
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -564,9 +564,9 @@
               -35.738
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -657,9 +657,9 @@
               -38.243
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -687,9 +687,9 @@
               -33.233
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -717,9 +717,9 @@
               -39.432
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -746,9 +746,9 @@
               -39.01
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -865,9 +865,9 @@
               -29.823
             ],
             "Color": [
-              0.62,
-              0.66,
-              0.76
+              0.251,
+              0.279,
+              0.377
             ],
             "Material": "Metal",
             "TopSurface": "Smooth",
@@ -935,9 +935,9 @@
               -28.956
             ],
             "Color": [
-              0.86,
-              0.42,
-              0.3
+              0.382,
+              0.206,
+              0.194
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -971,9 +971,9 @@
               91.367
             ],
             "Color": [
-              0.3,
-              0.55,
-              0.78
+              0.173,
+              0.266,
+              0.385
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -996,9 +996,9 @@
               91.367
             ],
             "Color": [
-              0.96,
-              0.93,
-              0.85
+              0.474,
+              0.406,
+              0.255
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -1030,11 +1030,11 @@
               94.452
             ],
             "Color": [
-              0.1,
-              0.08,
-              0.18
+              0.14,
+              0.128,
+              0.241
             ],
-            "Material": "SmoothPlastic",
+            "Material": "Metal",
             "TopSurface": "Smooth",
             "BottomSurface": "Smooth",
             "CanCollide": false,
@@ -1088,9 +1088,9 @@
               98.135
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1122,9 +1122,9 @@
               98.135
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1156,9 +1156,9 @@
               98.135
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1249,9 +1249,9 @@
               97.882
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1279,9 +1279,9 @@
               98.387
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1309,9 +1309,9 @@
               93.469
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -1338,9 +1338,9 @@
               91.161
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -1457,9 +1457,9 @@
               94.539
             ],
             "Color": [
-              0.62,
-              0.66,
-              0.76
+              0.251,
+              0.279,
+              0.377
             ],
             "Material": "Metal",
             "TopSurface": "Smooth",
@@ -1527,9 +1527,9 @@
               94.627
             ],
             "Color": [
-              0.3,
-              0.55,
-              0.78
+              0.173,
+              0.266,
+              0.385
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -1563,9 +1563,9 @@
               -152.484
             ],
             "Color": [
-              0.52,
-              0.42,
-              0.78
+              0.238,
+              0.197,
+              0.392
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -1588,9 +1588,9 @@
               -152.484
             ],
             "Color": [
-              0.96,
-              0.93,
-              0.85
+              0.474,
+              0.406,
+              0.255
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -1622,11 +1622,11 @@
               -155.405
             ],
             "Color": [
-              0.1,
-              0.08,
-              0.18
+              0.14,
+              0.128,
+              0.241
             ],
-            "Material": "SmoothPlastic",
+            "Material": "Metal",
             "TopSurface": "Smooth",
             "BottomSurface": "Smooth",
             "CanCollide": false,
@@ -1680,9 +1680,9 @@
               -158.892
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1714,9 +1714,9 @@
               -158.892
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1748,9 +1748,9 @@
               -158.892
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1841,9 +1841,9 @@
               -159.761
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1871,9 +1871,9 @@
               -158.022
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -1901,9 +1901,9 @@
               -156.606
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -1930,9 +1930,9 @@
               -154.505
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -2049,9 +2049,9 @@
               -153.356
             ],
             "Color": [
-              0.62,
-              0.66,
-              0.76
+              0.251,
+              0.279,
+              0.377
             ],
             "Material": "Metal",
             "TopSurface": "Smooth",
@@ -2119,9 +2119,9 @@
               -153.055
             ],
             "Color": [
-              0.52,
-              0.42,
-              0.78
+              0.238,
+              0.197,
+              0.392
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -2155,9 +2155,9 @@
               91.733
             ],
             "Color": [
-              0.3,
-              0.66,
-              0.56
+              0.186,
+              0.306,
+              0.311
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -2180,9 +2180,9 @@
               91.733
             ],
             "Color": [
-              0.96,
-              0.93,
-              0.85
+              0.474,
+              0.406,
+              0.255
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -2214,11 +2214,11 @@
               93.491
             ],
             "Color": [
-              0.1,
-              0.08,
-              0.18
+              0.14,
+              0.128,
+              0.241
             ],
-            "Material": "SmoothPlastic",
+            "Material": "Metal",
             "TopSurface": "Smooth",
             "BottomSurface": "Smooth",
             "CanCollide": false,
@@ -2272,9 +2272,9 @@
               95.588
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -2306,9 +2306,9 @@
               95.588
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -2340,9 +2340,9 @@
               95.588
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -2433,9 +2433,9 @@
               93.447
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -2463,9 +2463,9 @@
               97.73
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -2493,9 +2493,9 @@
               89.088
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -2522,9 +2522,9 @@
               87.62
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -2641,9 +2641,9 @@
               97.383
             ],
             "Color": [
-              0.62,
-              0.66,
-              0.76
+              0.251,
+              0.279,
+              0.377
             ],
             "Material": "Metal",
             "TopSurface": "Smooth",
@@ -2711,9 +2711,9 @@
               98.124
             ],
             "Color": [
-              0.3,
-              0.66,
-              0.56
+              0.186,
+              0.306,
+              0.311
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -2747,9 +2747,9 @@
               -114.026
             ],
             "Color": [
-              0.86,
-              0.42,
-              0.3
+              0.382,
+              0.206,
+              0.194
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -2772,9 +2772,9 @@
               -114.026
             ],
             "Color": [
-              0.96,
-              0.93,
-              0.85
+              0.474,
+              0.406,
+              0.255
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -2806,11 +2806,11 @@
               -115.822
             ],
             "Color": [
-              0.1,
-              0.08,
-              0.18
+              0.14,
+              0.128,
+              0.241
             ],
-            "Material": "SmoothPlastic",
+            "Material": "Metal",
             "TopSurface": "Smooth",
             "BottomSurface": "Smooth",
             "CanCollide": false,
@@ -2864,9 +2864,9 @@
               -117.966
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -2898,9 +2898,9 @@
               -117.966
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -2932,9 +2932,9 @@
               -117.966
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -3025,9 +3025,9 @@
               -120.085
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -3055,9 +3055,9 @@
               -115.847
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -3085,9 +3085,9 @@
               -119.608
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -3114,9 +3114,9 @@
               -118.438
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -3233,9 +3233,9 @@
               -111.515
             ],
             "Color": [
-              0.62,
-              0.66,
-              0.76
+              0.251,
+              0.279,
+              0.377
             ],
             "Material": "Metal",
             "TopSurface": "Smooth",
@@ -3303,9 +3303,9 @@
               -110.782
             ],
             "Color": [
-              0.86,
-              0.42,
-              0.3
+              0.382,
+              0.206,
+              0.194
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -3339,9 +3339,9 @@
               -37.968
             ],
             "Color": [
-              0.3,
-              0.55,
-              0.78
+              0.173,
+              0.266,
+              0.385
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -3364,9 +3364,9 @@
               -37.968
             ],
             "Color": [
-              0.96,
-              0.93,
-              0.85
+              0.474,
+              0.406,
+              0.255
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -3398,11 +3398,11 @@
               -39.25
             ],
             "Color": [
-              0.1,
-              0.08,
-              0.18
+              0.14,
+              0.128,
+              0.241
             ],
-            "Material": "SmoothPlastic",
+            "Material": "Metal",
             "TopSurface": "Smooth",
             "BottomSurface": "Smooth",
             "CanCollide": false,
@@ -3456,9 +3456,9 @@
               -40.781
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -3490,9 +3490,9 @@
               -40.781
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -3524,9 +3524,9 @@
               -40.781
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -3617,9 +3617,9 @@
               -38.413
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -3647,9 +3647,9 @@
               -43.148
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "Wood",
             "TopSurface": "Smooth",
@@ -3677,9 +3677,9 @@
               -34.491
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -3706,9 +3706,9 @@
               -33.358
             ],
             "Color": [
-              0.5,
-              0.36,
-              0.26
+              0.265,
+              0.217,
+              0.218
             ],
             "Material": "WoodPlanks",
             "TopSurface": "Smooth",
@@ -3825,9 +3825,9 @@
               -43.637
             ],
             "Color": [
-              0.62,
-              0.66,
-              0.76
+              0.251,
+              0.279,
+              0.377
             ],
             "Material": "Metal",
             "TopSurface": "Smooth",
@@ -3895,9 +3895,9 @@
               -44.457
             ],
             "Color": [
-              0.3,
-              0.55,
-              0.78
+              0.173,
+              0.266,
+              0.385
             ],
             "Material": "Fabric",
             "TopSurface": "Smooth",
@@ -3932,9 +3932,9 @@
             -119.0
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -3965,9 +3965,9 @@
             -119.0
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -3998,9 +3998,9 @@
             -124.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -4031,9 +4031,9 @@
             -122.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -4064,9 +4064,9 @@
             -120.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -4097,9 +4097,9 @@
             -118.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -4130,9 +4130,9 @@
             -116.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -4163,9 +4163,9 @@
             -114.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -4196,9 +4196,9 @@
             -119.0
           ],
           "Color": [
-            0.2,
-            0.19,
-            0.3
+            0.168,
+            0.167,
+            0.256
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4225,9 +4225,9 @@
             -119.0
           ],
           "Color": [
-            1.0,
-            0.77,
-            0.19
+            0.402,
+            0.331,
+            0.182
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4258,9 +4258,9 @@
             -120.2
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4292,9 +4292,9 @@
             -117.8
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4326,9 +4326,9 @@
             -120.2
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4360,9 +4360,9 @@
             -117.8
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4514,9 +4514,9 @@
             -114
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4584,9 +4584,9 @@
             -119
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "WoodPlanks",
           "TopSurface": "Smooth",
@@ -4613,9 +4613,9 @@
             -118.2
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "WoodPlanks",
           "TopSurface": "Smooth",
@@ -4642,9 +4642,9 @@
             -118.8
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "WoodPlanks",
           "TopSurface": "Smooth",
@@ -4671,9 +4671,9 @@
             -120.6
           ],
           "Color": [
-            0.24,
-            0.42,
-            0.62
+            0.168,
+            0.233,
+            0.339
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4701,9 +4701,9 @@
             -120.6
           ],
           "Color": [
-            1.0,
-            0.77,
-            0.19
+            0.402,
+            0.331,
+            0.182
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4735,9 +4735,9 @@
             -118.0
           ],
           "Color": [
-            0.24,
-            0.42,
-            0.62
+            0.168,
+            0.233,
+            0.339
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4765,9 +4765,9 @@
             -118.0
           ],
           "Color": [
-            1.0,
-            0.77,
-            0.19
+            0.402,
+            0.331,
+            0.182
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4799,9 +4799,9 @@
             -114
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4869,9 +4869,9 @@
             -149.0
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4902,9 +4902,9 @@
             -149.0
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -4935,9 +4935,9 @@
             -154.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -4968,9 +4968,9 @@
             -152.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -5001,9 +5001,9 @@
             -150.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -5034,9 +5034,9 @@
             -148.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -5067,9 +5067,9 @@
             -146.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -5100,9 +5100,9 @@
             -144.0
           ],
           "Color": [
-            0.5,
-            0.36,
-            0.26
+            0.265,
+            0.217,
+            0.218
           ],
           "Material": "Wood",
           "TopSurface": "Smooth",
@@ -5133,9 +5133,9 @@
             -149.0
           ],
           "Color": [
-            0.2,
-            0.19,
-            0.3
+            0.168,
+            0.167,
+            0.256
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -5162,9 +5162,9 @@
             -149.0
           ],
           "Color": [
-            1.0,
-            0.77,
-            0.19
+            0.402,
+            0.331,
+            0.182
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -5195,9 +5195,9 @@
             -150.2
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -5229,9 +5229,9 @@
             -147.8
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -5263,9 +5263,9 @@
             -150.2
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -5297,9 +5297,9 @@
             -147.8
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -5451,9 +5451,9 @@
             -144
           ],
           "Color": [
-            0.62,
-            0.66,
-            0.76
+            0.251,
+            0.279,
+            0.377
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",

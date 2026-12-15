@@ -1799,7 +1799,7 @@ local function updateGoal(s)
 			or ("✦ " .. Theme.compact(s.Credits) .. " / " .. Theme.compact(goal.Price))
 		goalFill.BackgroundColor3 = ratio >= 1 and C.Mint or C.Gold
 		Theme.tween(goalFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
-		goalStroke.Color = ratio >= 1 and C.Mint or C.Ink
+		goalStroke.Color = ratio >= 1 and C.Mint or C.Gold
 		Theme.setText(goalButton, ratio >= 1 and "COMPRAR AGORA" or "ABRIR LOJA")
 		Theme.setTint(goalButton, ratio >= 1 and C.Mint or C.Gold)
 	else
@@ -2255,7 +2255,7 @@ ClientState.Subscribe(function(snapshot)
 	elseif not full and fullPulse then
 		fullPulse:Cancel()
 		fullPulse = nil
-		cargoStroke.Color = C.Ink
+		cargoStroke.Color = C.Cyan
 	end
 	if previous then
 		for _, entry in ipairs(oreList) do
