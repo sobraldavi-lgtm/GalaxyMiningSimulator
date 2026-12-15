@@ -35,11 +35,16 @@
    tela de carregamento, HUD com cartão de próxima meta, prompts holográficos, placas
    de minério com golpes necessários, sons, mundo decorativo animado, Loja e menus
    refeitos; validação visual no Studio pendente. 
-8. Testes em celular e multiplayer, balanceamento e Alpha 0.1.
+8. Versão publicável (15/12/2026): áreas desbloqueáveis com barreiras validadas no servidor,
+   vários pets equipados, loja premium (passes e produtos com ProcessReceipt idempotente),
+   boosts, tutorial curto, simulações de DataStore e recibos, `.rbxlx` gerado no CI.
+   Pendências do usuário: IDs de passes/produtos, publicação e testes no Studio
+   (roteiro em docs/RELATORIO-TESTES.md).
+9. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 
-Outros planetas, pilotagem livre, evolução de criaturas, incubação,
-monetização e sistemas avançados. Solari permanece no catálogo futuro.
+Outros planetas, pilotagem livre, evolução de criaturas, incubação
+e sistemas avançados. Solari permanece no catálogo futuro.
 Os números do GDD são hipóteses para testes, não compromissos definitivos.
 

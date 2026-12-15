@@ -6,11 +6,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local AnalyticsService = game:GetService("AnalyticsService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
+local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local InventoryModel = require(script.Parent:WaitForChild("InventoryModel"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 
 local Service = {}
 local inventories = {} -- só jogadores com dados já carregados
+-- Disparado (player, inventory) quando o perfil termina de carregar.
+local loadedEvent = Instance.new("BindableEvent")
+Service.PlayerLoaded = loadedEvent.Event
 local lastSnapshot = {}
 local lastPetChange = {}
 local lastSale = {}
@@ -20,6 +24,7 @@ local lastTransmitter = {}
 local lastSettings = {}
 local lastHatch = {}
 local lastDaily = {}
+local lastZone = {}
 local hatchRandom = Random.new() -- sorteio dos ovos só no servidor
 local initialized = false
 local remote
@@ -35,6 +40,11 @@ end
 
 function Service.IsReady(player)
 	return inventories[player] ~= nil
+end
+
+-- Usado pelos serviços de áreas e monetização (sempre no servidor).
+function Service.GetInventory(player)
+	return inventories[player]
 end
 
 -- ---------- Leaderstats (lista de jogadores do Roblox) ----------
@@ -100,7 +110,8 @@ end
 -- Tone é só apresentação: indica ao cliente a cor e o ícone da notificação
 -- (success, error, warning, sale, power, pickup). Não carrega regras.
 -- extra: { LevelUp = n, Missions = { ... } } para celebrações no cliente.
-local function publish(player, message, tone, extra)
+local publish
+function publish(player, message, tone, extra)
 	local inventory = getInventory(player)
 	if not inventory then return end
 	local snapshot = inventory:Snapshot()
@@ -111,6 +122,21 @@ local function publish(player, message, tone, extra)
 	if player:GetAttribute("EquippedPet") ~= snapshot.EquippedPet then
 		player:SetAttribute("EquippedPet", snapshot.EquippedPet)
 	end
+	local petList = table.concat(snapshot.EquippedPets, ",")
+	if player:GetAttribute("EquippedPets") ~= petList then
+		player:SetAttribute("EquippedPets", petList)
+	end
+	-- Áreas liberadas (o cliente usa para abrir as barreiras localmente;
+	-- o servidor continua validando mineração e posição).
+	local zoneList = {}
+	for id in pairs(snapshot.Zones) do table.insert(zoneList, id) end
+	table.sort(zoneList)
+	local zoneText = table.concat(zoneList, ",")
+	if player:GetAttribute("UnlockedZones") ~= zoneText then
+		player:SetAttribute("UnlockedZones", zoneText)
+	end
+	player:SetAttribute("VIP", snapshot.Passes.VIP == true)
+	player:SetAttribute("NebulaTrail", snapshot.Passes.NebulaTrail == true and snapshot.Settings.GalaxyHideTrail ~= true)
 	if player:GetAttribute("EquippedBackpack") ~= snapshot.BackpackId then
 		player:SetAttribute("EquippedBackpack", snapshot.BackpackId)
 	end
@@ -152,6 +178,16 @@ function Service.CanFit(player, oreType)
 		end
 	end
 	return inventory:CanFit(oreType)
+end
+
+Service.Publish = function(player, message, tone, extra)
+	publish(player, message, tone, extra)
+end
+
+-- O minério pertence a uma área liberada para este jogador?
+function Service.CanMine(player, oreType)
+	local inventory = getInventory(player)
+	return inventory ~= nil and inventory:CanMineOre(oreType)
 end
 
 function Service.GetPower(player)
@@ -203,20 +239,31 @@ end
 -- ---------- Salvamento ----------
 local saving = {}
 
-local function save(player, release)
+-- Devolve true quando os dados foram gravados (ou o DataStore está em modo memória).
+-- mustRun: espera uma gravação em andamento em vez de pular (saída, recibos).
+local function save(player, release, mustRun)
 	if saving[player] then
 		-- Autosave pode pular; a gravação final (que libera a trava) espera a anterior.
-		if not release then return end
+		if not release and not mustRun then return false end
 		local deadline = os.clock() + 30
 		while saving[player] and os.clock() < deadline do task.wait(0.1) end
+		if saving[player] then return false end
 	end
 	local inventory = getInventory(player)
-	if not inventory then return end
+	if not inventory then return false end
 	saving[player] = true
-	DataService.Save(player, inventory:Serialize(), release)
-	DataService.SubmitScore("Lifetime", player.UserId, inventory.lifetimeCredits)
-	DataService.SubmitScore("Rebirths", player.UserId, inventory.rebirths)
+	local ok, result = pcall(DataService.Save, player, inventory:Serialize(), release)
 	saving[player] = nil
+	task.spawn(function()
+		DataService.SubmitScore("Lifetime", player.UserId, inventory.lifetimeCredits)
+		DataService.SubmitScore("Rebirths", player.UserId, inventory.rebirths)
+	end)
+	return ok and result == true
+end
+
+-- Gravação imediata, com resultado (usada para confirmar recibos de compra).
+function Service.SaveNow(player)
+	return save(player, false, true)
 end
 
 local function load(player)
@@ -231,19 +278,20 @@ local function load(player)
 		player:Kick("Não foi possível carregar seu progresso agora. Tente entrar novamente em instantes.")
 		return
 	end
-	local inventory = InventoryModel.fromData(Config, data)
+	local inventory = InventoryModel.fromData(Config, data, Monetization)
 	inventories[player] = inventory
 	-- Passo 1 do funil para quem ainda está no tutorial (o Roblox conta cada
 	-- jogador uma vez por passo), inclusive saves anteriores à analytics.
 	if inventory.missionIndex <= #Config.Missions then
 		logFunnel(player, 1, "Entrada no tutorial")
 	end
-	player:SetAttribute("EquippedPet", inventory.equippedPet)
+	player:SetAttribute("EquippedPet", inventory.equippedPets[1])
 	player:SetAttribute("EquippedTool", inventory.toolId)
 	player:SetAttribute("EquippedBackpack", inventory.backpackId)
 	-- Missões de estado (ex.: Lumini já equipada) concluem ao entrar.
 	local missions = inventory:Progress(nil)
 	publish(player, data and "Progresso carregado. Bem-vindo de volta!" or nil, "info", { Missions = missions })
+	loadedEvent:Fire(player, inventory)
 end
 
 -- ---------- Placares ----------
@@ -338,6 +386,7 @@ function handleAction(player, action, argument, extra)
 		if now - (lastSettings[player] or -math.huge) < 1 then return end
 		lastSettings[player] = now
 		inventory:SetSettings(argument)
+		publish(player) -- atualiza efeitos visíveis a todos (ex.: rastro cosmético)
 		return
 	end
 	if action == "HatchEgg" then
@@ -368,21 +417,31 @@ function handleAction(player, action, argument, extra)
 		publish(player, message, ok and "success" or "error", { Missions = missions, Hatches = results })
 		return
 	end
-	if action == "EquipPet" or action == "UnequipPet" then
-		local root = alive(player)
-		if (action == "EquipPet" and typeof(argument) ~= "string") or not root
-			or now - (lastPetChange[player] or -math.huge) < 0.6 then
+	if action == "EquipPet" or action == "UnequipPet" or action == "EquipBestPets" then
+		if (action == "EquipPet" and typeof(argument) ~= "string")
+			or (action == "UnequipPet" and argument ~= nil and typeof(argument) ~= "string")
+			or now - (lastPetChange[player] or -math.huge) < 0.4 then
 			return
 		end
 		lastPetChange[player] = now
 		local ok, message
 		if action == "EquipPet" then
 			ok, message = inventory:EquipPet(argument)
+		elseif action == "UnequipPet" then
+			ok, message = inventory:UnequipPet(argument)
 		else
-			ok, message = inventory:EquipPet(nil)
+			ok, message = inventory:EquipBest()
 		end
-		local missions = ok and inventory:Progress("Pet", argument) or nil
-		publish(player, message, ok and "success" or "error", { Missions = missions })
+		local missions = ok and inventory:Progress(nil) or nil
+		publish(player, message, ok and "pet" or "error", { Missions = missions })
+		return
+	end
+	if action == "UnlockZone" then
+		if typeof(argument) ~= "string" or #argument > 32 or now - (lastZone[player] or -math.huge) < 0.5 then return end
+		lastZone[player] = now
+		local ok, message = inventory:UnlockZone(argument)
+		publish(player, message, ok and "success" or "error")
+		if ok then task.spawn(save, player, false) end
 		return
 	end
 	if action == "BuyBackpack" or action == "EquipBackpack" or action == "BuyUpgrade" then
@@ -520,6 +579,7 @@ function Service.Init()
 		lastSettings[player] = nil
 		lastHatch[player] = nil
 		lastDaily[player] = nil
+		lastZone[player] = nil
 	end)
 
 	-- Ao fechar o servidor, salva todos em paralelo e espera terminar.
@@ -536,6 +596,22 @@ function Service.Init()
 		-- Também espera salvamentos já em andamento (ex.: disparados pela saída do jogador).
 		while (pending > 0 or next(saving) ~= nil) and os.clock() < deadline do
 			task.wait(0.2)
+		end
+	end)
+
+	-- Boosts: o tempo só corre para quem está no jogo com o perfil carregado.
+	task.spawn(function()
+		local last = os.clock()
+		while true do
+			task.wait(1)
+			local now = os.clock()
+			local dt = math.min(now - last, 5)
+			last = now
+			for player, inventory in pairs(inventories) do
+				if next(inventory.boosts) and inventory:TickBoosts(dt) then
+					publish(player, "Um boost terminou.", "info")
+				end
+			end
 		end
 	end)
 

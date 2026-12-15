@@ -20,10 +20,14 @@ local function findPet(config, id)
 	return nil
 end
 
-function InventoryModel.new(config)
+local EMPTY_MONETIZATION = table.freeze({ GamePasses = {}, Products = {}, MaxBoostSeconds = 0, ReceiptHistory = 200 })
+
+-- monetization (opcional): módulo Monetization com os efeitos dos passes e produtos.
+function InventoryModel.new(config, monetization)
 	local starting = findBackpack(config, config.StartingBackpack)
 	return setmetatable({
 		config = config,
+		monetization = monetization or EMPTY_MONETIZATION,
 		items = {},
 		weight = 0,
 		credits = 0,
@@ -38,7 +42,11 @@ function InventoryModel.new(config)
 		backpackName = starting.Name,
 		ownedUpgrades = {},
 		ownedPets = {},
-		equippedPet = nil,
+		equippedPets = {}, -- lista de ids, sem repetição, limitada por GetPetSlots
+		zones = { Starter = true },
+		boosts = {}, -- [tipo] = segundos restantes (correm só com o jogador online)
+		passes = {}, -- [chave] = true; verificado no servidor a cada sessão (não salvo)
+		receipts = {}, -- [PurchaseId] = os.time() da concessão (idempotência)
 		-- Progressão (salva entre sessões).
 		xp = 0,
 		fragments = 0,
@@ -75,16 +83,128 @@ function InventoryModel:PerkBonus(id)
 	return perk and (self.perks[id] or 0) * perk.PerLevel or 0
 end
 
+-- ---------- Passes, produtos e boosts ----------
+
+local function findPass(monetization, key)
+	for _, pass in ipairs(monetization.GamePasses) do
+		if pass.Key == key then return pass end
+	end
+	return nil
+end
+
+-- Soma de um campo numérico de todos os passes que o jogador possui.
+function InventoryModel:PassBonus(field)
+	local total = 0
+	for key in pairs(self.passes) do
+		local pass = findPass(self.monetization, key)
+		if pass and type(pass[field]) == "number" then total += pass[field] end
+	end
+	return total
+end
+
+function InventoryModel:HasPass(key)
+	return self.passes[key] == true
+end
+
+-- Define a posse de um passe (decidida pelo servidor) e reaplica os efeitos.
+function InventoryModel:SetPass(key, owned)
+	if not findPass(self.monetization, key) then return false end
+	self.passes[key] = owned and true or nil
+	self:RefreshCapacity()
+	self:TrimPets()
+	self:RestorePets()
+	return true
+end
+
+-- Pets salvos que não couberam ao carregar (passes ainda não verificados) voltam
+-- quando há espaço. Qualquer troca manual de pets descarta essa lista.
+function InventoryModel:RestorePets()
+	if not self.savedPets then return end
+	local slots = self:GetPetSlots()
+	for _, id in ipairs(self.savedPets) do
+		if #self.equippedPets >= slots then break end
+		if self.ownedPets[id] and not self:IsPetEquipped(id) then table.insert(self.equippedPets, id) end
+	end
+end
+
+function InventoryModel:BoostMultiplier(kind)
+	if (self.boosts[kind] or 0) <= 0 then return 1 end
+	for _, product in ipairs(self.monetization.Products) do
+		if product.Kind == "Boost" and product.Boost == kind then return product.Multiplier end
+	end
+	return 1
+end
+
+function InventoryModel:AddBoost(kind, seconds)
+	local limit = self.monetization.MaxBoostSeconds or 0
+	self.boosts[kind] = math.min(limit, (self.boosts[kind] or 0) + seconds)
+end
+
+-- Desconta o tempo dos boosts ativos; devolve true se algum terminou agora.
+function InventoryModel:TickBoosts(dt)
+	local ended = false
+	for kind, remaining in pairs(self.boosts) do
+		local left = remaining - dt
+		if left <= 0 then
+			self.boosts[kind] = nil
+			ended = true
+		else
+			self.boosts[kind] = left
+		end
+	end
+	return ended
+end
+
+-- ---------- Pets equipados ----------
+
+function InventoryModel:GetPetSlots()
+	local settings = self.config.PetSlots
+	local slots = settings.Base
+	local level = self:GetLevel()
+	for _, step in ipairs(settings.ByLevel) do
+		if level >= step.Level then slots = math.max(slots, step.Slots) end
+	end
+	return slots + self:PassBonus("ExtraSlots")
+end
+
+-- Soma dos bônus dos pets equipados, limitada ao teto do GDD (+100%).
+function InventoryModel:GetPetBonus()
+	local total = 0
+	for _, id in ipairs(self.equippedPets) do
+		local pet = findPet(self.config, id)
+		if pet then total += pet.Bonus end
+	end
+	return math.min(math.round(total * 1000) / 1000, self.config.PetSlots.BonusCap)
+end
+
+function InventoryModel:IsPetEquipped(id)
+	return table.find(self.equippedPets, id) ~= nil
+end
+
+-- Remove pets além do limite (ex.: passe perdido); mantém os de maior bônus.
+function InventoryModel:TrimPets()
+	local slots = self:GetPetSlots()
+	if #self.equippedPets <= slots then return end
+	table.sort(self.equippedPets, function(a, b)
+		return findPet(self.config, a).Bonus > findPet(self.config, b).Bonus
+	end)
+	while #self.equippedPets > slots do table.remove(self.equippedPets) end
+end
+
 function InventoryModel:GetMiningPower()
-	local pet = self.equippedPet and findPet(self.config, self.equippedPet)
-	local multiplier = (pet and (1 + pet.Bonus) or 1) * (1 + self:PerkBonus("Power"))
+	local multiplier = (1 + self:GetPetBonus()) * (1 + self:PerkBonus("Power")) * self:BoostMultiplier("Mining")
 	return math.round(self.power * multiplier * 100) / 100 + self:GetTrainingPower()
 end
 
--- Capacidade = mochila equipada × bônus de Bolsos Dimensionais (arredonda para baixo).
+-- Multiplicador de capacidade: Bolsos Dimensionais + passe Mochila Dimensional.
+function InventoryModel:CapacityFactor()
+	return 1 + self:PerkBonus("Capacity") + self:PassBonus("CapacityBonus")
+end
+
+-- Capacidade = mochila equipada × bônus (arredonda para baixo).
 function InventoryModel:RefreshCapacity()
 	local backpack = findBackpack(self.config, self.backpackId)
-	self.capacity = math.floor(backpack.Capacity * (1 + self:PerkBonus("Capacity")) + 1e-6)
+	self.capacity = math.floor(backpack.Capacity * self:CapacityFactor() + 1e-6)
 end
 
 function InventoryModel:BuyPerk(id)
@@ -139,7 +259,7 @@ function InventoryModel:EquipBackpack(id, force)
 	if not backpack or not self.ownedBackpacks[id] then
 		return false, "Você não possui essa mochila."
 	end
-	local limit = math.floor(backpack.Capacity * (1 + self:PerkBonus("Capacity")) + 1e-6)
+	local limit = math.floor(backpack.Capacity * self:CapacityFactor() + 1e-6)
 	if not force and self.weight > limit then
 		return false, "Esvazie a mochila: a carga excede " .. limit .. "."
 	end
@@ -222,10 +342,20 @@ function InventoryModel:HatchOne(egg, roll)
 		self.credits += refund
 	else
 		self.ownedPets[petId] = true
-		local current = self.equippedPet and findPet(config, self.equippedPet)
-		if not current or pet.Bonus > current.Bonus then
-			self.equippedPet = petId
+		-- Pet novo: ocupa um espaço livre ou substitui o equipado mais fraco, se for melhor.
+		if #self.equippedPets < self:GetPetSlots() then
+			table.insert(self.equippedPets, petId)
 			equipped = true
+		else
+			local weakest, weakestIndex
+			for index, id in ipairs(self.equippedPets) do
+				local other = findPet(config, id)
+				if not weakest or other.Bonus < weakest.Bonus then weakest, weakestIndex = other, index end
+			end
+			if weakest and pet.Bonus > weakest.Bonus then
+				self.equippedPets[weakestIndex] = petId
+				equipped = true
+			end
 		end
 	end
 	return { Egg = egg.Id, PetId = petId, Duplicate = duplicate, Refund = refund,
@@ -274,18 +404,106 @@ function InventoryModel:HatchEgg(eggId, roll)
 	return ok, message, results and results[1]
 end
 
--- id = nil guarda o pet atual.
+-- Equipa um pet num espaço livre.
 function InventoryModel:EquipPet(id)
-	if id == nil then
-		self.equippedPet = nil
-		return true, "Pet guardado."
-	end
 	local pet = findPet(self.config, id)
 	if not pet or not self.ownedPets[id] then
 		return false, "Você não possui esse pet."
 	end
-	self.equippedPet = id
+	if self:IsPetEquipped(id) then
+		return false, pet.Name .. " já está equipado."
+	end
+	local slots = self:GetPetSlots()
+	if #self.equippedPets >= slots then
+		return false, "Todos os " .. slots .. " espaços de pet estão ocupados. Guarde um pet primeiro."
+	end
+	table.insert(self.equippedPets, id)
+	self.savedPets = nil
 	return true, pet.Name .. " equipado • +" .. math.round(pet.Bonus * 100) .. "% de poder."
+end
+
+-- id = nil guarda todos os pets.
+function InventoryModel:UnequipPet(id)
+	self.savedPets = nil
+	if id == nil then
+		table.clear(self.equippedPets)
+		return true, "Pets guardados."
+	end
+	local index = table.find(self.equippedPets, id)
+	if not index then
+		return false, "Esse pet não está equipado."
+	end
+	table.remove(self.equippedPets, index)
+	return true, findPet(self.config, id).Name .. " guardado."
+end
+
+-- Preenche os espaços com os pets de maior bônus.
+function InventoryModel:EquipBest()
+	local owned = {}
+	for _, pet in ipairs(self.config.Pets) do
+		if self.ownedPets[pet.Id] then table.insert(owned, pet) end
+	end
+	if #owned == 0 then
+		return false, "Abra um ovo no OVNI para conseguir seu primeiro pet."
+	end
+	table.sort(owned, function(a, b) return a.Bonus > b.Bonus end)
+	self.savedPets = nil
+	table.clear(self.equippedPets)
+	for index = 1, math.min(#owned, self:GetPetSlots()) do
+		table.insert(self.equippedPets, owned[index].Id)
+	end
+	return true, "Melhores pets equipados • +" .. math.round(self:GetPetBonus() * 100) .. "% de poder."
+end
+
+-- ---------- Áreas de mineração ----------
+
+local function findZone(config, id)
+	for _, zone in ipairs(config.Zones) do
+		if zone.Id == id then return zone end
+	end
+	return nil
+end
+InventoryModel.FindZone = findZone
+
+-- Área de cada minério (nil = minério sem área, sempre liberado).
+function InventoryModel:ZoneOfOre(oreType)
+	for _, zone in ipairs(self.config.Zones) do
+		if table.find(zone.Ores, oreType) then return zone end
+	end
+	return nil
+end
+
+function InventoryModel:IsZoneUnlocked(id)
+	local zone = findZone(self.config, id)
+	return zone ~= nil and (zone.Price == 0 and zone.Requires == nil or self.zones[id] == true)
+end
+
+function InventoryModel:CanMineOre(oreType)
+	local zone = self:ZoneOfOre(oreType)
+	return zone == nil or self:IsZoneUnlocked(zone.Id)
+end
+
+-- Desbloqueia uma área: exige a anterior, o nível e os Créditos (nesta ordem).
+function InventoryModel:UnlockZone(id)
+	local zone = findZone(self.config, id)
+	if not zone then
+		return false, "Área inválida."
+	end
+	if self:IsZoneUnlocked(id) then
+		return false, zone.Name .. " já está liberada."
+	end
+	if zone.Requires and not self:IsZoneUnlocked(zone.Requires) then
+		return false, "Libere antes " .. findZone(self.config, zone.Requires).Name .. "."
+	end
+	if self:GetLevel() < zone.Level then
+		return false, zone.Name .. " exige nível " .. zone.Level .. " de explorador."
+	end
+	if self.credits < zone.Price then
+		return false, "Faltam " .. (zone.Price - self.credits) .. " Créditos para liberar " .. zone.Name .. "."
+	end
+	self.credits -= zone.Price
+	self.zones[id] = true
+	return true, zone.Name .. " liberada! Siga a placa até a nova área."
 end
 
 function InventoryModel:Add(oreType)
@@ -297,18 +515,19 @@ function InventoryModel:Add(oreType)
 	return true
 end
 
+-- Bônus permanentes de venda: renascimentos, Contrato Premium e passe VIP.
 function InventoryModel:GetSaleMultiplier()
 	local rebirth = self.config.Rebirth
-	return 1 + self.rebirths * (rebirth and rebirth.SaleBonus or 0) + self:PerkBonus("Sale")
+	return 1 + self.rebirths * (rebirth and rebirth.SaleBonus or 0) + self:PerkBonus("Sale") + self:PassBonus("SaleBonus")
 end
 
--- rate opcional (ex.: 0,8 na venda automática).
+-- rate opcional (ex.: 0,8 na venda automática). O Boost de Créditos multiplica só vendas.
 function InventoryModel:Sell(rate)
 	local earned = 0
 	for oreType, count in pairs(self.items) do
 		earned += self.config.Ores[oreType].Value * count
 	end
-	earned = math.floor(earned * self:GetSaleMultiplier() * (rate or 1))
+	earned = math.floor(earned * self:GetSaleMultiplier() * self:BoostMultiplier("Coins") * (rate or 1))
 	self.credits += earned
 	self.lifetimeCredits += earned
 	table.clear(self.items)
@@ -381,7 +600,7 @@ end
 -- Missões que dependem do estado já alcançado (podem concluir na hora).
 function InventoryModel:MissionSatisfied(mission)
 	if mission.Kind == "Pet" then
-		return self.equippedPet == mission.Target
+		return self:IsPetEquipped(mission.Target)
 	elseif mission.Kind == "Buy" then
 		return self.purchases > 0
 	end
@@ -630,6 +849,56 @@ function InventoryModel:UpdateContracts(kind, target, amount, roll)
 	return done
 end
 
+-- ---------- Developer Products (concessão idempotente) ----------
+
+local function findProduct(monetization, key)
+	for _, product in ipairs(monetization.Products) do
+		if product.Key == key then return product end
+	end
+	return nil
+end
+
+function InventoryModel:HasReceipt(purchaseId)
+	return self.receipts[purchaseId] ~= nil
+end
+
+-- Concede um produto uma única vez por PurchaseId. Devolve (ok, mensagem).
+-- O recibo fica no mesmo perfil salvo que a recompensa: ou os dois são gravados
+-- juntos, ou nenhum (então o Roblox repete o recibo e a concessão é refeita).
+function InventoryModel:GrantProduct(key, purchaseId, now)
+	if type(purchaseId) ~= "string" or purchaseId == "" then
+		return false, "Recibo inválido."
+	end
+	if self.receipts[purchaseId] then
+		return true, nil -- já concedido: não repetir
+	end
+	local product = findProduct(self.monetization, key)
+	if not product then
+		return false, "Produto desconhecido."
+	end
+	local message
+	if product.Kind == "Fragments" then
+		self.fragments += product.Amount
+		message = "Compra confirmada: +" .. product.Amount .. " Fragmentos Estelares!"
+	elseif product.Kind == "Boost" then
+		self:AddBoost(product.Boost, product.Duration)
+		message = string.format("Compra confirmada: %s ×%d por +%d min (tempo corre só com você no jogo).",
+			product.Name, product.Multiplier, product.Duration // 60)
+	else
+		return false, "Produto sem efeito configurado."
+	end
+	self.receipts[purchaseId] = now or 0
+	-- Mantém o histórico limitado, descartando os recibos mais antigos.
+	local limit = self.monetization.ReceiptHistory or 200
+	local ids = {}
+	for id in pairs(self.receipts) do table.insert(ids, id) end
+	if #ids > limit then
+		table.sort(ids, function(a, b) return self.receipts[a] < self.receipts[b] end)
+		for index = 1, #ids - limit do self.receipts[ids[index]] = nil end
+	end
+	return true, message
+end
+
 local function cloneContracts(list)
 	local copy = {}
 	for index, contract in ipairs(list) do copy[index] = table.clone(contract) end
@@ -639,7 +908,16 @@ end
 -- ---------- Salvamento ----------
 -- O treino de poder é por sessão (GDD) e não é salvo.
 
-local SAVE_VERSION = 1
+local SAVE_VERSION = 2
+
+-- Equipados + pets salvos ainda não restaurados (não se perdem se o passe não foi verificado).
+function InventoryModel:PetsToSave()
+	local list = table.clone(self.equippedPets)
+	for _, id in ipairs(self.savedPets or {}) do
+		if not table.find(list, id) then table.insert(list, id) end
+	end
+	return list
+end
 InventoryModel.SaveVersion = SAVE_VERSION
 
 function InventoryModel:Serialize()
@@ -652,7 +930,10 @@ function InventoryModel:Serialize()
 		ToolId = self.toolId,
 		OwnedUpgrades = table.clone(self.ownedUpgrades),
 		OwnedPets = table.clone(self.ownedPets),
-		EquippedPet = self.equippedPet,
+		EquippedPets = self:PetsToSave(),
+		Zones = table.clone(self.zones),
+		Boosts = table.clone(self.boosts),
+		Receipts = table.clone(self.receipts),
 		Xp = self.xp,
 		Fragments = self.fragments,
 		MissionIndex = self.missionIndex,
@@ -679,8 +960,8 @@ end
 
 -- Reconstrói um inventário a partir de dados salvos, validando cada campo:
 -- ids desconhecidos (itens removidos do catálogo) são descartados.
-function InventoryModel.fromData(config, data)
-	local inventory = InventoryModel.new(config)
+function InventoryModel.fromData(config, data, monetization)
+	local inventory = InventoryModel.new(config, monetization)
 	if type(data) ~= "table" then
 		return inventory
 	end
@@ -719,10 +1000,32 @@ function InventoryModel.fromData(config, data)
 			if owned == true and findPet(config, id) then inventory.ownedPets[id] = true end
 		end
 	end
-	if type(data.EquippedPet) == "string" and inventory.ownedPets[data.EquippedPet] then
-		inventory.equippedPet = data.EquippedPet
-	end
 	inventory.xp = count(data.Xp)
+	-- Versão 1 guardava um único pet (EquippedPet); versão 2 guarda a lista.
+	local equipped = type(data.EquippedPets) == "table" and data.EquippedPets or { data.EquippedPet }
+	for _, id in ipairs(equipped) do
+		if type(id) == "string" and inventory.ownedPets[id] and not inventory:IsPetEquipped(id) then
+			table.insert(inventory.equippedPets, id)
+		end
+	end
+	inventory.savedPets = table.clone(inventory.equippedPets)
+	inventory:TrimPets()
+	if type(data.Zones) == "table" then
+		for id, unlocked in pairs(data.Zones) do
+			if unlocked == true and findZone(config, id) then inventory.zones[id] = true end
+		end
+	end
+	if type(data.Boosts) == "table" then
+		for kind, seconds in pairs(data.Boosts) do
+			local left = math.min(count(seconds), inventory.monetization.MaxBoostSeconds or 0)
+			if (kind == "Mining" or kind == "Coins") and left > 0 then inventory.boosts[kind] = left end
+		end
+	end
+	if type(data.Receipts) == "table" then
+		for id, time in pairs(data.Receipts) do
+			if type(id) == "string" and #id <= 100 then inventory.receipts[id] = count(time) end
+		end
+	end
 	inventory.fragments = count(data.Fragments)
 	inventory.missionIndex = math.clamp(count(data.MissionIndex), 1, #config.Missions + 1)
 	inventory.missionProgress = count(data.MissionProgress)
@@ -774,7 +1077,13 @@ function InventoryModel:Snapshot()
 		Capacity = self.capacity,
 		Credits = self.credits,
 		OwnedPets = table.clone(self.ownedPets),
-		EquippedPet = self.equippedPet,
+		EquippedPets = table.clone(self.equippedPets),
+		EquippedPet = self.equippedPets[1],
+		PetSlots = self:GetPetSlots(),
+		PetBonus = self:GetPetBonus(),
+		Zones = table.clone(self.zones),
+		Boosts = table.clone(self.boosts),
+		Passes = table.clone(self.passes),
 		ToolPower = self.power,
 		Power = self:GetMiningPower(),
 		TrainingPower = self:GetTrainingPower(),
