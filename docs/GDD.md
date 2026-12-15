@@ -641,3 +641,19 @@ em `MiningConfig.Perks`:
 O bônus de vendas soma com o do renascimento; o de poder multiplica ferramenta e pet
 (o treino continua somado depois); a carga arredonda para baixo.
 
+
+## Versão publicável: áreas, vários pets e monetização — 15/12/2026 (pedido do usuário)
+
+O usuário pediu uma versão publicável com monetização, substituindo a regra
+"sem monetização no MVP". Decisões (valores em `MiningConfig` e `Monetization`):
+
+- **Áreas desbloqueáveis:** Campo Inicial (livre), Minas do Leste (nível 2 + 1.000
+  Créditos) e Abismo do Oeste (Leste + nível 5 + 15.000). Mineração validada por área
+  no servidor; barreiras físicas abertas só para quem liberou; quem entra sem permissão
+  volta à entrada. Áreas não se perdem ao renascer.
+- **Espaços de pet:** 1, 2 no nível 4 (GDD) e 3 no nível 8; bônus somados até +100%.
+- **Monetização sem pagar para sortear:** nenhum ovo ou pet aleatório por Robux e
+  nenhuma venda de Créditos (moeda dos ovos). Passes: VIP (+10% vendas), Espaços de Pet
+  +2, Mochila Dimensional (+50% carga), Rastro Nebuloso (cosmético). Produtos: Pacote de
+  Fragmentos (+5), Boost de Mineração e Boost de Créditos (×2 por 15 min, tempo corre
+  só com o jogador online). Detalhes em `docs/MONETIZACAO.md`.

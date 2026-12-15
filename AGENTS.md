@@ -2,12 +2,12 @@
 
 - Ler docs/GDD.md e ROADMAP.md antes de alterar o projeto.
 - Trabalhar em português, em etapas pequenas, explicando decisões e validações.
-- Fase atual: mineração, inventário, venda e primeiras compras autorizadas; salvamento pendente.
+- Fase atual: versão publicável (áreas, pets, salvamento e monetização); testes no Studio pendentes.
 - Por decisão do usuário, depósitos renovam imediatamente após quebrar; manter intervalo de 0,2 s entre golpes do GDD.
 - O cenário estático fica em src/world/terra-nova.project.json e sincroniza em Workspace/TerraNova.
 - Editar o cenário gerenciado nos arquivos para preservar as alterações no Rojo.
 - Preservar mineração por cliques, viagens em naves e criaturas alienígenas colecionáveis.
-- MVP: Terra Nova, três criaturas, cinco missões, sem monetização.
+- Escopo: Terra Nova com 3 áreas, cinco missões; monetização só com itens determinísticos (docs/MONETIZACAO.md).
 - Cliente: entrada e apresentação; servidor: regras, recompensas, compras e dados.
 - Nunca confiar no cliente para saldo, dano, inventário, bônus ou progresso.
 - Não armazenar tokens, cookies Roblox, credenciais ou dados pessoais no Git.

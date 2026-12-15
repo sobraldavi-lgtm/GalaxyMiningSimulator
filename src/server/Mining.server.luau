@@ -61,6 +61,11 @@ remote.OnServerEvent:Connect(function(player, action, target)
 	if not deposit or not target:IsDescendantOf(deposits) then
 		return
 	end
+	-- Barreira de progressão validada no servidor: minério de área bloqueada não conta.
+	if not Inventory.CanMine(player, deposit.OreType) then
+		remote:FireClient(player, { Message = "Área bloqueada. Abra o menu Áreas para ver os requisitos." })
+		return
+	end
 	if (root.Position - target.Position).Magnitude > Config.Reach then
 		remote:FireClient(player, { Message = "Aproxime-se do depósito (até 18 studs)." })
 		return

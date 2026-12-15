@@ -1,7 +1,7 @@
 -- Valores do GDD; alcance provisório. Depósitos renovam imediatamente.
 return table.freeze({
 	Power = 5,
-	-- Pets: bônus percentual sobre o poder da ferramenta. Um pet equipado por vez.
+	-- Pets: bônus percentual sobre o poder da ferramenta. Espaços em PetSlots.
 	-- Obtidos só em ovos (gacha com Créditos, sem Robux); raridade do GDD.
 	Pets = table.freeze({
 		table.freeze({ Id = "Lumini", Name = "Lumini", Bonus = 0.1, Rarity = "Comum", Color = "#55B5FF", Look = "blob" }),
@@ -44,10 +44,11 @@ return table.freeze({
 		LevelStepAfter = 300, -- hipótese: XP extra por nível depois do 5
 		CaveLevel = 3, -- GDD: nível 3 dá acesso à caverna azul
 		LevelRewards = table.freeze({
-			[2] = "Primeira missão de exploração",
+			[2] = "Minas do Leste disponíveis",
 			[3] = "Acesso à caverna azul",
-			[4] = "Segundo espaço de criatura (em breve)",
-			[5] = "Missão do transmissor",
+			[4] = "Segundo espaço de pet",
+			[5] = "Missão do transmissor e Abismo do Oeste",
+			[8] = "Terceiro espaço de pet",
 		}),
 	}),
 	-- Campanha introdutória de ORBI (GDD §10). Recompensas: hipótese modesta.
@@ -113,7 +114,32 @@ return table.freeze({
 	-- Preferências do jogador que o servidor aceita salvar (só booleanos).
 	ClientSettings = table.freeze({
 		"GalaxyReduceMotion", "GalaxyMute", "GalaxyHideDamage", "GalaxyHideOrePlates",
-		"GalaxyHideDust", "GalaxyHideGuide", "GalaxyLowGraphics",
+		"GalaxyHideDust", "GalaxyHideGuide", "GalaxyLowGraphics", "GalaxyHideTrail",
+	}),
+	-- Espaços de pet equipados: 1 no início e mais por nível de explorador
+	-- (GDD: segundo espaço no nível 4). O passe "Espaços de Pet" soma PassBonus.
+	-- Os bônus de poder dos pets equipados são somados e limitados a BonusCap (+100%, GDD).
+	PetSlots = table.freeze({
+		Base = 1,
+		ByLevel = table.freeze({ { Level = 4, Slots = 2 }, { Level = 8, Slots = 3 } }),
+		BonusCap = 1,
+	}),
+	-- Áreas de mineração. Ores = minérios que só podem ser extraídos com a área
+	-- liberada (validado no servidor). Price em Créditos, Level = nível mínimo,
+	-- Requires = área anterior. Bounds/Exit em studs (X, Z) para as barreiras e
+	-- para devolver quem entrar sem permissão. Áreas liberadas não se perdem ao renascer.
+	Zones = table.freeze({
+		table.freeze({ Id = "Starter", Name = "Campo Inicial", Color = "#22E1FF", Price = 0, Level = 1,
+			Ores = table.freeze({ "Iron", "Copper", "Crystal" }),
+			Description = "Ferro, cobre e cristal azul. Livre desde o início." }),
+		table.freeze({ Id = "East", Name = "Minas do Leste", Color = "#FFC531", Price = 1000, Level = 2, Requires = "Starter",
+			Ores = table.freeze({ "Silver", "Gold", "Emerald" }),
+			Center = table.freeze({ 105, -134 }), Size = table.freeze({ 42, 32 }), Exit = table.freeze({ 70, -134 }),
+			Description = "Prata cósmica, ouro estelar e esmeralda alienígena." }),
+		table.freeze({ Id = "West", Name = "Abismo do Oeste", Color = "#FF4D8D", Price = 15000, Level = 5, Requires = "East",
+			Ores = table.freeze({ "Ruby", "Obsidian", "Diamond" }),
+			Center = table.freeze({ -105, -134 }), Size = table.freeze({ 42, 32 }), Exit = table.freeze({ -70, -134 }),
+			Description = "Rubi solar, obsidiana negra e diamante galáctico." }),
 	}),
 	HitInterval = 0.2,
 	TrainingClicksPerPoint = 10,

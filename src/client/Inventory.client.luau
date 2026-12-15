@@ -8,13 +8,16 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
+local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local remote = ReplicatedStorage:WaitForChild("InventoryState")
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local C = Theme.Color
 local persistSettings -- definida na seção de Ajustes
+local render -- definida depois dos construtores de janela
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "GalaxyHUD"
@@ -234,6 +237,58 @@ toastLayout.SortOrder = Enum.SortOrder.LayoutOrder
 toastLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 toastLayout.Parent = toasts
 
+-- ---------- Boosts ativos (tempo restante; o servidor é quem desconta) ----------
+local boostBar = Instance.new("Frame")
+boostBar.Name = "Boosts"
+boostBar.BackgroundTransparency = 1
+boostBar.Visible = false
+boostBar.Parent = gui
+local boostLayout = Instance.new("UIListLayout")
+boostLayout.FillDirection = Enum.FillDirection.Horizontal
+boostLayout.Padding = UDim.new(0, 8)
+boostLayout.SortOrder = Enum.SortOrder.LayoutOrder
+boostLayout.Parent = boostBar
+local boostChips = {}
+local boostRemaining = {}
+for index, product in ipairs(Monetization.Products) do
+	if product.Kind == "Boost" then
+		local color = Color3.fromHex(product.Color)
+		local chip = Theme.title(boostBar, "", 13, C.White)
+		chip.LayoutOrder = index
+		chip.Size = UDim2.fromOffset(170, 26)
+		chip.BackgroundColor3 = color:Lerp(C.Ink, 0.45)
+		chip.BackgroundTransparency = 0.1
+		chip.Visible = false
+		Theme.round(chip, 13)
+		Theme.stroke(chip, color, 2)
+		boostChips[product.Boost] = { label = chip, product = product }
+	end
+end
+local function paintBoosts()
+	local any = false
+	for kind, entry in pairs(boostChips) do
+		local left = boostRemaining[kind]
+		local active = left ~= nil and left > 0
+		entry.label.Visible = active
+		if active then
+			any = true
+			local minutes, seconds = math.floor(left) // 60, math.floor(left) % 60
+			local label = entry.product.Boost == "Mining" and "MINERAÇÃO" or "CRÉDITOS"
+			entry.label.Text = string.format("×%d %s · %d:%02d", entry.product.Multiplier, label, minutes, seconds)
+		end
+	end
+	boostBar.Visible = any
+end
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for kind, left in pairs(boostRemaining) do
+			boostRemaining[kind] = left > 1 and left - 1 or nil
+		end
+		paintBoosts()
+	end
+end)
+
 local tones = {
 	success = { C.Mint, "star" },
 	error = { C.Red, "lock" },
@@ -323,6 +378,8 @@ local windowStyles = {
 	["Configurações"] = { Title = "AJUSTES", Accent = C.Mint, Icon = "settings" },
 	["Renascer"] = { Title = "RENASCER", Accent = C.Pink, Icon = "rebirth" },
 	["Prêmio"] = { Title = "PRÊMIO DIÁRIO", Accent = C.Gold, Icon = "gift" },
+	["Áreas"] = { Title = "ÁREAS DE MINERAÇÃO", Accent = C.Cyan, Icon = "pin" },
+	["Premium"] = { Title = "LOJA PREMIUM", Accent = C.Gold, Icon = "star" },
 }
 local windows = {}
 local state
@@ -383,10 +440,7 @@ local function getWindow(name)
 	return parts
 end
 
-local function locate(groupName, partName, label)
-	local world = workspace:FindFirstChild("TerraNova")
-	local group = world and world:FindFirstChild(groupName)
-	local target = group and group:FindFirstChild(partName)
+local function locatePart(target, label)
 	if not target then
 		notify("Terminal fora da área carregada. Aproxime-se e tente novamente.", "warning")
 		return
@@ -403,6 +457,12 @@ local function locate(groupName, partName, label)
 	Debris:AddItem(highlight, 18)
 	closeMenu()
 	notify("Siga o destaque até " .. label .. ".", "warning")
+end
+
+local function locate(groupName, partName, label)
+	local world = workspace:FindFirstChild("TerraNova")
+	local group = world and world:FindFirstChild(groupName)
+	locatePart(group and group:FindFirstChild(partName), label)
 end
 
 -- Construtores de conteúdo (recebem o ScrollingFrame da janela).
@@ -547,7 +607,7 @@ for _, egg in ipairs(Config.Eggs) do
 end
 local function buildPets(body)
 	local intro = sectionWell(body, 1, 56)
-	local introText = Theme.label(intro, "Um pet equipado por vez. O bônus é somado ao poder da ferramenta.", 14, C.Frost)
+	local introText = Theme.label(intro, "", 14, C.Frost)
 	introText.Font = Theme.Font.Body
 	introText.TextXAlignment = Enum.TextXAlignment.Left
 	introText.Position = UDim2.fromOffset(14, 4)
@@ -559,15 +619,7 @@ local function buildPets(body)
 	best.Position = UDim2.new(1, -8, 0.5, -1)
 	best.Activated:Connect(function()
 		if not state then return end
-		local top
-		for _, pet in ipairs(Config.Pets) do
-			if state.OwnedPets[pet.Id] and (not top or pet.Bonus > top.Bonus) then top = pet end
-		end
-		if top and state.EquippedPet ~= top.Id then
-			remote:FireServer("EquipPet", top.Id)
-		elseif not top then
-			notify("Abra um ovo no OVNI para conseguir seu primeiro pet.", "warning")
-		end
+		remote:FireServer("EquipBestPets")
 	end)
 
 	local holder = gridHolder(body, 2, UDim2.fromOffset(156, 196))
@@ -614,8 +666,8 @@ local function buildPets(body)
 			if not state then return end
 			if not state.OwnedPets[pet.Id] then
 				locate("PetShop", "Terminal", "o OVNI de resgate")
-			elseif state.EquippedPet == pet.Id then
-				remote:FireServer("UnequipPet")
+			elseif table.find(state.EquippedPets or {}, pet.Id) then
+				remote:FireServer("UnequipPet", pet.Id)
 			else
 				remote:FireServer("EquipPet", pet.Id)
 			end
@@ -627,9 +679,17 @@ local function buildPets(body)
 	end)
 
 	view.update = function(s)
+		local used, slots = #(s.EquippedPets or {}), s.PetSlots or 1
+		local nextSlot
+		for _, step in ipairs(Config.PetSlots.ByLevel) do
+			if not nextSlot and s.Level < step.Level then nextSlot = step end
+		end
+		introText.Text = string.format("Espaços: %d/%d  ·  bônus total +%d%% (máx. +%d%%)%s", used, slots,
+			math.round((s.PetBonus or 0) * 100), math.round(Config.PetSlots.BonusCap * 100),
+			nextSlot and string.format("\nPróximo espaço no nível %d.", nextSlot.Level) or "")
 		for id, entry in pairs(cards) do
 			local owned = s.OwnedPets[id] == true
-			local equipped = s.EquippedPet == id
+			local equipped = table.find(s.EquippedPets or {}, id) ~= nil
 			entry.portrait.Visible = owned
 			entry.locked.Visible = not owned
 			entry.rays.Visible = equipped
@@ -639,6 +699,9 @@ local function buildPets(body)
 			if equipped then
 				Theme.setText(entry.button, "✔ GUARDAR")
 				Theme.setTint(entry.button, C.Gold)
+			elseif owned and used >= slots then
+				Theme.setText(entry.button, "ESPAÇOS CHEIOS")
+				Theme.setTint(entry.button, C.Gray)
 			elseif owned then
 				Theme.setText(entry.button, "EQUIPAR")
 				Theme.setTint(entry.button, C.Blue)
@@ -1021,6 +1084,331 @@ local function buildRebirth(body)
 	end
 end
 
+-- ----- Áreas de mineração (o servidor valida nível, ordem e Créditos) -----
+local zoneConfirm = {} -- [zoneId] = os.clock() do primeiro toque (confirmação em dois toques)
+local function zoneTarget(zone)
+	local world = workspace:FindFirstChild("TerraNova")
+	if not zone.Center then
+		local area = world and world:FindFirstChild("MiningAreas")
+		return area and area:FindFirstChild("MiningPlatform")
+	end
+	local barriers = world and world:FindFirstChild("ZoneBarriers")
+	local model = barriers and barriers:FindFirstChild(zone.Id)
+	return model and model:FindFirstChild("AccessTerminal")
+end
+
+-- Linhas com texto à esquerda e botão à direita; em telas estreitas (celular em
+-- pé) o botão desce para baixo do texto, para nada se sobrepor.
+local function responsiveRow(row, baseHeight, texts, button, price)
+	local function apply()
+		local narrow = row.AbsoluteSize.X > 0 and row.AbsoluteSize.X < 440
+		row.Size = UDim2.new(1, 0, 0, narrow and baseHeight + 76 or baseHeight)
+		for _, label in ipairs(texts) do
+			label.Size = UDim2.new(1, narrow and -86 or -250, 0, label.Size.Y.Offset)
+		end
+		button.AnchorPoint = Vector2.new(1, 1)
+		button.Position = UDim2.new(1, -10, 1, -8)
+		if price then
+			-- Estreito: preço numa faixa própria, entre o texto e o botão.
+			price.AnchorPoint = Vector2.new(1, 0)
+			price.Position = narrow and UDim2.new(1, -10, 0, baseHeight) or UDim2.new(1, -10, 0, 8)
+		end
+	end
+	row:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply)
+	task.defer(apply)
+end
+
+local function zoneOresText(zone)
+	local names = {}
+	for _, oreId in ipairs(zone.Ores) do table.insert(names, Config.Ores[oreId].Name) end
+	return table.concat(names, " · ")
+end
+
+local function buildZones(body)
+	local intro = sectionWell(body, 0, 52)
+	local introText = Theme.label(intro, "Libere novas áreas para minerar minérios mais valiosos. Áreas liberadas continuam após renascer.", 13, C.Frost)
+	introText.Font = Theme.Font.Body
+	introText.TextXAlignment = Enum.TextXAlignment.Left
+	introText.Position = UDim2.fromOffset(14, 4)
+	introText.Size = UDim2.new(1, -28, 1, -8)
+	Theme.fitText(introText, 13, 8)
+	local rows = {}
+	for index, zone in ipairs(Config.Zones) do
+		local color = Color3.fromHex(zone.Color)
+		local row = Instance.new("Frame")
+		row.LayoutOrder = index
+		row.Size = UDim2.new(1, 0, 0, 112)
+		Theme.panel(row, color, 16)
+		row.Parent = body
+		local badge = Theme.badge(row, "pin", color, 56)
+		badge.AnchorPoint = Vector2.new(0, 0.5)
+		badge.Position = UDim2.new(0, 10, 0.5, 0)
+		local lock = Theme.badge(row, "lock", C.Gray, 56)
+		lock.AnchorPoint = Vector2.new(0, 0.5)
+		lock.Position = UDim2.new(0, 10, 0.5, 0)
+		local name = Theme.title(row, string.upper(zone.Name), 18, color:Lerp(C.White, 0.25))
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.Position = UDim2.fromOffset(76, 8)
+		name.Size = UDim2.new(1, -250, 0, 22)
+		Theme.fitText(name, 18, 10)
+		local ores = Theme.label(row, zoneOresText(zone), 12, C.Frost)
+		ores.Font = Theme.Font.Body
+		ores.TextXAlignment = Enum.TextXAlignment.Left
+		ores.Position = UDim2.fromOffset(76, 32)
+		ores.Size = UDim2.new(1, -250, 0, 30)
+		Theme.fitText(ores, 12, 8)
+		local requirement = Theme.label(row, "", 12, C.Muted)
+		requirement.Font = Theme.Font.Body
+		requirement.TextXAlignment = Enum.TextXAlignment.Left
+		requirement.Position = UDim2.fromOffset(76, 64)
+		requirement.Size = UDim2.new(1, -250, 0, 40)
+		Theme.fitText(requirement, 12, 8)
+		local button = Theme.action(row, "", color, { Size = UDim2.fromOffset(160, 48), TextSize = 14 })
+		responsiveRow(row, 112, { name, ores, requirement }, button)
+		button.Activated:Connect(function()
+			if not state then return end
+			local unlocked = zone.Price == 0 and not zone.Requires or (state.Zones and state.Zones[zone.Id])
+			if unlocked then
+				locatePart(zoneTarget(zone), zone.Name)
+				return
+			end
+			-- Confirmação em dois toques: evita gastar Créditos sem querer.
+			local now = os.clock()
+			if zoneConfirm[zone.Id] and now - zoneConfirm[zone.Id] < 4 then
+				zoneConfirm[zone.Id] = nil
+				remote:FireServer("UnlockZone", zone.Id)
+			else
+				zoneConfirm[zone.Id] = now
+				Theme.setText(button, "CONFIRMAR?")
+				Theme.setTint(button, C.Amber)
+				task.delay(4, function()
+					if zoneConfirm[zone.Id] == now then
+						zoneConfirm[zone.Id] = nil
+						render()
+					end
+				end)
+			end
+		end)
+		rows[zone.Id] = { zone = zone, badge = badge, lock = lock, requirement = requirement, button = button }
+	end
+	view.update = function(s)
+		for _, entry in pairs(rows) do
+			local zone = entry.zone
+			local unlocked = zone.Price == 0 and not zone.Requires or (s.Zones and s.Zones[zone.Id]) == true
+			local previousOk = not zone.Requires or (zone.Requires == "Starter") or (s.Zones and s.Zones[zone.Requires]) == true
+			entry.badge.Visible = unlocked
+			entry.lock.Visible = not unlocked
+			if unlocked then
+				entry.requirement.Text = "✔ Liberada"
+				entry.requirement.TextColor3 = C.Mint
+				Theme.setText(entry.button, "IR ATÉ A ÁREA")
+				Theme.setTint(entry.button, Color3.fromHex(zone.Color))
+			else
+				local parts = { "Nível " .. zone.Level .. (s.Level >= zone.Level and " ✔" or " ✖"),
+					Theme.format(zone.Price) .. " Créditos" .. (s.Credits >= zone.Price and " ✔" or " ✖") }
+				if zone.Requires and zone.Requires ~= "Starter" then
+					for _, other in ipairs(Config.Zones) do
+						if other.Id == zone.Requires then
+							table.insert(parts, "liberar " .. other.Name .. (previousOk and " ✔" or " ✖"))
+						end
+					end
+				end
+				entry.requirement.Text = "Requisitos: " .. table.concat(parts, "  ·  ")
+				entry.requirement.TextColor3 = C.Muted
+				local ready = previousOk and s.Level >= zone.Level and s.Credits >= zone.Price
+				if not zoneConfirm[zone.Id] then
+					Theme.setText(entry.button, ready and ("LIBERAR · " .. Theme.compact(zone.Price)) or "BLOQUEADA")
+					Theme.setTint(entry.button, ready and C.Mint or C.Gray)
+				end
+			end
+		end
+	end
+end
+
+-- ----- Loja Premium (Robux) -----
+-- Preços vêm do MarketplaceService; nada é concedido aqui. Passes são verificados e
+-- produtos concedidos no servidor (ProcessReceipt). Itens com Id 0 ficam indisponíveis.
+local priceCache = {}
+local function fetchPrice(id, infoType, callback)
+	local key = tostring(infoType) .. id
+	if priceCache[key] ~= nil then
+		callback(priceCache[key])
+		return
+	end
+	task.spawn(function()
+		local ok, info = pcall(function()
+			-- GetProductInfoAsync é a versão nova; GetProductInfo continua como alternativa.
+			local hasAsync = pcall(function() return MarketplaceService.GetProductInfoAsync end)
+			if hasAsync and MarketplaceService.GetProductInfoAsync then
+				return MarketplaceService:GetProductInfoAsync(id, infoType)
+			end
+			return MarketplaceService:GetProductInfo(id, infoType)
+		end)
+		local price = ok and type(info) == "table" and info.PriceInRobux or false
+		if price then priceCache[key] = price end
+		callback(price)
+	end)
+end
+
+local pendingPurchase -- chave do item aguardando a janela do Roblox
+local premiumButtons = {}
+
+local function formatDuration(seconds)
+	seconds = math.max(0, math.floor(seconds))
+	local hours = seconds // 3600
+	local minutes = (seconds % 3600) // 60
+	if hours > 0 then return string.format("%dh%02d", hours, minutes) end
+	return string.format("%d:%02d", minutes, seconds % 60)
+end
+
+local function productDescription(product, s)
+	if product.Kind == "Fragments" then
+		return string.format("+%d Fragmentos Estelares na hora, para as melhorias permanentes da aba Fragmentos da Loja. Não compram ovos.",
+			product.Amount)
+	end
+	local effect = product.Boost == "Mining" and "poder de mineração" or "Créditos ganhos em vendas"
+	local active = s and s.Boosts and s.Boosts[product.Boost]
+	return string.format("×%d de %s por %d minutos. O tempo corre só enquanto você está no jogo (pausa ao sair) e soma ao comprar de novo (máx. %d h).%s",
+		product.Multiplier, effect, product.Duration // 60, Monetization.MaxBoostSeconds // 3600,
+		active and ("\nAtivo: " .. formatDuration(active) .. " restantes.") or "")
+end
+
+local function premiumRow(body, order, item, isPass)
+	local color = Color3.fromHex(item.Color)
+	local row = Instance.new("Frame")
+	row.LayoutOrder = order
+	row.Size = UDim2.new(1, 0, 0, 104)
+	Theme.panel(row, color, 16)
+	row.Parent = body
+	local badge = Theme.badge(row, item.Icon, color, 56)
+	badge.AnchorPoint = Vector2.new(0, 0.5)
+	badge.Position = UDim2.new(0, 10, 0.5, 0)
+	local name = Theme.title(row, string.upper(item.Name), 17, color:Lerp(C.White, 0.25))
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	name.Position = UDim2.fromOffset(76, 6)
+	name.Size = UDim2.new(1, -250, 0, 22)
+	Theme.fitText(name, 17, 10)
+	local detail = Theme.label(row, isPass and item.Benefit or productDescription(item, state), 12, C.Frost)
+	detail.Font = Theme.Font.Body
+	detail.TextXAlignment = Enum.TextXAlignment.Left
+	detail.TextYAlignment = Enum.TextYAlignment.Top
+	detail.TextWrapped = true
+	detail.Position = UDim2.fromOffset(76, 30)
+	detail.Size = UDim2.new(1, -250, 0, 66)
+	Theme.fitText(detail, 12, 8)
+	local price = Theme.title(row, "", 14, C.Gold)
+	price.AnchorPoint = Vector2.new(1, 0)
+	price.Position = UDim2.new(1, -10, 0, 8)
+	price.Size = UDim2.fromOffset(160, 20)
+	Theme.fitText(price, 14, 9)
+	local button = Theme.action(row, "", color, { Size = UDim2.fromOffset(160, 46), TextSize = 14 })
+	button.AnchorPoint = Vector2.new(1, 1)
+	button.Position = UDim2.new(1, -10, 1, -8)
+	responsiveRow(row, 104, { name, detail }, button, price)
+	local configured = type(item.Id) == "number" and item.Id > 0
+	local infoType = isPass and Enum.InfoType.GamePass or Enum.InfoType.Product
+	if configured then
+		price.Text = "Consultando preço…"
+		fetchPrice(item.Id, infoType, function(value)
+			if price.Parent then
+				price.Text = value and ("R$ " .. Theme.format(value)) or "Preço indisponível"
+			end
+		end)
+	else
+		price.Text = "Em breve"
+		price.TextColor3 = C.Muted
+	end
+	button.Activated:Connect(function()
+		if not configured then
+			notify(item.Name .. " ainda não está disponível neste servidor.", "warning")
+			return
+		end
+		if isPass and state and state.Passes and state.Passes[item.Key] then return end
+		if pendingPurchase then
+			notify("Conclua a compra aberta antes de iniciar outra.", "warning")
+			return
+		end
+		pendingPurchase = item.Key
+		render()
+		local ok = pcall(function()
+			if isPass then
+				MarketplaceService:PromptGamePassPurchase(Players.LocalPlayer, item.Id)
+			else
+				MarketplaceService:PromptProductPurchase(Players.LocalPlayer, item.Id)
+			end
+		end)
+		if not ok then
+			pendingPurchase = nil
+			notify("Não foi possível abrir a compra agora. Tente novamente.", "error")
+			render()
+		end
+	end)
+	premiumButtons[item.Key] = { button = button, detail = detail, item = item, isPass = isPass, configured = configured }
+end
+
+local function premiumHeader(body, order, text)
+	local label = Theme.title(body, text, 15, C.Gold)
+	label.LayoutOrder = order
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Size = UDim2.new(1, 0, 0, 22)
+	return label
+end
+
+local function buildPremium(body)
+	table.clear(premiumButtons)
+	local intro = sectionWell(body, 0, 58)
+	local introText = Theme.label(intro, "Todo o jogo pode ser concluído sem Robux. Estas compras são opcionais, não têm sorteio e mostram exatamente o que entregam. Preços vêm do Roblox.", 13, C.Frost)
+	introText.Font = Theme.Font.Body
+	introText.TextXAlignment = Enum.TextXAlignment.Left
+	introText.Position = UDim2.fromOffset(14, 4)
+	introText.Size = UDim2.new(1, -28, 1, -8)
+	Theme.fitText(introText, 13, 8)
+	premiumHeader(body, 1, "PASSES PERMANENTES")
+	for index, pass in ipairs(Monetization.GamePasses) do
+		premiumRow(body, 1 + index, pass, true)
+	end
+	premiumHeader(body, 20, "COMPRAS AVULSAS")
+	for index, product in ipairs(Monetization.Products) do
+		premiumRow(body, 20 + index, product, false)
+	end
+	view.update = function(s)
+		for key, entry in pairs(premiumButtons) do
+			local owned = entry.isPass and s.Passes and s.Passes[key]
+			if not entry.isPass then entry.detail.Text = productDescription(entry.item, s) end
+			if not entry.configured then
+				Theme.setText(entry.button, "INDISPONÍVEL")
+				Theme.setTint(entry.button, C.Gray)
+			elseif owned then
+				Theme.setText(entry.button, "✔ ATIVO")
+				Theme.setTint(entry.button, C.Mint)
+			elseif pendingPurchase == key then
+				Theme.setText(entry.button, "AGUARDANDO…")
+				Theme.setTint(entry.button, C.Gray)
+			else
+				Theme.setText(entry.button, "COMPRAR")
+				Theme.setTint(entry.button, Color3.fromHex(entry.item.Color))
+			end
+		end
+	end
+end
+
+-- A janela do Roblox fechou: só limpa o estado de espera. A concessão é decidida no
+-- servidor (passes: verificação de posse; produtos: ProcessReceipt) e avisada por ele.
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(_, _, purchased)
+	pendingPurchase = nil
+	if not purchased then notify("Compra cancelada. Nada foi cobrado.", "info") end
+	render()
+end)
+MarketplaceService.PromptProductPurchaseFinished:Connect(function(_, _, purchased)
+	pendingPurchase = nil
+	if purchased then
+		notify("Pagamento enviado. Aguardando confirmação do servidor…", "info")
+	else
+		notify("Compra cancelada. Nada foi cobrado.", "info")
+	end
+	render()
+end)
+
 -- ----- Ajustes (salvos no servidor junto com o progresso) -----
 -- Envia as preferências com um pequeno atraso: vários toques viram um envio.
 local settingsToken = 0
@@ -1057,6 +1445,15 @@ local function buildSettings(body)
 		end, option[5])
 		row.LayoutOrder = index
 	end
+	-- Cosmético do passe Rastro Nebuloso (o servidor só mostra para quem possui o passe).
+	if state and state.Passes and state.Passes.NebulaTrail then
+		local current = playerGui:GetAttribute("GalaxyHideTrail") == true
+		local row = Theme.toggle(body, "Rastro Nebuloso", "Cosmético do passe: rastro atrás do personagem.", not current, function(value)
+			playerGui:SetAttribute("GalaxyHideTrail", not value)
+			persistSettings()
+		end, "sparkle")
+		row.LayoutOrder = 14
+	end
 	-- Venda automática é regra do servidor (liberada por nível), não preferência local.
 	if state and state.AutoSellUnlocked then
 		local row = Theme.toggle(body, "Venda automática",
@@ -1080,14 +1477,14 @@ local function buildSettings(body)
 	end
 	local keys = sectionWell(body, 20, 66)
 	local text = Theme.label(keys,
-		"Atalhos  ·  L Loja  ·  B Mochila  ·  M Missões  ·  G Prêmio  ·  R Renascer  ·  P Ajustes\nNo controle, B fecha a janela aberta.", 13, C.Frost)
+		"Atalhos  ·  L Loja  ·  B Mochila  ·  M Missões  ·  G Prêmio  ·  J Áreas  ·  R Renascer  ·  K Premium  ·  P Ajustes\nNo controle, B fecha a janela aberta.", 13, C.Frost)
 	text.Font = Theme.Font.Body
 	text.Position = UDim2.fromOffset(14, 4)
 	text.Size = UDim2.new(1, -28, 1, -8)
 	Theme.fitText(text, 13, 9)
 end
 
-local function render()
+function render()
 	if state and view.update then
 		view.update(state)
 	end
@@ -1149,6 +1546,10 @@ local function openMenu(name)
 		buildDaily(body)
 	elseif name == "Configurações" then
 		buildSettings(body)
+	elseif name == "Áreas" then
+		buildZones(body)
+	elseif name == "Premium" then
+		buildPremium(body)
 	end
 	render()
 	if not wasOpen then
@@ -1189,7 +1590,9 @@ for index, entry in ipairs({
 	{ "pack", "Mochila", C.Cyan, "B" },
 	{ "mission", "Missões", C.Violet, "M" },
 	{ "gift", "Prêmio", C.Gold, "G" },
+	{ "pin", "Áreas", C.Cyan, "J" },
 	{ "rebirth", "Renascer", C.Pink, "R" },
+	{ "star", "Premium", C.Gold, "K" },
 	{ "settings", "Ajustes", C.Mint, "P" },
 }) do
 	local target = entry[2] == "Ajustes" and "Configurações" or entry[2]
@@ -1247,6 +1650,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		[Enum.KeyCode.P] = "Configurações",
 		[Enum.KeyCode.R] = "Renascer",
 		[Enum.KeyCode.G] = "Prêmio",
+		[Enum.KeyCode.J] = "Áreas",
+		[Enum.KeyCode.K] = "Premium",
 	}
 	local target = shortcuts[input.KeyCode]
 	-- Sem menu da HUD aberto, a própria loja trata a tecla L.
@@ -1262,7 +1667,8 @@ local function layout()
 	wideLayout = wide
 	navigation.AnchorPoint = wide and Vector2.new(0, 0.5) or Vector2.new(0.5, 0)
 	navigation.Position = wide and UDim2.new(0, 14, 0.5, 0) or UDim2.new(0.5, 0, 0, 74)
-	navigation.Size = wide and UDim2.fromOffset(182, 278) or UDim2.new(1, -24, 0, 60)
+	local rows = math.ceil(#buttons / 2)
+	navigation.Size = wide and UDim2.fromOffset(182, rows * 86 + (rows - 1) * 10) or UDim2.new(1, -24, 0, 60)
 	navGrid.CellSize = wide and UDim2.fromOffset(86, 86) or UDim2.new(1 / #buttons, -8, 1, 0)
 	navGrid.CellPadding = UDim2.fromOffset(10, 10)
 	for _, button in ipairs(buttons) do
@@ -1272,6 +1678,16 @@ local function layout()
 		local icon = face and face:FindFirstChild("Illustration")
 		local iconScale = icon and icon:FindFirstChild("IconScale")
 		if iconScale then iconScale.Scale = wide and 1.45 or 0.95 end
+	end
+	-- Tela larga: centralizado sob as moedas. Estreita: à esquerda, sob a navegação,
+	-- para não cobrir o rastreador de missão (metade direita em celular deitado).
+	boostBar.AnchorPoint = wide and Vector2.new(0.5, 0) or Vector2.new(0, 0)
+	boostBar.Position = wide and UDim2.new(0.5, 0, 0, 70) or UDim2.new(0, 12, 0, 140)
+	boostBar.Size = wide and UDim2.fromOffset(350, 26) or UDim2.new(0.5, -20, 0, 26)
+	boostLayout.HorizontalAlignment = wide and Enum.HorizontalAlignment.Center or Enum.HorizontalAlignment.Left
+	for _, entry in pairs(boostChips) do
+		entry.label.Size = UDim2.fromOffset(wide and 170 or 128, 26)
+		Theme.fitText(entry.label, 13, 8)
 	end
 	toasts.AnchorPoint = Vector2.new(0.5, 0)
 	-- Em telas estreitas as notificações passam por cima da navegação (somem em 3 s
@@ -1419,6 +1835,48 @@ task.spawn(function()
 		Debris:AddItem(subtitle, 1.4)
 	end)
 end)
+
+-- ---------- Tutorial curto (só para perfis novos, uma vez) ----------
+local tutorialShown = false
+local function showTutorial()
+	if tutorialShown then return end
+	tutorialShown = true
+	local card = Instance.new("Frame")
+	card.Name = "Tutorial"
+	card.AnchorPoint = Vector2.new(0.5, 0.5)
+	card.Position = UDim2.fromScale(0.5, 0.55)
+	card.Size = UDim2.new(0.9, 0, 0, 300)
+	Theme.panel(card, C.Cyan, 22)
+	card.Parent = stage
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(520, 300)
+	limit.Parent = card
+	local header = Theme.title(card, "COMO JOGAR", 22, C.Cyan)
+	header.Position = UDim2.fromOffset(16, 10)
+	header.Size = UDim2.new(1, -32, 0, 28)
+	local steps = {
+		{ "gem", "Clique ou toque nos minérios do Campo Inicial (ao norte) para minerar." },
+		{ "coin", "Mochila cheia? Leve a carga à Estação de Venda (sudeste) e receba Créditos." },
+		{ "shop", "Na Loja Orion (oeste), compre ferramentas e mochilas melhores." },
+		{ "egg", "Pets no OVNI e novas áreas no menu Áreas aumentam seus ganhos." },
+	}
+	for index, step in ipairs(steps) do
+		local badge = Theme.badge(card, step[1], C.Cyan, 40)
+		badge.Position = UDim2.fromOffset(16, 40 + (index - 1) * 50)
+		local text = Theme.label(card, step[2], 14, C.Frost)
+		text.Font = Theme.Font.Body
+		text.TextXAlignment = Enum.TextXAlignment.Left
+		text.Position = UDim2.fromOffset(66, 40 + (index - 1) * 50)
+		text.Size = UDim2.new(1, -82, 0, 40)
+		Theme.fitText(text, 14, 9)
+	end
+	local ok = Theme.action(card, "ENTENDI", C.Mint, { Size = UDim2.fromOffset(180, 46), TextSize = 17 })
+	ok.AnchorPoint = Vector2.new(0.5, 1)
+	ok.Position = UDim2.new(0.5, 0, 1, -10)
+	ok.Activated:Connect(function() card:Destroy() end)
+	Theme.pop(card, 0.08)
+	task.delay(40, function() if card.Parent then card:Destroy() end end)
+end
 
 -- ---------- Abertura de ovos (gacha) ----------
 -- O resultado já vem sorteado do servidor; aqui só a apresentação:
@@ -1685,6 +2143,15 @@ local function updateAlerts(s)
 	alertDots["Mochila"].Visible = s.Weight >= s.Capacity
 	alertDots["Prêmio"].Visible = s.DailyAvailable == true
 	alertDots["Missões"].Visible = false
+	local zoneReady = false
+	for _, zone in ipairs(Config.Zones) do
+		if zone.Price > 0 and not (s.Zones and s.Zones[zone.Id]) and s.Level >= zone.Level and s.Credits >= zone.Price
+			and (not zone.Requires or zone.Requires == "Starter" or (s.Zones and s.Zones[zone.Requires])) then
+			zoneReady = true
+		end
+	end
+	alertDots["Áreas"].Visible = zoneReady
+	alertDots["Premium"].Visible = false
 	-- Anuncia uma vez por sessão cada item que passa a caber no saldo
 	-- (na primeira mensagem só registra, para não encher a tela ao entrar).
 	local fresh
@@ -1707,7 +2174,8 @@ remote.OnClientEvent:Connect(function(snapshot)
 	if not dailyPrompted and snapshot.DailyAvailable then
 		dailyPrompted = true
 		task.delay(6, function()
-			if state and state.DailyAvailable and not currentMenu and not playerGui:GetAttribute("GalaxyMenuOpen") then
+			if state and state.DailyAvailable and not currentMenu and not playerGui:GetAttribute("GalaxyMenuOpen")
+				and not stage:FindFirstChild("Tutorial") then
 				openMenu("Prêmio")
 			end
 		end)
@@ -1718,6 +2186,9 @@ remote.OnClientEvent:Connect(function(snapshot)
 	end
 	local previous = state
 	state = snapshot
+	if not previous and snapshot.MissionIndex == 1 and snapshot.Xp == 0 then
+		task.delay(5, showTutorial) -- depois da vinheta TERRA NOVA
+	end
 	-- Primeira mensagem: aplica as preferências salvas (só chaves conhecidas).
 	if not settingsApplied and snapshot.Settings then
 		settingsApplied = true
@@ -1785,6 +2256,10 @@ remote.OnClientEvent:Connect(function(snapshot)
 	if previous and snapshot.Power > previous.Power then
 		Theme.pop(powerPill.frame, 0.14)
 	end
+
+	table.clear(boostRemaining)
+	for kind, left in pairs(snapshot.Boosts or {}) do boostRemaining[kind] = left end
+	paintBoosts()
 
 	playerGui:SetAttribute("GalaxyToolName", snapshot.ToolName)
 	-- Poder atual para as placas dos minérios (apresentação; o servidor calcula o dano).

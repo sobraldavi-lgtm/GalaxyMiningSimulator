@@ -152,9 +152,24 @@ local function difficulty(hits)
 	return "EXTREMO", C.Red
 end
 
+-- Área de cada minério (Config.Zones) e áreas liberadas (atributo publicado pelo servidor).
+local zoneOfOre = {}
+for _, zone in ipairs(Config.Zones) do
+	for _, oreId in ipairs(zone.Ores) do zoneOfOre[oreId] = zone end
+end
+local function oreLocked(oreType)
+	local zone = zoneOfOre[oreType]
+	if not zone or (zone.Price == 0 and not zone.Requires) then return false end
+	local unlocked = "," .. tostring(Players.LocalPlayer:GetAttribute("UnlockedZones") or "") .. ","
+	return not unlocked:find("," .. zone.Id .. ",", 1, true)
+end
+
 local function refreshPlate(entry)
 	local hits = hitsFor(entry.ore.Resistance)
 	local tag, color = difficulty(hits)
+	if oreLocked(entry.oreType) then
+		tag, color = "BLOQUEADA", C.Gray
+	end
 	entry.hits.Text = Theme.format(hits) .. (hits == 1 and " golpe" or " golpes")
 	entry.chip.BackgroundColor3 = color
 	entry.chip.Text = tag
@@ -205,9 +220,10 @@ local function makePlate(anchor, oreType)
 	chip.AnchorPoint = Vector2.new(1, 1)
 	chip.Position = UDim2.new(1, -8, 1, -6)
 	chip.Size = UDim2.fromOffset(70, 22)
+	Theme.fitText(chip, 12, 7)
 	Theme.round(chip, 11)
 	Theme.stroke(chip, C.Ink, 2)
-	local entry = { gui = billboard, ore = ore, hits = hits, chip = chip }
+	local entry = { gui = billboard, ore = ore, oreType = oreType, hits = hits, chip = chip }
 	plates[anchor] = entry
 	refreshPlate(entry)
 	anchor.Destroying:Connect(function()
@@ -221,6 +237,7 @@ local function refreshPlates()
 end
 playerGui:GetAttributeChangedSignal("GalaxyPower"):Connect(refreshPlates)
 playerGui:GetAttributeChangedSignal("GalaxyHideOrePlates"):Connect(refreshPlates)
+Players.LocalPlayer:GetAttributeChangedSignal("UnlockedZones"):Connect(refreshPlates)
 
 -- As instruções de mineração ficam na HUD e nas placas novas. Oculta as placas
 -- antigas neste cliente, inclusive quando entram por streaming.

@@ -18,11 +18,13 @@ local accents = {
 	SellMinerals = C.Gold,
 	OpenShop = C.Cyan,
 	OpenPets = C.Pink,
+	OpenZones = C.Mint,
 }
 local icons = {
 	SellMinerals = "coin",
 	OpenShop = "shop",
 	OpenPets = "pet",
+	OpenZones = "pin",
 }
 
 -- Estilo personalizado só neste cliente; o servidor não depende dele.

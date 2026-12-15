@@ -1,6 +1,6 @@
 -- Companheiros visuais dos pets equipados — de todos os jogadores.
--- Cada cliente desenha o pet de cada jogador a partir do atributo
--- EquippedPet (publicado pelo servidor). O bônus é aplicado só no servidor.
+-- Cada cliente desenha os pets de cada jogador a partir do atributo
+-- EquippedPets (publicado pelo servidor). O bônus é aplicado só no servidor.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -235,17 +235,15 @@ local function decorate(model, root, pet, owner)
 	return shadow
 end
 
--- ---------- Um companheiro por jogador ----------
-local companions = {}
+-- ---------- Companheiros: um por espaço equipado ----------
+local companions = {} -- [player] = lista de entradas (uma por pet equipado)
+-- Posição de cada espaço em relação ao dono (direita, esquerda, atrás, laterais).
+local SLOT_OFFSETS = {
+	Vector3.new(2.8, 0, 2), Vector3.new(-2.8, 0, 2), Vector3.new(0, 0, 3.8),
+	Vector3.new(4.6, 0, 0.6), Vector3.new(-4.6, 0, 0.6),
+}
 
-local function build(player)
-	local old = companions[player]
-	if old then
-		old.model:Destroy()
-		companions[player] = nil
-	end
-	local pet = findPet(player:GetAttribute("EquippedPet"))
-	if not pet or not builders[pet.Look] then return end
+local function buildOne(player, pet, slot)
 	local model = Instance.new("Model")
 	model.Name = player.Name .. "_" .. pet.Name
 	local k = kit(model)
@@ -308,26 +306,43 @@ local function build(player)
 		end
 	end
 	local entry = {
+		slot = SLOT_OFFSETS[slot] or SLOT_OFFSETS[1],
 		outline = outline, feet = feet, floating = pet.Look == "cloud" or pet.Look == "sun",
 		model = model, layout = layout, shadow = shadow, eyes = k.eyes, root = root,
 		phase = math.random() * 6.28, current = nil, nextBlink = os.clock() + math.random(2, 5),
 	}
-	companions[player] = entry
 	-- Pequeno "pulo" de chegada.
 	entry.arrival = os.clock()
+	return entry
+end
+
+local function clearPlayer(player)
+	for _, entry in ipairs(companions[player] or {}) do entry.model:Destroy() end
+	companions[player] = nil
+end
+
+-- Atributo EquippedPets = "Id1,Id2,…" (publicado pelo servidor); EquippedPet é o formato antigo.
+local function build(player)
+	clearPlayer(player)
+	local text = player:GetAttribute("EquippedPets")
+	if type(text) ~= "string" then text = player:GetAttribute("EquippedPet") or "" end
+	local list = {}
+	for id in string.gmatch(text, "[^,]+") do
+		local pet = findPet(id)
+		if pet and builders[pet.Look] and #list < #SLOT_OFFSETS then
+			table.insert(list, buildOne(player, pet, #list + 1))
+		end
+	end
+	if #list > 0 then companions[player] = list end
 end
 
 local function track(player)
-	player:GetAttributeChangedSignal("EquippedPet"):Connect(function() build(player) end)
+	player:GetAttributeChangedSignal("EquippedPets"):Connect(function() build(player) end)
 	build(player)
 end
 for _, player in ipairs(Players:GetPlayers()) do track(player) end
 Players.PlayerAdded:Connect(track)
-Players.PlayerRemoving:Connect(function(player)
-	local entry = companions[player]
-	if entry then entry.model:Destroy() end
-	companions[player] = nil
-end)
+Players.PlayerRemoving:Connect(clearPlayer)
 
 local function blink(entry)
 	for _, eye in ipairs(entry.eyes) do
@@ -346,86 +361,87 @@ RunService.RenderStepped:Connect(function(dt)
 	local t = os.clock()
 	local reduced = playerGui:GetAttribute("GalaxyReduceMotion") == true
 	local exclude = { folder }
-	for player, entry in pairs(companions) do
+	for player in pairs(companions) do
 		if player.Character then table.insert(exclude, player.Character) end
 	end
 	ground.FilterDescendantsInstances = exclude
-	for player, entry in pairs(companions) do
-		local character = player.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if not root then
-			entry.model.Parent = nil
-			entry.current = nil
-			continue
-		end
-		local planar = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
-		local moving = planar.Magnitude > 1
-		local bounce
-		if entry.floating then
-			-- Flutuantes pairam mais alto, num vaivém lento.
-			bounce = 1 + (reduced and 0 or math.sin(t * 1.6 + entry.phase) * 0.4)
-		else
-			bounce = (reduced or not moving) and 0 or math.abs(math.sin(t * 8 + entry.phase)) * 0.35
-		end
-		local hop = 0
-		if entry.arrival and not reduced then
-			local age = t - entry.arrival
-			if age < 0.6 then hop = math.sin(age / 0.6 * math.pi) * 1.4 else entry.arrival = nil end
-		end
-		-- Pulinho de comemoração a cada golpe do dono (só o pet do jogador local).
-		if entry.cheer and not reduced then
-			local age = t - entry.cheer
-			if age < 0.3 then hop += math.sin(age / 0.3 * math.pi) * 0.6 else entry.cheer = nil end
-		end
-		local goal = root.CFrame * CFrame.new(2.8, 0.6 + bounce + hop, 2)
-		-- Parado, o pet olha para a câmera (seu pet) ou para o dono (pets dos outros).
-		if not moving then
-			local camera = workspace.CurrentCamera
-			local focus = (player == localPlayer and camera) and camera.CFrame.Position or root.Position
-			local flat = Vector3.new(focus.X, goal.Position.Y, focus.Z)
-			if (flat - goal.Position).Magnitude > 0.5 then
-				goal = CFrame.lookAt(goal.Position, flat)
+	for player, list in pairs(companions) do
+		for _, entry in ipairs(list) do
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if not root then
+				entry.model.Parent = nil
+				entry.current = nil
+				continue
 			end
-		end
-		if not entry.current or (entry.current.Position - goal.Position).Magnitude > 24 then
-			entry.current = goal
-		else
-			entry.current = entry.current:Lerp(goal, 1 - math.exp(-8 * dt))
-		end
-		-- Inclinação suave para os lados ao andar.
-		local tilt = reduced and CFrame.new() or CFrame.Angles(0, 0, math.sin(t * 2 + entry.phase) * 0.08)
-		local pivot = entry.current * tilt
-		local spin = reduced and 0 or t * 1.5
-		for part, offset in pairs(entry.layout) do
-			if part:GetAttribute("Spin") then
-				part.CFrame = pivot * CFrame.Angles(0, 0, spin) * offset
-			elseif entry.feet[part] and moving and not reduced then
-				-- Passinhos: pés sobem e descem alternados.
-				local step = math.max(0, math.sin(t * 12 + entry.feet[part] * math.pi / 2)) * 0.18
-				part.CFrame = pivot * CFrame.new(0, step, 0) * offset
+			local planar = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+			local moving = planar.Magnitude > 1
+			local bounce
+			if entry.floating then
+				-- Flutuantes pairam mais alto, num vaivém lento.
+				bounce = 1 + (reduced and 0 or math.sin(t * 1.6 + entry.phase) * 0.4)
 			else
-				part.CFrame = pivot * offset
+				bounce = (reduced or not moving) and 0 or math.abs(math.sin(t * 8 + entry.phase)) * 0.35
 			end
+			local hop = 0
+			if entry.arrival and not reduced then
+				local age = t - entry.arrival
+				if age < 0.6 then hop = math.sin(age / 0.6 * math.pi) * 1.4 else entry.arrival = nil end
+			end
+			-- Pulinho de comemoração a cada golpe do dono (só o pet do jogador local).
+			if entry.cheer and not reduced then
+				local age = t - entry.cheer
+				if age < 0.3 then hop += math.sin(age / 0.3 * math.pi) * 0.6 else entry.cheer = nil end
+			end
+			local goal = root.CFrame * CFrame.new(entry.slot.X, 0.6 + bounce + hop, entry.slot.Z)
+			-- Parado, o pet olha para a câmera (seu pet) ou para o dono (pets dos outros).
+			if not moving then
+				local camera = workspace.CurrentCamera
+				local focus = (player == localPlayer and camera) and camera.CFrame.Position or root.Position
+				local flat = Vector3.new(focus.X, goal.Position.Y, focus.Z)
+				if (flat - goal.Position).Magnitude > 0.5 then
+					goal = CFrame.lookAt(goal.Position, flat)
+				end
+			end
+			if not entry.current or (entry.current.Position - goal.Position).Magnitude > 24 then
+				entry.current = goal
+			else
+				entry.current = entry.current:Lerp(goal, 1 - math.exp(-8 * dt))
+			end
+			-- Inclinação suave para os lados ao andar.
+			local tilt = reduced and CFrame.new() or CFrame.Angles(0, 0, math.sin(t * 2 + entry.phase) * 0.08)
+			local pivot = entry.current * tilt
+			local spin = reduced and 0 or t * 1.5
+			for part, offset in pairs(entry.layout) do
+				if part:GetAttribute("Spin") then
+					part.CFrame = pivot * CFrame.Angles(0, 0, spin) * offset
+				elseif entry.feet[part] and moving and not reduced then
+					-- Passinhos: pés sobem e descem alternados.
+					local step = math.max(0, math.sin(t * 12 + entry.feet[part] * math.pi / 2)) * 0.18
+					part.CFrame = pivot * CFrame.new(0, step, 0) * offset
+				else
+					part.CFrame = pivot * offset
+				end
+			end
+			-- Sombra presa ao chão logo abaixo do pet.
+			local hit = workspace:Raycast(pivot.Position, Vector3.new(0, -12, 0), ground)
+			if hit then
+				entry.shadow.Transparency = 0.55 + math.clamp((pivot.Position.Y - hit.Position.Y) / 12, 0, 0.4)
+				entry.shadow.CFrame = CFrame.new(hit.Position + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90))
+			else
+				entry.shadow.Transparency = 1
+			end
+			if not reduced and t > entry.nextBlink then
+				entry.nextBlink = t + math.random(25, 55) / 10
+				blink(entry)
+			end
+			if not entry.model.Parent then entry.model.Parent = folder end
 		end
-		-- Sombra presa ao chão logo abaixo do pet.
-		local hit = workspace:Raycast(pivot.Position, Vector3.new(0, -12, 0), ground)
-		if hit then
-			entry.shadow.Transparency = 0.55 + math.clamp((pivot.Position.Y - hit.Position.Y) / 12, 0, 0.4)
-			entry.shadow.CFrame = CFrame.new(hit.Position + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90))
-		else
-			entry.shadow.Transparency = 1
-		end
-		if not reduced and t > entry.nextBlink then
-			entry.nextBlink = t + math.random(25, 55) / 10
-			blink(entry)
-		end
-		if not entry.model.Parent then entry.model.Parent = folder end
 	end
 end)
 
 playerGui:GetAttributeChangedSignal("GalaxySwing"):Connect(function()
-	local entry = companions[localPlayer]
-	if entry then entry.cheer = os.clock() end
+	for _, entry in ipairs(companions[localPlayer] or {}) do entry.cheer = os.clock() end
 end)
 
 -- Orçamento de contornos: só os 12 pets mais próximos da câmera (limite de Highlights).
@@ -436,11 +452,13 @@ task.spawn(function()
 		local camera = workspace.CurrentCamera
 		if camera then
 			local list = {}
-			for _, entry in pairs(companions) do
-				if entry.model.Parent and entry.current then
-					table.insert(list, { entry = entry, distance = (entry.current.Position - camera.CFrame.Position).Magnitude })
-				else
-					entry.outline.Enabled = false
+			for _, entries in pairs(companions) do
+				for _, entry in ipairs(entries) do
+					if entry.model.Parent and entry.current then
+						table.insert(list, { entry = entry, distance = (entry.current.Position - camera.CFrame.Position).Magnitude })
+					else
+						entry.outline.Enabled = false
+					end
 				end
 			end
 			table.sort(list, function(a, b) return a.distance < b.distance end)

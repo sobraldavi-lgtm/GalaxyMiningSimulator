@@ -1,6 +1,49 @@
 # Galaxy Mining Simulator
 
-Projeto Roblox/Luau com Rojo. Fase atual: Terra Nova, mineração por cliques, mochila, venda e primeiras melhorias.
+Simulador de mineração espacial no Roblox (Luau + Rojo). Ciclo: minerar → encher a
+mochila → vender → comprar ferramentas e mochilas → liberar áreas → pets → renascer.
+
+## Abrir e jogar (mais rápido)
+
+1. Baixe `GalaxyMiningSimulator.rbxlx` (gerado por `rojo build`; também disponível em
+   cada execução da aba **Actions** do GitHub, seção *Artifacts*).
+2. Abra o arquivo no Roblox Studio e clique em **Play** (F5).
+3. Sem acesso às APIs, o jogo roda em **modo de teste** (progresso só em memória e aviso
+   "MODO DE TESTE"). Para testar o salvamento: publique o lugar e ative
+   *Game Settings > Security > Enable Studio Access to API Services*.
+
+Para gerar o arquivo você mesmo (na pasta do projeto, com Rojo 7.7.1):
+
+```powershell
+rojo build default.project.json -o build/GalaxyMiningSimulator.rbxlx
+```
+
+Para editar com sincronização ao vivo, veja "Sincronizar com o Studio" abaixo.
+
+## Publicar
+
+1. Studio: **File > Publish to Roblox**.
+2. Configure passes e produtos e preencha os IDs: [docs/MONETIZACAO.md](docs/MONETIZACAO.md).
+3. Ajuste a experiência no Creator Hub (ícone, descrição, questionário de maturidade,
+   acesso público). Nada disso foi feito automaticamente.
+
+## Documentos
+
+| Documento | Conteúdo |
+| --- | --- |
+| [docs/MONETIZACAO.md](docs/MONETIZACAO.md) | Passes, produtos, onde inserir cada ID, regras de compra |
+| [docs/BALANCEAMENTO.md](docs/BALANCEAMENTO.md) | Resumo dos números iniciais |
+| [docs/RELATORIO-TESTES.md](docs/RELATORIO-TESTES.md) | O que foi testado, como, e o que falta testar no Studio |
+| [docs/GDD.md](docs/GDD.md) | Design e decisões |
+
+## Mapa (Terra Nova)
+
+Spawn no centro, livre de lojas. Cada instalação tem portal e placa próprios:
+Campo Inicial de mineração ao **norte**, Loja Orion a **oeste** (x = −140),
+Estação de Venda a **sudeste** (≈105 studs do spawn), OVNI de pets a **sudoeste**,
+Hangar a **leste** distante, placares perto do spawn. Áreas desbloqueáveis: **Minas do
+Leste** e **Abismo do Oeste**, cercadas por barreiras com requisitos na placa e
+terminal de acesso; o servidor também recusa mineração e devolve quem entra sem permissão.
 
 ## Estrutura
 
@@ -81,7 +124,8 @@ Minérios recebem contorno ao mirar; golpes e extrações têm feedback visual.
 HUD mostra Créditos, carga e poder com animações; o painel inferior mostra a
 resistência do minério selecionado, e a Mochila abre em janela própria.
 Depósitos renovam imediatamente após quebrar; golpes respeitam intervalo de 0,2 s.
-Atalhos: L Loja, B Mochila, M Missões, P Ajustes; B no controle fecha janelas.
+Atalhos: L Loja, B Mochila, M Missões, G Prêmio, J Áreas, R Renascer, K Premium,
+P Ajustes; B no controle fecha janelas.
 Design System 5.1 (visual noturno de galáxia), telas e roteiro de revisão visual: docs/UI-GUIDE.md.
 A tela de carregamento fica em src/first (ReplicatedFirst).
 Roteiro de teste e parâmetros provisórios: docs/MINING-TEST.md.
@@ -118,11 +162,14 @@ de poder é por sessão, como define o GDD.
   "Enable Studio Access to API Services". Sem isso, o jogo roda em **modo de
   teste** (só memória) e mostra o aviso "MODO DE TESTE" no canto da tela.
 
-Testes de regras, fora do Studio, com o Luau CLI:
+Testes de regras e simulações, fora do Studio, com o Luau CLI:
 
 ```
 luau tests/inventory.spec.luau
 luau tests/progression.spec.luau
+luau tests/premium.spec.luau
+luau tests/receipts.spec.luau
+sh tools/run_datastore_test.sh
 ```
 
 Missões de ORBI aparecem no rastreador da HUD e no menu Missões (tecla M). O
@@ -162,7 +209,8 @@ global nula e só falham em tempo de execução. Nenhum dos dois substitui o
 
 A cada envio, `.github/workflows/verificacao.yml` roda no GitHub: os verificadores
 em Python, a compilação de todos os scripts com `luau-compile`, os testes de regra
-(`tests/inventory.spec.luau` e `tests/progression.spec.luau`) e o `rojo build`.
+(inventário, progressão, pets/áreas/premium, simulação de recibos e de DataStore) e o
+`rojo build`, que fica disponível para download como artefato da execução.
 O resultado aparece na aba Actions do repositório. Não usa segredos nem publica
 o jogo. A verificação cobre sintaxe, regras e a montagem do lugar; o
 comportamento em jogo (telas, 3D, DataStore) ainda precisa de teste no Studio.

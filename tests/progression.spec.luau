@@ -93,7 +93,7 @@ reborn.credits = 49999
 equal(reborn:Rebirth(), false, "Sem Créditos suficientes")
 reborn.credits = 60000
 reborn.ownedPets.Lumini = true
-reborn.equippedPet = "Lumini"
+reborn.equippedPets = { "Lumini" }
 reborn.xp = 500
 reborn:Purchase("TitaniumDrill")
 reborn:BuyBackpack("Dust02")
@@ -180,13 +180,14 @@ hatcher.credits = 100000
 local function fixed(value) return function() return value end end
 local _, _, first = hatcher:HatchEgg("CometEgg", fixed(0.39))
 equal(first.PetId, "Rokko", "Cometa: 0–40% é Rokko (ovo sem Lumini não usa a garantia)")
-equal(hatcher.equippedPet, "Rokko", "Primeiro pet é equipado")
+equal(hatcher.equippedPets[1], "Rokko", "Primeiro pet é equipado")
 local _, _, second = hatcher:HatchEgg("CometEgg", fixed(0.40))
 equal(second.PetId, "Nebbi", "Cometa: 40–75% é Nebbi")
-equal(hatcher.equippedPet, "Nebbi", "Pet melhor é equipado automaticamente")
+equal(hatcher.equippedPets[1], "Nebbi", "Pet melhor substitui o mais fraco (1 espaço)")
+equal(#hatcher.equippedPets, 1, "Nível 1: um espaço de pet")
 local _, _, third = hatcher:HatchEgg("StarEgg", fixed(0))
 equal(third.PetId, "Lumini", "Estelar: 0–70% é Lumini (já tem pets: sorteio normal)")
-equal(hatcher.equippedPet, "Nebbi", "Pet pior não troca o equipado")
+equal(hatcher.equippedPets[1], "Nebbi", "Pet pior não troca o equipado")
 local _, _, rare = hatcher:HatchEgg("CometEgg", fixed(0.999))
 equal(rare.PetId, "Glacio", "Cometa: 95–100% é Glacio")
 local before = hatcher.credits

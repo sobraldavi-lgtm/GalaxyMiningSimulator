@@ -109,7 +109,7 @@ pets.credits = 75
 local _, _, repeated = pets:HatchEgg("StarEgg", function() return 0 end)
 equal(repeated.Duplicate, true, "Lumini repetida")
 equal(pets:Snapshot().Credits, 37, "Repetido devolve 50% do ovo")
-equal(pets:EquipPet(nil), true, "Guarda pet")
+equal(pets:UnequipPet("Lumini"), true, "Guarda pet")
 equal(pets:Snapshot().Power, 5, "Sem pet, sem bônus")
 equal(pets:EquipPet("Solari"), false, "Não equipa pet não possuído")
 pets.credits = 5000
