@@ -3,8 +3,15 @@
 --    evitando perda ou duplicação ao trocar de servidor rapidamente.
 --  • Tentativas com espera crescente em caso de falha da API.
 --  • Salvamento periódico, ao sair e ao fechar o servidor (BindToClose).
---  • Sem acesso às APIs (Studio sem "Enable Studio Access to API Services"
---    ou lugar não publicado), funciona só em memória e avisa no Output.
+--  • Três modos (DataService.Mode()):
+--      "cloud"  — DataStore funcionando.
+--      "memory" — SÓ no Studio, quando a API está desligada ou o lugar não foi
+--                 publicado: joga-se em memória, nada é gravado e o HUD avisa.
+--      "offline" — produção sem DataStore (falha real): ninguém joga com perfil
+--                 vazio; o carregamento falha e o jogador é desconectado com aviso,
+--                 em vez de começar do zero e perder o progresso salvo.
+--  • No Studio usa um DataStore separado (sufixo _Studio) para testes não
+--    tocarem nos dados dos jogadores reais, mesmo com a API ativada.
 -- Guarda apenas progresso do jogo, indexado pelo UserId; nenhum dado pessoal.
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
@@ -12,12 +19,16 @@ local RunService = game:GetService("RunService")
 local DataService = {}
 
 local STORE_NAME = "GalaxyMiningPlayers_v1"
+-- Troque para false só se quiser, de propósito, testar no Studio com os dados reais.
+local STUDIO_SEPARATE_STORE = true
 local LOCK_TIMEOUT = 300 -- segundos até considerar a trava de outro servidor abandonada
 local LOCK_RETRIES = 5
 local RETRY_DELAYS = { 1, 2, 4, 8 }
 
 local store
 local available = false
+local mode = "offline"
+local isStudio = RunService:IsStudio()
 local jobId = game.JobId ~= "" and game.JobId or ("studio-" .. tostring(math.random(1, 1e9)))
 
 local function keyFor(userId: number): string
@@ -49,32 +60,86 @@ local function waitForBudget(requestType)
 	end
 end
 
-function DataService.Init()
-	local ok, result = pcall(function()
-		return DataStoreService:GetDataStore(STORE_NAME)
-	end)
-	if ok then
-		store = result
-		if RunService:IsStudio() then
-			-- No Studio, uma leitura de teste confirma a permissão de API.
-			available = pcall(function()
-				result:GetAsync("probe")
-			end)
-		else
-			-- Em produção, uma falha momentânea não pode desligar o salvamento do
-			-- servidor inteiro: erros de cada jogador são tratados em Load/Save.
-			available = true
+-- Erros que significam "o Studio não tem permissão" (configuração), e não
+-- uma falha momentânea do serviço.
+-- Ex.: "502: API Services rejected request with error. HTTP 403 (Forbidden)",
+-- "StudioAccessToApisNotAllowed", "You must publish this place to the web…".
+local CONFIG_ERRORS = { "403", "forbidden", "studioaccesstoapisnotallowed", "studio access",
+	"publish this place", "not allowed" }
+local function isConfigError(message): boolean
+	local text = string.lower(tostring(message))
+	for _, pattern in ipairs(CONFIG_ERRORS) do
+		if string.find(text, pattern, 1, true) then
+			return true
 		end
 	end
-	if not available then
-		warn("[DataService] DataStore indisponível: progresso só em memória nesta sessão."
-			.. (RunService:IsStudio() and " Ative 'Enable Studio Access to API Services' para testar o salvamento." or ""))
+	return false
+end
+
+local function storeName(): string
+	return (isStudio and STUDIO_SEPARATE_STORE) and (STORE_NAME .. "_Studio") or STORE_NAME
+end
+
+local function acquireStore()
+	if store then return store end
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(storeName())
+	end)
+	if ok then store = result end
+	return store
+end
+
+function DataService.Init()
+	acquireStore()
+	if not isStudio then
+		-- Produção: uma falha momentânea não pode desligar o salvamento do servidor
+		-- inteiro. Sem store aqui, Load tenta de novo e, falhando, recusa o perfil.
+		available = true
+		mode = store and "cloud" or "offline"
+		if not store then
+			warn("[DataService] DataStore não respondeu ao iniciar; novas tentativas a cada jogador.")
+		end
+		return available
 	end
-	return available
+	-- Studio: a leitura de teste diferencia API desligada de falha real.
+	local lastError = store and nil or "GetDataStore falhou"
+	if store then
+		for attempt = 1, 3 do
+			local ok, err = pcall(function()
+				store:GetAsync("probe")
+			end)
+			if ok then
+				available = true
+				mode = "cloud"
+				print("[DataService] DataStore ativo no Studio, armazenamento '" .. storeName()
+					.. "' (separado dos dados reais: " .. tostring(STUDIO_SEPARATE_STORE) .. ").")
+				return true
+			end
+			lastError = err
+			if isConfigError(err) then break end
+			task.wait(attempt)
+		end
+	end
+	available = false
+	mode = "memory"
+	if isConfigError(lastError) then
+		warn("[DataService] Studio sem acesso às APIs: progresso só em memória nesta sessão (nada é salvo)."
+			.. " Para testar o salvamento: publique uma experiência de TESTE e ative Game Settings > Security >"
+			.. " 'Enable Studio Access to API Services'.")
+	else
+		warn("[DataService] DataStore falhou no Studio (" .. tostring(lastError)
+			.. "): progresso só em memória nesta sessão (nada é salvo).")
+	end
+	return false
 end
 
 function DataService.IsAvailable(): boolean
 	return available
+end
+
+-- "cloud", "memory" (teste no Studio) ou "offline" (produção sem DataStore).
+function DataService.Mode(): string
+	return mode
 end
 
 -- Carrega e trava os dados. Devolve (sucesso, dados ou nil para jogador novo).
@@ -82,8 +147,14 @@ end
 -- assume a trava (o outro servidor não grava por cima: ver Save).
 function DataService.Load(player: Player)
 	if not available then
+		-- Só acontece no Studio (modo memória): perfil novo, sem gravar nada.
 		return true, nil
 	end
+	if not acquireStore() then
+		-- Produção sem DataStore: falha de carregamento, nunca perfil vazio.
+		return false, nil
+	end
+	mode = "cloud"
 	local key = keyFor(player.UserId)
 	for attempt = 1, LOCK_RETRIES do
 		local force = attempt == LOCK_RETRIES
@@ -121,7 +192,10 @@ end
 -- release = true libera a trava (jogador saiu).
 function DataService.Save(player: Player, data, release: boolean?)
 	if not available then
-		return true
+		return true -- modo memória (Studio): nada a gravar; o HUD mostra "MODO DE TESTE"
+	end
+	if not acquireStore() then
+		return false
 	end
 	local key = keyFor(player.UserId)
 	local ownsLock = true
@@ -150,7 +224,7 @@ end
 
 -- Libera a trava sem alterar os dados (jogador saiu antes de terminar de carregar).
 function DataService.Release(player: Player)
-	if not available then return end
+	if not available or not acquireStore() then return end
 	local key = keyFor(player.UserId)
 	withRetries("Liberar " .. key, function()
 		return store:UpdateAsync(key, function(old)

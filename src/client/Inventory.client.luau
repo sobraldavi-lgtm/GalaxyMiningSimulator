@@ -13,7 +13,9 @@ local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
-local remote = ReplicatedStorage:WaitForChild("InventoryState")
+local ClientState = require(script.Parent:WaitForChild("ClientState"))
+local Build = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Build"))
+local remote = ClientState.Remote
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local C = Theme.Color
 local persistSettings -- definida na seção de Ajustes
@@ -1172,6 +1174,24 @@ local function buildZones(body)
 				locatePart(zoneTarget(zone), zone.Name)
 				return
 			end
+			-- Requisitos faltando: explica o motivo em vez de pedir confirmação
+			-- (o servidor valida de novo de qualquer forma).
+			local missing = {}
+			if zone.Requires and zone.Requires ~= "Starter" and not (state.Zones and state.Zones[zone.Requires]) then
+				for _, other in ipairs(Config.Zones) do
+					if other.Id == zone.Requires then table.insert(missing, "libere antes " .. other.Name) end
+				end
+			end
+			if (state.Level or 1) < zone.Level then
+				table.insert(missing, "chegue ao nível " .. zone.Level)
+			end
+			if (state.Credits or 0) < zone.Price then
+				table.insert(missing, "faltam " .. Theme.format(zone.Price - (state.Credits or 0)) .. " Créditos")
+			end
+			if #missing > 0 then
+				notify(zone.Name .. " bloqueada: " .. table.concat(missing, "; ") .. ".", "warning")
+				return
+			end
 			-- Confirmação em dois toques: evita gastar Créditos sem querer.
 			local now = os.clock()
 			if zoneConfirm[zone.Id] and now - zoneConfirm[zone.Id] < 4 then
@@ -1477,7 +1497,7 @@ local function buildSettings(body)
 	end
 	local keys = sectionWell(body, 20, 66)
 	local text = Theme.label(keys,
-		"Atalhos  ·  L Loja  ·  B Mochila  ·  M Missões  ·  G Prêmio  ·  J Áreas  ·  R Renascer  ·  K Premium  ·  P Ajustes\nNo controle, B fecha a janela aberta.", 13, C.Frost)
+		"Atalhos  ·  L Loja  ·  B Mochila  ·  M Missões  ·  G Prêmio  ·  J Áreas  ·  R Renascer  ·  K Premium  ·  P Ajustes\nNo controle, B fecha a janela aberta.  ·  Versão " .. Build.Version, 13, C.Frost)
 	text.Font = Theme.Font.Body
 	text.Position = UDim2.fromOffset(14, 4)
 	text.Size = UDim2.new(1, -28, 1, -8)
@@ -2169,7 +2189,7 @@ end
 
 local dailyPrompted = false
 local settingsApplied = false
-remote.OnClientEvent:Connect(function(snapshot)
+ClientState.Subscribe(function(snapshot)
 	-- Prêmio diário: abre sozinho uma vez por sessão, depois da vinheta de entrada.
 	if not dailyPrompted and snapshot.DailyAvailable then
 		dailyPrompted = true
@@ -2275,4 +2295,4 @@ remote.OnClientEvent:Connect(function(snapshot)
 	end
 	render()
 end)
-remote:FireServer()
+-- O pedido do estado inicial (com novas tentativas) fica em ClientState.

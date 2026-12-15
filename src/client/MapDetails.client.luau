@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Theme = require(script.Parent:WaitForChild("VisualTheme"))
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local C = Theme.Color
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -369,14 +370,36 @@ local zones = {
 	{ "Estação de Pets", "OVNI de resgate e ovos alienígenas", { "PetShop", "Terminal" }, 30, C.Pink },
 	{ "Hangar Orion", "A Orion Scout aguarda", { "Hangar", "LandingPad" }, 34, C.Violet },
 }
+-- Áreas desbloqueáveis: nome e cor vêm de MiningConfig.Zones.
+local zoneAnchors = { East = { "Expansion", "DeepMines", "PlatformEast" },
+	West = { "Expansion", "DeepMines", "PlatformWest" } }
+for _, zone in ipairs(Config.Zones) do
+	local path = zoneAnchors[zone.Id]
+	if path then
+		local ores = {}
+		for _, oreId in ipairs(zone.Ores) do
+			local ore = Config.Ores[oreId]
+			table.insert(ores, ore and ore.Name or oreId)
+		end
+		table.insert(zones, { zone.Name, table.concat(ores, ", "), path, 26, Color3.fromHex(zone.Color) })
+	end
+end
+
+-- Segue o caminho de nomes a partir de TerraNova (ex.: Expansion/DeepMines/PlatformEast).
+local function anchorOf(zone)
+	local node = world
+	for _, name in ipairs(zone[3]) do
+		node = node and node:FindFirstChild(name)
+	end
+	return node
+end
 
 -- ---------- Feixes de luz sobre os prédios ----------
 -- Colunas finas e translúcidas na cor de cada área, visíveis de longe.
 task.spawn(function()
 	task.wait(3)
 	for _, zone in ipairs(zones) do
-		local group = world:FindFirstChild(zone[3][1])
-		local anchor = group and group:FindFirstChild(zone[3][2])
+		local anchor = anchorOf(zone)
 		if anchor and anchor:IsA("BasePart") and zone[1] ~= "Praça Central" and zone[1] ~= "Caverna Azul" then
 			local base = anchor.Position + Vector3.new(0, 24, 0)
 			piece(CFrame.new(base + Vector3.new(0, 70, 0)) * VERTICAL, Vector3.new(140, 2.2, 2.2), zone[5],
@@ -396,7 +419,10 @@ gui.Parent = playerGui
 local banner = Instance.new("Frame")
 banner.AnchorPoint = Vector2.new(0.5, 0)
 banner.Position = UDim2.new(0.5, 0, 0.2, 0)
-banner.Size = UDim2.fromOffset(520, 80)
+banner.Size = UDim2.new(0.92, 0, 0, 80) -- largura relativa: cabe em celular em pé
+local bannerLimit = Instance.new("UISizeConstraint")
+bannerLimit.MaxSize = Vector2.new(520, 80)
+bannerLimit.Parent = banner
 banner.BackgroundTransparency = 1
 banner.Visible = false
 banner.Parent = gui
@@ -457,8 +483,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if not root or playerGui:GetAttribute("GalaxyMenuOpen") then return end
 	local found
 	for _, zone in ipairs(zones) do
-		local group = world:FindFirstChild(zone[3][1])
-		local anchor = group and group:FindFirstChild(zone[3][2])
+		local anchor = anchorOf(zone)
 		if anchor and anchor:IsA("BasePart") then
 			local offset = root.Position - anchor.Position
 			if Vector2.new(offset.X, offset.Z).Magnitude <= zone[4] then

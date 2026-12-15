@@ -61,6 +61,10 @@ jobs:
         if: always()
         run: sh tools/run_datastore_test.sh
 
+      - name: Simulação da sincronização do cliente (ClientState)
+        if: always()
+        run: sh tools/run_clientstate_test.sh
+
       - name: Build do Rojo
         if: always()
         run: |
