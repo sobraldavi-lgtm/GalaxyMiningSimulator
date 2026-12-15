@@ -64,4 +64,50 @@ local leaving = { UserId = 99, Parent = nil }
 local okLeft = B.Load(leaving)
 equal(okLeft, false, "Saiu durante a espera: não carrega")
 equal(MockStore.data.player_99.Session.JobId, "server-C", "Não tomou a trava de quem saiu")
+
+-- 10. Produção usa o armazenamento real; nunca há "modo memória" silencioso.
+equal(MockStore.lastName, "GalaxyMiningPlayers_v1", "Produção usa o DataStore real")
+equal(B.Mode(), "cloud", "Produção em modo nuvem")
+
+-- 11. Studio com API desligada: modo memória com aviso de configuração,
+--     armazenamento separado (_Studio) e nada gravado.
+MockStudio = true
+MockStore.getError = "502: API Services rejected request with error. HTTP 403 (Forbidden)"
+warnings = {}
+local S = newServer("studio")
+equal(S.Mode(), "memory", "Studio sem API: modo memória")
+equal(S.IsAvailable(), false, "Studio sem API: indisponível")
+equal(MockStore.lastName, "GalaxyMiningPlayers_v1_Studio", "Studio usa armazenamento separado")
+assert(string.find(warnings[#warnings], "Enable Studio Access", 1, true), "Aviso explica como ativar a API")
+local callsBefore = MockStore.calls
+local okS, dataS = S.Load(player)
+equal(okS, true, "Memória: entra como perfil novo")
+equal(dataS, nil, "Memória: sem dados")
+equal(MockStore.calls, callsBefore, "Memória: nenhuma escrita no DataStore")
+
+-- 12. Studio com falha real (não de permissão): também memória, mas com aviso diferente.
+MockStore.getError = "502: Service unavailable (simulado)"
+warnings = {}
+local S2 = newServer("studio-2")
+equal(S2.Mode(), "memory", "Studio com falha real: memória")
+assert(string.find(warnings[#warnings], "falhou no Studio", 1, true), "Aviso distingue falha real")
+
+-- 13. Studio com API ativa: modo nuvem no armazenamento de teste.
+MockStore.getError = nil
+local S3 = newServer("studio-3")
+equal(S3.Mode(), "cloud", "Studio com API: nuvem")
+equal(S3.IsAvailable(), true, "Studio com API: disponível")
+MockStudio = false
+
+-- 14. Produção com GetDataStore falhando: carregamento falha (expulsa com aviso),
+--     em vez de começar com perfil vazio.
+MockStore.storeError = "GetDataStore indisponível (simulado)"
+local P = newServer("server-P")
+local okP, dataP = P.Load(player)
+equal(okP, false, "Produção sem DataStore: falha de carregamento")
+equal(dataP, nil, "Produção sem DataStore: nenhum perfil vazio")
+equal(P.Save(player, { Credits = 1 }), false, "Produção sem DataStore: salvamento não finge sucesso")
+MockStore.storeError = nil
+equal(MockStore.data.player_99.Data.Credits, 900, "Dados preservados")
+
 print("PASS: DataService simulado (trava de sessão, concorrência, falhas e perfil novo).")

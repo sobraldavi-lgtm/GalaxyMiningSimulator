@@ -10,7 +10,8 @@ local Theme = require(script.Parent:WaitForChild("VisualTheme"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
 local ArtStyle = require(script.Parent:WaitForChild("ArtStyle"))
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
-local remote = ReplicatedStorage:WaitForChild("InventoryState")
+local ClientState = require(script.Parent:WaitForChild("ClientState"))
+local remote = ClientState.Remote
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local C = Theme.Color
@@ -295,7 +296,7 @@ layout()
 local lastMission
 local cargoFull = false
 
-remote.OnClientEvent:Connect(function(s)
+ClientState.Subscribe(function(s)
 	-- Barra de XP
 	local span = math.max(s.NextLevelXp - s.LevelFloorXp, 1)
 	local ratio = math.clamp((s.Xp - s.LevelFloorXp) / span, 0, 1)

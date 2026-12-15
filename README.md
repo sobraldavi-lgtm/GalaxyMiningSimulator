@@ -7,10 +7,14 @@ mochila → vender → comprar ferramentas e mochilas → liberar áreas → pet
 
 1. Baixe `GalaxyMiningSimulator.rbxlx` (gerado por `rojo build`; também disponível em
    cada execução da aba **Actions** do GitHub, seção *Artifacts*).
-2. Abra o arquivo no Roblox Studio e clique em **Play** (F5).
+2. Abra o arquivo no Roblox Studio e clique em **Play** (F5). **Use sempre o arquivo
+   novo, não um lugar antigo:** o Output do servidor deve mostrar
+   `[Galaxy] Versão 2026.12.15`. Sem essa linha, o Studio está rodando código antigo
+   (foi a causa do erro `InventoryService:128: attempt to call a nil value`).
 3. Sem acesso às APIs, o jogo roda em **modo de teste** (progresso só em memória e aviso
-   "MODO DE TESTE"). Para testar o salvamento: publique o lugar e ative
-   *Game Settings > Security > Enable Studio Access to API Services*.
+   "MODO DE TESTE"). Para testar o salvamento, veja "Testar o salvamento no Studio".
+4. No Studio, as linhas `[AssetAudit]` do Output listam qualquer `rbxassetid` e scripts
+   fora do projeto que estejam no lugar (o jogo em si não usa nenhum).
 
 Para gerar o arquivo você mesmo (na pasta do projeto, com Rojo 7.7.1):
 
@@ -87,6 +91,11 @@ Manter o terminal aberto. Abrir um Baseplate novo no Roblox Studio,
 abrir o plugin Rojo e conectar a localhost, porta 34872.
 Conferir a prévia das alterações antes de aceitar a sincronização.
 
+**Antes do `rojo serve`, atualize a pasta local** com a versão do GitHub (no
+GitHub Desktop: *Fetch origin* e *Pull*; no terminal: `git pull`). Se o Rojo servir
+uma pasta antiga, o Studio roda o código antigo e o Output não mostra
+`[Galaxy] Versão 2026.12.15`.
+
 Rojo envia alterações dos arquivos locais para o Studio.
 Editar scripts gerenciados nos arquivos locais; não contar com exportação automática
 de mudanças feitas no Studio para os arquivos. Git salva o histórico local;
@@ -158,9 +167,26 @@ de poder é por sessão, como define o GDD.
 - Salva a cada 2 minutos, ao sair do jogo, ao renascer e ao fechar o servidor.
 - Se não conseguir carregar, o jogador é desconectado com aviso, para não
   sobrescrever o progresso salvo com dados vazios.
-- Para testar no Studio: publique o lugar e ative Game Settings > Security >
-  "Enable Studio Access to API Services". Sem isso, o jogo roda em **modo de
-  teste** (só memória) e mostra o aviso "MODO DE TESTE" no canto da tela.
+- Produção nunca roda "em memória": se o DataStore falhar, o carregamento falha e o
+  jogador é avisado, em vez de começar com perfil vazio.
+
+### Testar o salvamento no Studio
+
+1. Crie uma **experiência de teste separada** (no Studio: *File > Publish to Roblox As…*
+   > *Create new experience*, por exemplo "Galaxy Mining – TESTE", privada). Cada
+   experiência tem seus próprios DataStores, então os testes não tocam nos dados dos
+   jogadores reais.
+2. Nessa experiência de teste: *Game Settings > Security >*
+   **Enable Studio Access to API Services** (ligado) e *Save*.
+3. Play: o Output deve mostrar `[DataService] DataStore ativo no Studio, armazenamento
+   'GalaxyMiningPlayers_v1_Studio'`. Mesmo que você ative a API no lugar de produção,
+   o Studio grava nesse armazenamento `_Studio`, separado do `GalaxyMiningPlayers_v1`
+   dos jogadores (mude `STUDIO_SEPARATE_STORE` em `src/server/DataService.luau` só se
+   quiser, de propósito, testar com os dados reais).
+4. Jogue, saia (Stop), dê Play de novo e confira que o progresso voltou.
+5. Sem a permissão, o aviso é `Studio sem acesso às APIs…` e o HUD mostra
+   "MODO DE TESTE · progresso não será salvo". Um erro diferente (falha real do
+   serviço) aparece como `DataStore falhou no Studio (…)`.
 
 Testes de regras e simulações, fora do Studio, com o Luau CLI:
 
@@ -170,6 +196,7 @@ luau tests/progression.spec.luau
 luau tests/premium.spec.luau
 luau tests/receipts.spec.luau
 sh tools/run_datastore_test.sh
+sh tools/run_clientstate_test.sh
 ```
 
 Missões de ORBI aparecem no rastreador da HUD e no menu Missões (tecla M). O

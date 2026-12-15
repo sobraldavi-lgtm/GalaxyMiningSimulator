@@ -8,7 +8,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
-local remote = ReplicatedStorage:WaitForChild("InventoryState")
+local ClientState = require(script.Parent:WaitForChild("ClientState"))
+local remote = ClientState.Remote
 local localPlayer = Players.LocalPlayer
 
 local folder = Instance.new("Folder")
@@ -183,7 +184,7 @@ Players.PlayerAdded:Connect(track)
 Players.PlayerRemoving:Connect(clear)
 
 -- Carga do jogador local enche a cápsula.
-remote.OnClientEvent:Connect(function(snapshot)
+ClientState.Subscribe(function(snapshot)
 	if not snapshot.Capacity or snapshot.Capacity <= 0 then return end
 	localRatio = snapshot.Weight / snapshot.Capacity
 	local rig = rigs[localPlayer]

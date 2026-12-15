@@ -18,17 +18,24 @@ function MockStore:UpdateAsync(key, transform)
 	self.data[key] = deepCopy(result)
 	return deepCopy(result)
 end
-function MockStore:GetAsync(key) return deepCopy(self.data[key]) end
+function MockStore:GetAsync(key)
+	if self.getError then error(self.getError) end
+	return deepCopy(self.data[key])
+end
 function MockStore:SetAsync(key, value) self.data[key] = value end
 
 local currentJob = "server-A"
 local services = {
 	DataStoreService = {
-		GetDataStore = function() return MockStore end,
+		GetDataStore = function(_, name)
+			MockStore.lastName = name
+			if MockStore.storeError then error(MockStore.storeError) end
+			return MockStore
+		end,
 		GetOrderedDataStore = function() return MockStore end,
 		GetRequestBudgetForRequestType = function() return 100 end,
 	},
-	RunService = { IsStudio = function() return false end },
+	RunService = { IsStudio = function() return MockStudio == true end },
 }
 game = setmetatable({}, { __index = function(_, key)
 	if key == "JobId" then return currentJob end
@@ -37,4 +44,5 @@ game = setmetatable({}, { __index = function(_, key)
 end })
 Enum = { DataStoreRequestType = { UpdateAsync = 1, SetIncrementSortedAsync = 2 } }
 task = { wait = function() end, spawn = function(f, ...) f(...) end }
-warn = function() end
+warnings = {}
+warn = function(text) table.insert(warnings, tostring(text)) end

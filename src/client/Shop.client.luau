@@ -9,7 +9,8 @@ local Theme = require(script.Parent.VisualTheme)
 local Sound = require(script.Parent.Sound)
 local ArtStyle = require(script.Parent.ArtStyle)
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
-local remote = ReplicatedStorage:WaitForChild("InventoryState")
+local ClientState = require(script.Parent:WaitForChild("ClientState"))
+local remote = ClientState.Remote
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -608,7 +609,7 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt, triggeringPlayer
 	end
 end)
 
-remote.OnClientEvent:Connect(function(snapshot)
+ClientState.Subscribe(function(snapshot)
 	state = snapshot
 	if shop.Overlay.Visible then
 		refresh()
