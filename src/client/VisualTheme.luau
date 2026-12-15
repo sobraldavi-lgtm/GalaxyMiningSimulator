@@ -1,8 +1,8 @@
--- Design System 6.0 do Galaxy Mining Simulator — "Elegância Cósmica".
--- Fundo fosco e profundo; o brilho fica para ações, progresso e estados.
--- Botões 3D com profundidade, vidro escuro com brilho, contornos grossos,
--- céu estrelado nas janelas e efeitos animados compartilhados.
--- Só apresentação: nenhuma regra de jogo vive aqui.
+-- Design System 7.0 do Galaxy Mining Simulator — "Holograma Orbital".
+-- Interface de nave: vidro escuro translúcido, bordas finas em neon, cantoneiras
+-- de mira, tipografia futurista e brilho só onde há ação, progresso ou recompensa.
+-- Paleta: azul profundo e roxo no fundo; ciano para interface; ouro, rosa e
+-- verde para recompensas e estados. Só apresentação: nenhuma regra de jogo aqui.
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
@@ -11,38 +11,51 @@ local Sound = require(script.Parent:WaitForChild("Sound"))
 local Theme = {}
 
 Theme.Color = table.freeze({
-	-- Base escura
-	Ink = Color3.fromHex("#05030F"),
-	Deep = Color3.fromHex("#05030F"),
-	Void = Color3.fromHex("#070418"),
-	Night = Color3.fromHex("#0C0726"),
-	Navy = Color3.fromHex("#120B36"),
-	Plum = Color3.fromHex("#1A1048"),
-	Surface = Color3.fromHex("#241670"),
-	Royal = Color3.fromHex("#2E1C9E"),
-	Track = Color3.fromHex("#0E0A2E"),
+	-- Base escura (espaço profundo)
+	Ink = Color3.fromHex("#03050F"),
+	Deep = Color3.fromHex("#03050F"),
+	Void = Color3.fromHex("#060A1C"),
+	Night = Color3.fromHex("#0A1030"),
+	Navy = Color3.fromHex("#0F1842"),
+	Plum = Color3.fromHex("#18205A"),
+	Surface = Color3.fromHex("#1E2C78"),
+	Royal = Color3.fromHex("#2A3DA6"),
+	Track = Color3.fromHex("#070C24"),
+	-- Bordas de holograma
+	Edge = Color3.fromHex("#5B7CFF"),
 	-- Acentos
-	Blue = Color3.fromHex("#2F7BFF"),
-	Cyan = Color3.fromHex("#22E1FF"),
-	Violet = Color3.fromHex("#A65BFF"),
-	Pink = Color3.fromHex("#FF5FB8"),
-	Mint = Color3.fromHex("#2EE59D"),
-	Green = Color3.fromHex("#36D985"),
-	Gold = Color3.fromHex("#FFC531"),
-	Amber = Color3.fromHex("#FFB23F"),
-	Orange = Color3.fromHex("#FF8A1F"),
-	Red = Color3.fromHex("#FF3D57"),
-	Gray = Color3.fromHex("#6E6A96"),
+	Blue = Color3.fromHex("#3D8BFF"),
+	Cyan = Color3.fromHex("#38E6FF"),
+	Violet = Color3.fromHex("#9D6BFF"),
+	Pink = Color3.fromHex("#FF5FC8"),
+	Mint = Color3.fromHex("#3CF0B0"),
+	Green = Color3.fromHex("#3EDC8C"),
+	Gold = Color3.fromHex("#FFC94A"),
+	Amber = Color3.fromHex("#FFB547"),
+	Orange = Color3.fromHex("#FF8A2A"),
+	Red = Color3.fromHex("#FF4766"),
+	Gray = Color3.fromHex("#4E5882"),
 	-- Texto
-	Frost = Color3.fromHex("#F3F7FF"),
-	Text = Color3.fromHex("#F3F7FF"),
-	Muted = Color3.fromHex("#B9B0EE"),
+	Frost = Color3.fromHex("#EAF4FF"),
+	Text = Color3.fromHex("#EAF4FF"),
+	Muted = Color3.fromHex("#A3B2E6"),
 	White = Color3.new(1, 1, 1),
 })
 local C = Theme.Color
 
+-- Fontes: Michroma (futurista, larga) só em títulos grandes (Hero); textos de
+-- destaque em GothamBlack, que continua legível pequeno no celular. Se a Michroma
+-- não existir nesta versão do Roblox, cai para GothamBlack sem quebrar nada.
+local function pickFont(name: string, fallback: Enum.Font): Enum.Font
+	local ok, font = pcall(function()
+		return (Enum.Font :: any)[name]
+	end)
+	return ok and font or fallback
+end
+
 Theme.Font = table.freeze({
-	Display = Enum.Font.FredokaOne,
+	Hero = pickFont("Michroma", Enum.Font.GothamBlack),
+	Display = Enum.Font.GothamBlack,
 	Label = Enum.Font.GothamBold,
 	Body = Enum.Font.GothamMedium,
 })
@@ -114,6 +127,13 @@ function Theme.round(object: GuiObject, radius: number)
 end
 
 function Theme.stroke(object: GuiObject, color: Color3, thickness: number, transparency: number?)
+	-- Estilo holograma: o antigo contorno preto grosso de desenho vira uma borda
+	-- fina e luminosa. Vale para todas as telas, que usam esta função.
+	if color == C.Ink and thickness >= 2 then
+		color = C.Edge
+		transparency = math.max(transparency or 0, 0.55)
+		thickness = math.clamp(thickness * 0.5, 1, 2)
+	end
 	local stroke = Instance.new("UIStroke")
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.LineJoinMode = Enum.LineJoinMode.Round
@@ -176,91 +196,142 @@ function Theme.label(parent, text, size, color)
 	label.TextSize = size
 	label.TextWrapped = true
 	label.TextStrokeColor3 = C.Ink
-	label.TextStrokeTransparency = (color == C.Navy or color == C.Ink) and 1 or 0.35
+	label.TextStrokeTransparency = (color == C.Navy or color == C.Ink) and 1 or 0.55
 	label.Parent = parent
 	return label
 end
 
--- Título grande com contorno cheio, no estilo de jogo de simulador.
+-- Título em fonte futurista, com contorno escuro leve para ler sobre o cenário.
 function Theme.title(parent, text, size, color)
 	local label = Theme.label(parent, text, size, color)
 	label.Font = Theme.Font.Display
-	label.TextStrokeTransparency = 0
+	label.TextStrokeTransparency = 0.35
 	return label
+end
+
+-- Cantoneiras de mira nos cantos (marca visual do HUD de nave).
+function Theme.corners(object: GuiObject, accent: Color3?, length: number?, inset: number?)
+	local color = accent or C.Cyan
+	local size = length or 12
+	local gap = inset or 3
+	local holder = Instance.new("Frame")
+	holder.Name = "Corners"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.ZIndex = object.ZIndex + 1
+	holder.Parent = object
+	for _, corner in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
+		for _, horizontal in ipairs({ true, false }) do
+			local line = Instance.new("Frame")
+			line.BorderSizePixel = 0
+			line.BackgroundColor3 = color
+			line.BackgroundTransparency = 0.15
+			line.ZIndex = holder.ZIndex
+			line.AnchorPoint = Vector2.new(corner[1], corner[2])
+			line.Position = UDim2.new(corner[1], corner[1] == 0 and gap or -gap, corner[2], corner[2] == 0 and gap or -gap)
+			line.Size = horizontal and UDim2.fromOffset(size, 2) or UDim2.fromOffset(2, size)
+			line.Parent = holder
+		end
+	end
+	return holder
 end
 
 -- ---------- Superfícies ----------
 
--- Vidro escuro com brilho no topo e faixa de cor da área.
+-- Vidro escuro translúcido, borda neon fina na cor da área, linha de luz no
+-- topo e cantoneiras de mira.
 function Theme.panel(object: GuiObject, accent: Color3?, radius: number?)
 	local tint = accent or C.Cyan
+	local corner = math.clamp(math.floor((radius or 14) * 0.55), 4, 12)
 	object.BackgroundColor3 = Color3.new(1, 1, 1)
+	object.BackgroundTransparency = 0.08
 	object.BorderSizePixel = 0
-	Theme.round(object, radius or 14)
-	Theme.stroke(object, C.Ink, 3)
+	Theme.round(object, corner)
+	local edge = Instance.new("UIStroke")
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Color = tint
+	edge.Thickness = 1.5
+	edge.Transparency = 0.35
+	edge.Parent = object
 	local gradient = Instance.new("UIGradient")
 	gradient.Rotation = 90
 	gradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, C.Plum:Lerp(tint, 0.1)),
-		ColorSequenceKeypoint.new(0.5, C.Night),
+		ColorSequenceKeypoint.new(0, C.Navy:Lerp(tint, 0.14)),
+		ColorSequenceKeypoint.new(0.55, C.Night),
 		ColorSequenceKeypoint.new(1, C.Void),
 	})
 	gradient.Parent = object
-	-- Borda interna de neon na cor da área: brilho de holograma.
+	-- Linha de luz no topo, mais forte no centro.
 	local glow = Instance.new("Frame")
 	glow.Name = "NeonEdge"
-	glow.Position = UDim2.fromOffset(2, 2)
-	glow.Size = UDim2.new(1, -4, 1, -4)
-	glow.BackgroundTransparency = 1
-	Theme.round(glow, math.max((radius or 14) - 2, 2))
-	Theme.stroke(glow, tint, 1, 0.78)
+	glow.AnchorPoint = Vector2.new(0.5, 0)
+	glow.Position = UDim2.new(0.5, 0, 0, 1)
+	glow.Size = UDim2.new(1, -corner * 2, 0, 2)
+	glow.BackgroundColor3 = tint:Lerp(C.White, 0.3)
+	glow.BorderSizePixel = 0
+	local fade = Instance.new("UIGradient")
+	fade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.2),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	fade.Parent = glow
 	glow.Parent = object
-	local gloss = Instance.new("Frame")
-	gloss.Name = "Gloss"
-	gloss.Position = UDim2.fromOffset(8, 3)
-	gloss.Size = UDim2.new(0.5, -8, 0, 2)
-	gloss.BackgroundColor3 = tint:Lerp(C.White, 0.4)
-	gloss.BackgroundTransparency = 0.6
-	gloss.BorderSizePixel = 0
-	Theme.round(gloss, 2)
-	gloss.Parent = object
+	Theme.corners(object, tint, 10, 3)
 end
 
 -- Cartão rebaixado (fundo mais escuro e translúcido).
 function Theme.well(object: GuiObject, radius: number?)
-	object.BackgroundColor3 = C.Ink
-	object.BackgroundTransparency = 0.25
+	object.BackgroundColor3 = C.Track
+	object.BackgroundTransparency = 0.3
 	object.BorderSizePixel = 0
-	Theme.round(object, radius or 14)
-	Theme.stroke(object, C.Ink, 3)
+	Theme.round(object, math.clamp(math.floor((radius or 14) * 0.55), 4, 12))
+	Theme.stroke(object, C.Edge, 1, 0.7)
 end
 
 function Theme.meter(track: Frame, fill: Frame)
-	track.BackgroundColor3 = C.Ink
-	track.BackgroundTransparency = 0.15
+	track.BackgroundColor3 = C.Track
+	track.BackgroundTransparency = 0.1
 	track.BorderSizePixel = 0
 	fill.BorderSizePixel = 0
 	track.ClipsDescendants = true
-	Theme.round(track, 99)
-	Theme.round(fill, 99)
-	Theme.stroke(track, C.Ink, 2)
+	Theme.round(track, 4)
+	Theme.round(fill, 4)
+	Theme.stroke(track, C.Edge, 1, 0.5)
+	-- Preenchimento neon: claro no topo, cor cheia embaixo.
 	local gradient = Instance.new("UIGradient")
 	gradient.Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-		ColorSequenceKeypoint.new(0.4, Color3.fromHex("#EEF0FF")),
-		ColorSequenceKeypoint.new(1, Color3.fromHex("#9AA3D8")),
+		ColorSequenceKeypoint.new(0.45, Color3.fromHex("#E4ECFF")),
+		ColorSequenceKeypoint.new(1, Color3.fromHex("#8C9BD8")),
 	})
 	gradient.Rotation = 90
 	gradient.Parent = fill
 	local shine = Instance.new("Frame")
 	shine.Name = "Shine"
-	shine.Position = UDim2.new(0, 3, 0, 1)
-	shine.Size = UDim2.new(1, -6, 0.35, 0)
+	shine.Position = UDim2.new(0, 2, 0, 2)
+	shine.Size = UDim2.new(1, -4, 0, 2)
 	shine.BackgroundColor3 = Color3.new(1, 1, 1)
-	shine.BackgroundTransparency = 0.55
+	shine.BackgroundTransparency = 0.45
 	shine.BorderSizePixel = 0
-	Theme.round(shine, 99)
 	shine.Parent = fill
+	-- Divisões finas a cada 10%: leitura de "barra de energia".
+	local ticks = Instance.new("Frame")
+	ticks.Name = "Ticks"
+	ticks.BackgroundTransparency = 1
+	ticks.Size = UDim2.fromScale(1, 1)
+	ticks.ZIndex = fill.ZIndex + 1
+	ticks.Parent = track
+	for index = 1, 9 do
+		local tick = Instance.new("Frame")
+		tick.BorderSizePixel = 0
+		tick.BackgroundColor3 = C.Ink
+		tick.BackgroundTransparency = 0.6
+		tick.Position = UDim2.new(index / 10, 0, 0, 0)
+		tick.Size = UDim2.new(0, 1, 1, 0)
+		tick.ZIndex = ticks.ZIndex
+		tick.Parent = ticks
+	end
 end
 
 -- Compatibilidade com a folha clara antiga.
@@ -656,7 +727,7 @@ function Theme.illustration(parent, kind, accent)
 	return icon
 end
 
--- Ícone dentro de uma esfera brilhante com contorno grosso.
+-- Ícone dentro de um orbe de vidro com anel neon.
 function Theme.badge(parent, kind, accent, size)
 	local badge = Instance.new("Frame")
 	badge.Name = "Badge"
@@ -665,7 +736,7 @@ function Theme.badge(parent, kind, accent, size)
 	badge.BorderSizePixel = 0
 	Theme.round(badge, size // 2)
 	Theme.stroke(badge, C.Ink, size >= 56 and 4 or 3)
-	Theme.gradient(badge, accent:Lerp(C.Plum, 0.45), accent:Lerp(C.Ink, 0.78))
+	Theme.gradient(badge, accent:Lerp(C.Navy, 0.55), accent:Lerp(C.Ink, 0.85))
 	badge.Parent = parent
 	local ring = Instance.new("Frame")
 	ring.Name = "NeonEdge"
@@ -673,7 +744,7 @@ function Theme.badge(parent, kind, accent, size)
 	ring.Size = UDim2.new(1, -4, 1, -4)
 	ring.BackgroundTransparency = 1
 	Theme.round(ring, 999)
-	Theme.stroke(ring, accent, 1, 0.72)
+	Theme.stroke(ring, accent, 1.5, 0.25)
 	ring.Parent = badge
 	local gloss = Instance.new("Frame")
 	gloss.Name = "Gloss"
@@ -681,7 +752,7 @@ function Theme.badge(parent, kind, accent, size)
 	gloss.Position = UDim2.new(0.5, 0, 0.08, 0)
 	gloss.Size = UDim2.fromScale(0.62, 0.3)
 	gloss.BackgroundColor3 = Color3.new(1, 1, 1)
-	gloss.BackgroundTransparency = 0.78
+	gloss.BackgroundTransparency = 0.9
 	gloss.BorderSizePixel = 0
 	Theme.round(gloss, 99)
 	gloss.Parent = badge
@@ -701,26 +772,29 @@ function Theme.keyHint(parent, key)
 	hint.AnchorPoint = Vector2.new(1, 0)
 	hint.Position = UDim2.new(1, 5, 0, -5)
 	hint.Size = UDim2.fromOffset(20, 20)
-	hint.BackgroundColor3 = C.Frost
-	hint.TextColor3 = C.Ink
-	hint.Font = Theme.Font.Display
-	hint.TextSize = 13
+	hint.BackgroundColor3 = C.Void
+	hint.TextColor3 = C.Cyan
+	hint.Font = Enum.Font.GothamBlack
+	hint.TextSize = 12
 	hint.Text = key
 	hint.ZIndex = 10
-	Theme.round(hint, 6)
-	Theme.stroke(hint, C.Ink, 2)
+	Theme.round(hint, 4)
+	Theme.stroke(hint, C.Cyan, 1, 0.3)
 	hint.Parent = parent
 	return hint
 end
 
--- ---------- Botão 3D ----------
--- O TextButton é transparente; dentro dele há a Base (sombra sólida) e a
--- Face, que afunda ao pressionar. Use Theme.setText/setTint para alterar.
+-- ---------- Botão holográfico ----------
+-- O TextButton é transparente; dentro dele há a Base (halo de brilho atrás) e a
+-- Face (vidro tingido com borda neon), que afunda 2 px ao pressionar.
+-- Estados: normal, foco/hover (borda e halo mais fortes), pressionado (mais
+-- claro e afundado) e indisponível (cinza, definido com Theme.setTint(C.Gray)).
+-- Use Theme.setText/setTint para alterar.
 
 function Theme.action(parent, text, tint, options)
 	options = options or {}
-	local depth = options.Depth or 5
-	local radius = options.Radius or 12
+	local depth = math.min(options.Depth or 3, 3)
+	local radius = math.clamp(math.floor((options.Radius or 12) * 0.6), 4, 10)
 	local color = tint or C.Blue
 	local button = Instance.new("TextButton")
 	button.Name = options.Name or "Button"
@@ -736,8 +810,8 @@ function Theme.action(parent, text, tint, options)
 	base.ZIndex = 1
 	base.Size = UDim2.fromScale(1, 1)
 	base.BorderSizePixel = 0
+	base.BackgroundTransparency = 0.55
 	Theme.round(base, radius)
-	Theme.stroke(base, C.Ink, 3)
 	base.Parent = button
 
 	local face = Instance.new("Frame")
@@ -746,16 +820,20 @@ function Theme.action(parent, text, tint, options)
 	face.Size = UDim2.new(1, 0, 1, -depth)
 	face.BorderSizePixel = 0
 	Theme.round(face, radius)
-	Theme.stroke(face, C.Ink, 3)
-	Theme.gradient(face, Color3.new(1, 1, 1), Color3.fromHex("#8E93C8"))
+	local faceEdge = Instance.new("UIStroke")
+	faceEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	faceEdge.Thickness = 1.5
+	faceEdge.Parent = face
+	-- Vidro: mais claro em cima, a cor cheia embaixo.
+	Theme.gradient(face, Color3.fromHex("#F2F6FF"), Color3.fromHex("#7F8CC4"))
 	face.Parent = button
 
 	local gloss = Instance.new("Frame")
 	gloss.Name = "Gloss"
-	gloss.Position = UDim2.new(0, 6, 0, 3)
-	gloss.Size = UDim2.new(1, -12, 0.36, 0)
+	gloss.Position = UDim2.new(0, 6, 0, 2)
+	gloss.Size = UDim2.new(1, -12, 0, 2)
 	gloss.BackgroundColor3 = Color3.new(1, 1, 1)
-	gloss.BackgroundTransparency = 0.72
+	gloss.BackgroundTransparency = 0.55
 	gloss.BorderSizePixel = 0
 	Theme.round(gloss, math.max(radius - 4, 3))
 	gloss.Parent = face
@@ -770,7 +848,7 @@ function Theme.action(parent, text, tint, options)
 	label.Text = text
 	label.TextColor3 = C.White
 	label.TextStrokeColor3 = C.Ink
-	label.TextStrokeTransparency = 0
+	label.TextStrokeTransparency = 0.45
 	label.TextWrapped = true
 	label.Parent = face
 	Theme.fitText(label, options.TextSize or 18, 8)
@@ -790,13 +868,19 @@ function Theme.action(parent, text, tint, options)
 	local function paint()
 		local current = button:GetAttribute("BaseColor") or color
 		local active = hovered or focused
-		base.BackgroundColor3 = current:Lerp(C.Ink, 0.62)
-		face.BackgroundColor3 = pressed and current:Lerp(C.Ink, 0.15)
-			or active and current:Lerp(C.White, 0.18) or current
+		local disabled = current == C.Gray
+		-- Vidro escuro tingido; a borda e o halo carregam a cor do botão.
+		base.BackgroundColor3 = current
+		base.BackgroundTransparency = disabled and 1 or (pressed or active) and 0.45 or 0.7
+		face.BackgroundColor3 = pressed and current:Lerp(C.White, 0.05)
+			or active and current:Lerp(C.Navy, 0.25) or current:Lerp(C.Navy, 0.42)
+		faceEdge.Color = disabled and C.Gray or current:Lerp(C.White, active and 0.45 or 0.2)
+		faceEdge.Transparency = disabled and 0.4 or active and 0 or 0.15
+		label.TextTransparency = disabled and 0.25 or 0
 		for _, tween in ipairs(tweens) do tween:Cancel() end
 		table.clear(tweens)
 		local facePosition = UDim2.fromOffset(0, pressed and depth - 1 or 0)
-		local size = pressed and 1 or active and 1.05 or 1
+		local size = pressed and 0.97 or active and 1.04 or 1
 		if Theme.reducedMotion(button) then
 			face.Position = facePosition
 			scale.Scale = 1
@@ -939,7 +1023,7 @@ function Theme.window(parent: Instance, titleText: string, options)
 	overlay.AutoButtonColor = false
 	overlay.Selectable = false
 	overlay.BackgroundColor3 = C.Ink
-	overlay.BackgroundTransparency = 0.22
+	overlay.BackgroundTransparency = 0.3
 	overlay.BorderSizePixel = 0
 	overlay.Size = UDim2.fromScale(1, 1)
 	overlay.Visible = false
@@ -965,10 +1049,10 @@ function Theme.window(parent: Instance, titleText: string, options)
 	shadow.Position = UDim2.fromOffset(0, 10)
 	shadow.Size = UDim2.fromScale(1, 1)
 	shadow.BackgroundColor3 = C.Ink
-	shadow.BackgroundTransparency = 0.25
+	shadow.BackgroundTransparency = 0.5
 	shadow.BorderSizePixel = 0
 	shadow.ZIndex = 1
-	Theme.round(shadow, 26)
+	Theme.round(shadow, 12)
 	shadow.Parent = holder
 
 	local window = Instance.new("Frame")
@@ -978,28 +1062,35 @@ function Theme.window(parent: Instance, titleText: string, options)
 	window.BorderSizePixel = 0
 	window.Active = true
 	window.ZIndex = 2
-	Theme.round(window, 24)
-	Theme.stroke(window, C.Ink, 5)
+	window.BackgroundTransparency = 0.04
+	Theme.round(window, 12)
+	local frameEdge = Instance.new("UIStroke")
+	frameEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	frameEdge.Color = accent
+	frameEdge.Thickness = 2
+	frameEdge.Transparency = 0.25
+	frameEdge.Parent = window
 	local fill = Instance.new("UIGradient")
 	fill.Rotation = 90
 	fill.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, C.Plum:Lerp(accent, 0.1)),
-		ColorSequenceKeypoint.new(0.4, C.Night),
+		ColorSequenceKeypoint.new(0, C.Navy:Lerp(accent, 0.12)),
+		ColorSequenceKeypoint.new(0.35, C.Night),
 		ColorSequenceKeypoint.new(1, C.Void),
 	})
 	fill.Parent = window
 	window.Parent = holder
 	Theme.nebula(window, accent)
 	Theme.starfield(window, 45)
+	Theme.corners(window, accent, 18, 6)
 
-	-- Borda interna clara: dá acabamento de "moldura" à janela.
+	-- Borda interna fina: moldura dupla de painel de nave.
 	local inset = Instance.new("Frame")
 	inset.Name = "Inset"
 	inset.Position = UDim2.fromOffset(5, 5)
 	inset.Size = UDim2.new(1, -10, 1, -10)
 	inset.BackgroundTransparency = 1
-	Theme.round(inset, 20)
-	Theme.stroke(inset, C.White, 1.5, 0.9)
+	Theme.round(inset, 9)
+	Theme.stroke(inset, C.White, 1, 0.92)
 	inset.Parent = window
 
 	local header = Instance.new("Frame")
@@ -1008,37 +1099,41 @@ function Theme.window(parent: Instance, titleText: string, options)
 	header.Position = UDim2.fromOffset(10, 10)
 	header.Size = UDim2.new(1, -20, 0, 54)
 	header.BackgroundColor3 = Color3.new(1, 1, 1)
+	header.BackgroundTransparency = 0.2
 	header.BorderSizePixel = 0
-	Theme.round(header, 16)
-	Theme.stroke(header, C.Ink, 3)
-	Theme.gradient(header, accent:Lerp(C.Ink, 0.5), accent:Lerp(C.Ink, 0.82))
+	Theme.round(header, 8)
+	-- Faixa de título: cor da área à esquerda, sumindo para a direita.
+	local headerFill = Instance.new("UIGradient")
+	headerFill.Color = ColorSequence.new(accent:Lerp(C.Ink, 0.55), C.Void)
+	headerFill.Transparency = NumberSequence.new(0, 0.6)
+	headerFill.Parent = header
 	local headerEdge = Instance.new("Frame")
 	headerEdge.Name = "NeonEdge"
-	headerEdge.Position = UDim2.fromOffset(2, 2)
-	headerEdge.Size = UDim2.new(1, -4, 1, -4)
-	headerEdge.BackgroundTransparency = 1
-	Theme.round(headerEdge, 14)
-	Theme.stroke(headerEdge, accent, 1.5, 0.65)
+	headerEdge.AnchorPoint = Vector2.new(0, 1)
+	headerEdge.Position = UDim2.new(0, 0, 1, 0)
+	headerEdge.Size = UDim2.new(1, 0, 0, 2)
+	headerEdge.BackgroundColor3 = accent
+	headerEdge.BorderSizePixel = 0
+	local underline = Instance.new("UIGradient")
+	underline.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.7, 0.5),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	underline.Parent = headerEdge
 	headerEdge.Parent = header
 	header.Parent = window
-	local headerGloss = Instance.new("Frame")
-	headerGloss.Position = UDim2.fromOffset(8, 4)
-	headerGloss.Size = UDim2.new(1, -16, 0, 14)
-	headerGloss.BackgroundColor3 = Color3.new(1, 1, 1)
-	headerGloss.BackgroundTransparency = 0.85
-	headerGloss.BorderSizePixel = 0
-	Theme.round(headerGloss, 7)
-	headerGloss.Parent = header
 
 	local badge = Theme.badge(header, options.Icon or "star", accent, 62)
 	badge.ZIndex = 2
 	badge.AnchorPoint = Vector2.new(0, 0.5)
 	badge.Position = UDim2.new(0, -14, 0.5, 0)
-	local title = Theme.title(header, titleText, 32, C.White)
+	local title = Theme.title(header, string.upper(titleText), 26, C.White)
+	title.Font = Theme.Font.Hero
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.Position = UDim2.fromOffset(58, 2)
 	title.Size = UDim2.new(1, -120, 1, -4)
-	Theme.fitText(title, 32, 14)
+	Theme.fitText(title, 26, 12)
 
 	local close = Theme.action(header, "X", C.Red, { Size = UDim2.fromOffset(46, 46), Radius = 14, TextSize = 26, Name = "Close" })
 	close.AnchorPoint = Vector2.new(1, 0.5)

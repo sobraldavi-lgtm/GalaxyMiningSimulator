@@ -31,6 +31,43 @@ for oreType, definition in pairs(Config.Ores) do
 	end
 end
 
+-- Linha de visão: outros depósitos não contam como obstáculo (eles ficam lado a lado
+-- e a amostra de cristal fica em cima da base). Cada depósito guarda a lista das
+-- peças dos OUTROS depósitos, para o raio ignorá-las.
+local allParts = {}
+for part in pairs(byPart) do table.insert(allParts, part) end
+for part, deposit in pairs(byPart) do
+	if not deposit.Exclude then
+		local exclude = {}
+		for _, other in ipairs(allParts) do
+			if byPart[other] ~= deposit then table.insert(exclude, other) end
+		end
+		deposit.Exclude = exclude
+	end
+end
+
+-- Mira em três pontos (centro da base, topo da base e amostra): basta um estar
+-- visível. Antes só o centro contava e ~1/4 das posições válidas era recusada.
+local function hasLineOfSight(character, origin, deposit)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local exclude = table.clone(deposit.Exclude)
+	table.insert(exclude, character)
+	params.FilterDescendantsInstances = exclude
+	local base = deposit.Base
+	local sample = base.Parent:FindFirstChild("Sample" .. base:GetAttribute("DepositIndex"))
+	local points = { base.Position, base.Position + Vector3.new(0, base.Size.Y / 2 - 0.2, 0) }
+	if sample then table.insert(points, sample.Position) end
+	for _, point in ipairs(points) do
+		local hit = workspace:Raycast(origin, point - origin, params)
+		-- Sem acerto = nada entre a cabeça e o ponto (o raio termina no ponto).
+		if not hit or byPart[hit.Instance] == deposit then
+			return true
+		end
+	end
+	return false
+end
+
 local states = {}
 local lastRequests = {}
 
@@ -71,11 +108,7 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		return
 	end
 	local origin = character:FindFirstChild("Head") or root
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { character }
-	local hit = workspace:Raycast(origin.Position, target.Position - origin.Position, params)
-	if not hit or byPart[hit.Instance] ~= deposit then
+	if not hasLineOfSight(character, origin.Position, deposit) then
 		remote:FireClient(player, { Message = "O depósito está bloqueado por um obstáculo." })
 		return
 	end

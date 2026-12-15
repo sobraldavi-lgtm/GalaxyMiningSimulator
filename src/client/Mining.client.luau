@@ -395,11 +395,49 @@ local function selectPiece(piece)
 		setBadge(oreColor, ArtStyle.oreIcon(piece:GetAttribute("OreType")))
 		setBar(remaining, definition.Resistance)
 	end
-	panelStroke.Color = inRange and C.Ink or orange
+	panelStroke.Color = inRange and C.Cyan or orange
 	if os.clock() > messageUntil then
 		status.Text = inRange and "Clique, toque ou use R2 para minerar"
 			or "Fora de alcance • aproxime-se"
 	end
+end
+
+-- Bases dos depósitos (para aceitar cliques na decoração ao redor).
+local depositBases = {}
+local depositFolder = workspace:WaitForChild("TerraNova"):WaitForChild("OreDeposits", 30)
+if depositFolder then
+	local function register(object)
+		if object:IsA("BasePart") and object.Name:match("^Base%d") and object:GetAttribute("OreType") then
+			depositBases[object] = true
+		end
+	end
+	for _, object in ipairs(depositFolder:GetDescendants()) do register(object) end
+	depositFolder.DescendantAdded:Connect(register)
+	-- O atributo OreType chega do servidor depois da peça: registra quando aparecer.
+	for _, object in ipairs(depositFolder:GetDescendants()) do
+		if object:IsA("BasePart") then
+			object:GetAttributeChangedSignal("OreType"):Connect(function() register(object) end)
+		end
+	end
+end
+
+local GRACE_RADIUS = 5.5 -- studs além da borda da base (o anel de brilho tem ~4,8)
+local function nearestDeposit(point)
+	local best, bestDistance = nil, math.huge
+	for base in pairs(depositBases) do
+		if base.Parent then
+			local offset = point - base.Position
+			local half = base.Size / 2
+			-- Distância horizontal até a borda da base e altura razoável.
+			local dx = math.max(math.abs(offset.X) - half.X, 0)
+			local dz = math.max(math.abs(offset.Z) - half.Z, 0)
+			local flat = math.sqrt(dx * dx + dz * dz)
+			if flat <= GRACE_RADIUS and offset.Y > -half.Y - 2 and offset.Y < 9 and flat < bestDistance then
+				best, bestDistance = base, flat
+			end
+		end
+	end
+	return best
 end
 
 local function findTarget(screenPosition, useViewport)
@@ -418,10 +456,16 @@ local function findTarget(screenPosition, useViewport)
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = player.Character and { player.Character } or {}
 	local hit = workspace:Raycast(ray.Origin, ray.Direction * 300, params)
-	if hit and hit.Instance:GetAttribute("Mineable") then
+	if not hit then
+		return nil
+	end
+	if hit.Instance:GetAttribute("Mineable") then
 		return hit.Instance
 	end
-	return nil
+	-- A arte em volta do depósito (cristais, pepitas, anel de brilho) não recebe
+	-- cliques; um clique nela atravessa até o chão. Se o ponto atingido fica colado
+	-- a um depósito, conta como clique nele (o servidor valida alcance e visão).
+	return nearestDeposit(hit.Position)
 end
 
 local lastSent = -math.huge
@@ -490,9 +534,10 @@ local function overHud(position)
 	for _, object in ipairs(playerGui:GetGuiObjectsAtPosition(point.X, point.Y)) do
 		local layer = object:FindFirstAncestorWhichIsA("LayerCollector")
 		local decorative = layer and passThrough[layer.Name]
-		-- Contêineres invisíveis (sem fundo) não contam como interface.
-		local container = object:IsA("Frame") and object.BackgroundTransparency >= 1
-		if not decorative and not container and object ~= crosshair and not object:IsDescendantOf(crosshair) then
+		-- Só botões e painéis com fundo visível bloqueiam o clique no mundo; textos e
+		-- ícones soltos (números de dano, títulos de área, avisos) deixam passar.
+		local blocks = object:IsA("GuiButton") or object.BackgroundTransparency < 0.95
+		if not decorative and blocks and object ~= crosshair and not object:IsDescendantOf(crosshair) then
 			return true
 		end
 	end

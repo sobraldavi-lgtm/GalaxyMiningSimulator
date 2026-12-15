@@ -427,6 +427,7 @@ banner.BackgroundTransparency = 1
 banner.Visible = false
 banner.Parent = gui
 local zoneTitle = Theme.title(banner, "", 40, C.White)
+zoneTitle.Font = Theme.Font.Hero
 zoneTitle.Size = UDim2.new(1, 0, 0, 48)
 Theme.fitText(zoneTitle, 40, 18)
 local zoneSubtitle = Theme.title(banner, "", 18, C.Muted)

@@ -1,4 +1,38 @@
-# Relatório de testes — versão 2026.12.15 (2ª entrega)
+# Relatório de testes — versão 2026.12.15-2 (3ª entrega)
+
+## 3ª entrega: clique, visual espacial e HUD
+
+**Clique de mineração — causas encontradas e corrigidas**
+
+| Problema | Como foi medido | Correção |
+| --- | --- | --- |
+| O servidor exigia um raio livre da cabeça até o **centro** do depósito; o depósito vizinho ou a amostra de cristal em cima bloqueavam. Golpes válidos eram recusados com "bloqueado por um obstáculo". | `python3 tools/check_mining_sight.py` sobre o mapa real: **15–35% das posições** dentro do alcance eram recusadas em cada depósito. | O raio ignora os outros depósitos e mira em 3 pontos (centro, topo da base, amostra); basta um visível. Recusas caíram para **0–4%**, só atrás de paredes reais (rochas da caverna, pilares). |
+| Clicar na arte em volta do minério (cristais, pepitas, anel de brilho — de propósito sem clique) atravessava até o chão e virava "treino". | Revisão de `OreArt.client.luau` (`CanQuery = false`) e `Mining.client.luau`. | Clique até 5,5 studs da borda de uma base conta como clique nela (o servidor valida alcance e visão). |
+| Textos e ícones soltos na tela (números de dano, título de área) contavam como "interface por cima" e engoliam o clique no mundo. | Revisão de `overHud`. | Só botões e painéis com fundo visível bloqueiam. |
+| `StreamingEnabled` não estava definido: num Baseplate novo (como o README indicava) ele vem ligado e partes do mapa podem não chegar ao cliente, travando esperas dos scripts. | Revisão do `default.project.json` e do `.rbxlx`. | `Workspace.StreamingEnabled = false` no projeto (mapa pequeno, ~1.700 peças). |
+
+**Visual espacial (mapa):** `tools/restyle_space.py` recoloriu 1.101 peças nos
+arquivos do mapa: chão em rocha azul-violeta escura (Slate), caminhos e pontes em
+piso de metal azul-aço, construções em metal escuro mantendo o tom de cada
+instalação; neon e vidro inalterados como destaques. A borda neon das Minas do
+Leste/Oeste cobria o piso inteiro (estava 0,05 stud acima dele) e virou só contorno.
+Iluminação: ambiente mais azul, bloom mais forte nos neons, névoa azul-violeta.
+Conferido com uma vista de cima gerada dos arquivos (não é captura do Roblox).
+
+**HUD "Holograma Orbital":** `VisualTheme.luau` (usado por todas as telas) trocou o
+estilo de desenho (contornos pretos grossos, botões 3D, fonte arredondada) por vidro
+escuro translúcido, bordas finas em neon, cantoneiras de mira, botões holográficos com
+estados normal/foco/pressionado/indisponível, barras de energia com divisões, títulos
+em Michroma (com GothamBlack de reserva) e tela de carregamento no mesmo estilo.
+
+| Verificação desta entrega | Tipo | Resultado |
+| --- | --- | --- |
+| Linha de visão em ~1.800 posições ao redor dos 27 depósitos | Simulado (geometria do mapa real, `tools/check_mining_sight.py`) | 0–4% recusadas, só atrás de paredes |
+| Compilação, lint (0 avisos), `luau-analyze` sem globais desconhecidas | Executado | OK |
+| 6 suítes de testes e simulações | Executado | PASS |
+| JSON do mapa e `rojo build` (StreamingEnabled=false no arquivo) | Executado | OK |
+| Aparência do HUD e do mapa no Roblox, clique no Studio/celular | **Não executado** (sem Studio) | Pendente: passos 0, 2, 11 e 15 abaixo |
+
 
 **Importante:** este trabalho foi feito num ambiente Linux sem Roblox Studio.
 **Nada foi executado no Roblox Studio nem num servidor publicado.** Abaixo, cada item
@@ -12,7 +46,7 @@ do código · **Pendente** = precisa ser feito por você no Studio/servidor publ
 
 | Erro | Causa encontrada | Correção |
 | --- | --- | --- |
-| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.15` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
+| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.15-2` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
 | `ContentId: rbxassetid://203785492 failed … Asset type does not match` | O ID **não existe em nenhum arquivo nem em nenhum commit** do projeto: o jogo usa só recursos internos `rbxasset://`. Ele vem de um objeto antigo do seu lugar no Studio (o projeto usa `$ignoreUnknownInstances`, que preserva objetos fora do Rojo), de um modelo importado ou de um plugin. | Novo `AssetAudit.server.luau` (só no Studio): lista no Output cada `rbxassetid` com o caminho do objeto e a propriedade, destaca o `203785492` e aponta scripts fora das pastas do projeto. Abrindo o `.rbxlx` novo o objeto antigo não existe. Nenhum ID foi inventado. |
 | `[DataService] DataStore indisponível…` | Aviso esperado no Studio sem permissão de API, mas qualquer falha momentânea também caía no "modo memória". | O DataService agora distingue **permissão do Studio** (403/"publish") de **falha real**, usa um armazenamento separado no Studio (`GalaxyMiningPlayers_v1_Studio`) e, em produção, **nunca** joga em memória: sem DataStore o carregamento falha e o jogador é avisado, sem perfil vazio. |
 
@@ -74,7 +108,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 
 ## Pendente — roteiro para você no Studio
 
-0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.15`.
+0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.15-2`.
    Se não mostrar, o Studio está com um lugar antigo. Confira também as linhas
    `[AssetAudit]` (nenhum script fora do projeto e nenhum `203785492`).
 1. **Jogador novo:** Play → tela de carregamento, vinheta, cartão "Como jogar", ORBI.
@@ -105,3 +139,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     respondem uma vez por toque e que HUD/Loja continuam com os valores certos.
 14. **Desbloqueio de área:** ao liberar as Minas do Leste, as paredes se dissolvem com
     faíscas; reentrar no jogo não repete a animação.
+15. **Clique (3ª entrega):** minerar cada depósito de vários lados, inclusive por
+    trás do vizinho e clicando nos cristais/anel em volta; no celular, tocar no
+    minério e usar o botão MINERAR. Nenhuma mensagem "bloqueado por um obstáculo" fora
+    de paredes reais.

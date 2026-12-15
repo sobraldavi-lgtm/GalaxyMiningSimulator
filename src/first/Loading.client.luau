@@ -13,8 +13,8 @@ local playerGui = player:WaitForChild("PlayerGui")
 local INK = Color3.fromHex("#05030F")
 local ROYAL = Color3.fromHex("#4B2BD6")
 local VIOLET = Color3.fromHex("#8B4DFF")
-local GOLD = Color3.fromHex("#FFC531")
-local CYAN = Color3.fromHex("#22E1FF")
+local GOLD = Color3.fromHex("#FFC94A")
+local CYAN = Color3.fromHex("#38E6FF")
 local PINK = Color3.fromHex("#FF5FB8")
 local WHITE = Color3.new(1, 1, 1)
 
@@ -32,10 +32,13 @@ local function corner(object, radius)
 	value.CornerRadius = UDim.new(0, radius)
 	value.Parent = object
 end
+-- Estilo holograma (igual ao HUD): bordas finas e luminosas, não contorno preto.
+local EDGE = Color3.fromHex("#5B7CFF")
 local function stroke(object, thickness)
 	local value = Instance.new("UIStroke")
-	value.Color = INK
-	value.Thickness = thickness
+	value.Color = EDGE
+	value.Transparency = 0.35
+	value.Thickness = math.clamp(thickness * 0.5, 1, 2)
 	value.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	value.Parent = object
 end
@@ -49,9 +52,9 @@ root.Parent = gui
 local sky = Instance.new("UIGradient")
 sky.Rotation = 90
 sky.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromHex("#1A0F55")),
-	ColorSequenceKeypoint.new(0.55, Color3.fromHex("#0B0726")),
-	ColorSequenceKeypoint.new(1, Color3.fromHex("#05030F")),
+	ColorSequenceKeypoint.new(0, Color3.fromHex("#16206A")),
+	ColorSequenceKeypoint.new(0.55, Color3.fromHex("#0A1030")),
+	ColorSequenceKeypoint.new(1, Color3.fromHex("#03050F")),
 })
 sky.Parent = root
 
@@ -147,18 +150,23 @@ corner(moon, 15)
 stroke(moon, 3)
 moon.Parent = planetHolder
 
+-- Michroma (futurista) se existir nesta versão do Roblox; senão GothamBlack.
+local HERO_FONT = Enum.Font.GothamBlack
+pcall(function() HERO_FONT = (Enum.Font :: any).Michroma end)
+HERO_FONT = HERO_FONT or Enum.Font.GothamBlack
+
 local function title(text, size, color, y)
 	local label = Instance.new("TextLabel")
 	label.AnchorPoint = Vector2.new(0.5, 0)
 	label.Position = UDim2.new(0.5, 0, y, 0)
 	label.Size = UDim2.new(1, -40, 0, size + 10)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.FredokaOne
+	label.Font = HERO_FONT
 	label.Text = text
 	label.TextColor3 = color
 	label.TextScaled = true
 	label.TextStrokeColor3 = INK
-	label.TextStrokeTransparency = 0
+	label.TextStrokeTransparency = 0.4
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = size
 	limit.Parent = label
@@ -191,6 +199,7 @@ fillColor.Color = ColorSequence.new(CYAN, PINK)
 fillColor.Parent = fill
 fill.Parent = track
 local status = title("Carregando Terra Nova… 0%", 18, WHITE, 0.8)
+status.Font = Enum.Font.GothamBold
 status.Position = UDim2.new(0.5, 0, 0.8, 28)
 
 local tips = {
