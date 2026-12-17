@@ -30,6 +30,7 @@ for index, backpack in ipairs(Config.Backpacks) do
 		Id = backpack.Id, Category = "Backpacks", Kind = "Backpack", Order = index,
 		Name = backpack.Name, Color = Color3.fromHex(backpack.Color), Icon = "pack",
 		Price = backpack.Price, Capacity = backpack.Capacity, PowerCap = backpack.PowerCap,
+		Planet = backpack.Planet,
 	})
 end
 local tools = {}
@@ -43,14 +44,22 @@ for index, entry in ipairs(tools) do
 		Name = entry.upgrade.Name, Color = Color3.fromHex(entry.upgrade.Color or "#22E1FF"),
 		Icon = ArtStyle.ToolIcon[ArtStyle.toolFamily(entry.upgrade.Name)],
 		Price = entry.upgrade.Price, Power = entry.upgrade.Power,
+		Planet = entry.upgrade.Planet,
 	})
 end
 -- Ovos de pet (gacha): o sorteio acontece no servidor; aqui mostramos as chances.
+-- Ovos com Zone exigem a área/planeta liberado (validado no servidor).
+local zoneById, zonePlanet = {}, {}
+for _, zone in ipairs(Config.Zones) do
+	zoneById[zone.Id] = zone
+	zonePlanet[zone.Id] = zone.Planet
+end
 for index, egg in ipairs(Config.Eggs) do
 	table.insert(items, {
 		Id = egg.Id, Category = "Pets", Kind = "Egg", Order = index,
 		Name = egg.Name, Color = Color3.fromHex(egg.Color), Icon = "egg",
 		Price = egg.Price, Odds = egg.Odds,
+		Zone = egg.Zone, Planet = egg.Zone and zonePlanet[egg.Zone] or nil,
 	})
 end
 
@@ -165,6 +174,11 @@ Theme.fitText(hint, 12, 8)
 
 -- ---------- Estado ----------
 local state
+local function zoneUnlocked(zoneId)
+	local zone = zoneById[zoneId]
+	if not zone or (zone.Price == 0 and not zone.Requires) then return true end
+	return state ~= nil and state.Zones ~= nil and state.Zones[zoneId] == true
+end
 local selected = "Backpacks"
 local cards = {}
 local tabs = {}
@@ -258,6 +272,25 @@ local function makeCard(item)
 	badge.Position = UDim2.new(0.5, 0, 0, 62)
 	badge.ZIndex = 2
 
+	-- Selo do planeta de origem (itens e ovos de planeta).
+	if item.Planet then
+		local planet = ArtStyle.planet(item.Planet)
+		local seal = Theme.badge(face, ArtStyle.planetIcon(item.Planet), planet and Color3.fromHex(planet.Color) or item.Color, 30)
+		seal.Name = "PlanetSeal"
+		seal.AnchorPoint = Vector2.new(0.5, 0.5)
+		seal.Position = UDim2.new(0.5, 34, 0, 88)
+		seal.ZIndex = 3
+	end
+	-- Cadeado dos ovos de planeta ainda não liberado.
+	local zoneLock
+	if item.Zone then
+		zoneLock = Theme.badge(face, "lock", C.Gray, 30)
+		zoneLock.AnchorPoint = Vector2.new(0.5, 0.5)
+		zoneLock.Position = UDim2.new(0.5, -34, 0, 88)
+		zoneLock.ZIndex = 3
+		zoneLock.Visible = false
+	end
+
 	local name = Theme.title(face, item.Name, 16, C.White)
 	name.Position = UDim2.fromOffset(4, 104)
 	name.Size = UDim2.new(1, -8, 0, 22)
@@ -310,6 +343,7 @@ local function makeCard(item)
 		multiButton.Position = UDim2.new(1, -8, 1, -8)
 		multiButton.ZIndex = 3
 		multiButton.Activated:Connect(function()
+			if item.Zone and not zoneUnlocked(item.Zone) then return end
 			if state and state.Credits >= item.Price * Config.MultiOpen then
 				remote:FireServer("HatchEgg", item.Id, Config.MultiOpen)
 			end
@@ -328,7 +362,10 @@ local function makeCard(item)
 			if state.BackpackId == item.Id then return end
 			remote:FireServer(state.OwnedBackpacks[item.Id] and "EquipBackpack" or "BuyBackpack", item.Id)
 		elseif item.Kind == "Egg" then
-			if state.Credits >= item.Price then
+			if item.Zone and not zoneUnlocked(item.Zone) then
+				say("Libere " .. (zoneById[item.Zone] and zoneById[item.Zone].Name or item.Zone)
+					.. " no Hangar para abrir este ovo.", "warning")
+			elseif state.Credits >= item.Price then
 				remote:FireServer("HatchEgg", item.Id)
 			end
 		elseif item.Kind == "Perk" then
@@ -343,7 +380,7 @@ local function makeCard(item)
 	card.Parent = scroller
 	return {
 		item = item, frame = card, button = button, edge = edge, ribbon = ribbon, rays = rays, shimmer = shimmer,
-		multiButton = multiButton, number = number,
+		multiButton = multiButton, number = number, zoneLock = zoneLock,
 		primary = primary, secondary = secondary, track = track, fill = fill,
 	}
 end
@@ -378,11 +415,20 @@ local function nextGoal(category)
 	return best
 end
 
+-- Dica do rodapé: no terminal de loja de um planeta, lembra que ovos ficam em Terra Nova.
+local function shopHint()
+	local planet = ArtStyle.planet(player:GetAttribute("CurrentPlanet"))
+	if planet and planet.Id ~= "TerraNova" then
+		return "Terminal de loja de " .. planet.Name .. "  ·  mesmo catálogo da Loja Orion  ·  ovos no OVNI de Terra Nova"
+	end
+	return "Compras no balcão da Loja Orion  ·  pets no OVNI de resgate"
+end
+
 local function refresh()
 	creditsLabel.Text = Theme.compact(state and state.Credits or 0)
 	hint.Text = selected == "Perks"
 		and ("Você tem ◆ " .. Theme.format(state and state.Fragments or 0) .. " Fragmentos  ·  melhorias permanentes, mantidas ao renascer")
-		or "Compras no balcão da Loja Orion  ·  pets no OVNI de resgate"
+		or shopHint()
 	local goal = nextGoal(selected)
 	for _, card in ipairs(cards) do
 		local item = card.item
@@ -423,6 +469,17 @@ local function refresh()
 				end
 				card.number.Text = allRare and "SEMPRE RARO+" or left == 1 and "RARO GARANTIDO!" or ("Raro em " .. left)
 				card.number.TextColor3 = (allRare or left == 1) and C.Gold or C.White
+				-- Ovo de planeta bloqueado: cadeado e motivo no lugar do preço.
+				local zoneLocked = item.Zone ~= nil and not zoneUnlocked(item.Zone)
+				if card.zoneLock then card.zoneLock.Visible = zoneLocked end
+				if zoneLocked then
+					local zone = zoneById[item.Zone]
+					text, color = "LIBERE " .. string.upper(zone and zone.Name or item.Zone), C.Gray
+					Theme.setText(card.multiButton, "BLOQUEADO")
+					Theme.setTint(card.multiButton, C.Gray)
+					card.number.Text = "Exige " .. (zone and zone.Name or item.Zone)
+					card.number.TextColor3 = C.Muted
+				end
 			else
 				card.primary.Text = "Poder " .. Theme.format(item.Power) .. delta(item.Power, state.ToolPower)
 				card.secondary.Text = "Ferramenta"

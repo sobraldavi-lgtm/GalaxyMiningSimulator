@@ -10,10 +10,20 @@ return table.freeze({
 		table.freeze({ Id = "Zapi", Name = "Zapi", Bonus = 0.25, Rarity = "Raro", Color = "#FFE23D", Look = "bolt" }),
 		table.freeze({ Id = "Glacio", Name = "Glacio", Bonus = 0.32, Rarity = "Épico", Color = "#8FE8FF", Look = "ice" }),
 		table.freeze({ Id = "Solari", Name = "Solari", Bonus = 0.4, Rarity = "Épico", Color = "#FF9A2E", Look = "sun" }),
+		-- Expansão dos planetas (Planet = planeta de origem; ovos desses pets exigem o planeta liberado).
+		table.freeze({ Id = "Pyrra", Name = "Pyrra", Bonus = 0.5, Rarity = "Raro", Color = "#FF6A2A", Look = "salamander", Planet = "Vulkar" }),
+		table.freeze({ Id = "Magmor", Name = "Magmor", Bonus = 0.65, Rarity = "Épico", Color = "#FF3B1F", Look = "golem", Planet = "Vulkar" }),
+		table.freeze({ Id = "Fenix", Name = "Fênix", Bonus = 0.85, Rarity = "Lendário", Color = "#FFD23F", Look = "phoenix", Planet = "Vulkar" }),
+		table.freeze({ Id = "Pinguix", Name = "Pinguix", Bonus = 0.6, Rarity = "Raro", Color = "#9FE8FF", Look = "penguin", Planet = "Cryon" }),
+		table.freeze({ Id = "Yetin", Name = "Yetin", Bonus = 0.8, Rarity = "Épico", Color = "#E8F6FF", Look = "yeti", Planet = "Cryon" }),
+		table.freeze({ Id = "Aurora", Name = "Aurora", Bonus = 1.05, Rarity = "Lendário", Color = "#7CFFCB", Look = "fox", Planet = "Cryon" }),
+		table.freeze({ Id = "Prismo", Name = "Prismo", Bonus = 0.95, Rarity = "Raro", Color = "#FF7BF2", Look = "prism", Planet = "Nebulon" }),
+		table.freeze({ Id = "Vazix", Name = "Vazix", Bonus = 1.2, Rarity = "Épico", Color = "#6B4BFF", Look = "wisp", Planet = "Nebulon" }),
+		table.freeze({ Id = "Astralis", Name = "Astralis", Bonus = 1.6, Rarity = "Lendário", Color = "#FFF4B0", Look = "whale", Planet = "Nebulon" }),
 	}),
 	-- Cores de raridade (apresentação).
 	Rarities = table.freeze({
-		Comum = "#B9C3D6", Incomum = "#2EE59D", Raro = "#22B8FF", ["Épico"] = "#B05CFF",
+		Comum = "#B9C3D6", Incomum = "#2EE59D", Raro = "#22B8FF", ["Épico"] = "#B05CFF", ["Lendário"] = "#FFC531",
 	}),
 	-- Ovos do OVNI (gacha). Chances em pontos percentuais; cada ovo soma 100.
 	-- Valores são hipótese para testes. As chances são sempre mostradas ao jogador.
@@ -24,6 +34,13 @@ return table.freeze({
 			Odds = table.freeze({ { "Rokko", 40 }, { "Nebbi", 35 }, { "Zapi", 20 }, { "Glacio", 5 } }) }),
 		table.freeze({ Id = "NovaEgg", Name = "Ovo Supernova", Price = 2500, Color = "#FF9A2E",
 			Odds = table.freeze({ { "Zapi", 45 }, { "Glacio", 35 }, { "Solari", 20 } }) }),
+		-- Ovos dos planetas: Zone = área/planeta que precisa estar liberado para comprar.
+		table.freeze({ Id = "MagmaEgg", Name = "Ovo de Magma", Price = 1200000, Color = "#FF6A2A", Zone = "Vulkar",
+			Odds = table.freeze({ { "Pyrra", 60 }, { "Magmor", 32 }, { "Fenix", 8 } }) }),
+		table.freeze({ Id = "FrostEgg", Name = "Ovo Glacial", Price = 6000000, Color = "#9FE8FF", Zone = "Cryon",
+			Odds = table.freeze({ { "Pinguix", 60 }, { "Yetin", 32 }, { "Aurora", 8 } }) }),
+		table.freeze({ Id = "PrismEgg", Name = "Ovo Prismático", Price = 30000000, Color = "#FF7BF2", Zone = "Nebulon",
+			Odds = table.freeze({ { "Prismo", 60 }, { "Vazix", 32 }, { "Astralis", 8 } }) }),
 	}),
 	-- Primeiro ovo sempre dá este pet (a missão "Amigo alienígena" não depende de sorte).
 	FirstEggPet = "Lumini",
@@ -32,7 +49,7 @@ return table.freeze({
 	-- Garantia: depois de (PityOpens - 1) aberturas seguidas do mesmo ovo sem pet
 	-- destas raridades, a próxima abertura desse ovo sai com uma delas.
 	PityOpens = 10,
-	PityRarities = table.freeze({ Raro = true, ["Épico"] = true }),
+	PityRarities = table.freeze({ Raro = true, ["Épico"] = true, ["Lendário"] = true }),
 	-- Abrir vários ovos de uma vez (custa o preço × quantidade, sem desconto).
 	MultiOpen = 3,
 	-- Progressão do explorador. Níveis 1–5 vêm do GDD; o resto são hipóteses
@@ -48,7 +65,9 @@ return table.freeze({
 			[3] = "Acesso à caverna azul",
 			[4] = "Segundo espaço de pet",
 			[5] = "Missão do transmissor e Abismo do Oeste",
-			[8] = "Terceiro espaço de pet",
+			[8] = "Terceiro espaço de pet e licença para Vulkar",
+			[12] = "Licença para Cryon",
+			[16] = "Licença para Nebulon",
 		}),
 	}),
 	-- Campanha introdutória de ORBI (GDD §10). Recompensas: hipótese modesta.
@@ -122,7 +141,8 @@ return table.freeze({
 	PetSlots = table.freeze({
 		Base = 1,
 		ByLevel = table.freeze({ { Level = 4, Slots = 2 }, { Level = 8, Slots = 3 } }),
-		BonusCap = 1,
+		-- +100% no GDD original; ampliado para +500% com os pets dos planetas.
+		BonusCap = 5,
 	}),
 	-- Áreas de mineração. Ores = minérios que só podem ser extraídos com a área
 	-- liberada (validado no servidor). Price em Créditos, Level = nível mínimo,
@@ -140,7 +160,39 @@ return table.freeze({
 			Ores = table.freeze({ "Ruby", "Obsidian", "Diamond" }),
 			Center = table.freeze({ -105, -134 }), Size = table.freeze({ 42, 32 }), Exit = table.freeze({ -70, -134 }),
 			Description = "Rubi solar, obsidiana negra e diamante galáctico." }),
+		-- Planetas: cada um é uma área liberada no Hangar (mesma validação de nível,
+		-- preço e área anterior). Center/Size = ilha inteira; quem estiver lá sem a
+		-- licença volta para Terra Nova (Exit). NoWalls: sem paredes de barreira.
+		table.freeze({ Id = "Vulkar", Name = "Vulkar", Planet = "Vulkar", Color = "#FF6A2A", Price = 2000000, Level = 8,
+			Requires = "West", NoWalls = true,
+			Ores = table.freeze({ "Emberite", "Magmite", "Pyronium" }),
+			Center = table.freeze({ 2400, 0 }), Size = table.freeze({ 340, 340 }), Exit = table.freeze({ 0, 8 }),
+			Description = "Planeta vulcânico: brasa vulcânica, magmita e pirônio." }),
+		table.freeze({ Id = "Cryon", Name = "Cryon", Planet = "Cryon", Color = "#4FC3FF", Price = 25000000, Level = 12,
+			Requires = "Vulkar", NoWalls = true,
+			Ores = table.freeze({ "Frostite", "Cryolite", "Aurorium" }),
+			Center = table.freeze({ 4800, 0 }), Size = table.freeze({ 340, 340 }), Exit = table.freeze({ 0, 8 }),
+			Description = "Planeta congelado: gelita, criolita e aurório." }),
+		table.freeze({ Id = "Nebulon", Name = "Nebulon", Planet = "Nebulon", Color = "#C04BFF", Price = 120000000, Level = 16,
+			Requires = "Cryon", NoWalls = true,
+			Ores = table.freeze({ "Prismite", "Voidstone", "Asterite" }),
+			Center = table.freeze({ 7200, 0 }), Size = table.freeze({ 340, 340 }), Exit = table.freeze({ 0, 8 }),
+			Description = "Planeta misterioso: prismita, pedra do vazio e asterita." }),
 	}),
+	-- Planetas da galáxia de Asterion (apresentação e viagem). Origin = centro da
+	-- ilha em studs (X, Z); Workspace.Planets.<Id> contém o cenário (ver
+	-- docs/EXPANSAO-PLANETAS.md). Zone = área que dá a licença (nil = sempre liberado).
+	Planets = table.freeze({
+		table.freeze({ Id = "TerraNova", Name = "Terra Nova", Subtitle = "Planeta inicial", Color = "#3CF0B0",
+			Origin = table.freeze({ 0, 0 }) }),
+		table.freeze({ Id = "Vulkar", Name = "Vulkar", Subtitle = "Planeta vulcânico", Color = "#FF6A2A", Zone = "Vulkar",
+			Origin = table.freeze({ 2400, 0 }) }),
+		table.freeze({ Id = "Cryon", Name = "Cryon", Subtitle = "Planeta congelado", Color = "#4FC3FF", Zone = "Cryon",
+			Origin = table.freeze({ 4800, 0 }) }),
+		table.freeze({ Id = "Nebulon", Name = "Nebulon", Subtitle = "Planeta misterioso", Color = "#C04BFF", Zone = "Nebulon",
+			Origin = table.freeze({ 7200, 0 }) }),
+	}),
+	TravelCooldown = 3, -- segundos entre viagens (validado no servidor)
 	HitInterval = 0.2,
 	TrainingClicksPerPoint = 10,
 	-- O limite de poder de treino vem da Mochila de Poeira Cósmica equipada (PowerCap).
@@ -169,6 +221,16 @@ return table.freeze({
 		table.freeze({ Id = "Dust18", Name = "Poeira Buraco Negro", Capacity = 2500, PowerCap = 135, Price = 420000, Color = "#4A4A6A" }),
 		table.freeze({ Id = "Dust19", Name = "Poeira Eterna", Capacity = 3000, PowerCap = 151, Price = 600000, Color = "#FFE066" }),
 		table.freeze({ Id = "Dust20", Name = "Poeira de Asterion", Capacity = 3600, PowerCap = 168, Price = 850000, Color = "#FFFFFF" }),
+		-- Planetas (Planet = tema visual; compradas na Loja Orion ou nos terminais de loja dos planetas).
+		table.freeze({ Id = "Dust21", Name = "Poeira de Cinzas", Capacity = 4300, PowerCap = 185, Price = 4500000, Color = "#FF6A2A", Planet = "Vulkar" }),
+		table.freeze({ Id = "Dust22", Name = "Poeira de Lava", Capacity = 5100, PowerCap = 203, Price = 7500000, Color = "#FF3B1F", Planet = "Vulkar" }),
+		table.freeze({ Id = "Dust23", Name = "Poeira Ígnea", Capacity = 6000, PowerCap = 222, Price = 12000000, Color = "#FFD23F", Planet = "Vulkar" }),
+		table.freeze({ Id = "Dust24", Name = "Poeira de Geada", Capacity = 7000, PowerCap = 242, Price = 27000000, Color = "#9FE8FF", Planet = "Cryon" }),
+		table.freeze({ Id = "Dust25", Name = "Poeira Glacial", Capacity = 8200, PowerCap = 263, Price = 38000000, Color = "#4FC3FF", Planet = "Cryon" }),
+		table.freeze({ Id = "Dust26", Name = "Poeira Boreal", Capacity = 9600, PowerCap = 285, Price = 55000000, Color = "#7CFFCB", Planet = "Cryon" }),
+		table.freeze({ Id = "Dust27", Name = "Poeira Prismática", Capacity = 11200, PowerCap = 308, Price = 130000000, Color = "#FF7BF2", Planet = "Nebulon" }),
+		table.freeze({ Id = "Dust28", Name = "Poeira do Vazio", Capacity = 13000, PowerCap = 332, Price = 180000000, Color = "#6B4BFF", Planet = "Nebulon" }),
+		table.freeze({ Id = "Dust29", Name = "Poeira de Asterita", Capacity = 15000, PowerCap = 357, Price = 250000000, Color = "#FFF4B0", Planet = "Nebulon" }),
 	}),
 	Upgrades = table.freeze({
 		TitaniumDrill = table.freeze({ Name = "Broca de Titânio", Kind = "Tool", Power = 12, Price = 250, Color = "#00D8FF" }),
@@ -191,6 +253,16 @@ return table.freeze({
 		Tool17 = table.freeze({ Name = "Colapsador Dimensional", Kind = "Tool", Power = 3200, Price = 550000, Color = "#4A4A6A" }),
 		Tool18 = table.freeze({ Name = "Extrator Buraco Negro", Kind = "Tool", Power = 4000, Price = 800000, Color = "#2B2B3F" }),
 		Tool19 = table.freeze({ Name = "Broca de Asterion", Kind = "Tool", Power = 5000, Price = 1200000, Color = "#FFE066" }),
+		-- Planetas (Planet = tema visual da ferramenta).
+		Tool20 = table.freeze({ Name = "Perfurador Vulcânico", Kind = "Tool", Power = 7000, Price = 6000000, Color = "#FF6A2A", Planet = "Vulkar" }),
+		Tool21 = table.freeze({ Name = "Martelo de Magma", Kind = "Tool", Power = 10000, Price = 9500000, Color = "#FF3B1F", Planet = "Vulkar" }),
+		Tool22 = table.freeze({ Name = "Lança Piroclástica", Kind = "Tool", Power = 14000, Price = 15000000, Color = "#FFD23F", Planet = "Vulkar" }),
+		Tool23 = table.freeze({ Name = "Broca Criogênica", Kind = "Tool", Power = 20000, Price = 33000000, Color = "#9FE8FF", Planet = "Cryon" }),
+		Tool24 = table.freeze({ Name = "Pico de Gelo Eterno", Kind = "Tool", Power = 28000, Price = 46000000, Color = "#4FC3FF", Planet = "Cryon" }),
+		Tool25 = table.freeze({ Name = "Emissor Boreal", Kind = "Tool", Power = 40000, Price = 65000000, Color = "#7CFFCB", Planet = "Cryon" }),
+		Tool26 = table.freeze({ Name = "Cortador Prismático", Kind = "Tool", Power = 55000, Price = 160000000, Color = "#FF7BF2", Planet = "Nebulon" }),
+		Tool27 = table.freeze({ Name = "Martelo do Vazio", Kind = "Tool", Power = 80000, Price = 220000000, Color = "#6B4BFF", Planet = "Nebulon" }),
+		Tool28 = table.freeze({ Name = "Emissor de Asterita", Kind = "Tool", Power = 115000, Price = 300000000, Color = "#FFF4B0", Planet = "Nebulon" }),
 	}),
 	-- Color é só apresentação (HUD e brilho no mundo); não afeta regras.
 	Ores = table.freeze({
@@ -203,5 +275,17 @@ return table.freeze({
 		Ruby = table.freeze({ Name = "Rubi solar", Resistance = 1000, Weight = 8, Value = 500, Color = "#FF2D4B" }),
 		Obsidian = table.freeze({ Name = "Obsidiana negra", Resistance = 2000, Weight = 10, Value = 1000, Color = "#7332CD" }),
 		Diamond = table.freeze({ Name = "Diamante galáctico", Resistance = 4000, Weight = 12, Value = 2200, Color = "#B4F0FF" }),
+		-- Vulkar
+		Emberite = table.freeze({ Name = "Brasa vulcânica", Resistance = 30000, Weight = 14, Value = 16500, Color = "#FF6A2A", Planet = "Vulkar" }),
+		Magmite = table.freeze({ Name = "Magmita", Resistance = 60000, Weight = 16, Value = 35000, Color = "#FF3B1F", Planet = "Vulkar" }),
+		Pyronium = table.freeze({ Name = "Pirônio", Resistance = 110000, Weight = 18, Value = 68000, Color = "#FFD23F", Planet = "Vulkar" }),
+		-- Cryon
+		Frostite = table.freeze({ Name = "Gelita", Resistance = 180000, Weight = 20, Value = 115000, Color = "#9FE8FF", Planet = "Cryon" }),
+		Cryolite = table.freeze({ Name = "Criolita", Resistance = 320000, Weight = 22, Value = 210000, Color = "#4FC3FF", Planet = "Cryon" }),
+		Aurorium = table.freeze({ Name = "Aurório", Resistance = 550000, Weight = 25, Value = 370000, Color = "#7CFFCB", Planet = "Cryon" }),
+		-- Nebulon
+		Prismite = table.freeze({ Name = "Prismita", Resistance = 850000, Weight = 28, Value = 590000, Color = "#FF7BF2", Planet = "Nebulon" }),
+		Voidstone = table.freeze({ Name = "Pedra do vazio", Resistance = 1400000, Weight = 32, Value = 1000000, Color = "#6B4BFF", Planet = "Nebulon" }),
+		Asterite = table.freeze({ Name = "Asterita", Resistance = 2300000, Weight = 36, Value = 1700000, Color = "#FFF4B0", Planet = "Nebulon" }),
 	}),
 })

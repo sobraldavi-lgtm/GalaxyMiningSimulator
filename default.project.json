@@ -14,6 +14,18 @@
       "TerraNova": {
         "$path": "src/world/terra-nova.project.json"
       },
+      "Planets": {
+        "$className": "Folder",
+        "Vulkar": {
+          "$path": "src/world/planet-vulkar.project.json"
+        },
+        "Cryon": {
+          "$path": "src/world/planet-cryon.project.json"
+        },
+        "Nebulon": {
+          "$path": "src/world/planet-nebulon.project.json"
+        }
+      },
       "SpawnLocation": {
         "$className": "SpawnLocation",
         "$ignoreUnknownInstances": true,

@@ -1,7 +1,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
-local deposits = workspace:WaitForChild("TerraNova"):WaitForChild("OreDeposits")
 local Inventory = require(script.Parent:WaitForChild("InventoryService"))
 
 -- O cliente envia a ação e, para golpes, o alvo. O servidor controla o progresso.
@@ -13,37 +12,122 @@ remote.Name = "MiningRequest"
 remote.Parent = ReplicatedStorage
 Inventory.Init()
 
+-- Depósitos registrados (peça → depósito). Minérios de Terra Nova ficam em
+-- TerraNova.OreDeposits; minérios de uma área com Planet = P ficam em
+-- Workspace.Planets[P].OreDeposits. O registro acontece quando as peças aparecem
+-- (sem travar o script): o handler de golpes já funciona para os já registrados.
 local byPart = {}
-for oreType, definition in pairs(Config.Ores) do
-	local group = deposits:WaitForChild(oreType)
-	for index = 0, 2 do
-		local base = group:WaitForChild("Base" .. index)
-		local sample = group:WaitForChild("Sample" .. index)
-		local deposit = { Base = base, Definition = definition, OreType = oreType }
-		byPart[base] = deposit
-		byPart[sample] = deposit
-		base:SetAttribute("Mineable", true)
-		sample:SetAttribute("Mineable", true)
-		for _, piece in ipairs({ base, sample }) do
-			piece:SetAttribute("OreType", oreType)
-			piece:SetAttribute("DepositIndex", index)
-		end
+local depositFolders = {} -- pastas OreDeposits aceitas (Terra Nova e planetas)
+local DEPOSIT_TIMEOUT = 30
+
+-- Planeta de cada minério (nil = Terra Nova), a partir de Config.Zones.
+local planetOfOre = {}
+for _, zone in ipairs(Config.Zones) do
+	if zone.Planet then
+		for _, oreType in ipairs(zone.Ores) do planetOfOre[oreType] = zone.Planet end
 	end
 end
 
 -- Linha de visão: outros depósitos não contam como obstáculo (eles ficam lado a lado
--- e a amostra de cristal fica em cima da base). Cada depósito guarda a lista das
--- peças dos OUTROS depósitos, para o raio ignorá-las.
-local allParts = {}
-for part in pairs(byPart) do table.insert(allParts, part) end
-for part, deposit in pairs(byPart) do
-	if not deposit.Exclude then
+-- e a amostra de cristal fica em cima da base). Cada depósito exclui as peças dos
+-- OUTROS depósitos; a lista é refeita quando um depósito novo é registrado.
+local function rebuildExclusions()
+	local deposits = {}
+	for part, deposit in pairs(byPart) do
+		deposits[deposit] = deposits[deposit] or {}
+		table.insert(deposits[deposit], part)
+	end
+	for deposit in pairs(deposits) do
 		local exclude = {}
-		for _, other in ipairs(allParts) do
-			if byPart[other] ~= deposit then table.insert(exclude, other) end
+		for other, parts in pairs(deposits) do
+			if other ~= deposit then
+				for _, part in ipairs(parts) do table.insert(exclude, part) end
+			end
 		end
 		deposit.Exclude = exclude
 	end
+end
+
+local function registerGroup(group, oreType, definition)
+	for index = 0, 2 do
+		local base = group:WaitForChild("Base" .. index, DEPOSIT_TIMEOUT)
+		local sample = group:WaitForChild("Sample" .. index, DEPOSIT_TIMEOUT)
+		if not base or not sample then
+			warn("[Mineração] " .. oreType .. ": Base/Sample " .. index .. " ausente; depósito não registrado.")
+			continue
+		end
+		local deposit = { Base = base, Definition = definition, OreType = oreType, Exclude = {} }
+		byPart[base] = deposit
+		byPart[sample] = deposit
+		for _, piece in ipairs({ base, sample }) do
+			piece:SetAttribute("Mineable", true)
+			piece:SetAttribute("OreType", oreType)
+			piece:SetAttribute("DepositIndex", index)
+		end
+	end
+	rebuildExclusions()
+end
+
+-- Espera a pasta OreDeposits de um mundo (Terra Nova ou planeta) e registra os minérios dela.
+local function registerWorld(world, oreTypes)
+	local folder = world:WaitForChild("OreDeposits", DEPOSIT_TIMEOUT)
+	if not folder then
+		warn("[Mineração] " .. world:GetFullName() .. ": pasta OreDeposits ausente.")
+		return
+	end
+	depositFolders[folder] = true
+	for _, oreType in ipairs(oreTypes) do
+		task.spawn(function()
+			local group = folder:WaitForChild(oreType, DEPOSIT_TIMEOUT)
+			if group then
+				registerGroup(group, oreType, Config.Ores[oreType])
+			else
+				warn("[Mineração] " .. oreType .. ": depósitos ausentes em " .. folder:GetFullName() .. ".")
+			end
+		end)
+	end
+end
+
+-- Agrupa os minérios por mundo.
+local oresByWorld = { TerraNova = {} }
+for oreType in pairs(Config.Ores) do
+	local planet = planetOfOre[oreType] or "TerraNova"
+	oresByWorld[planet] = oresByWorld[planet] or {}
+	table.insert(oresByWorld[planet], oreType)
+end
+
+task.spawn(registerWorld, workspace:WaitForChild("TerraNova"), oresByWorld.TerraNova)
+
+-- Planetas: Workspace.Planets.<Id> pode chegar depois (ou ainda não existir).
+local registeredPlanets = {}
+local function onPlanet(model)
+	local ores = oresByWorld[model.Name]
+	if model.Name == "TerraNova" or not ores or registeredPlanets[model] then return end
+	registeredPlanets[model] = true
+	task.spawn(registerWorld, model, ores)
+end
+local function watchPlanets(folder)
+	folder.ChildAdded:Connect(onPlanet)
+	for _, child in ipairs(folder:GetChildren()) do onPlanet(child) end
+end
+if workspace:FindFirstChild("Planets") then
+	watchPlanets(workspace.Planets)
+else
+	local connection
+	connection = workspace.ChildAdded:Connect(function(child)
+		if child.Name == "Planets" then
+			connection:Disconnect()
+			watchPlanets(child)
+		end
+	end)
+end
+
+-- O alvo está dentro de alguma pasta de depósitos aceita?
+local function insideDeposits(target)
+	for folder in pairs(depositFolders) do
+		if target:IsDescendantOf(folder) then return true end
+	end
+	return false
 end
 
 -- Mira em três pontos (centro da base, topo da base e amostra): basta um estar
@@ -95,7 +179,7 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		return
 	end
 	local deposit = byPart[target]
-	if not deposit or not target:IsDescendantOf(deposits) then
+	if not deposit or not insideDeposits(target) then
 		return
 	end
 	-- Barreira de progressão validada no servidor: minério de área bloqueada não conta.

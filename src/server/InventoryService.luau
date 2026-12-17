@@ -25,11 +25,18 @@ local lastSettings = {}
 local lastHatch = {}
 local lastDaily = {}
 local lastZone = {}
+local lastTravel = {} -- última viagem concluída (Config.TravelCooldown)
+local lastTravelRequest = {} -- freio de pedidos repetidos (mensagens)
 local hatchRandom = Random.new() -- sorteio dos ovos só no servidor
 local initialized = false
 local remote
 local shopFloor
 local petTerminal
+-- Terminais de loja dos planetas (Workspace.Planets.<Id>.ShopTerminal), registrados
+-- quando os modelos aparecem. Compras valem perto da Loja Orion ou de um deles.
+local planetShops = {}
+local PLANET_SHOP_RANGE = 16
+local ORION_SHOP_RANGE = 45
 
 local AUTOSAVE_INTERVAL = 120
 local LEADERBOARD_INTERVAL = 90
@@ -222,6 +229,19 @@ local function alive(player)
 	return root
 end
 
+-- Perto da Loja Orion (piso) ou de algum terminal de loja de planeta?
+local function nearShop(position)
+	if shopFloor and (position - shopFloor.Position).Magnitude <= ORION_SHOP_RANGE then
+		return true
+	end
+	for terminal in pairs(planetShops) do
+		if terminal.Parent and (position - terminal.Position).Magnitude <= PLANET_SHOP_RANGE then
+			return true
+		end
+	end
+	return false
+end
+
 local function createPrompt(parent, name, action, object, distance, hold)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = name
@@ -334,6 +354,64 @@ local function refreshLeaderboards()
 	leaderboardData:SetAttribute("UpdatedAt", os.time())
 end
 
+-- ---------- Viagem entre planetas ----------
+
+-- Ponto de chegada: em cima da ArrivalPad do planeta ou, em Terra Nova, na borda
+-- do LandingPad do Hangar (o centro fica sob a nave Orion Scout). nil = ausente no mapa.
+local function arrivalCFrame(planetId)
+	if planetId == "TerraNova" then
+		local hangar = workspace:FindFirstChild("TerraNova") and workspace.TerraNova:FindFirstChild("Hangar")
+		local pad = hangar and hangar:FindFirstChild("LandingPad")
+		if not pad or not pad:IsA("BasePart") then return nil end
+		local position = pad.Position + Vector3.new(0, pad.Size.Y / 2 + 3.5, math.max(pad.Size.Z / 2 - 4, 0))
+		return CFrame.lookAt(position, Vector3.new(0, position.Y, position.Z))
+	end
+	local planets = workspace:FindFirstChild("Planets")
+	local model = planets and planets:FindFirstChild(planetId)
+	local pad = model and model:FindFirstChild("ArrivalPad")
+	if not pad or not pad:IsA("BasePart") then return nil end
+	local position = pad.Position + Vector3.new(0, pad.Size.Y / 2 + 3.5, 0)
+	-- Olha para o centro da ilha (origem do planeta em Config.Planets).
+	local planet = InventoryModel.FindPlanet(Config, planetId)
+	local center = Vector3.new(planet.Origin[1], position.Y, planet.Origin[2])
+	if (center - position).Magnitude < 1 then return CFrame.new(position) end
+	return CFrame.lookAt(position, center)
+end
+
+-- Ação "Travel": valida tipo, licença, personagem vivo e intervalo; depois teleporta.
+local function travel(player, inventory, planetId, now)
+	if typeof(planetId) ~= "string" or #planetId > 32 then return end
+	local ok, result = inventory:CanTravel(planetId)
+	if not ok then
+		publish(player, result, "error")
+		return
+	end
+	local planet = result
+	local root = alive(player)
+	if not root then
+		publish(player, "Aguarde o personagem renascer para viajar.", "warning")
+		return
+	end
+	local wait = Config.TravelCooldown - (now - (lastTravel[player] or -math.huge))
+	if wait > 0 then
+		publish(player, string.format("Motores recarregando: aguarde %d s para viajar de novo.", math.ceil(wait)), "warning")
+		return
+	end
+	local target = arrivalCFrame(planet.Id)
+	if not target then
+		publish(player, "Rota para " .. planet.Name .. " indisponível no momento. Tente de novo em instantes.", "warning")
+		return
+	end
+	lastTravel[player] = now
+	local character = player.Character
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid.Sit then humanoid.Sit = false end -- sair de assentos antes do teleporte
+	root.AssemblyLinearVelocity = Vector3.zero
+	character:PivotTo(target)
+	player:SetAttribute("CurrentPlanet", planet.Id)
+	publish(player, "Viagem concluída: bem-vindo a " .. planet.Name .. "!", "success")
+end
+
 -- ---------- Ações do cliente ----------
 local handleAction
 local function trackedAction(player, action, argument, extra)
@@ -436,6 +514,12 @@ function handleAction(player, action, argument, extra)
 		publish(player, message, ok and "pet" or "error", { Missions = missions })
 		return
 	end
+	if action == "Travel" then
+		if now - (lastTravelRequest[player] or -math.huge) < 0.3 then return end
+		lastTravelRequest[player] = now
+		travel(player, inventory, argument, now)
+		return
+	end
 	if action == "UnlockZone" then
 		if typeof(argument) ~= "string" or #argument > 32 or now - (lastZone[player] or -math.huge) < 0.5 then return end
 		lastZone[player] = now
@@ -455,9 +539,9 @@ function handleAction(player, action, argument, extra)
 			publish(player, message, ok and "success" or "error")
 			return
 		end
-		-- Compra presencial: exige estar perto da Loja Orion.
-		if not shopFloor or (root.Position - shopFloor.Position).Magnitude > 45 then
-			publish(player, "Vá até a Loja Orion para comprar.", "warning")
+		-- Compra presencial: exige estar perto da Loja Orion ou de um terminal de loja de planeta.
+		if not nearShop(root.Position) then
+			publish(player, "Vá até a Loja Orion ou a um terminal de loja para comprar.", "warning")
 			return
 		end
 		local ok, message
@@ -490,6 +574,81 @@ function handleAction(player, action, argument, extra)
 	publish(player)
 end
 
+-- Prompt de venda num balcão (Estação de Venda de Terra Nova ou terminal de planeta).
+-- Cada balcão valida a distância do próprio balcão; o intervalo é por jogador.
+local function createSalePrompt(counter, objectText)
+	local sell = createPrompt(counter, "SellMinerals", "Vender minerais", objectText, 12, 0.2)
+	sell.Triggered:Connect(function(player)
+		local inventory = getInventory(player)
+		local now = os.clock()
+		if not inventory or now - (lastSale[player] or -math.huge) < 0.5 then return end
+		lastSale[player] = now
+		local root = alive(player)
+		-- O prompt é só a entrada; validar a proximidade novamente no servidor.
+		if not root or not counter.Parent
+			or (root.Position - counter.Position).Magnitude > sell.MaxActivationDistance then return end
+		local earned, levelUp, missions = inventory:SellAll()
+		logCredits(player, Enum.AnalyticsEconomyFlowType.Source, earned, inventory.credits,
+			Enum.AnalyticsEconomyTransactionType.Gameplay.Name, "Sale")
+		publish(player, earned > 0 and ("Venda concluída: +" .. earned .. " Créditos.") or "Sua mochila está vazia.",
+			earned > 0 and "sale" or "warning", { LevelUp = levelUp, Missions = missions })
+	end)
+	return sell
+end
+
+-- Terminais de um planeta (Workspace.Planets.<Id>): Hangar, venda e loja.
+-- Os modelos podem chegar depois do Init (ou nem existir ainda): cada peça é
+-- esperada com tempo limite e o planeta é configurado uma única vez.
+local configuredPlanets = {}
+local PLANET_PART_TIMEOUT = 15
+
+local function setupPlanet(model)
+	local planet = InventoryModel.FindPlanet(Config, model.Name)
+	if not planet or planet.Id == "TerraNova" or configuredPlanets[model] then return end
+	configuredPlanets[model] = true
+	model.Destroying:Connect(function() configuredPlanets[model] = nil end)
+	task.spawn(function()
+		local ship = model:WaitForChild("ShipTerminal", PLANET_PART_TIMEOUT)
+		if ship and ship:IsA("BasePart") then
+			createPrompt(ship, "OpenHangar", "Ver nave e destinos", "Hangar • " .. planet.Name, 12)
+		else
+			warn("[Planetas] " .. planet.Id .. ": ShipTerminal ausente; prompt do Hangar não criado.")
+		end
+	end)
+	task.spawn(function()
+		local station = model:WaitForChild("SaleStation", PLANET_PART_TIMEOUT)
+		local counter = station and station:WaitForChild("Counter", PLANET_PART_TIMEOUT)
+		if counter and counter:IsA("BasePart") then
+			createSalePrompt(counter, "Venda • " .. planet.Name)
+		else
+			warn("[Planetas] " .. planet.Id .. ": SaleStation.Counter ausente; venda não criada.")
+		end
+	end)
+	task.spawn(function()
+		local terminal = model:WaitForChild("ShopTerminal", PLANET_PART_TIMEOUT)
+		if terminal and terminal:IsA("BasePart") then
+			planetShops[terminal] = true
+			terminal.Destroying:Connect(function() planetShops[terminal] = nil end)
+			createPrompt(terminal, "OpenShop", "Abrir loja", "Loja • " .. planet.Name, 14)
+		else
+			warn("[Planetas] " .. planet.Id .. ": ShopTerminal ausente; loja não criada.")
+		end
+	end)
+end
+
+local function watchPlanets(folder)
+	folder.ChildAdded:Connect(setupPlanet)
+	for _, child in ipairs(folder:GetChildren()) do setupPlanet(child) end
+end
+
+-- Planeta atual: todo personagem novo nasce em Terra Nova.
+local function trackCharacter(player)
+	player.CharacterAdded:Connect(function()
+		player:SetAttribute("CurrentPlanet", "TerraNova")
+	end)
+	player:SetAttribute("CurrentPlanet", "TerraNova")
+end
+
 function Service.Init()
 	if initialized then
 		return
@@ -511,21 +670,7 @@ function Service.Init()
 	petTerminal = world:WaitForChild("PetShop"):WaitForChild("Terminal")
 	createPrompt(petTerminal, "OpenPets", "Abrir ovos / equipar pets", "OVNI de resgate", 10)
 
-	local sell = createPrompt(counter, "SellMinerals", "Vender minerais", "Estação de Venda", 12, 0.2)
-	sell.Triggered:Connect(function(player)
-		local inventory = getInventory(player)
-		local now = os.clock()
-		if not inventory or now - (lastSale[player] or -math.huge) < 0.5 then return end
-		lastSale[player] = now
-		local root = alive(player)
-		-- O prompt é só a entrada; validar a proximidade novamente no servidor.
-		if not root or (root.Position - counter.Position).Magnitude > sell.MaxActivationDistance then return end
-		local earned, levelUp, missions = inventory:SellAll()
-		logCredits(player, Enum.AnalyticsEconomyFlowType.Source, earned, inventory.credits,
-			Enum.AnalyticsEconomyTransactionType.Gameplay.Name, "Sale")
-		publish(player, earned > 0 and ("Venda concluída: +" .. earned .. " Créditos.") or "Sua mochila está vazia.",
-			earned > 0 and "sale" or "warning", { LevelUp = levelUp, Missions = missions })
-	end)
+	createSalePrompt(counter, "Estação de Venda")
 
 	-- A loja é um menu: o prompt só pede ao cliente para abrir a interface.
 	local shop = world:WaitForChild("Shop")
@@ -564,8 +709,28 @@ function Service.Init()
 		end
 	end)
 
-	Players.PlayerAdded:Connect(function(player) task.spawn(load, player) end)
-	for _, player in ipairs(Players:GetPlayers()) do task.spawn(load, player) end
+	-- Planetas: Workspace.Planets pode ainda não existir; não bloqueia o Init.
+	local planetsFolder = workspace:FindFirstChild("Planets")
+	if planetsFolder then
+		watchPlanets(planetsFolder)
+	else
+		local connection
+		connection = workspace.ChildAdded:Connect(function(child)
+			if child.Name == "Planets" then
+				connection:Disconnect()
+				watchPlanets(child)
+			end
+		end)
+	end
+
+	Players.PlayerAdded:Connect(function(player)
+		trackCharacter(player)
+		task.spawn(load, player)
+	end)
+	for _, player in ipairs(Players:GetPlayers()) do
+		trackCharacter(player)
+		task.spawn(load, player)
+	end
 
 	Players.PlayerRemoving:Connect(function(player)
 		save(player, true)
@@ -580,6 +745,8 @@ function Service.Init()
 		lastHatch[player] = nil
 		lastDaily[player] = nil
 		lastZone[player] = nil
+		lastTravel[player] = nil
+		lastTravelRequest[player] = nil
 	end)
 
 	-- Ao fechar o servidor, salva todos em paralelo e espera terminar.

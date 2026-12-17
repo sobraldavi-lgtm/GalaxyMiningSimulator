@@ -4,7 +4,10 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Theme = require(script.Parent.VisualTheme)
+local ArtStyle = require(script.Parent.ArtStyle)
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Sound = require(script.Parent.Sound)
 local C = Theme.Color
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -19,13 +22,29 @@ local accents = {
 	OpenShop = C.Cyan,
 	OpenPets = C.Pink,
 	OpenZones = C.Mint,
+	OpenHangar = C.Cyan,
 }
 local icons = {
 	SellMinerals = "coin",
 	OpenShop = "shop",
 	OpenPets = "pet",
 	OpenZones = "pin",
+	OpenHangar = "rocket",
 }
+
+-- Terminais dos planetas (Workspace.Planets.<Id>): mesmos nomes de prompt, cor
+-- misturada com a do planeta e selo do planeta ao lado do ícone.
+local planetColors = {}
+for _, planet in ipairs(Config.Planets) do
+	planetColors[planet.Id] = Color3.fromHex(planet.Color)
+end
+local function planetOf(prompt)
+	local planets = workspace:FindFirstChild("Planets")
+	if not planets or not prompt:IsDescendantOf(planets) then return nil end
+	local node = prompt
+	while node and node.Parent ~= planets do node = node.Parent end
+	return node and planetColors[node.Name] and node.Name or nil
+end
 
 -- Estilo personalizado só neste cliente; o servidor não depende dele.
 local function adopt(object)
@@ -51,6 +70,10 @@ local active = {}
 
 local function build(prompt, inputType)
 	local accent = accents[prompt.Name] or C.Violet
+	local planetId = planetOf(prompt)
+	if planetId then
+		accent = accent:Lerp(planetColors[planetId], 0.6)
+	end
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = prompt.Name
 	billboard.AlwaysOnTop = true
@@ -78,6 +101,12 @@ local function build(prompt, inputType)
 	badge.AnchorPoint = Vector2.new(1, 0.5)
 	badge.Position = UDim2.new(1, 12, 0, 2)
 	badge.ZIndex = 3
+	if planetId then
+		local seal = Theme.badge(card, ArtStyle.planetIcon(planetId), planetColors[planetId], 26)
+		seal.AnchorPoint = Vector2.new(1, 0.5)
+		seal.Position = UDim2.new(1, -42, 0, -6)
+		seal.ZIndex = 4
+	end
 	local object = Theme.label(card, string.upper(prompt.ObjectText), 11, accent:Lerp(C.White, 0.3))
 	object.Font = Theme.Font.Display
 	object.TextXAlignment = Enum.TextXAlignment.Left

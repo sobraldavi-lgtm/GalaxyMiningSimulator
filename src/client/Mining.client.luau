@@ -249,16 +249,21 @@ local function hideMiningSign(object)
 	if not parent then return end
 	local zoneSign = anchor.Name == "MiningSign" and folder.Name == "MiningAreas"
 		and parent.Name == "TerraNova" and parent.Parent == workspace
-	local depositSign = anchor.Name == "Name" and parent.Name == "OreDeposits"
-		and parent.Parent and parent.Parent.Name == "TerraNova" and parent.Parent.Parent == workspace
+	-- Depósitos de Terra Nova e dos planetas (Workspace.Planets.<Id>.OreDeposits).
+	local home = parent.Parent
+	local depositSign = anchor.Name == "Name" and parent.Name == "OreDeposits" and home ~= nil
+		and ((home.Name == "TerraNova" and home.Parent == workspace)
+			or (home.Parent ~= nil and home.Parent.Name == "Planets" and home.Parent.Parent == workspace))
 	if zoneSign or depositSign then object.Enabled = false end
 	if depositSign and anchor:IsA("BasePart") then makePlate(anchor, folder.Name) end
 end
 workspace.DescendantAdded:Connect(hideMiningSign)
-local world = workspace:FindFirstChild("TerraNova")
-if world then
-	for _, object in ipairs(world:GetDescendants()) do
-		hideMiningSign(object)
+for _, rootName in ipairs({ "TerraNova", "Planets" }) do
+	local root = workspace:FindFirstChild(rootName)
+	if root then
+		for _, object in ipairs(root:GetDescendants()) do
+			hideMiningSign(object)
+		end
 	end
 end
 
@@ -404,22 +409,43 @@ end
 
 -- Bases dos depósitos (para aceitar cliques na decoração ao redor).
 local depositBases = {}
-local depositFolder = workspace:WaitForChild("TerraNova"):WaitForChild("OreDeposits", 30)
-if depositFolder then
-	local function register(object)
-		if object:IsA("BasePart") and object.Name:match("^Base%d") and object:GetAttribute("OreType") then
-			depositBases[object] = true
-		end
+local function register(object)
+	if object:IsA("BasePart") and object.Name:match("^Base%d") and object:GetAttribute("OreType") then
+		depositBases[object] = true
 	end
-	for _, object in ipairs(depositFolder:GetDescendants()) do register(object) end
-	depositFolder.DescendantAdded:Connect(register)
-	-- O atributo OreType chega do servidor depois da peça: registra quando aparecer.
-	for _, object in ipairs(depositFolder:GetDescendants()) do
+end
+local watchedDeposits = {}
+local function watchDeposits(depositFolder)
+	if not depositFolder or watchedDeposits[depositFolder] then return end
+	watchedDeposits[depositFolder] = true
+	local function track(object)
+		register(object)
+		-- O atributo OreType chega do servidor depois da peça: registra quando aparecer.
 		if object:IsA("BasePart") then
 			object:GetAttributeChangedSignal("OreType"):Connect(function() register(object) end)
 		end
 	end
+	for _, object in ipairs(depositFolder:GetDescendants()) do track(object) end
+	depositFolder.DescendantAdded:Connect(track)
 end
+watchDeposits(workspace:WaitForChild("TerraNova"):WaitForChild("OreDeposits", 30))
+-- Planetas: cada Workspace.Planets.<Id>.OreDeposits (podem chegar depois, por streaming).
+task.spawn(function()
+	local planets = workspace:WaitForChild("Planets", 60)
+	if not planets then return end
+	local function watchPlanet(model)
+		local folder = model:FindFirstChild("OreDeposits")
+		if folder then
+			watchDeposits(folder)
+		else
+			model.ChildAdded:Connect(function(child)
+				if child.Name == "OreDeposits" then watchDeposits(child) end
+			end)
+		end
+	end
+	for _, model in ipairs(planets:GetChildren()) do watchPlanet(model) end
+	planets.ChildAdded:Connect(watchPlanet)
+end)
 
 local GRACE_RADIUS = 5.5 -- studs além da borda da base (o anel de brilho tem ~4,8)
 local function nearestDeposit(point)
@@ -580,7 +606,7 @@ remote.OnClientEvent:Connect(function(result)
 		if target and target.Parent then
 			-- Fragmentos no impacto; mais intensos ao quebrar o minério.
 			local burst = Instance.new("ParticleEmitter")
-			burst.Texture = "rbxasset://textures/particles/sparkles_main.dna"
+			burst.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 			burst.Color = ColorSequence.new(target.Color)
 			burst.LightEmission = 0.8
 			burst.Lifetime = NumberRange.new(0.3, 0.6)

@@ -321,7 +321,7 @@ task.spawn(function()
 	for i, bulb in ipairs(lanterns) do
 		if i % 2 == 1 then
 			local motes = Instance.new("ParticleEmitter")
-			motes.Texture = "rbxasset://textures/particles/sparkles_main.dna"
+			motes.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 			motes.Color = ColorSequence.new(bulb.Color, Color3.new(1, 1, 1))
 			motes.LightEmission = 1
 			motes.Rate = 1.5
@@ -385,28 +385,106 @@ for _, zone in ipairs(Config.Zones) do
 	end
 end
 
--- Segue o caminho de nomes a partir de TerraNova (ex.: Expansion/DeepMines/PlatformEast).
+-- ---------- Planetas (Workspace.Planets.<Id>) ----------
+-- Instalações de cada planeta: nome, subtítulo, caminho, raio e intensidade do feixe.
+-- Os planetas podem ainda não existir: tudo é procurado com FindFirstChild.
+local planetById = {}
+for _, planet in ipairs(Config.Planets) do planetById[planet.Id] = planet end
+
+local function planetModel(planetId)
+	local planets = workspace:FindFirstChild("Planets")
+	return planets and planets:FindFirstChild(planetId)
+end
+
+local planetZones = {} -- [planetId] = lista de zonas do planeta
+for _, planet in ipairs(Config.Planets) do
+	if planet.Id ~= "TerraNova" then
+		local color = Color3.fromHex(planet.Color)
+		local ores = {}
+		for _, zone in ipairs(Config.Zones) do
+			if zone.Id == planet.Zone then
+				for _, oreId in ipairs(zone.Ores) do
+					local ore = Config.Ores[oreId]
+					table.insert(ores, ore and ore.Name or oreId)
+				end
+			end
+		end
+		local list = {
+			{ "Pouso de " .. planet.Name, "A nave leva de volta ao Hangar", { "ArrivalPad" }, 14, color },
+			{ "Mina de " .. planet.Name, #ores > 0 and table.concat(ores, ", ") or planet.Subtitle,
+				{ "MiningPlatform" }, 40, color },
+			{ "Venda de " .. planet.Name, "Troque minérios por Créditos", { "SaleStation", "Counter" }, 16, color },
+			{ "Loja de " .. planet.Name, "Ferramentas e mochilas", { "ShopTerminal" }, 16, color },
+		}
+		for _, zone in ipairs(list) do
+			zone[6] = planet.Id -- raiz do caminho: Workspace.Planets.<Id>
+			table.insert(zones, zone)
+		end
+		planetZones[planet.Id] = list
+	end
+end
+
+-- Segue o caminho de nomes a partir de TerraNova (ex.: Expansion/DeepMines/PlatformEast)
+-- ou, nas zonas de planeta, a partir de Workspace.Planets.<Id>.
 local function anchorOf(zone)
 	local node = world
+	if zone[6] then node = planetModel(zone[6]) end
 	for _, name in ipairs(zone[3]) do
 		node = node and node:FindFirstChild(name)
 	end
 	return node
 end
 
+-- Planeta atual: atributo do servidor; sem ele, pela posição do personagem.
+local function currentPlanet(position)
+	local attribute = player:GetAttribute("CurrentPlanet")
+	if type(attribute) == "string" and planetById[attribute] then return attribute end
+	for _, planet in ipairs(Config.Planets) do
+		local offset = Vector2.new(position.X - planet.Origin[1], position.Z - planet.Origin[2])
+		if planet.Id ~= "TerraNova" and offset.Magnitude <= 220 then return planet.Id end
+	end
+	return "TerraNova"
+end
+
 -- ---------- Feixes de luz sobre os prédios ----------
 -- Colunas finas e translúcidas na cor de cada área, visíveis de longe.
+local function lightBeam(anchor, color, faint)
+	local base = anchor.Position + Vector3.new(0, 24, 0)
+	local extra = faint and 0.06 or 0
+	piece(CFrame.new(base + Vector3.new(0, 70, 0)) * VERTICAL, Vector3.new(140, 2.2, 2.2), color,
+		Enum.Material.Neon, Enum.PartType.Cylinder, 0.84 + extra)
+	piece(CFrame.new(base + Vector3.new(0, 70, 0)) * VERTICAL, Vector3.new(140, 5, 5), color,
+		Enum.Material.Neon, Enum.PartType.Cylinder, 0.95 + extra * 0.5)
+end
+
 task.spawn(function()
 	task.wait(3)
 	for _, zone in ipairs(zones) do
-		local anchor = anchorOf(zone)
+		local anchor = not zone[6] and anchorOf(zone)
 		if anchor and anchor:IsA("BasePart") and zone[1] ~= "Praça Central" and zone[1] ~= "Caverna Azul" then
-			local base = anchor.Position + Vector3.new(0, 24, 0)
-			piece(CFrame.new(base + Vector3.new(0, 70, 0)) * VERTICAL, Vector3.new(140, 2.2, 2.2), zone[5],
-				Enum.Material.Neon, Enum.PartType.Cylinder, 0.84)
-			piece(CFrame.new(base + Vector3.new(0, 70, 0)) * VERTICAL, Vector3.new(140, 5, 5), zone[5],
-				Enum.Material.Neon, Enum.PartType.Cylinder, 0.95)
+			lightBeam(anchor, zone[5], false)
 		end
+	end
+	-- Planetas: reavalia a cada 5 s (o mapa pode chegar depois) até todas as
+	-- instalações terem o feixe na cor do planeta.
+	local lit = {}
+	while true do
+		local pending = false
+		for _, list in pairs(planetZones) do
+			for index, zone in ipairs(list) do
+				local anchor = anchorOf(zone)
+				if anchor and anchor:IsA("BasePart") then
+					if not lit[anchor] then
+						lit[anchor] = true
+						lightBeam(anchor, zone[5], index == 1) -- pouso: feixe mais discreto
+					end
+				else
+					pending = true
+				end
+			end
+		end
+		if not pending then break end
+		task.wait(5)
 	end
 end)
 
@@ -476,12 +554,17 @@ local function showZone(zone)
 end
 
 local zoneClock = 0
+local lastPlanet
 RunService.Heartbeat:Connect(function(dt)
 	zoneClock += dt
 	if zoneClock < 0.25 then return end
 	zoneClock = 0
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if not root or playerGui:GetAttribute("GalaxyMenuOpen") then return end
+	-- Chegada a outro planeta: o título do planeta vem antes do título do pouso.
+	local planetId = currentPlanet(root.Position)
+	local arrived = lastPlanet ~= nil and planetId ~= lastPlanet
+	lastPlanet = planetId
 	local found
 	for _, zone in ipairs(zones) do
 		local anchor = anchorOf(zone)
@@ -492,6 +575,14 @@ RunService.Heartbeat:Connect(function(dt)
 				break
 			end
 		end
+	end
+	if arrived then
+		local planet = planetById[planetId]
+		if planet then
+			showZone({ planet.Name, planet.Subtitle, {}, 0, Color3.fromHex(planet.Color) })
+		end
+		currentZone = found -- não substitui o título do planeta pelo da zona de pouso
+		return
 	end
 	-- Só anuncia ao entrar numa zona nova (sair para o campo aberto não mostra nada).
 	if found and found ~= currentZone then

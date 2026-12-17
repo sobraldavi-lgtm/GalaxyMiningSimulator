@@ -40,11 +40,18 @@
    boosts, tutorial curto, simulações de DataStore e recibos, `.rbxlx` gerado no CI.
    Pendências do usuário: IDs de passes/produtos, publicação e testes no Studio
    (roteiro em docs/RELATORIO-TESTES.md).
-9. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+9. Expansão dos planetas (16/12/2026, docs/EXPANSAO-PLANETAS.md): Vulkar, Cryon e Nebulon
+   como áreas liberadas no Hangar (nível + Créditos + área anterior), viagem validada no
+   servidor, 9 minérios, 9 ferramentas, 9 mochilas, 9 pets e 3 ovos novos; teto de bônus
+   de pets +500%. Balanceamento simulado em tools/simulate_economy.py (≈ 26–31 min por
+   planeta, ≈ 2 h até a última compra) e verificado em tests/balance.spec.luau.
+   Testes no Studio pendentes.
+10. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 
-Outros planetas, pilotagem livre, evolução de criaturas, incubação
+Planetas além de Terra Nova, Vulkar, Cryon e Nebulon, pilotagem livre, missões
+de licença planetária, evolução de criaturas, incubação
 e sistemas avançados. Solari permanece no catálogo futuro.
 Os números do GDD são hipóteses para testes, não compromissos definitivos.
 

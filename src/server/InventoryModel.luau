@@ -167,7 +167,7 @@ function InventoryModel:GetPetSlots()
 	return slots + self:PassBonus("ExtraSlots")
 end
 
--- Soma dos bônus dos pets equipados, limitada ao teto do GDD (+100%).
+-- Soma dos bônus dos pets equipados, limitada a PetSlots.BonusCap (+500% com os planetas).
 function InventoryModel:GetPetBonus()
 	local total = 0
 	for _, id in ipairs(self.equippedPets) do
@@ -243,6 +243,10 @@ function InventoryModel:BuyBackpack(id)
 	end
 	if self.ownedBackpacks[id] then
 		return false, "Você já possui " .. backpack.Name .. "."
+	end
+	local licensed, reason = self:HasPlanetLicense(backpack.Planet)
+	if not licensed then
+		return false, reason
 	end
 	if self.credits < backpack.Price then
 		return false, "Créditos insuficientes: faltam " .. (backpack.Price - self.credits) .. "."
@@ -371,6 +375,12 @@ function InventoryModel:HatchEggs(eggId, count, roll)
 	if count ~= 1 and count ~= self.config.MultiOpen then
 		return false, "Quantidade inválida."
 	end
+	-- Ovos de planeta (campo Zone) exigem a área/planeta liberado.
+	if egg.Zone and not self:IsZoneUnlocked(egg.Zone) then
+		local zone = InventoryModel.FindZone(self.config, egg.Zone)
+		return false, egg.Name .. " exige a licença de " .. (zone and zone.Name or egg.Zone)
+			.. ". Libere o planeta no Hangar."
+	end
 	local cost = egg.Price * count
 	if self.credits < cost then
 		return false, "Faltam " .. (cost - self.credits) .. " Créditos para abrir "
@@ -483,6 +493,41 @@ function InventoryModel:CanMineOre(oreType)
 	return zone == nil or self:IsZoneUnlocked(zone.Id)
 end
 
+-- ---------- Planetas (viagem) ----------
+
+local function findPlanet(config, id)
+	for _, planet in ipairs(config.Planets or {}) do
+		if planet.Id == id then return planet end
+	end
+	return nil
+end
+InventoryModel.FindPlanet = findPlanet
+
+-- Licença de viagem: planeta sem Zone (Terra Nova) é sempre liberado; os demais
+-- exigem a área correspondente. Devolve ok e, se recusado, a mensagem do motivo.
+function InventoryModel:CanTravel(planetId)
+	local planet = type(planetId) == "string" and findPlanet(self.config, planetId)
+	if not planet then
+		return false, "Destino desconhecido."
+	end
+	if planet.Zone and not self:IsZoneUnlocked(planet.Zone) then
+		return false, planet.Name .. " exige licença. Libere o planeta no Hangar."
+	end
+	return true, planet
+end
+
+-- Equipamento de planeta (campo Planet) só pode ser comprado com a licença daquele planeta.
+function InventoryModel:HasPlanetLicense(planetId)
+	if planetId == nil then
+		return true
+	end
+	local ok, result = self:CanTravel(planetId)
+	if ok then
+		return true
+	end
+	return false, result
+end
+
 -- Desbloqueia uma área: exige a anterior, o nível e os Créditos (nesta ordem).
 function InventoryModel:UnlockZone(id)
 	local zone = findZone(self.config, id)
@@ -503,6 +548,9 @@ function InventoryModel:UnlockZone(id)
 	end
 	self.credits -= zone.Price
 	self.zones[id] = true
+	if zone.Planet then
+		return true, "Licença de " .. zone.Name .. " liberada! Viaje pelo terminal do Hangar."
+	end
 	return true, zone.Name .. " liberada! Siga a placa até a nova área."
 end
 
@@ -545,6 +593,10 @@ function InventoryModel:Purchase(upgradeId)
 	end
 	if upgrade.Kind == "Tool" and upgrade.Power <= self.power then
 		return false, "Você já tem uma ferramenta melhor."
+	end
+	local licensed, reason = self:HasPlanetLicense(upgrade.Planet)
+	if not licensed then
+		return false, reason
 	end
 	if self.credits < upgrade.Price then
 		return false, "Créditos insuficientes: faltam " .. (upgrade.Price - self.credits) .. "."
@@ -771,7 +823,8 @@ local function viableOres(self)
 	local power = math.max(self:GetMiningPower(), 0.01)
 	local list = {}
 	for id, ore in pairs(self.config.Ores) do
-		if math.ceil(ore.Resistance / power) <= self.config.Contracts.MineMaxHits then
+		-- Só minérios de áreas liberadas: contratos nunca pedem minério de planeta bloqueado.
+		if math.ceil(ore.Resistance / power) <= self.config.Contracts.MineMaxHits and self:CanMineOre(id) then
 			table.insert(list, { id = id, ore = ore })
 		end
 	end

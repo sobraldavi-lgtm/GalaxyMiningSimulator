@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""Simulação simples da economia do Galaxy Mining Simulator.
+
+Lê os números de src/shared/MiningConfig.luau (parse por expressões regulares,
+sem executar Luau) e simula um jogador "eficiente":
+
+- 1 golpe a cada HitInterval (0,2 s), golpes = ceil(resistência / poder total);
+- poder total = ferramenta x (1 + pets, limitado a BonusCap); sem treino, perks,
+  boosts, renascimento ou VIP (cenário conservador, sem Robux);
+- minera sempre o minério liberado de maior Créditos/s, enche a mochila e anda
+  até o terminal de venda (WALK_SECONDS por viagem); a partir do nível de
+  AutoSell pode usar a venda automática (80%) se render mais;
+- compra sempre o próximo item mais barato entre: próxima ferramenta, próxima
+  mochila, próxima área (se nível e área anterior permitirem) e ovos da fase
+  (quantidade fixa por ovo, bônus de pets "típico" da fase, ver PET_PLAN).
+
+Imprime tempos de liberação de áreas, compras de ferramentas, golpes por
+minério e verifica as metas de balanceamento. Sai com código 1 se uma meta
+falhar. Uso: python3 tools/simulate_economy.py [--verbose]
+"""
+import math
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CONFIG = ROOT / "src" / "shared" / "MiningConfig.luau"
+
+WALK_SECONDS = 20.0  # ida e volta mina <-> terminal de venda, por mochila
+DT = 1.0  # passo da simulação (s)
+PLANETS = ("Vulkar", "Cryon", "Nebulon")
+
+# Pets "típicos": ao comprar o ovo (Count aberturas), o bônus equipado passa a
+# ser Bonus (soma estimada dos melhores pets prováveis nos espaços do momento).
+PET_PLAN = {
+    "StarEgg": {"Count": 1, "Bonus": 0.10, "After": None},  # Lumini garantido
+    "CometEgg": {"Count": 3, "Bonus": 0.35, "After": "East"},  # Nebbi + Rokko (2 espaços)
+    "NovaEgg": {"Count": 3, "Bonus": 0.57, "After": "West"},  # Zapi + Glacio
+    "MagmaEgg": {"Count": 3, "Bonus": 1.47, "After": "Vulkar"},  # Pyrra + Magmor + Glacio
+    "FrostEgg": {"Count": 3, "Bonus": 2.05, "After": "Cryon"},  # Pinguix + Yetin + Magmor
+    "PrismEgg": {"Count": 3, "Bonus": 2.95, "After": "Nebulon"},  # Prismo + Vazix + Yetin
+}
+
+
+# ---------------------------------------------------------------- parse
+def section(text, name):
+    match = re.search(r"^\t" + name + r" = table\.freeze\(\{\n(.*?)^\t\}\),", text, re.M | re.S)
+    if not match:
+        raise SystemExit(f"Seção {name} não encontrada em {CONFIG}")
+    return match.group(1)
+
+
+def fields(body):
+    out = {}
+    for key, value in re.findall(r"(\w+) = (\"[^\"]*\"|-?[\d.]+|true|false)", body):
+        if key in out:
+            continue
+        out[key] = value.strip('"') if value.startswith('"') else (
+            value == "true" if value in ("true", "false") else float(value))
+    return out
+
+
+def list_entries(body):
+    chunks = re.split(r"^\t\ttable\.freeze\(\{ ", body, flags=re.M)
+    entries = []
+    for chunk in chunks[1:]:
+        entry = fields(chunk)
+        ores = re.search(r"Ores = table\.freeze\(\{([^}]*)\}", chunk)
+        if ores:
+            entry["Ores"] = re.findall(r"\"(\w+)\"", ores.group(1))
+        odds = re.search(r"Odds = table\.freeze\(\{(.*?)\}\)", chunk, re.S)
+        if odds:
+            entry["Odds"] = [(pet, float(chance)) for pet, chance in
+                             re.findall(r"\{ \"(\w+)\", ([\d.]+) \}", odds.group(1))]
+        entries.append(entry)
+    return entries
+
+
+def map_entries(body):
+    out = {}
+    for key, inner in re.findall(r"^\t\t(\w+) = table\.freeze\(\{(.*)\}\),", body, re.M):
+        out[key] = fields(inner)
+    return out
+
+
+def load():
+    text = CONFIG.read_text(encoding="utf-8")
+    config = {
+        "Power": float(re.search(r"^\tPower = ([\d.]+)", text, re.M).group(1)),
+        "HitInterval": float(re.search(r"^\tHitInterval = ([\d.]+)", text, re.M).group(1)),
+        "BonusCap": float(re.search(r"BonusCap = ([\d.]+)", text).group(1)),
+        "LevelXp": [int(x) for x in re.search(r"LevelXp = table\.freeze\(\{([^}]*)\}", text).group(1).split(",")],
+        "LevelStepAfter": int(re.search(r"LevelStepAfter = (\d+)", text).group(1)),
+        "XpPerSale": int(re.search(r"XpPerSale = (\d+)", text).group(1)),
+        "AutoSell": fields(re.search(r"AutoSell = table\.freeze\(\{([^}]*)\}", text).group(1)),
+        "Pets": list_entries(section(text, "Pets")),
+        "Eggs": list_entries(section(text, "Eggs")),
+        "Zones": list_entries(section(text, "Zones")),
+        "Backpacks": list_entries(section(text, "Backpacks")),
+        "Upgrades": map_entries(section(text, "Upgrades")),
+        "Ores": map_entries(section(text, "Ores")),
+    }
+    return config
+
+
+def level_of(config, xp):
+    levels = config["LevelXp"]
+    level = 1
+    for index, need in enumerate(levels, start=1):
+        if xp >= need:
+            level = index
+    if level == len(levels):
+        level += int((xp - levels[-1]) // config["LevelStepAfter"])
+    return level
+
+
+def hits(resistance, power):
+    return math.ceil(resistance / max(power, 0.01) - 1e-9)
+
+
+# ---------------------------------------------------------------- simulação
+class Player:
+    def __init__(self, config):
+        self.c = config
+        self.time = 0.0
+        self.credits = 0.0
+        self.xp = 0.0
+        self.tool = None
+        self.power = config["Power"]
+        self.backpack = 0
+        self.pet_bonus = 0.0
+        self.zones = {"Starter"}
+        self.eggs = set()
+        self.log = []
+
+    def total_power(self):
+        return self.power * (1 + min(self.pet_bonus, self.c["BonusCap"]))
+
+    def capacity(self):
+        return self.c["Backpacks"][self.backpack]["Capacity"]
+
+    def ore_rate(self, ore_id):
+        """Créditos/s, minérios/s e XP/s minerando só este minério."""
+        ore = self.c["Ores"][ore_id]
+        per_bag = max(1, int(self.capacity() // ore["Weight"]))
+        mine_time = per_bag * hits(ore["Resistance"], self.total_power()) * self.c["HitInterval"]
+        xp_bag = per_bag + min(self.c["XpPerSale"], per_bag)
+        best = (per_bag * ore["Value"] / (mine_time + WALK_SECONDS), per_bag / (mine_time + WALK_SECONDS),
+                xp_bag / (mine_time + WALK_SECONDS))
+        auto = self.c["AutoSell"]
+        if level_of(self.c, self.xp) >= auto["Level"]:
+            rate = per_bag * ore["Value"] * auto["Rate"] / mine_time
+            if rate > best[0]:
+                best = (rate, per_bag / mine_time, xp_bag / mine_time)
+        return best
+
+    def unlocked_ores(self):
+        for zone in self.c["Zones"]:
+            if zone["Id"] in self.zones:
+                yield from zone["Ores"]
+
+    def best_ore(self):
+        return max(self.unlocked_ores(), key=lambda ore_id: self.ore_rate(ore_id)[0])
+
+    def candidates(self):
+        tools = sorted(self.c["Upgrades"].items(), key=lambda kv: kv[1]["Price"])
+        nxt = [(u["Price"], "tool", key) for key, u in tools if u["Power"] > self.power][:1]
+        if self.backpack + 1 < len(self.c["Backpacks"]):
+            nxt.append((self.c["Backpacks"][self.backpack + 1]["Price"], "bag", self.backpack + 1))
+        level = level_of(self.c, self.xp)
+        for zone in self.c["Zones"]:
+            if zone["Id"] in self.zones:
+                continue
+            if zone.get("Requires") in self.zones and level >= zone["Level"]:
+                nxt.append((zone["Price"], "zone", zone["Id"]))
+        for egg in self.c["Eggs"]:
+            plan = PET_PLAN.get(egg["Id"])
+            if plan and egg["Id"] not in self.eggs and (plan["After"] is None or plan["After"] in self.zones):
+                if egg.get("Zone") is None or egg["Zone"] in self.zones:
+                    nxt.append((egg["Price"] * plan["Count"], "egg", egg["Id"]))
+        return nxt
+
+    def buy(self, price, kind, ident):
+        self.credits -= price
+        if kind == "tool":
+            self.tool, self.power = ident, self.c["Upgrades"][ident]["Power"]
+        elif kind == "bag":
+            self.backpack = ident
+        elif kind == "zone":
+            self.zones.add(ident)
+        elif kind == "egg":
+            self.eggs.add(ident)
+            self.pet_bonus = max(self.pet_bonus, PET_PLAN[ident]["Bonus"])
+        self.log.append((self.time, kind, ident, price))
+
+    def step(self):
+        # Compra sempre o item disponível mais barato (empate: ordem da lista).
+        bought = True
+        while bought:
+            bought = False
+            options = self.candidates()
+            target = min(options) if options else None
+            if target and self.credits >= target[0]:
+                self.buy(*target)
+                bought = True
+        rate, _, xp_rate = self.ore_rate(self.best_ore())
+        self.credits += rate * DT
+        self.xp += xp_rate * DT
+        self.time += DT
+
+    def finished(self):
+        return not self.candidates()
+
+
+def fmt_time(seconds):
+    minutes = seconds / 60
+    return f"{int(minutes // 60)}h{int(minutes % 60):02d}" if minutes >= 60 else f"{minutes:.1f} min"
+
+
+def run(verbose=False):
+    config = load()
+    player = Player(config)
+    failures = []
+    ore_phase = {}  # minério -> (zona, tempo de liberação)
+    unlock_time = {"Starter": 0.0}
+    last_best = None
+    best_history = []
+    limit = 12 * 3600
+    arrival, closing = {}, {}
+    previous_zone = None
+
+    def end_rates(zone_id):
+        zone = next(z for z in config["Zones"] if z["Id"] == zone_id)
+        return [player.ore_rate(o)[0] for o in zone["Ores"]]
+    while not player.finished() and player.time < limit:
+        before = set(player.zones)
+        player.step()
+        for zone in player.zones - before:
+            unlock_time[zone] = player.time
+            # Melhor Cr/s das áreas antigas x novas no momento da licença.
+            old = max(player.ore_rate(o)[0] for z in config["Zones"] if z["Id"] in before for o in z["Ores"])
+            new_zone = next(z for z in config["Zones"] if z["Id"] == zone)
+            new = max(player.ore_rate(o)[0] for o in new_zone["Ores"])
+            arrival[zone] = (player.total_power(), old, new)
+            if previous_zone is not None:
+                closing[previous_zone] = (player.total_power(), end_rates(previous_zone))
+            previous_zone = zone
+        best = player.best_ore()
+        if best != last_best:
+            best_history.append((player.time, best, player.ore_rate(best)[0], player.total_power()))
+            last_best = best
+    if not player.finished():
+        failures.append("simulação não terminou em 12 h")
+    if previous_zone is not None:
+        closing[previous_zone] = (player.total_power(), end_rates(previous_zone))
+
+    zone_by_ore = {ore: z["Id"] for z in config["Zones"] for ore in z["Ores"]}
+    print("== Galaxy Mining Simulator: simulação da economia ==")
+    print(f"Hipóteses: 1 golpe/{config['HitInterval']} s, {WALK_SECONDS:.0f} s de caminhada por venda, "
+          "sem treino/perks/boosts/renascimento/Robux; pets típicos por fase.\n")
+
+    print("-- Áreas liberadas --")
+    zones = config["Zones"]
+    for index, zone in enumerate(zones):
+        t = unlock_time.get(zone["Id"])
+        prev = unlock_time.get(zones[index - 1]["Id"]) if index else None
+        phase = f"(+{fmt_time(t - prev)} desde a anterior)" if t is not None and prev is not None else ""
+        print(f"  {zone['Name']:<16} nível {int(zone['Level']):>2}  {int(zone['Price']):>11,} Cr  "
+              f"{fmt_time(t) if t is not None else 'não liberada':>9} {phase}".replace(",", "."))
+
+    print("\n-- Compras --")
+    prev_tool_time = 0.0
+    tool_gaps = []
+    for t, kind, ident, price in player.log:
+        name = {"tool": lambda: config["Upgrades"][ident]["Name"],
+                "bag": lambda: config["Backpacks"][ident]["Name"],
+                "zone": lambda: "Licença " + ident,
+                "egg": lambda: f"{PET_PLAN[ident]['Count']}x {ident}"}[kind]()
+        extra = ""
+        # Intervalo desde a compra anterior (qualquer item): tempo para juntar o preço.
+        gap = t - prev_tool_time
+        prev_tool_time = t
+        if kind == "tool":
+            tool_gaps.append((ident, gap, t))
+        extra = f"  (+{gap / 60:.1f} min)"
+        if verbose or kind in ("tool", "zone", "egg"):
+            print(f"  {fmt_time(t):>9}  {kind:<4} {name:<26} {int(price):>11,} Cr{extra}".replace(",", "."))
+
+    print("\n-- Melhor minério ao longo do jogo (Créditos/s) --")
+    for t, ore, rate, power in best_history:
+        print(f"  {fmt_time(t):>9}  {config['Ores'][ore]['Name']:<22} {rate:>10,.0f} Cr/s  poder {power:,.0f}".replace(",", "."))
+
+    print("\n-- Golpes por minério dos planetas --")
+    # Poder real da simulação (ferramenta x pets) ao liberar o planeta e ao fim da fase.
+    for planet in PLANETS:
+        zone = next(z for z in zones if z["Id"] == planet)
+        if planet not in arrival or planet not in closing:
+            continue
+        p_start, p_end = arrival[planet][0], closing[planet][0]
+        for ore_id in zone["Ores"]:
+            ore = config["Ores"][ore_id]
+            print(f"  {planet:<8} {ore['Name']:<16} resist. {int(ore['Resistance']):>9,}: "
+                  f"{hits(ore['Resistance'], p_start):>3} golpes ao chegar (poder {p_start:,.0f}), "
+                  f"{hits(ore['Resistance'], p_end):>2} no fim da fase (poder {p_end:,.0f})".replace(",", "."))
+        top = config["Ores"][zone["Ores"][-1]]
+        if hits(top["Resistance"], p_start) <= 8:
+            failures.append(f"{planet}: minério mais forte já viável ({hits(top['Resistance'], p_start)} golpes) "
+                            "com o equipamento da fase anterior")
+        for ore_id in zone["Ores"]:
+            h = hits(config["Ores"][ore_id]["Resistance"], p_end)
+            if not 1 <= h <= 8:
+                failures.append(f"{ore_id}: {h} golpes no fim da fase (meta 1–8)")
+        first = config["Ores"][zone["Ores"][0]]
+        if hits(first["Resistance"], p_start) > 8:
+            failures.append(f"{planet}: primeiro minério exige {hits(first['Resistance'], p_start)} golpes ao chegar")
+
+    # ---- metas
+    print("\n-- Metas --")
+    # Duração de cada fase de planeta: da licença do planeta até a licença do
+    # próximo (Nebulon: até a última compra). Terra Nova: até a licença de Vulkar.
+    order = ["Starter"] + list(PLANETS)
+    for index, planet in enumerate(PLANETS):
+        start = unlock_time.get(planet)
+        end = unlock_time.get(PLANETS[index + 1]) if index + 1 < len(PLANETS) else player.time
+        if start is None or end is None:
+            failures.append(f"{planet} não foi liberado")
+            continue
+        minutes = (end - start) / 60
+        ok = 20 <= minutes <= 60
+        print(f"  {'OK ' if ok else 'FALHA'} fase {planet}: {minutes:.1f} min (meta 20–60)")
+        if not ok:
+            failures.append(f"fase {planet}: {minutes:.1f} min (meta 20–60)")
+    if unlock_time.get("Vulkar") is not None:
+        print(f"  info Terra Nova até a licença de Vulkar: {fmt_time(unlock_time['Vulkar'])}")
+    planet_tools = [(i, g, t) for i, g, t in tool_gaps if config["Upgrades"][i].get("Planet")]
+    slow = [(i, g) for i, g, _ in planet_tools if not 60 <= g <= 6 * 60]
+    print(f"  {'OK ' if not slow else 'FALHA'} ferramentas dos planetas em 1–6 min desde a compra anterior: "
+          + ", ".join(f"{i} {g / 60:.1f}" for i, g, _ in planet_tools))
+    for ident, gap in slow:
+        failures.append(f"{ident}: {gap / 60:.1f} min desde a compra anterior (meta 1–6)")
+    # Monotonicidade: ao liberar o planeta, seu minério rende mais Cr/s que o
+    # melhor anterior; no fim da fase, o minério mais forte do planeta é o que mais rende.
+    for planet in PLANETS:
+        if planet not in arrival:
+            continue
+        _, old, new = arrival[planet]
+        rates = closing[planet][1]
+        ok = new > old and rates[-1] >= max(rates)
+        print(f"  {'OK ' if ok else 'FALHA'} {planet}: melhor anterior {old:,.0f} Cr/s -> novo {new:,.0f} Cr/s; "
+              f"fim da fase {' / '.join(f'{r:,.0f}' for r in rates)} Cr/s".replace(",", "."))
+        if not ok:
+            failures.append(f"{planet}: progressão de Cr/s dos minérios não é monotônica")
+    print(f"\nTempo total até a última compra: {fmt_time(player.time)}")
+    if failures:
+        print("\nFALHAS:")
+        for failure in failures:
+            print("  - " + failure)
+        return 1
+    print("Todas as metas atendidas.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run("--verbose" in sys.argv))

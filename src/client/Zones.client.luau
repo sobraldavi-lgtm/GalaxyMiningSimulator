@@ -2,12 +2,21 @@
 -- e invisíveis só neste cliente. Isso é apresentação: o servidor valida a mineração
 -- e a posição (Zones.server.luau), então alterar este script não libera nada.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local Sound = require(script.Parent:WaitForChild("Sound"))
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
+
+-- Áreas sem paredes (planetas, NoWalls): não há barreiras para elas neste script.
+local noWalls = {}
+for _, zone in ipairs(Config.Zones) do
+	if zone.NoWalls then noWalls[zone.Id] = true end
+end
 
 local world = workspace:WaitForChild("TerraNova")
 local barriers = world:WaitForChild("ZoneBarriers", 30)
@@ -55,7 +64,7 @@ local function celebrate(model)
 	local terminal = model:FindFirstChild("AccessTerminal")
 	if terminal and not lite then
 		local burst = Instance.new("ParticleEmitter")
-		burst.Texture = "rbxasset://textures/particles/sparkles_main.dna"
+		burst.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 		burst.Color = ColorSequence.new(terminal.Color, Color3.new(1, 1, 1))
 		burst.LightEmission = 0.8
 		burst.Size = NumberSequence.new(0.6, 0)
@@ -73,6 +82,7 @@ local function refresh()
 	if not barriers then return end
 	local unlocked = unlockedSet()
 	for _, model in ipairs(barriers:GetChildren()) do
+		if noWalls[model.Name] then continue end
 		local open = unlocked[model.Name] == true
 		local justOpened = open and known ~= nil and not known[model.Name]
 		if justOpened then

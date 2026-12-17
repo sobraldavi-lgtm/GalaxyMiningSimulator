@@ -1,11 +1,12 @@
 -- Progressão na tela: barra de XP e nível, Fragmentos, rastreador de missão,
 -- falas de ORBI, celebrações de nível/missão, aviso de modo de teste e a
--- janela do Hangar (Orion Scout e mapa galáctico). Só apresentação.
+-- janela do Hangar (Orion Scout, mapa galáctico e viagens). Só apresentação.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 local Theme = require(script.Parent:WaitForChild("VisualTheme"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
 local ArtStyle = require(script.Parent:WaitForChild("ArtStyle"))
@@ -387,121 +388,438 @@ ClientState.Subscribe(function(s)
 	end
 end)
 
--- ---------- Hangar: Orion Scout e mapa galáctico ----------
+-- ---------- Hangar: Orion Scout, mapa galáctico e viagens ----------
+-- Só apresentação: o servidor valida licença, vida, intervalo e destino da
+-- viagem ("Travel") e o desbloqueio do planeta ("UnlockZone"). Os requisitos
+-- mostrados aqui (✔/✖) são apenas uma prévia para o jogador.
+local zoneById = {}
+for _, zone in ipairs(Config.Zones) do zoneById[zone.Id] = zone end
+
+local function currentPlanetId()
+	local id = player:GetAttribute("CurrentPlanet")
+	if type(id) == "string" and ArtStyle.planet(id) then return id end
+	return "TerraNova"
+end
+
+local function zoneIsFree(zone)
+	return zone.Price == 0 and not zone.Requires
+end
+
+-- Estado de apresentação de um planeta a partir do último snapshot.
+local function planetStatus(planet, s)
+	local zone = planet.Zone and zoneById[planet.Zone]
+	local zones = s and s.Zones or {}
+	local info = {
+		zone = zone,
+		unlocked = zone == nil or zoneIsFree(zone) or zones[zone.Id] == true,
+		current = planet.Id == currentPlanetId(),
+	}
+	if zone and not info.unlocked then
+		local previous = zone.Requires and zoneById[zone.Requires]
+		info.previous = previous
+		info.previousOk = previous == nil or zoneIsFree(previous) or zones[previous.Id] == true
+		info.levelOk = (s and s.Level or 1) >= zone.Level
+		info.creditsOk = (s and s.Credits or 0) >= zone.Price
+		info.ready = info.previousOk and info.levelOk and info.creditsOk
+	end
+	return info
+end
+
+local function blockReason(info, s)
+	local zone = info.zone
+	if not info.previousOk and info.previous then return "LIBERE " .. string.upper(info.previous.Name) end
+	if not info.levelOk then return "NÍVEL " .. zone.Level end
+	if not info.creditsOk then
+		return "FALTAM ✦ " .. Theme.compact(zone.Price - (s and s.Credits or 0))
+	end
+	return "BLOQUEADO"
+end
+
 local hangarGui = Instance.new("ScreenGui")
 hangarGui.Name = "GalaxyHangar"
 hangarGui.ResetOnSpawn = false
 hangarGui.DisplayOrder = 20
 hangarGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 hangarGui.Parent = playerGui
-local hangar = Theme.window(hangarGui, "HANGAR ORION", { MaxSize = Vector2.new(820, 470), Accent = C.Cyan, Icon = "rocket" })
+local hangar = Theme.window(hangarGui, "HANGAR ORION", { MaxSize = Vector2.new(860, 500), Accent = C.Cyan, Icon = "rocket" })
 local hangarBody = hangar.Body
 
-local ship = Instance.new("Frame")
-ship.Size = UDim2.new(0.36, -6, 1, 0)
-Theme.panel(ship, C.Cyan, 18)
-ship.Parent = hangarBody
-Theme.rays(ship, { Color = C.Cyan, Alt = C.Violet, Length = 210, Width = 18, Position = UDim2.new(0.5, 0, 0, 100) })
-local shipBadge = Theme.badge(ship, "rocket", C.Cyan, 120)
-shipBadge.AnchorPoint = Vector2.new(0.5, 0.5)
-shipBadge.Position = UDim2.new(0.5, 0, 0, 100)
-shipBadge.ZIndex = 3
-local shipName = Theme.title(ship, "ORION SCOUT", 24, C.White)
-shipName.Position = UDim2.fromOffset(8, 172)
-shipName.Size = UDim2.new(1, -16, 0, 30)
-local shipRole = Theme.title(ship, "Transporte inicial", 14, C.Cyan)
-shipRole.Position = UDim2.fromOffset(8, 202)
-shipRole.Size = UDim2.new(1, -16, 0, 18)
-local shipInfo = Theme.label(ship,
-	"Nave padrão da Orion Mining Corporation. Pronta no hangar para as primeiras expedições.", 12, C.Muted)
-shipInfo.Font = Theme.Font.Body
-shipInfo.Position = UDim2.fromOffset(14, 226)
-shipInfo.Size = UDim2.new(1, -28, 0, 48)
-Theme.fitText(shipInfo, 12, 8)
-local launch = Theme.action(ship, "VIAGENS EM BREVE", C.Gray, { Size = UDim2.new(1, -24, 0, 48), Icon = "rocket", TextSize = 16 })
-launch.AnchorPoint = Vector2.new(0.5, 1)
-launch.Position = UDim2.new(0.5, 0, 1, -12)
-
+-- Mapa (esquerda ou topo) e lista de destinos (direita ou embaixo).
 local map = Instance.new("Frame")
-map.Position = UDim2.new(0.36, 6, 0, 0)
-map.Size = UDim2.new(0.64, -6, 1, 0)
+map.Name = "GalaxyMap"
 Theme.well(map, 18)
+map.ClipsDescendants = true
 map.Parent = hangarBody
 Theme.nebula(map, C.Violet)
 Theme.starfield(map, 50)
 local mapTitle = Theme.title(map, "MAPA DA GALÁXIA DE ASTERION", 16, C.Gold)
 mapTitle.Position = UDim2.fromOffset(12, 8)
 mapTitle.Size = UDim2.new(1, -24, 0, 22)
-local planets = {
-	{ "Terra Nova", "Você está aqui", C.Mint, 0.16, 0.62, true },
-	{ "Vulkar", "Alpha 0.2", C.Orange, 0.4, 0.3, false },
-	{ "Cryon", "Alpha 0.3", C.Cyan, 0.64, 0.66, false },
-	{ "Nebulon", "Futuro", C.Violet, 0.86, 0.32, false },
-}
-for index = 1, #planets - 1 do
-	local a, b = planets[index], planets[index + 1]
+mapTitle.ZIndex = 5
+Theme.fitText(mapTitle, 16, 9)
+
+local list = Instance.new("ScrollingFrame")
+list.Name = "Destinations"
+list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.CanvasSize = UDim2.new()
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.ScrollBarThickness = 6
+list.ScrollBarImageColor3 = C.Frost
+list.Parent = hangarBody
+local listPadding = Instance.new("UIPadding")
+listPadding.PaddingTop = UDim.new(0, 4)
+listPadding.PaddingBottom = UDim.new(0, 8)
+listPadding.PaddingLeft = UDim.new(0, 2)
+listPadding.PaddingRight = UDim.new(0, 10)
+listPadding.Parent = list
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 10)
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Parent = list
+
+-- Cabeçalho da lista: a nave e uma linha de status (avisos e respostas do servidor).
+local shipCard = Instance.new("Frame")
+shipCard.Name = "Ship"
+shipCard.LayoutOrder = 0
+shipCard.Size = UDim2.new(1, 0, 0, 66)
+Theme.panel(shipCard, C.Cyan, 16)
+shipCard.Parent = list
+local shipBadge = Theme.badge(shipCard, "rocket", C.Cyan, 48)
+shipBadge.AnchorPoint = Vector2.new(0, 0.5)
+shipBadge.Position = UDim2.new(0, 10, 0.5, 0)
+local shipName = Theme.title(shipCard, "ORION SCOUT", 18, C.White)
+shipName.TextXAlignment = Enum.TextXAlignment.Left
+shipName.Position = UDim2.fromOffset(68, 8)
+shipName.Size = UDim2.new(1, -78, 0, 22)
+Theme.fitText(shipName, 18, 10)
+local shipLine = Theme.label(shipCard, "", 12, C.Muted)
+shipLine.Font = Theme.Font.Body
+shipLine.TextXAlignment = Enum.TextXAlignment.Left
+shipLine.Position = UDim2.fromOffset(68, 32)
+shipLine.Size = UDim2.new(1, -78, 0, 28)
+Theme.fitText(shipLine, 12, 8)
+local SHIP_HINT = "Nave da Orion Mining Corporation. Escolha um planeta liberado e toque em VIAJAR."
+shipLine.Text = SHIP_HINT
+local flashToken = 0
+local function flash(text, color)
+	flashToken += 1
+	local token = flashToken
+	shipLine.Text = text
+	shipLine.TextColor3 = color or C.Amber
+	Theme.pop(shipCard, 0.05)
+	task.delay(3.5, function()
+		if token == flashToken then
+			shipLine.Text = SHIP_HINT
+			shipLine.TextColor3 = C.Muted
+		end
+	end)
+end
+
+-- ----- Nós do mapa -----
+local planetCount = #Config.Planets
+local function nodeAnchor(index)
+	local x = planetCount > 1 and 0.16 + (index - 1) * (0.68 / (planetCount - 1)) or 0.5
+	local y = index % 2 == 1 and 0.64 or 0.38
+	return x, y
+end
+
+local nodes = {}
+local paths = {}
+for index = 1, planetCount - 1 do
 	local path = Instance.new("Frame")
+	path.Name = "Route" .. index
 	path.AnchorPoint = Vector2.new(0.5, 0.5)
 	path.BackgroundColor3 = C.White
-	path.BackgroundTransparency = 0.6
+	path.BackgroundTransparency = 0.7
 	path.BorderSizePixel = 0
+	path.ZIndex = 2
 	path.Parent = map
-	-- Segmento ligando dois planetas (recalculado quando o mapa muda de tamanho).
-	local function place()
-		local sizePx = map.AbsoluteSize
-		local ax, ay = a[4] * sizePx.X, a[5] * sizePx.Y
-		local bx, by = b[4] * sizePx.X, b[5] * sizePx.Y
+	paths[index] = path
+end
+local function placePaths()
+	local sizePx = map.AbsoluteSize
+	for index, path in ipairs(paths) do
+		local ax, ay = nodeAnchor(index)
+		local bx, by = nodeAnchor(index + 1)
+		ax, ay, bx, by = ax * sizePx.X, ay * sizePx.Y, bx * sizePx.X, by * sizePx.Y
 		local length = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
 		path.Position = UDim2.fromOffset((ax + bx) / 2, (ay + by) / 2)
-		path.Size = UDim2.fromOffset(length, 4)
+		path.Size = UDim2.fromOffset(length, 3)
 		path.Rotation = math.deg(math.atan2(by - ay, bx - ax))
 	end
-	map:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
-	place()
 end
-for _, planet in ipairs(planets) do
-	local node = Instance.new("Frame")
+
+local rows = {}
+local selectPlanet -- definida depois das linhas
+
+for index, planet in ipairs(Config.Planets) do
+	local color = Color3.fromHex(planet.Color)
+	local x, y = nodeAnchor(index)
+	-- Botão transparente: tocar no planeta destaca a linha correspondente.
+	local node = Instance.new("TextButton")
+	node.Name = planet.Id
+	node.Text = ""
+	node.AutoButtonColor = false
+	node.BackgroundTransparency = 1
 	node.AnchorPoint = Vector2.new(0.5, 0.5)
-	node.Position = UDim2.fromScale(planet[4], planet[5])
-	node.Size = UDim2.fromOffset(84, 84)
-	node.BackgroundColor3 = C.White
-	node.BorderSizePixel = 0
+	node.Position = UDim2.fromScale(x, y)
+	node.Size = UDim2.fromOffset(76, 76)
 	node.ZIndex = 3
-	Theme.round(node, 42)
-	Theme.stroke(node, C.Ink, 4)
-	Theme.gradient(node, planet[3]:Lerp(C.White, 0.3), planet[3]:Lerp(C.Ink, 0.55), 45)
 	node.Parent = map
-	if planet[6] then
-		Theme.rays(map, { Color = planet[3], Alt = C.Gold, Length = 140, Width = 12,
-			Position = UDim2.fromScale(planet[4], planet[5]), Transparency = 0.6 })
-	else
-		local lock = Theme.badge(node, "lock", C.Gray, 34)
-		lock.AnchorPoint = Vector2.new(0.5, 0.5)
-		lock.Position = UDim2.fromScale(0.82, 0.82)
-		lock.ZIndex = 5
-	end
-	local label = Theme.title(map, planet[1], 15, C.White)
-	label.AnchorPoint = Vector2.new(0.5, 0)
-	label.Position = UDim2.new(planet[4], 0, planet[5], 46)
-	label.Size = UDim2.fromOffset(120, 18)
-	label.ZIndex = 4
-	local sub = Theme.title(map, planet[2], 11, planet[6] and C.Mint or C.Muted)
+	local nodeScale = Instance.new("UIScale")
+	nodeScale.Parent = node
+	local rays = Theme.rays(node, { Color = color, Alt = C.Gold, Length = 150, Width = 12, Transparency = 0.6 })
+	rays.ZIndex = 1
+	rays.Visible = false
+	local badge = Theme.badge(node, ArtStyle.planetIcon(planet.Id), color, 76)
+	badge.ZIndex = 3
+	local lock = Theme.badge(node, "lock", C.Gray, 32)
+	lock.AnchorPoint = Vector2.new(0.5, 0.5)
+	lock.Position = UDim2.fromScale(0.86, 0.86)
+	lock.ZIndex = 5
+	local name = Theme.title(node, planet.Name, 16, C.White)
+	name.AnchorPoint = Vector2.new(0.5, 0)
+	name.Position = UDim2.new(0.5, 0, 1, 2)
+	name.Size = UDim2.fromOffset(120, 20)
+	name.ZIndex = 4
+	local sub = Theme.title(node, "", 12, C.Muted)
 	sub.AnchorPoint = Vector2.new(0.5, 0)
-	sub.Position = UDim2.new(planet[4], 0, planet[5], 64)
-	sub.Size = UDim2.fromOffset(120, 14)
+	sub.Position = UDim2.new(0.5, 0, 1, 22)
+	sub.Size = UDim2.fromOffset(120, 15)
 	sub.ZIndex = 4
+	Theme.fitText(sub, 12, 7)
+	node.Activated:Connect(function()
+		Sound.play("click", 1.1)
+		if selectPlanet then selectPlanet(planet.Id) end
+	end)
+	nodes[planet.Id] = { node = node, scale = nodeScale, rays = rays, badge = badge, lock = lock, sub = sub, color = color }
 end
+
+local function layoutMap()
+	local sizePx = map.AbsoluteSize
+	if sizePx.X <= 0 then return end
+	-- Nós e rótulos encolhem juntos em mapas pequenos (celular em pé).
+	local scale = math.clamp(math.min(sizePx.X / (planetCount * 112), sizePx.Y / 300), 0.5, 1)
+	for _, entry in pairs(nodes) do entry.scale.Scale = scale end
+	placePaths()
+end
+map:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutMap)
+
+-- ----- Linhas de destino -----
+local confirmAt = {} -- [planetId] = os.clock() do primeiro toque (confirmação em dois toques)
+local refreshHangar -- definida abaixo
+local travelTo -- definida abaixo
+
+for index, planet in ipairs(Config.Planets) do
+	local color = Color3.fromHex(planet.Color)
+	local row = Instance.new("Frame")
+	row.Name = planet.Id
+	row.LayoutOrder = index
+	row.Size = UDim2.new(1, 0, 0, 104)
+	Theme.panel(row, color, 16)
+	local panelStroke = row:FindFirstChildOfClass("UIStroke")
+	row.Parent = list
+	local badge = Theme.badge(row, ArtStyle.planetIcon(planet.Id), color, 56)
+	badge.Position = UDim2.fromOffset(10, 10)
+	local name = Theme.title(row, string.upper(planet.Name), 18, color:Lerp(C.White, 0.3))
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	name.Position = UDim2.fromOffset(76, 8)
+	Theme.fitText(name, 18, 10)
+	local status = Theme.title(row, "", 12, C.Muted)
+	status.TextXAlignment = Enum.TextXAlignment.Left
+	status.Position = UDim2.fromOffset(76, 30)
+	Theme.fitText(status, 12, 8)
+	local detail = Theme.label(row, "", 12, C.Frost)
+	detail.Font = Theme.Font.Body
+	detail.TextXAlignment = Enum.TextXAlignment.Left
+	detail.TextYAlignment = Enum.TextYAlignment.Top
+	detail.Position = UDim2.fromOffset(76, 50)
+	Theme.fitText(detail, 12, 8)
+	local button = Theme.action(row, "", color, { Size = UDim2.fromOffset(158, 46), TextSize = 15 })
+	button.Name = "Action"
+
+	-- Largo: texto à esquerda e botão à direita. Estreito: botão embaixo, largura toda.
+	local function apply()
+		local width = row.AbsoluteSize.X
+		if width <= 0 then return end
+		local narrow = width < 430
+		row.Size = UDim2.new(1, 0, 0, narrow and 158 or 104)
+		local textWidth = narrow and -86 or -(76 + 176)
+		name.Size = UDim2.new(1, textWidth, 0, 22)
+		status.Size = UDim2.new(1, textWidth, 0, 16)
+		detail.Size = UDim2.new(1, textWidth, 0, 44)
+		if narrow then
+			button.AnchorPoint = Vector2.new(0.5, 1)
+			button.Position = UDim2.new(0.5, 0, 1, -8)
+			button.Size = UDim2.new(1, -20, 0, 44)
+		else
+			button.AnchorPoint = Vector2.new(1, 0.5)
+			button.Position = UDim2.new(1, -10, 0.5, 0)
+			button.Size = UDim2.fromOffset(158, 46)
+		end
+	end
+	row:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply)
+	task.defer(apply)
+
+	button.Activated:Connect(function()
+		local s = ClientState.Get()
+		if not s then return end
+		local info = planetStatus(planet, s)
+		if info.current then
+			flash("Você já está em " .. planet.Name .. ".", C.Mint)
+		elseif info.unlocked then
+			travelTo(planet)
+		elseif not info.ready then
+			flash(planet.Name .. " bloqueado: " .. string.lower(blockReason(info, s)) .. ".", C.Amber)
+			Theme.pop(row, 0.04)
+		else
+			-- Confirmação em dois toques: evita gastar Créditos sem querer.
+			local now = os.clock()
+			if confirmAt[planet.Id] and now - confirmAt[planet.Id] < 4 then
+				confirmAt[planet.Id] = nil
+				remote:FireServer("UnlockZone", info.zone.Id)
+				flash("Pedido de licença enviado…", C.Cyan)
+			else
+				confirmAt[planet.Id] = now
+				flash("Toque de novo para confirmar a licença de " .. planet.Name .. ".", C.Amber)
+				task.delay(4, function()
+					if confirmAt[planet.Id] == now then
+						confirmAt[planet.Id] = nil
+						refreshHangar()
+					end
+				end)
+			end
+			refreshHangar()
+		end
+	end)
+	rows[planet.Id] = { planet = planet, row = row, stroke = panelStroke, status = status, detail = detail,
+		button = button, color = color }
+end
+
+selectPlanet = function(id)
+	local entry = rows[id]
+	if not entry then return end
+	local offset = entry.row.AbsolutePosition.Y - list.AbsolutePosition.Y + list.CanvasPosition.Y
+	list.CanvasPosition = Vector2.new(0, math.max(0, offset - 6))
+	Theme.pop(entry.row, 0.05)
+end
+
+local function terraNovaText()
+	local names = {}
+	for _, zone in ipairs(Config.Zones) do
+		if not zone.Planet then table.insert(names, zone.Name) end
+	end
+	return table.concat(names, " · ") .. ". OVNI de pets e Loja Orion."
+end
+
+refreshHangar = function()
+	local s = ClientState.Get()
+	for index, planet in ipairs(Config.Planets) do
+		local entry = rows[planet.Id]
+		local node = nodes[planet.Id]
+		local info = planetStatus(planet, s)
+		node.rays.Visible = info.current
+		node.lock.Visible = not info.unlocked
+		node.badge.BackgroundTransparency = info.unlocked and 0 or 0.4
+		if info.current then
+			node.sub.Text, node.sub.TextColor3 = "VOCÊ ESTÁ AQUI", C.Mint
+		elseif info.unlocked then
+			node.sub.Text, node.sub.TextColor3 = "Liberado", C.Cyan
+		else
+			node.sub.Text, node.sub.TextColor3 = "Bloqueado", C.Muted
+		end
+		-- Rota acesa até o planeta liberado.
+		local path = paths[index - 1]
+		if path then
+			path.BackgroundColor3 = info.unlocked and node.color or C.White
+			path.BackgroundTransparency = info.unlocked and 0.25 or 0.75
+		end
+
+		local text, tint
+		entry.detail.TextColor3 = C.Frost
+		if info.current then
+			entry.status.Text, entry.status.TextColor3 = planet.Subtitle .. "  ·  ✔ VOCÊ ESTÁ AQUI", C.Mint
+			text, tint = "VOCÊ ESTÁ AQUI", C.Gray
+		elseif info.unlocked then
+			entry.status.Text, entry.status.TextColor3 = planet.Subtitle .. "  ·  ✔ LIBERADO", C.Cyan
+			text, tint = "VIAJAR", entry.color
+		else
+			entry.status.Text, entry.status.TextColor3 = planet.Subtitle .. "  ·  BLOQUEADO", C.Muted
+			if info.ready and confirmAt[planet.Id] then
+				text, tint = "CONFIRMAR? ✦ " .. Theme.compact(info.zone.Price), C.Amber
+			elseif info.ready then
+				text, tint = "LIBERAR · ✦ " .. Theme.compact(info.zone.Price), C.Mint
+			else
+				text, tint = blockReason(info, s), C.Gray
+			end
+		end
+		if info.unlocked then
+			entry.detail.Text = info.zone and info.zone.Description or terraNovaText()
+		else
+			local zone = info.zone
+			local parts = {
+				"Nível " .. zone.Level .. (info.levelOk and " ✔" or " ✖"),
+				"✦ " .. Theme.compact(zone.Price) .. (info.creditsOk and " ✔" or " ✖"),
+			}
+			if info.previous then
+				table.insert(parts, info.previous.Name .. (info.previousOk and " ✔" or " ✖"))
+			end
+			entry.detail.Text = "Requisitos: " .. table.concat(parts, "  ·  ")
+			entry.detail.TextColor3 = info.ready and C.Mint or C.Muted
+		end
+		entry.stroke.Color = info.current and C.Mint or entry.color
+		Theme.setText(entry.button, text)
+		Theme.setTint(entry.button, tint)
+	end
+end
+
+local function layoutHangar()
+	local size = hangarBody.AbsoluteSize
+	if size.X <= 0 then return end
+	if size.X < 620 then
+		-- Celular em pé: mapa compacto em cima, destinos embaixo.
+		local mapHeight = math.clamp(math.floor(size.Y * 0.36), 130, 200)
+		map.Position = UDim2.fromOffset(0, 0)
+		map.Size = UDim2.new(1, 0, 0, mapHeight)
+		list.Position = UDim2.fromOffset(0, mapHeight + 8)
+		list.Size = UDim2.new(1, 0, 1, -(mapHeight + 8))
+	else
+		map.Position = UDim2.fromOffset(0, 0)
+		map.Size = UDim2.new(0.44, -6, 1, 0)
+		list.Position = UDim2.new(0.44, 6, 0, 0)
+		list.Size = UDim2.new(0.56, -6, 1, 0)
+	end
+end
+hangarBody:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutHangar)
+layoutHangar()
+layoutMap()
+refreshHangar()
 
 local function openHangar()
 	if hangar.Overlay.Visible or playerGui:GetAttribute("GalaxyMenuOpen") then return end
 	playerGui:SetAttribute("GalaxyMenuOpen", true)
 	playerGui:SetAttribute("GalaxyHangarOpen", true) -- bloqueia atalhos da HUD enquanto aberto
+	shipLine.Text, shipLine.TextColor3 = SHIP_HINT, C.Muted
+	refreshHangar()
 	Theme.openWindow(hangar)
+	task.defer(function()
+		layoutHangar()
+		layoutMap()
+		selectPlanet(currentPlanetId())
+		if UserInputService:GetLastInputType().Name:match("^Gamepad") then
+			local entry = rows[currentPlanetId()]
+			GuiService.SelectedObject = entry and entry.button or nil
+		end
+	end)
 end
 local function closeHangar()
 	Theme.closeWindow(hangar, function()
 		playerGui:SetAttribute("GalaxyHangarOpen", false)
 		playerGui:SetAttribute("GalaxyMenuOpen", false)
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(hangarGui) then
+			GuiService.SelectedObject = nil
+		end
 	end)
 end
 hangar.Close.Activated:Connect(closeHangar)
@@ -509,6 +827,140 @@ hangar.Overlay.Activated:Connect(closeHangar)
 UserInputService.InputBegan:Connect(function(input)
 	if input.KeyCode == Enum.KeyCode.ButtonB and hangar.Overlay.Visible then closeHangar() end
 end)
+-- O prompt OpenHangar existe no hangar de Terra Nova e no ShipTerminal de cada planeta.
 ProximityPromptService.PromptTriggered:Connect(function(prompt, who)
 	if who == player and prompt.Name == "OpenHangar" then openHangar() end
 end)
+-- Outros scripts (ex.: janela Áreas) pedem o Hangar com GalaxyHangarRequest = marca.
+-- Espera o menu atual terminar de fechar antes de abrir.
+playerGui:GetAttributeChangedSignal("GalaxyHangarRequest"):Connect(function()
+	task.spawn(function()
+		local deadline = os.clock() + 1
+		while playerGui:GetAttribute("GalaxyMenuOpen") and os.clock() < deadline do task.wait(0.05) end
+		openHangar()
+	end)
+end)
+
+-- ---------- Transição de viagem (hiperespaço, ~1 s) ----------
+local warpGui = Instance.new("ScreenGui")
+warpGui.Name = "GalaxyWarp"
+warpGui.ResetOnSpawn = false
+warpGui.IgnoreGuiInset = true
+warpGui.DisplayOrder = 60
+warpGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+warpGui.Enabled = false
+warpGui.Parent = playerGui
+local warpCover = Instance.new("Frame")
+warpCover.Size = UDim2.fromScale(1, 1)
+warpCover.BackgroundColor3 = C.Ink
+warpCover.BackgroundTransparency = 1
+warpCover.BorderSizePixel = 0
+warpCover.Active = true -- bloqueia cliques durante o salto
+warpCover.Parent = warpGui
+local streakHolder = Instance.new("Frame")
+streakHolder.Size = UDim2.fromScale(1, 1)
+streakHolder.BackgroundTransparency = 1
+streakHolder.ClipsDescendants = true
+streakHolder.ZIndex = 2
+streakHolder.Parent = warpGui
+local streaks = {}
+for _ = 1, 42 do
+	local streak = Instance.new("Frame")
+	streak.AnchorPoint = Vector2.new(0.5, 0.5)
+	streak.BackgroundColor3 = ({ C.White, C.Cyan, C.Frost, C.Violet })[math.random(1, 4)]
+	streak.BorderSizePixel = 0
+	streak.Visible = false
+	streak.ZIndex = 2
+	Theme.round(streak, 2)
+	streak.Parent = streakHolder
+	table.insert(streaks, streak)
+end
+local warpLabel = Theme.title(warpGui, "", 22, C.Cyan)
+warpLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+warpLabel.Position = UDim2.fromScale(0.5, 0.5)
+warpLabel.Size = UDim2.new(0.9, 0, 0, 30)
+warpLabel.ZIndex = 3
+Theme.fitText(warpLabel, 22, 12)
+
+local WARP_TIME = 1
+local function launchStreaks()
+	local size = warpGui.AbsoluteSize
+	local reach = math.max(size.X, size.Y) * 0.75
+	for _, streak in ipairs(streaks) do
+		local angle = math.random() * math.pi * 2
+		local dx, dy = math.cos(angle), math.sin(angle)
+		local start = math.random(10, 90)
+		streak.Rotation = math.deg(angle)
+		streak.Position = UDim2.new(0.5, dx * start, 0.5, dy * start)
+		streak.Size = UDim2.fromOffset(4, 2)
+		streak.BackgroundTransparency = 0.1
+		streak.Visible = true
+		local lag = math.random() * 0.25
+		task.delay(lag, function()
+			TweenService:Create(streak, TweenInfo.new(WARP_TIME - lag, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				Position = UDim2.new(0.5, dx * reach, 0.5, dy * reach),
+				Size = UDim2.fromOffset(math.random(60, 170), 2),
+				BackgroundTransparency = 0.5,
+			}):Play()
+		end)
+	end
+end
+
+local traveling = false
+travelTo = function(planet)
+	if traveling then return end
+	traveling = true
+	local reduced = playerGui:GetAttribute("GalaxyReduceMotion") == true
+	local started = os.clock()
+	closeHangar()
+	warpLabel.Text = "SALTANDO PARA " .. string.upper(planet.Name) .. "…"
+	warpLabel.TextColor3 = Color3.fromHex(planet.Color):Lerp(C.White, 0.35)
+	warpGui.Enabled = true
+	for _, streak in ipairs(streaks) do streak.Visible = false end
+	if reduced then
+		-- Sem movimento: só cobre a tela enquanto o teletransporte acontece.
+		warpCover.BackgroundTransparency = 0.05
+	else
+		warpCover.BackgroundTransparency = 1
+		TweenService:Create(warpCover, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ BackgroundTransparency = 0.05 }):Play()
+		launchStreaks()
+		Sound.play("open", 0.6)
+		task.wait(0.25)
+	end
+	remote:FireServer("Travel", planet.Id)
+	-- Espera a confirmação do servidor (atributo CurrentPlanet) ou desiste.
+	local deadline = os.clock() + 2
+	while currentPlanetId() ~= planet.Id and os.clock() < deadline do task.wait(0.05) end
+	local arrived = currentPlanetId() == planet.Id
+	if not reduced then
+		task.wait(math.max(0, WARP_TIME - (os.clock() - started)))
+	end
+	if arrived then Sound.play("reward", 1.1) end
+	local function finish()
+		warpGui.Enabled = false
+		for _, streak in ipairs(streaks) do streak.Visible = false end
+		traveling = false
+	end
+	if reduced then
+		finish()
+	else
+		local out = TweenService:Create(warpCover, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+			{ BackgroundTransparency = 1 })
+		for _, streak in ipairs(streaks) do streak.Visible = false end
+		warpLabel.Text = arrived and string.upper(planet.Name) or ""
+		out.Completed:Once(finish)
+		out:Play()
+	end
+end
+
+-- Estado: atualiza o Hangar e mostra a resposta do servidor enquanto está aberto.
+ClientState.Subscribe(function(s)
+	refreshHangar()
+	if hangar.Overlay.Visible and s.Message and s.Tone ~= "pickup" and s.Tone ~= "power" then
+		local colors = { success = C.Mint, error = C.Red, warning = C.Amber }
+		flash(s.Message, colors[s.Tone] or C.Cyan)
+		if s.Tone == "success" then Sound.play("reward", 1.2) end
+	end
+end)
+player:GetAttributeChangedSignal("CurrentPlanet"):Connect(refreshHangar)

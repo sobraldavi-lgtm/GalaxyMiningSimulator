@@ -3,7 +3,28 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
-local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("MiningConfig"))
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Planeta atual (atributo do servidor; sem ele, pela posição do personagem).
+-- A poeira e o céu galáctico são de Terra Nova: em outro planeta a
+-- ambientação vem de PlanetAmbience.client.
+local planetById = {}
+for _, planet in ipairs(Config.Planets) do planetById[planet.Id] = planet end
+local function currentPlanet()
+	local attribute = player:GetAttribute("CurrentPlanet")
+	if type(attribute) == "string" and planetById[attribute] then return attribute end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root then
+		for _, planet in ipairs(Config.Planets) do
+			local offset = Vector2.new(root.Position.X - planet.Origin[1], root.Position.Z - planet.Origin[2])
+			if planet.Id ~= "TerraNova" and offset.Magnitude <= 220 then return planet.Id end
+		end
+	end
+	return "TerraNova"
+end
+local activePlanet = currentPlanet()
 
 -- Poeira ao redor da câmera
 local anchor = Instance.new("Part")
@@ -17,7 +38,7 @@ anchor.Size = Vector3.new(90, 24, 90)
 anchor.Parent = workspace
 
 local dust = Instance.new("ParticleEmitter")
-dust.Texture = "rbxasset://textures/particles/sparkles_main.dna"
+dust.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 dust.Color = ColorSequence.new(Color3.fromRGB(190, 140, 255), Color3.fromRGB(120, 230, 255))
 dust.LightEmission = 0.9
 dust.Rate = 22
@@ -40,7 +61,7 @@ RunService.Heartbeat:Connect(function()
 	if camera then
 		anchor.Position = camera.CFrame.Position + Vector3.new(0, 4, 0)
 	end
-	dust.Enabled = not playerGui:GetAttribute("GalaxyReduceMotion")
+	dust.Enabled = activePlanet == "TerraNova" and not playerGui:GetAttribute("GalaxyReduceMotion")
 		and not playerGui:GetAttribute("GalaxyHideDust") and not playerGui:GetAttribute("GalaxyLowGraphics")
 end)
 
@@ -64,6 +85,51 @@ local function tame(part)
 end
 for _, descendant in ipairs(world:GetDescendants()) do tame(descendant) end
 world.DescendantAdded:Connect(tame)
+
+-- Planetas (Workspace.Planets.<Id>): mesmo orçamento, mais tolerante (lava,
+-- aurora e cristais são a identidade visual deles). Nunca mexe em depósitos,
+-- peças mineráveis, terminais, pouso ou piso da mina.
+local PLANET_NEON_MAX = 20
+local PROTECTED = { OreDeposits = true, ArrivalPad = true, ShipTerminal = true, ShopTerminal = true,
+	SaleStation = true, MiningPlatform = true }
+local function tamePlanet(part, planetModel)
+	if not part:IsA("BasePart") or part.Material ~= Enum.Material.Neon or part:GetAttribute("Mineable")
+		or part:GetAttribute("KeepNeon") then return end
+	local name = part.Name
+	if name:find("Lava") or name:find("Magma") or name:find("Aurora") then return end
+	local node = part
+	while node and node.Parent ~= planetModel do node = node.Parent end
+	if not node or PROTECTED[node.Name] then return end
+	local size = part.Size
+	if math.max(size.X, size.Y, size.Z) > PLANET_NEON_MAX and part.Transparency < 0.5 then
+		part.Material = Enum.Material.SmoothPlastic
+		part.Color = part.Color:Lerp(Color3.fromHex("#1A1440"), 0.2)
+	end
+end
+local watchedPlanets = {}
+local function watchPlanet(planetModel)
+	if watchedPlanets[planetModel] or not planetById[planetModel.Name] then return end
+	watchedPlanets[planetModel] = true
+	for _, descendant in ipairs(planetModel:GetDescendants()) do tamePlanet(descendant, planetModel) end
+	planetModel.DescendantAdded:Connect(function(descendant) tamePlanet(descendant, planetModel) end)
+end
+local function watchPlanetsFolder(folder)
+	for _, child in ipairs(folder:GetChildren()) do watchPlanet(child) end
+	folder.ChildAdded:Connect(watchPlanet)
+end
+-- Os planetas podem ainda não existir: espera a pasta sem travar o script.
+local planetsFolder = workspace:FindFirstChild("Planets")
+if planetsFolder then
+	watchPlanetsFolder(planetsFolder)
+else
+	local connection
+	connection = workspace.ChildAdded:Connect(function(child)
+		if child.Name == "Planets" then
+			connection:Disconnect()
+			watchPlanetsFolder(child)
+		end
+	end)
+end
 
 -- Pulso suave nos neons da praça (anéis e núcleos orbitais)
 local pulse = TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
@@ -323,29 +389,66 @@ for k = 0, 70 do
 	skyPart(position, random:NextNumber(40, 90), ({ VIOLET, CYAN, PINK })[k % 3 + 1], random:NextNumber(0.92, 0.96))
 end
 
+-- Em Nebulon (vazio estrelado) o céu é levado para a origem do planeta; em
+-- Vulkar e Cryon ele sai da cena para não brigar com a névoa local.
+local SKY_PLANETS = { TerraNova = true, Nebulon = true }
+local skyOffset = Vector3.zero
+local function placeSky(planetId)
+	local planet = planetById[planetId]
+	local target = planet and Vector3.new(planet.Origin[1], 0, planet.Origin[2]) or Vector3.zero
+	local delta = target - skyOffset
+	if delta.Magnitude < 1 then return end
+	skyOffset = target
+	local parts, frames = {}, {}
+	for _, part in ipairs(skyFolder:GetChildren()) do
+		if part:IsA("BasePart") then
+			table.insert(parts, part)
+			table.insert(frames, part.CFrame + delta)
+		end
+	end
+	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
 -- Modo de desempenho: o céu galáctico inteiro sai da cena.
 local function applyQuality()
 	-- (não usar "cond and nil or x": nil faz a expressão cair sempre em x)
-	if playerGui:GetAttribute("GalaxyLowGraphics") then
+	if playerGui:GetAttribute("GalaxyLowGraphics") or not SKY_PLANETS[activePlanet] then
 		skyFolder.Parent = nil
 	else
+		placeSky(activePlanet)
 		skyFolder.Parent = workspace
 	end
 end
 playerGui:GetAttributeChangedSignal("GalaxyLowGraphics"):Connect(applyQuality)
 applyQuality()
 
+-- Reavalia o planeta a cada 0,5 s (e na hora, quando o atributo muda).
+local function refreshPlanet()
+	local planetId = currentPlanet()
+	if planetId ~= activePlanet then
+		activePlanet = planetId
+		applyQuality()
+	end
+end
+player:GetAttributeChangedSignal("CurrentPlanet"):Connect(refreshPlanet)
+task.spawn(function()
+	while true do
+		task.wait(0.5)
+		refreshPlanet()
+	end
+end)
+
 local galaxyClock = 0
 RunService.Heartbeat:Connect(function(dt)
 	galaxyClock += dt
 	if galaxyClock < 1 / 20 or playerGui:GetAttribute("GalaxyReduceMotion")
-		or playerGui:GetAttribute("GalaxyLowGraphics") then return end
+		or playerGui:GetAttribute("GalaxyLowGraphics") or not skyFolder.Parent then return end
 	galaxyClock = 0
 	local rotation = CFrame.fromAxisAngle(normal, os.clock() * 0.015)
 	local parts, frames = {}, {}
 	for _, star in ipairs(galaxy) do
 		table.insert(parts, star.part)
-		table.insert(frames, CFrame.new(galaxyCenter + rotation:VectorToWorldSpace(star.offset)))
+		table.insert(frames, CFrame.new(galaxyCenter + skyOffset + rotation:VectorToWorldSpace(star.offset)))
 	end
 	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 end)
@@ -384,7 +487,8 @@ end
 task.spawn(function()
 	while true do
 		task.wait(random:NextNumber(4, 9))
-		if not playerGui:GetAttribute("GalaxyReduceMotion") and not playerGui:GetAttribute("GalaxyLowGraphics") then
+		if not playerGui:GetAttribute("GalaxyReduceMotion") and not playerGui:GetAttribute("GalaxyLowGraphics")
+			and skyFolder.Parent then
 			shootingStar()
 		end
 	end
