@@ -30,7 +30,8 @@ p:SetPass("PetSlots", true)
 p.xp = 2200 -- nível 10
 p:EquipBest()
 equal(#p.equippedPets, 5, "3 espaços por nível + 2 do passe")
-equal(p:GetPetBonus(), Config.PetSlots.BonusCap, "Bônus limitado a +100%")
+-- 40 + 32 + 25 + 20 + 15 = +132%: abaixo do teto de +500% (planetas).
+equal(p:GetPetBonus(), 1.32, "Cinco melhores pets somados abaixo do teto")
 p:SetPass("PetSlots", false)
 equal(#p.equippedPets, 3, "Perder o passe remove os pets excedentes")
 equal(p.equippedPets[1], "Solari", "Mantém os de maior bônus")

@@ -1,5 +1,7 @@
 -- Guia de objetivo: feixe do personagem até o alvo da missão atual e um
 -- marcador com nome e distância. Mochila cheia tem prioridade (vá vender).
+-- Funciona no planeta atual: venda/loja/mina do planeta; o que só existe em
+-- outro planeta aponta para a nave ("Volte pela nave" / "Viaje até ...").
 -- Só apresentação; o servidor continua validando cada ação no local certo.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,9 +30,45 @@ local function find(group, name)
 	return folder and folder:FindFirstChild(name)
 end
 
--- Depósito mais próximo de um tipo de minério.
+-- ---------- Planetas (Workspace.Planets.<Id>) ----------
+local planetById = {}
+for _, planet in ipairs(Config.Planets) do planetById[planet.Id] = planet end
+
+-- Planeta atual: atributo do servidor; sem ele, pela posição do personagem.
+local function currentPlanet(origin)
+	local attribute = player:GetAttribute("CurrentPlanet")
+	if type(attribute) == "string" and planetById[attribute] then return attribute end
+	for _, planet in ipairs(Config.Planets) do
+		local offset = Vector2.new(origin.X - planet.Origin[1], origin.Z - planet.Origin[2])
+		if planet.Id ~= "TerraNova" and offset.Magnitude <= 220 then return planet.Id end
+	end
+	return "TerraNova"
+end
+
+local function planetModel(planetId)
+	if planetId == "TerraNova" then return workspace:FindFirstChild("TerraNova") end
+	local planets = workspace:FindFirstChild("Planets")
+	return planets and planets:FindFirstChild(planetId)
+end
+
+-- Caminho dentro do planeta (ex.: "SaleStation", "Counter"); só devolve peças.
+local function findIn(planetId, ...)
+	local node = planetModel(planetId)
+	for _, name in ipairs({ ... }) do
+		node = node and node:FindFirstChild(name)
+	end
+	return node and node:IsA("BasePart") and node or nil
+end
+
+-- Planeta onde um minério é extraído (minérios sem Planet são de Terra Nova).
+local function orePlanet(oreType)
+	local ore = Config.Ores[oreType]
+	return ore and ore.Planet or "TerraNova"
+end
+
+-- Depósito mais próximo de um tipo de minério (no planeta onde ele existe).
 local function nearestDeposit(oreType, origin)
-	local world = workspace:FindFirstChild("TerraNova")
+	local world = planetModel(orePlanet(oreType))
 	local deposits = world and world:FindFirstChild("OreDeposits")
 	local folder = deposits and deposits:FindFirstChild(oreType)
 	if not folder then return nil end
@@ -65,7 +103,7 @@ beam.CurveSize0 = 6
 beam.CurveSize1 = -6
 beam.LightEmission = 0.4
 beam.LightInfluence = 0
-beam.Texture = "rbxasset://textures/particles/sparkles_main.dna"
+beam.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 beam.TextureMode = Enum.TextureMode.Static
 beam.TextureLength = 3
 beam.TextureSpeed = 1.5
@@ -123,26 +161,73 @@ ClientState.Subscribe(function(snapshot)
 	state = snapshot
 end)
 
+-- Fora de Terra Nova: objetivos que só existem lá viram "volte pela nave";
+-- objetivos de outro planeta, "viaje pela nave/Hangar".
+local function shipTarget(planetId)
+	if planetId == "TerraNova" then return find("Hangar", "LandingPad") end
+	return findIn(planetId, "ShipTerminal") or findIn(planetId, "ArrivalPad")
+end
+
+-- Minério: depósito se estiver neste planeta; senão, a nave rumo ao planeta dele.
+local function mineTarget(oreType, text, here, origin)
+	local where = orePlanet(oreType)
+	if where == here then
+		return nearestDeposit(oreType, origin), text
+	end
+	local planet = planetById[where]
+	if where == "TerraNova" then
+		return shipTarget(here), "Volte pela nave: " .. text
+	end
+	return shipTarget(here), "Viaje até " .. (planet and planet.Name or where) .. ": " .. text
+end
+
 -- Decide o alvo a partir do estado mais recente.
 local function resolve(origin)
 	if not state then return nil end
+	local here = currentPlanet(origin)
+	local away = here ~= "TerraNova"
 	if state.Weight >= state.Capacity then
-		local counter = find("SaleStation", "Counter")
+		-- Cada planeta tem seu terminal de venda.
+		local counter
+		if away then
+			counter = findIn(here, "SaleStation", "Counter")
+		else
+			counter = find("SaleStation", "Counter")
+		end
 		return counter, "Mochila cheia: venda aqui"
 	end
 	local mission = Config.Missions[state.MissionIndex]
 	if not mission then
-		-- Depois da campanha: guia até o minério de um contrato de mineração.
+		-- Depois da campanha: guia até o minério de um contrato de mineração,
+		-- preferindo um minério do planeta atual.
+		local chosen
 		for _, contract in ipairs(state.Contracts or {}) do
 			if contract.Kind == "Mine" then
-				local ore = Config.Ores[contract.Target]
-				return nearestDeposit(contract.Target, origin), "Contrato: " .. (ore and ore.Name or "minério")
+				if orePlanet(contract.Target) == here then
+					chosen = contract
+					break
+				end
+				chosen = chosen or contract
 			end
+		end
+		if chosen then
+			local ore = Config.Ores[chosen.Target]
+			return mineTarget(chosen.Target, "Contrato: " .. (ore and ore.Name or "minério"), here, origin)
 		end
 		return nil
 	end
 	if mission.Kind == "Mine" then
-		return nearestDeposit(mission.Target, origin), mission.Goal
+		return mineTarget(mission.Target, mission.Goal, here, origin)
+	end
+	if away then
+		-- Venda e compra também funcionam nos terminais do planeta.
+		if mission.Kind == "Sell" then
+			return findIn(here, "SaleStation", "Counter"), mission.Goal
+		elseif mission.Kind == "Buy" then
+			return findIn(here, "ShopTerminal"), mission.Goal
+		end
+		-- OVNI, caverna e o resto só existem em Terra Nova.
+		return shipTarget(here), "Volte pela nave: " .. mission.Goal
 	end
 	if mission.Kind == "Transmitter" and state.Level < Config.Progression.CaveLevel then
 		-- Antes do nível da caverna, o caminho é minerar para ganhar XP.

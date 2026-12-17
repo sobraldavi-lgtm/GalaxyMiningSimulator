@@ -40,6 +40,7 @@ function ArtStyle.tool(id: string?)
 		Family = ArtStyle.toolFamily(upgrade.Name),
 		Tier = toolTier[id] or 1,
 		Color = Color3.fromHex(upgrade.Color or "#22E1FF"),
+		Planet = upgrade.Planet, -- nil em Terra Nova; "Vulkar"/"Cryon"/"Nebulon" dá o tema visual
 	}
 end
 
@@ -59,7 +60,32 @@ ArtStyle.Ore = table.freeze({
 	Ruby = { Kit = "crystal", Icon = "gem", Material = Enum.Material.Glass, Sparkle = true },
 	Obsidian = { Kit = "spike", Icon = "shard", Material = Enum.Material.Basalt },
 	Diamond = { Kit = "diamond", Icon = "diamond", Material = Enum.Material.Glass, Sparkle = true },
+	-- Vulkar: rocha vulcânica com veios incandescentes.
+	Emberite = { Kit = "ember", Icon = "ember", Material = Enum.Material.Basalt },
+	Magmite = { Kit = "magma", Icon = "magma", Material = Enum.Material.CrackedLava },
+	Pyronium = { Kit = "flame", Icon = "flame", Material = Enum.Material.Neon, Sparkle = true },
+	-- Cryon: gelo e cristais frios.
+	Frostite = { Kit = "frost", Icon = "frost", Material = Enum.Material.Ice },
+	Cryolite = { Kit = "icicle", Icon = "icicle", Material = Enum.Material.Glacier },
+	Aurorium = { Kit = "aurora", Icon = "aurora", Material = Enum.Material.Glass, Sparkle = true },
+	-- Nebulon: prismas, vazio e estrelas.
+	Prismite = { Kit = "prism", Icon = "prism", Material = Enum.Material.Glass, Sparkle = true },
+	Voidstone = { Kit = "void", Icon = "void", Material = Enum.Material.Slate },
+	Asterite = { Kit = "star", Icon = "starOre", Material = Enum.Material.Neon, Sparkle = true },
 })
+
+-- Planetas: cor e ícone (ícones desenhados em VisualTheme.illustration).
+ArtStyle.PlanetIcon = table.freeze({
+	TerraNova = "planetTerra", Vulkar = "planetVulkar", Cryon = "planetCryon", Nebulon = "planetNebulon",
+})
+local planetById = {}
+for _, planet in ipairs(Config.Planets) do planetById[planet.Id] = planet end
+function ArtStyle.planet(id: string?)
+	return id and planetById[id] or nil
+end
+function ArtStyle.planetIcon(id: string?): string
+	return id and ArtStyle.PlanetIcon[id] or "rocket"
+end
 
 function ArtStyle.oreIcon(oreType: string): string
 	local style = ArtStyle.Ore[oreType]
@@ -76,6 +102,9 @@ end
 -- Ícone de cada pet pelo formato (Look).
 ArtStyle.PetIcon = table.freeze({
 	blob = "pet", rock = "petRock", cloud = "petCloud", bolt = "petBolt", ice = "petIce", sun = "petSun",
+	salamander = "petSalamander", golem = "petGolem", phoenix = "petPhoenix",
+	penguin = "petPenguin", yeti = "petYeti", fox = "petFox",
+	prism = "petPrism", wisp = "petWisp", whale = "petWhale",
 })
 
 function ArtStyle.petIcon(look: string?): string

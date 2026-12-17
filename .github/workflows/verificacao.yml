@@ -53,6 +53,18 @@ jobs:
         if: always()
         run: luau tests/premium.spec.luau
 
+      - name: Testes de regra - planetas (licenças, ovos, pity, teto de bônus, salvamento)
+        if: always()
+        run: luau tests/planets.spec.luau
+
+      - name: Testes de balanceamento (progressão crescente, chances, ovos dos planetas)
+        if: always()
+        run: luau tests/balance.spec.luau
+
+      - name: Simulação da economia (metas de tempo por planeta)
+        if: always()
+        run: python3 tools/simulate_economy.py
+
       - name: Simulação de compras (ProcessReceipt)
         if: always()
         run: luau tests/receipts.spec.luau

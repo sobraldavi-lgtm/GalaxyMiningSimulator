@@ -462,6 +462,18 @@ local function locatePart(target, label)
 end
 
 local function locate(groupName, partName, label)
+	-- Em outro planeta, a venda aponta para o terminal de venda local (mesma regra da Estação).
+	local planet = ArtStyle.planet(Players.LocalPlayer:GetAttribute("CurrentPlanet"))
+	if groupName == "SaleStation" and planet and planet.Id ~= "TerraNova" then
+		local planets = workspace:FindFirstChild("Planets")
+		local model = planets and planets:FindFirstChild(planet.Id)
+		local group = model and model:FindFirstChild(groupName)
+		local target = group and group:FindFirstChild(partName)
+		if target then
+			locatePart(target, "o terminal de venda de " .. planet.Name)
+			return
+		end
+	end
 	local world = workspace:FindFirstChild("TerraNova")
 	local group = world and world:FindFirstChild(groupName)
 	locatePart(group and group:FindFirstChild(partName), label)
@@ -657,8 +669,9 @@ local function buildPets(body)
 		rarity.TextStrokeTransparency = 1
 		rarity.BackgroundColor3 = rarityColor
 		rarity.Position = UDim2.fromOffset(6, 6)
-		rarity.Size = UDim2.fromOffset(62, 16)
+		rarity.Size = UDim2.fromOffset(70, 16)
 		rarity.ZIndex = 4
+		Theme.fitText(rarity, 10, 7) -- "LENDÁRIO" é o rótulo mais longo
 		Theme.round(rarity, 8)
 		Theme.stroke(rarity, C.Ink, 2)
 		local button = Theme.action(card, "", C.Blue, { Size = UDim2.new(1, -16, 0, 44), TextSize = 15 })
@@ -1135,7 +1148,13 @@ local function buildZones(body)
 	introText.Size = UDim2.new(1, -28, 1, -8)
 	Theme.fitText(introText, 13, 8)
 	local rows = {}
+	-- Só as áreas de Terra Nova; planetas (zonas com Planet) ficam no Hangar.
+	local planetCount = 0
+	for _, zone in ipairs(Config.Zones) do
+		if zone.Planet then planetCount += 1 end
+	end
 	for index, zone in ipairs(Config.Zones) do
+		if zone.Planet then continue end
 		local color = Color3.fromHex(zone.Color)
 		local row = Instance.new("Frame")
 		row.LayoutOrder = index
@@ -1210,6 +1229,35 @@ local function buildZones(body)
 			end
 		end)
 		rows[zone.Id] = { zone = zone, badge = badge, lock = lock, requirement = requirement, button = button }
+	end
+	-- Atalho para os planetas: o Hangar (Progression.client) abre depois que esta janela fecha.
+	if planetCount > 0 then
+		local shortcut = Instance.new("Frame")
+		shortcut.LayoutOrder = #Config.Zones + 1
+		shortcut.Size = UDim2.new(1, 0, 0, 78)
+		Theme.panel(shortcut, C.Violet, 16)
+		shortcut.Parent = body
+		local badge = Theme.badge(shortcut, "rocket", C.Violet, 52)
+		badge.AnchorPoint = Vector2.new(0, 0.5)
+		badge.Position = UDim2.new(0, 10, 0.5, 0)
+		local title = Theme.title(shortcut, "PLANETAS DA GALÁXIA", 17, C.White)
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.Position = UDim2.fromOffset(74, 8)
+		title.Size = UDim2.new(1, -250, 0, 22)
+		Theme.fitText(title, 17, 10)
+		local info = Theme.label(shortcut, planetCount .. " planetas com minérios, ferramentas e pets próprios. Licenças e viagens no Hangar.", 12, C.Muted)
+		info.Font = Theme.Font.Body
+		info.TextXAlignment = Enum.TextXAlignment.Left
+		info.Position = UDim2.fromOffset(74, 32)
+		info.Size = UDim2.new(1, -250, 0, 36)
+		Theme.fitText(info, 12, 8)
+		local button = Theme.action(shortcut, "PLANETAS → HANGAR", C.Violet, { Size = UDim2.fromOffset(160, 48), TextSize = 14, Icon = "rocket" })
+		responsiveRow(shortcut, 78, { title, info }, button)
+		button.Activated:Connect(function()
+			closeMenu(function()
+				playerGui:SetAttribute("GalaxyHangarRequest", os.clock())
+			end)
+		end)
 	end
 	view.update = function(s)
 		for _, entry in pairs(rows) do
@@ -2030,7 +2078,7 @@ function playHatch(list)
 		local best = 0
 		for index, hatch in ipairs(list) do
 			local pet = findPet(hatch.PetId)
-			local rank = pet and ({ ["Comum"] = 1, ["Incomum"] = 2, ["Raro"] = 3, ["Épico"] = 4 })[pet.Rarity] or 1
+			local rank = pet and ({ ["Comum"] = 1, ["Incomum"] = 2, ["Raro"] = 3, ["Épico"] = 4, ["Lendário"] = 5 })[pet.Rarity] or 1
 			if not hatch.Duplicate then best = math.max(best, rank) end
 			-- Com 3 ovos, um pequeno atraso entre cada revelação dá suspense.
 			task.delay((index - 1) * (count > 1 and 0.35 or 0), function()

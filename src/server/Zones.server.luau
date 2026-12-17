@@ -5,6 +5,8 @@
 --  • O servidor não confia nisso: recusa minérios de áreas bloqueadas
 --    (Mining.server.luau) e devolve à entrada quem estiver dentro sem permissão.
 --  • Um terminal na entrada abre o menu Áreas, onde o desbloqueio é confirmado.
+--  • Planetas (NoWalls = true): sem paredes nem terminal; a ilha inteira (Center/Size)
+--    é verificada e quem estiver lá sem licença volta para Terra Nova (Exit).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
@@ -13,7 +15,11 @@ local Inventory = require(script.Parent:WaitForChild("InventoryService"))
 local WALL_HEIGHT = 18
 local WALL_THICKNESS = 1.2
 local CHECK_INTERVAL = 0.5
-local MAX_HEIGHT = 60 -- acima disso (voando/pulando muito alto) também conta como dentro
+local MAX_HEIGHT = 60 -- áreas de Terra Nova: só conta abaixo desta altura (a ilha fica em y≈0)
+-- Planetas: ilhas também em y≈0, mas cercadas de vazio; qualquer altura nesta faixa conta
+-- como dentro (inclui quem tenta sobrevoar ou cair ao lado da ilha).
+local PLANET_MIN_HEIGHT = -500
+local PLANET_MAX_HEIGHT = 1000
 
 local world = workspace:WaitForChild("TerraNova")
 local folder = Instance.new("Folder")
@@ -54,6 +60,17 @@ for _, zone in ipairs(Config.Zones) do
 	if not zone.Center then continue end
 	local cx, cz = zone.Center[1], zone.Center[2]
 	local sx, sz = zone.Size[1], zone.Size[2]
+	local exitX, exitZ = zone.Exit[1], zone.Exit[2]
+	local entry = {
+		zone = zone,
+		minX = cx - sx / 2, maxX = cx + sx / 2,
+		minZ = cz - sz / 2, maxZ = cz + sz / 2,
+		minY = zone.Planet and PLANET_MIN_HEIGHT or -math.huge,
+		maxY = zone.Planet and PLANET_MAX_HEIGHT or MAX_HEIGHT,
+		exit = Vector3.new(exitX, 4, exitZ),
+	}
+	table.insert(zones, entry)
+	if zone.NoWalls then continue end
 	local color = Color3.fromHex(zone.Color)
 	local model = Instance.new("Model")
 	model.Name = zone.Id
@@ -84,7 +101,6 @@ for _, zone in ipairs(Config.Zones) do
 		wall.Parent = model
 	end
 	-- Terminal de acesso na entrada (lado da ponte, voltado para o centro do mapa).
-	local exitX, exitZ = zone.Exit[1], zone.Exit[2]
 	local terminal = Instance.new("Part")
 	terminal.Name = "AccessTerminal"
 	terminal.Anchored = true
@@ -105,12 +121,6 @@ for _, zone in ipairs(Config.Zones) do
 	prompt.Parent = terminal
 	terminal.Parent = model
 	model.Parent = folder
-	table.insert(zones, {
-		zone = zone,
-		minX = cx - sx / 2, maxX = cx + sx / 2,
-		minZ = cz - sz / 2, maxZ = cz + sz / 2,
-		exit = Vector3.new(exitX, 4, exitZ),
-	})
 end
 folder.Parent = world
 
@@ -118,7 +128,7 @@ folder.Parent = world
 local function inside(entry, position)
 	return position.X > entry.minX and position.X < entry.maxX
 		and position.Z > entry.minZ and position.Z < entry.maxZ
-		and position.Y < MAX_HEIGHT
+		and position.Y > entry.minY and position.Y < entry.maxY
 end
 
 task.spawn(function()
@@ -132,7 +142,13 @@ task.spawn(function()
 			for _, entry in ipairs(zones) do
 				if inside(entry, root.Position) and not inventory:IsZoneUnlocked(entry.zone.Id) then
 					character:PivotTo(CFrame.new(entry.exit))
-					Inventory.Publish(player, entry.zone.Name .. " está bloqueada. Veja os requisitos no menu Áreas.", "warning")
+					if entry.zone.Planet then
+						-- Devolvido a Terra Nova (Exit fica na praça central).
+						player:SetAttribute("CurrentPlanet", "TerraNova")
+						Inventory.Publish(player, entry.zone.Name .. " exige licença. Libere o planeta no Hangar.", "warning")
+					else
+						Inventory.Publish(player, entry.zone.Name .. " está bloqueada. Veja os requisitos no menu Áreas.", "warning")
+					end
 					break
 				end
 			end

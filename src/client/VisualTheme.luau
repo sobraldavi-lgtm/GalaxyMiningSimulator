@@ -518,6 +518,9 @@ function Theme.confetti(screen: GuiObject | ScreenGui, amount: number?)
 end
 
 -- ---------- Ícones vetoriais (feitos de Frames, sem imagens externas) ----------
+-- Todo ícone é desenhado numa caixa de 32×32, com o desenho centrado em (16, 16)
+-- e dentro de 1..31 px, para ficar alinhado em qualquer tamanho (24 a 110 px).
+-- A rotação de um Frame gira em torno do próprio centro.
 
 local function iconPart(parent, x, y, width, height, color, radius, angle)
 	local piece = Instance.new("Frame")
@@ -531,204 +534,553 @@ local function iconPart(parent, x, y, width, height, color, radius, angle)
 	return piece
 end
 
+-- Volume com degradê: a cor de fundo fica branca e o UIGradient pinta por cima.
+local function iconShade(piece, top, bottom, rotation)
+	piece.BackgroundColor3 = Color3.new(1, 1, 1)
+	Theme.gradient(piece, top, bottom, rotation)
+	return piece
+end
+
+-- Anel vazado. O UIStroke cresce para fora da moldura, então ela encolhe pela
+-- espessura e o anel ocupa exatamente (x, y, width, height).
+local function iconRing(parent, x, y, width, height, color, thickness, angle)
+	local ring = iconPart(parent, x + thickness, y + thickness, width - thickness * 2, height - thickness * 2, color, 999, angle)
+	ring.BackgroundTransparency = 1
+	Theme.stroke(ring, color, thickness)
+	return ring
+end
+
+-- Rostinho padrão dos pets: dois olhos com brilho e boca; simétrico em x = 16.
+local function iconFace(icon, eyeY, ink, light, spread, mouth)
+	spread = spread or 4.5
+	for side = -1, 1, 2 do
+		local x = 16 + side * spread - 2.5
+		iconPart(icon, x, eyeY, 5, 7, ink, 3)
+		iconPart(icon, x + 1, eyeY + 1, 2, 2, light, 1)
+	end
+	if mouth ~= false then
+		iconPart(icon, 13, eyeY + 9, 6, 2, ink, 1)
+	end
+end
+
+-- Hexágono regular: três retângulos girados 0°, 60° e 120° (raio = distância ao vértice).
+local function iconHexagon(icon, cx, cy, radius, color, angle)
+	local width, height = radius, radius * math.sqrt(3)
+	for step = 0, 2 do
+		iconPart(icon, cx - width / 2, cy - height / 2, width, height, color, 1, (angle or 0) + step * 60)
+	end
+end
+
+-- Corpo-base dos pets antigos (acessório desenhado antes, rosto por cima).
+local function iconPetBody(icon, accent, ink, light, radius, top)
+	top = top or 9
+	iconPart(icon, 5, top, 22, 20, accent, radius)
+	iconFace(icon, top + 5, ink, light)
+end
+
+local iconDrawers = {}
+
+-- Interface e navegação
+iconDrawers.shop = function(icon, accent, ink, light)
+	iconPart(icon, 6, 12, 20, 14, light, 4)
+	iconPart(icon, 3, 6, 26, 9, accent, 3)
+	for x = 7, 23, 8 do iconPart(icon, x - 1, 6, 4, 9, light, 2) end
+	iconPart(icon, 13, 17, 6, 9, ink, 2)
+end
+iconDrawers.pack = function(icon, accent, ink, light)
+	iconPart(icon, 11, 3, 10, 9, accent, 4)
+	iconPart(icon, 5, 8, 22, 19, light, 6)
+	iconPart(icon, 8, 16, 16, 7, accent, 3)
+	iconPart(icon, 14, 14, 4, 4, ink, 1)
+end
+iconDrawers.mission = function(icon, accent, ink, light)
+	iconPart(icon, 7, 4, 18, 24, light, 4, 8)
+	iconPart(icon, 11, 3, 10, 5, accent, 2, 8)
+	for y = 11, 21, 5 do iconPart(icon, 11, y, 10, 2, ink, 1, 8) end
+end
+iconDrawers.settings = function(icon, accent, ink, light)
+	for y = 7, 23, 8 do
+		iconPart(icon, 4, y, 24, 3, light, 2)
+		iconPart(icon, y == 15 and 19 or 9, y - 2, 6, 7, accent, 3)
+	end
+end
+iconDrawers.drill = function(icon, accent, ink, light)
+	iconPart(icon, 7, 16, 7, 10, accent, 2, 12)
+	iconPart(icon, 2, 7, 16, 12, light, 4)
+	iconPart(icon, 4, 9, 3, 8, accent, 1)
+	iconPart(icon, 17, 8, 6, 10, accent, 2)
+	iconPart(icon, 22, 10, 5, 6, accent, 2)
+	iconPart(icon, 26, 11.5, 4, 3, light, 1)
+	iconPart(icon, 19, 8, 2, 10, ink, 1)
+end
+iconDrawers.coin = function(icon, accent, ink, light)
+	iconPart(icon, 4, 4, 24, 24, accent:Lerp(ink, 0.3), 12)
+	iconPart(icon, 6, 5, 20, 20, accent, 10)
+	iconPart(icon, 10, 9, 12, 12, accent:Lerp(light, 0.45), 6)
+	iconPart(icon, 14, 11, 4, 8, accent:Lerp(ink, 0.3), 2)
+end
+iconDrawers.bolt = function(icon, accent, ink, light)
+	-- Raio em zigue-zague: segmento alto à direita, degrau, segmento baixo à esquerda.
+	iconPart(icon, 13, 0.5, 8, 17, accent, 2, 35)
+	iconPart(icon, 10, 13, 13, 5, accent, 2)
+	iconPart(icon, 13, 14.5, 6, 16, accent, 2, 35)
+	iconPart(icon, 17, 3, 2, 8, light, 1, 35)
+end
+iconDrawers.gem = function(icon, accent, ink, light)
+	iconPart(icon, 7, 7, 18, 18, accent:Lerp(ink, 0.25), 3, 45)
+	iconPart(icon, 9, 8, 14, 14, accent, 3, 45)
+	iconPart(icon, 12, 10, 5, 5, light, 2, 45)
+end
+iconDrawers.star = function(icon, accent, ink, light)
+	iconPart(icon, 7, 7, 18, 18, accent, 2)
+	iconPart(icon, 7, 7, 18, 18, accent, 2, 45)
+	iconPart(icon, 11, 11, 10, 10, accent:Lerp(light, 0.45), 5)
+	iconPart(icon, 13, 13, 4, 4, light, 2)
+end
+iconDrawers.lock = function(icon, accent, ink, light)
+	iconRing(icon, 9, 3, 14, 18, light, 3)
+	iconPart(icon, 7, 13, 18, 15, light, 4)
+	iconPart(icon, 14, 17, 4, 7, ink, 2)
+end
+iconDrawers.robot = function(icon, accent, ink, light)
+	iconPart(icon, 15, 3, 2, 6, light, 1)
+	iconPart(icon, 13, 2, 6, 4, accent, 2)
+	iconPart(icon, 5, 8, 22, 18, light, 7)
+	iconPart(icon, 8, 12, 16, 8, ink, 4)
+	iconPart(icon, 11, 14, 3, 4, accent, 2)
+	iconPart(icon, 18, 14, 3, 4, accent, 2)
+	iconPart(icon, 2, 14, 3, 6, accent, 1)
+	iconPart(icon, 27, 14, 3, 6, accent, 1)
+end
+iconDrawers.pin = function(icon, accent, ink, light)
+	iconPart(icon, 11.5, 16, 9, 9, accent, 1, 45)
+	iconPart(icon, 8, 4, 16, 16, accent, 8)
+	iconPart(icon, 13, 9, 6, 6, ink, 3)
+	iconPart(icon, 11, 27, 10, 2, accent:Lerp(ink, 0.4), 1)
+end
+iconDrawers.target = function(icon, accent, ink, light)
+	iconPart(icon, 4, 4, 24, 24, accent, 12)
+	iconPart(icon, 8, 8, 16, 16, light, 8)
+	iconPart(icon, 12, 12, 8, 8, accent, 4)
+end
+iconDrawers.sound = function(icon, accent, ink, light)
+	iconPart(icon, 4, 12, 8, 9, light, 2)
+	iconPart(icon, 8, 8, 8, 17, light, 3)
+	iconPart(icon, 19, 10, 3, 13, accent, 2)
+	iconPart(icon, 24, 7, 3, 19, accent, 2)
+end
+iconDrawers.motion = function(icon, accent, ink, light)
+	iconPart(icon, 3, 10, 14, 3, light, 2)
+	iconPart(icon, 6, 16, 18, 3, accent, 2)
+	iconPart(icon, 3, 22, 11, 3, light, 2)
+	iconPart(icon, 19, 7, 10, 10, accent, 5)
+end
+iconDrawers.sparkle = function(icon, accent, ink, light)
+	iconPart(icon, 14, 3, 4, 26, accent, 2)
+	iconPart(icon, 3, 14, 26, 4, accent, 2)
+	iconPart(icon, 12, 12, 8, 8, light, 2, 45)
+end
+iconDrawers.rebirth = function(icon, accent, ink, light)
+	-- Seta circular: anel com ponta de seta no alto, à direita.
+	iconRing(icon, 4, 4, 24, 24, light, 3.5)
+	iconPart(icon, 19, 9, 10, 4, light, 2)
+	iconPart(icon, 25, 3, 4, 10, light, 2)
+	iconPart(icon, 12, 12, 8, 8, accent, 4)
+end
+iconDrawers.gift = function(icon, accent, ink, light)
+	iconPart(icon, 4, 13, 24, 16, accent, 3)
+	iconPart(icon, 2, 9, 28, 6, accent:Lerp(light, 0.25), 2)
+	iconPart(icon, 14, 9, 4, 20, light, 1)
+	iconPart(icon, 8, 3, 8, 7, light, 4, -25)
+	iconPart(icon, 16, 3, 8, 7, light, 4, 25)
+end
+iconDrawers.egg = function(icon, accent, ink, light)
+	iconPart(icon, 8, 3, 16, 26, accent, 9)
+	iconPart(icon, 10, 5, 6, 8, accent:Lerp(light, 0.5), 4)
+	iconPart(icon, 15, 16, 5, 5, accent:Lerp(ink, 0.3), 3)
+	iconPart(icon, 11, 21, 4, 4, accent:Lerp(ink, 0.3), 2)
+	iconPart(icon, 19, 10, 3, 3, light, 2)
+end
+iconDrawers.rocket = function(icon, accent, ink, light)
+	iconPart(icon, 12, 2, 8, 22, light, 4)
+	iconPart(icon, 13, 8, 6, 6, accent, 3)
+	iconPart(icon, 7, 16, 5, 9, accent, 2, -15)
+	iconPart(icon, 20, 16, 5, 9, accent, 2, 15)
+	iconPart(icon, 13, 23, 6, 7, C.Orange, 3)
+	iconPart(icon, 14.5, 24, 3, 4, C.Gold, 1)
+end
+iconDrawers.trophy = function(icon, accent, ink, light)
+	iconPart(icon, 4, 6, 6, 8, accent:Lerp(ink, 0.2), 3)
+	iconPart(icon, 22, 6, 6, 8, accent:Lerp(ink, 0.2), 3)
+	iconPart(icon, 8, 4, 16, 13, accent, 6)
+	iconPart(icon, 14, 16, 4, 7, accent, 1)
+	iconPart(icon, 9, 22, 14, 6, accent:Lerp(ink, 0.25), 2)
+	iconPart(icon, 12, 7, 3, 6, light, 1)
+end
+
+-- Ferramentas por família
+iconDrawers.pickaxe = function(icon, accent, ink, light)
+	iconPart(icon, 14, 7, 4, 24, C.Gray:Lerp(light, 0.4), 2, 35)
+	iconPart(icon, 4, 5, 24, 6, accent, 3, -12)
+	iconPart(icon, 3, 7, 5, 7, accent:Lerp(light, 0.4), 2, -40)
+	iconPart(icon, 24, 3, 5, 7, accent:Lerp(light, 0.4), 2, 15)
+end
+iconDrawers.hammer = function(icon, accent, ink, light)
+	iconPart(icon, 15, 12, 4, 19, C.Gray:Lerp(light, 0.4), 2, 30)
+	iconPart(icon, 7, 4, 18, 11, accent, 3, 30)
+	iconPart(icon, 10, 6, 12, 3, accent:Lerp(light, 0.5), 1, 30)
+end
+iconDrawers.blade = function(icon, accent, ink, light)
+	iconPart(icon, 10, 19, 4, 11, C.Gray:Lerp(light, 0.4), 2, 40)
+	iconPart(icon, 6, 19, 12, 4, accent:Lerp(ink, 0.2), 2, 40)
+	iconPart(icon, 15, 2, 6, 21, accent, 3, 40)
+	iconPart(icon, 17, 4, 2, 14, light, 1, 40)
+end
+iconDrawers.laser = function(icon, accent, ink, light)
+	iconPart(icon, 3, 8, 20, 10, light, 4)
+	iconPart(icon, 6, 15, 6, 11, light, 2, -10)
+	iconPart(icon, 21, 10, 7, 6, accent, 3)
+	iconPart(icon, 7, 10, 12, 3, accent, 1)
+	iconPart(icon, 26, 11, 4, 4, accent:Lerp(light, 0.6), 2)
+end
+
+-- Minérios de Terra Nova
+iconDrawers.nugget = function(icon, accent, ink, light)
+	iconPart(icon, 4, 13, 15, 14, accent:Lerp(ink, 0.2), 6)
+	iconPart(icon, 13, 6, 15, 15, accent, 7)
+	iconPart(icon, 9, 17, 10, 9, accent, 4)
+	iconPart(icon, 17, 9, 5, 4, light, 2)
+end
+iconDrawers.shard = function(icon, accent, ink, light)
+	iconPart(icon, 7, 8, 7, 20, accent:Lerp(ink, 0.3), 2, -18)
+	iconPart(icon, 13, 3, 8, 26, accent, 2, 8)
+	iconPart(icon, 20, 10, 6, 17, accent:Lerp(ink, 0.15), 2, 28)
+	iconPart(icon, 15, 6, 2, 12, accent:Lerp(light, 0.6), 1, 8)
+end
+iconDrawers.diamond = function(icon, accent, ink, light)
+	iconPart(icon, 9, 10, 14, 14, accent, 2, 45)
+	iconPart(icon, 5, 8, 22, 7, accent:Lerp(light, 0.35), 2)
+	iconPart(icon, 7, 8, 18, 5, accent:Lerp(light, 0.55), 2)
+	iconPart(icon, 12, 9, 4, 3, light, 1)
+	iconPart(icon, 15, 16, 2, 7, accent:Lerp(light, 0.5), 1)
+end
+
+-- Minérios de Vulkar: basalto escuro com veios de lava.
+iconDrawers.ember = function(icon, accent, ink, light)
+	local basalt = C.Gray:Lerp(C.Void, 0.45)
+	iconPart(icon, 3, 11, 20, 17, basalt, 6, -8)
+	iconPart(icon, 12, 5, 17, 18, basalt:Lerp(light, 0.12), 6, 10)
+	iconPart(icon, 7, 14, 9, 3, C.Orange, 1, 35)
+	iconPart(icon, 13, 15, 9, 3, C.Orange, 1, -35)
+	iconPart(icon, 19, 10, 8, 3, C.Orange, 1, 40)
+	iconPart(icon, 14, 15, 4, 4, C.Gold, 2)
+	iconPart(icon, 9, 21, 4, 3, accent, 1)
+	iconPart(icon, 16, 8, 5, 2, light, 1, 10)
+end
+iconDrawers.magma = function(icon, accent, ink, light)
+	iconPart(icon, 3, 23, 26, 7, accent:Lerp(ink, 0.35), 3)
+	iconPart(icon, 6, 24, 20, 4, accent, 2)
+	iconPart(icon, 8, 11, 16, 16, accent, 8)
+	iconPart(icon, 11, 6, 10, 10, accent, 2, 45)
+	iconPart(icon, 11, 15, 10, 10, C.Orange, 5)
+	iconPart(icon, 14, 19, 5, 5, C.Gold, 3)
+	iconPart(icon, 11, 13, 3, 5, light, 2, 20)
+end
+iconDrawers.flame = function(icon, accent, ink, light)
+	iconPart(icon, 6, 12, 20, 18, C.Orange, 9)
+	iconPart(icon, 9, 5, 14, 14, C.Orange, 2, 45)
+	iconPart(icon, 5, 9, 5, 9, C.Orange, 2, -25)
+	iconPart(icon, 22, 11, 5, 8, C.Orange, 2, 25)
+	iconPart(icon, 10, 17, 12, 12, accent, 6)
+	iconPart(icon, 12, 12, 8, 8, accent, 2, 45)
+	iconPart(icon, 13, 21, 6, 7, light, 3)
+end
+
+-- Minérios de Cryon: gelo e aurora.
+iconDrawers.frost = function(icon, accent, ink, light)
+	local edge = accent:Lerp(light, 0.35)
+	for step = 0, 2 do
+		iconPart(icon, 14.5, 3, 3, 26, edge, 1, step * 60)
+	end
+	for step = 0, 5 do
+		local angle = step * 60
+		local rad = math.rad(angle)
+		local px, py = 16 + math.sin(rad) * 9, 16 - math.cos(rad) * 9
+		iconPart(icon, px - 1, py - 3.5, 2, 7, accent, 1, angle + 50)
+		iconPart(icon, px - 1, py - 3.5, 2, 7, accent, 1, angle - 50)
+	end
+	iconHexagon(icon, 16, 16, 5, accent, 30)
+	iconPart(icon, 14, 14, 4, 4, light, 2)
+end
+iconDrawers.icicle = function(icon, accent, ink, light)
+	local deep = accent:Lerp(ink, 0.25)
+	iconPart(icon, 5, 9, 6, 10, deep, 2)
+	iconPart(icon, 6.5, 18, 3, 6, deep, 1)
+	iconPart(icon, 21, 9, 6, 12, deep, 2)
+	iconPart(icon, 22.5, 20, 3, 6, deep, 1)
+	iconPart(icon, 12, 9, 8, 12, accent, 3)
+	iconPart(icon, 13.5, 20, 5, 6, accent, 2)
+	iconPart(icon, 15, 25, 2, 5, accent, 1)
+	iconPart(icon, 14, 11, 2, 9, light, 1)
+	iconPart(icon, 3, 4, 26, 7, accent:Lerp(light, 0.65), 3)
+	iconPart(icon, 6, 5, 9, 2, light, 1)
+end
+iconDrawers.aurora = function(icon, accent, ink, light)
+	local deep = accent:Lerp(ink, 0.3)
+	iconPart(icon, 4, 12, 7, 15, deep, 2, -22)
+	iconPart(icon, 21, 12, 7, 15, deep, 2, 22)
+	iconPart(icon, 11, 8, 10, 18, accent, 2)
+	iconPart(icon, 12.5, 3.5, 7, 7, accent, 1, 45)
+	iconPart(icon, 12.5, 22.5, 7, 7, accent, 1, 45)
+	iconPart(icon, 11, 11, 10, 3, C.Cyan, 1)
+	iconPart(icon, 11, 16, 10, 3, C.Green, 1)
+	iconPart(icon, 11, 21, 10, 2, C.Cyan:Lerp(light, 0.4), 1)
+	iconPart(icon, 13, 7, 2, 4, light, 1)
+end
+
+-- Minérios de Nebulon: prismas, vazio e estrelas.
+iconDrawers.prism = function(icon, accent, ink, light)
+	iconHexagon(icon, 16, 16, 13, accent:Lerp(ink, 0.35), 0)
+	iconHexagon(icon, 16, 16, 10.5, accent, 0)
+	iconHexagon(icon, 16, 16, 5.5, accent:Lerp(light, 0.45), 0)
+	iconPart(icon, 9, 9, 6, 2, light, 1, -30)
+	iconPart(icon, 22, 20, 4, 4, C.Cyan, 2)
+	iconPart(icon, 7, 20, 3, 3, C.Gold, 2)
+end
+iconDrawers.void = function(icon, accent, ink, light)
+	local orb = iconPart(icon, 7, 7, 18, 18, Color3.new(1, 1, 1), 9)
+	iconShade(orb, C.Night:Lerp(accent, 0.25), C.Ink, 60)
+	Theme.stroke(orb, accent, 1.5, 0.15)
+	iconPart(icon, 12, 12, 8, 8, accent:Lerp(ink, 0.5), 4)
+	iconPart(icon, 14, 14, 4, 4, accent, 2)
+	iconRing(icon, 1, 12, 30, 8, accent:Lerp(light, 0.25), 2, -20)
+	iconPart(icon, 10, 9, 4, 2, accent:Lerp(light, 0.5), 1, -35)
+end
+iconDrawers.starOre = function(icon, accent, ink, light)
+	iconPart(icon, 15, 1, 2, 30, accent:Lerp(light, 0.5), 1)
+	iconPart(icon, 1, 15, 30, 2, accent:Lerp(light, 0.5), 1)
+	iconPart(icon, 7, 7, 18, 18, accent, 1)
+	iconPart(icon, 7, 7, 18, 18, accent, 1, 45)
+	iconPart(icon, 10.5, 10.5, 11, 11, accent:Lerp(light, 0.5), 1, 22.5)
+	iconPart(icon, 13.5, 13.5, 5, 5, light, 2)
+	iconPart(icon, 24, 4, 3, 3, light, 1, 45)
+end
+
+-- Variações de pet (rosto + acessório) de Terra Nova
+iconDrawers.pet = function(icon, accent, ink, light)
+	iconPart(icon, 8, 3, 4, 9, accent, 2, -22)
+	iconPart(icon, 20, 3, 4, 9, accent, 2, 22)
+	iconPart(icon, 4, 8, 24, 21, accent, 11)
+	iconFace(icon, 14, ink, light)
+end
+iconDrawers.petRock = function(icon, accent, ink, light)
+	iconPart(icon, 8, 3, 5, 8, C.Orange, 1, -15)
+	iconPart(icon, 14, 2, 5, 9, C.Gold, 1, 0)
+	iconPart(icon, 20, 4, 4, 7, C.Orange, 1, 15)
+	iconPetBody(icon, accent, ink, light, 5)
+end
+iconDrawers.petCloud = function(icon, accent, ink, light)
+	iconPart(icon, 1, 11, 12, 11, accent:Lerp(light, 0.3), 6)
+	iconPart(icon, 19, 11, 12, 11, accent:Lerp(light, 0.3), 6)
+	iconPetBody(icon, accent, ink, light, 10, 6)
+end
+iconDrawers.petBolt = function(icon, accent, ink, light)
+	iconPart(icon, 6, 2, 5, 10, C.Gold, 1, -25)
+	iconPart(icon, 21, 2, 5, 10, C.Gold, 1, 25)
+	iconPetBody(icon, accent, ink, light, 10)
+end
+iconDrawers.petIce = function(icon, accent, ink, light)
+	iconPart(icon, 14, 2, 4, 9, light, 1)
+	iconPart(icon, 8, 4, 4, 7, light, 1, -20)
+	iconPart(icon, 20, 4, 4, 7, light, 1, 20)
+	iconPetBody(icon, accent, ink, light, 5)
+end
+iconDrawers.petSun = function(icon, accent, ink, light)
+	for angle = 0, 315, 45 do
+		local rad = math.rad(angle)
+		iconPart(icon, 13.5 + math.cos(rad) * 12, 13.5 + math.sin(rad) * 12, 5, 5, C.Gold, 2, angle)
+	end
+	iconPetBody(icon, accent, ink, light, 10, 6)
+end
+
+-- Pets de Vulkar
+iconDrawers.petSalamander = function(icon, accent, ink, light)
+	iconPart(icon, 21, 21, 10, 5, accent:Lerp(ink, 0.2), 2, -35)
+	for x = 9, 19, 5 do iconPart(icon, x, 6, 5, 5, C.Gold, 1, 45) end
+	iconPart(icon, 3, 8, 24, 20, accent, 9)
+	iconPart(icon, 6, 22, 5, 3, accent:Lerp(ink, 0.3), 1)
+	iconPart(icon, 20, 22, 5, 3, accent:Lerp(ink, 0.3), 1)
+	iconPart(icon, 7, 11, 4, 3, accent:Lerp(C.Gold, 0.5), 2)
+	iconPart(icon, 20, 10, 3, 3, accent:Lerp(C.Gold, 0.5), 2)
+	iconFace(icon, 13, ink, light, 5)
+end
+iconDrawers.petGolem = function(icon, accent, ink, light)
+	local rock = accent:Lerp(ink, 0.35)
+	iconPart(icon, 1, 12, 8, 11, rock, 3, -8)
+	iconPart(icon, 23, 12, 8, 11, rock, 3, 8)
+	iconPart(icon, 6, 5, 20, 24, accent, 5)
+	iconPart(icon, 9, 7, 6, 3, C.Orange, 1, 20)
+	iconPart(icon, 16, 7, 6, 3, C.Orange, 1, -25)
+	iconPart(icon, 8, 22, 16, 4, rock, 2)
+	iconPart(icon, 14, 22, 4, 4, C.Gold, 1)
+	iconFace(icon, 11, ink, light, 4.5, false)
+end
+iconDrawers.petPhoenix = function(icon, accent, ink, light)
+	iconPart(icon, 1, 13, 10, 7, C.Orange, 3, -30)
+	iconPart(icon, 21, 13, 10, 7, C.Orange, 3, 30)
+	iconPart(icon, 3, 17, 8, 6, C.Red, 3, -20)
+	iconPart(icon, 21, 17, 8, 6, C.Red, 3, 20)
+	iconPart(icon, 11, 2, 4, 9, C.Red, 2, -20)
+	iconPart(icon, 14, 1, 4, 10, C.Orange, 2)
+	iconPart(icon, 17, 2, 4, 9, C.Gold, 2, 20)
+	iconPart(icon, 7, 8, 18, 20, accent, 9)
+	iconPart(icon, 11, 19, 10, 8, accent:Lerp(light, 0.4), 4)
+	iconPart(icon, 14, 19, 4, 4, C.Orange, 1, 45)
+	iconFace(icon, 12, ink, light, 4, false)
+end
+
+-- Pets de Cryon
+iconDrawers.petPenguin = function(icon, accent, ink, light)
+	local coat = accent:Lerp(ink, 0.55)
+	iconPart(icon, 3, 14, 6, 11, coat, 3, 20)
+	iconPart(icon, 23, 14, 6, 11, coat, 3, -20)
+	iconPart(icon, 6, 3, 20, 25, coat, 10)
+	iconPart(icon, 9, 9, 14, 18, light, 7)
+	iconPart(icon, 9, 27, 6, 3, C.Orange, 1)
+	iconPart(icon, 17, 27, 6, 3, C.Orange, 1)
+	iconFace(icon, 11, ink, light, 3.5, false)
+	iconPart(icon, 14, 18, 4, 4, C.Orange, 1, 45)
+	iconPart(icon, 11, 4, 4, 2, accent, 1)
+end
+iconDrawers.petYeti = function(icon, accent, ink, light)
+	local fur = accent:Lerp(light, 0.5)
+	for x = 6, 22, 8 do iconPart(icon, x, 3, 8, 8, fur, 4) end
+	iconPart(icon, 2, 12, 7, 12, fur, 3, 15)
+	iconPart(icon, 23, 12, 7, 12, fur, 3, -15)
+	iconPart(icon, 5, 6, 22, 23, fur, 9)
+	iconPart(icon, 9, 11, 14, 14, accent:Lerp(C.Blue, 0.35), 6)
+	iconFace(icon, 13, ink, light, 3.5, false)
+	iconPart(icon, 12, 21, 8, 3, ink, 1)
+	iconPart(icon, 13, 21, 2, 2, light, 1)
+	iconPart(icon, 17, 21, 2, 2, light, 1)
+end
+iconDrawers.petFox = function(icon, accent, ink, light)
+	iconPart(icon, 5, 4, 9, 9, accent, 2, 45)
+	iconPart(icon, 18, 4, 9, 9, accent, 2, 45)
+	iconPart(icon, 7.5, 7, 4, 4, light, 1, 45)
+	iconPart(icon, 20.5, 7, 4, 4, light, 1, 45)
+	iconPart(icon, 2, 17, 8, 8, accent, 2, 45)
+	iconPart(icon, 22, 17, 8, 8, accent, 2, 45)
+	iconPart(icon, 4, 9, 24, 18, accent, 9)
+	iconPart(icon, 10, 19, 12, 9, light, 4)
+	iconFace(icon, 13, ink, light, 5, false)
+	iconPart(icon, 14, 20, 4, 3, ink, 1)
+end
+
+-- Pets de Nebulon
+iconDrawers.petPrism = function(icon, accent, ink, light)
+	iconPart(icon, 2, 6, 5, 5, C.Cyan, 1, 45)
+	iconPart(icon, 25, 21, 5, 5, C.Gold, 1, 45)
+	iconPart(icon, 6, 6, 20, 20, accent:Lerp(ink, 0.25), 4, 45)
+	iconPart(icon, 8, 8, 16, 16, accent, 3, 45)
+	iconPart(icon, 10, 8, 6, 3, accent:Lerp(light, 0.55), 1, -45)
+	iconFace(icon, 13, ink, light, 4)
+end
+iconDrawers.petWisp = function(icon, accent, ink, light)
+	local glow = iconPart(icon, 4, 6, 24, 24, accent, 12)
+	glow.BackgroundTransparency = 0.6
+	iconPart(icon, 17, 1, 7, 7, accent, 2, 30)
+	iconPart(icon, 12, 4, 10, 10, accent, 2, 40)
+	iconPart(icon, 7, 9, 18, 18, accent, 9)
+	iconPart(icon, 8, 24, 5, 5, accent, 3)
+	iconPart(icon, 14, 25, 5, 5, accent, 3)
+	iconPart(icon, 20, 24, 5, 5, accent, 3)
+	iconPart(icon, 10, 11, 4, 3, accent:Lerp(light, 0.6), 2, -30)
+	iconFace(icon, 14, ink, light, 4, false)
+	iconPart(icon, 14, 22, 4, 2, ink, 1)
+end
+iconDrawers.petWhale = function(icon, accent, ink, light)
+	iconPart(icon, 22, 10, 9, 5, accent:Lerp(ink, 0.2), 2, -35)
+	iconPart(icon, 23, 15, 8, 5, accent:Lerp(ink, 0.2), 2, 25)
+	iconPart(icon, 1, 9, 26, 18, accent, 9)
+	iconPart(icon, 4, 20, 20, 6, accent:Lerp(light, 0.55), 3)
+	for x = 7, 19, 4 do iconPart(icon, x, 21, 2, 4, accent:Lerp(light, 0.2), 1) end
+	iconPart(icon, 7, 3, 3, 5, C.Cyan, 2, -20)
+	iconPart(icon, 12, 2, 3, 6, C.Cyan, 2, 15)
+	iconFace(icon, 12, ink, light, 4.5, false)
+	iconPart(icon, 17, 6, 2, 2, light, 1)
+	local cx = 14
+	iconPart(icon, cx - 3, 20, 6, 2, ink, 1)
+end
+
+-- Planetas: esfera com degradê + detalhe próprio.
+iconDrawers.planetTerra = function(icon, accent, ink, light)
+	local globe = iconPart(icon, 6, 6, 20, 20, Color3.new(1, 1, 1), 10)
+	iconShade(globe, C.Cyan:Lerp(light, 0.2), C.Blue:Lerp(ink, 0.3), 45)
+	iconPart(icon, 9, 10, 8, 6, C.Green, 3, -15)
+	iconPart(icon, 15, 17, 7, 6, C.Mint, 3, 20)
+	iconPart(icon, 18, 9, 4, 3, C.Green, 1)
+	iconRing(icon, 1, 13, 30, 7, C.Mint:Lerp(light, 0.35), 2, -18)
+	iconPart(icon, 10, 8, 4, 2, light, 1, -30)
+end
+iconDrawers.planetVulkar = function(icon, accent, ink, light)
+	local globe = iconPart(icon, 4, 4, 24, 24, Color3.new(1, 1, 1), 12)
+	iconShade(globe, C.Red:Lerp(C.Orange, 0.25), C.Red:Lerp(ink, 0.55), 45)
+	local basalt = C.Gray:Lerp(C.Void, 0.4)
+	iconPart(icon, 8, 15, 9, 7, basalt, 3, 15)
+	iconPart(icon, 16, 7, 7, 6, basalt, 3, -10)
+	iconPart(icon, 7, 12, 11, 2, C.Orange, 1, 30)
+	iconPart(icon, 15, 16, 10, 2, C.Gold, 1, -40)
+	iconPart(icon, 14, 22, 8, 2, C.Orange, 1, 10)
+	iconPart(icon, 18, 15, 3, 3, C.Gold, 2)
+	iconPart(icon, 9, 7, 4, 2, light, 1, -30)
+end
+iconDrawers.planetCryon = function(icon, accent, ink, light)
+	local globe = iconPart(icon, 4, 4, 24, 24, Color3.new(1, 1, 1), 12)
+	iconShade(globe, C.Cyan:Lerp(light, 0.45), C.Blue:Lerp(ink, 0.25), 45)
+	iconPart(icon, 9, 5, 14, 6, light, 3)
+	iconPart(icon, 7, 7, 18, 4, light, 2)
+	iconPart(icon, 11, 24, 10, 3, light:Lerp(C.Cyan, 0.3), 1)
+	iconPart(icon, 6, 15, 20, 2, C.Mint:Lerp(light, 0.3), 1)
+	iconPart(icon, 8, 19, 16, 2, C.Cyan:Lerp(light, 0.5), 1)
+end
+iconDrawers.planetNebulon = function(icon, accent, ink, light)
+	iconRing(icon, 2, 12, 28, 8, C.Cyan, 1.5, 22)
+	local globe = iconPart(icon, 7, 7, 18, 18, Color3.new(1, 1, 1), 9)
+	iconShade(globe, C.Pink:Lerp(light, 0.15), C.Violet:Lerp(ink, 0.35), 45)
+	iconPart(icon, 10, 11, 12, 2, C.Pink:Lerp(light, 0.4), 1, -8)
+	iconPart(icon, 9, 17, 14, 2, C.Violet:Lerp(light, 0.3), 1, -8)
+	iconRing(icon, 1, 12, 30, 8, C.Pink, 2, -20)
+	iconPart(icon, 25, 3, 4, 4, light, 1, 45)
+	iconPart(icon, 4, 25, 3, 3, C.Gold, 1, 45)
+end
+
+-- Desenha o ícone `kind` (32×32). Um nome desconhecido devolve a moldura vazia,
+-- sem erro, para a tela continuar funcionando.
 function Theme.illustration(parent, kind, accent)
 	local icon = Instance.new("Frame")
 	icon.Name = "Illustration"
 	icon.BackgroundTransparency = 1
-	icon.Size = UDim2.fromOffset(32, 29)
+	icon.Size = UDim2.fromOffset(32, 32)
 	icon.Parent = parent
-	local ink = C.Navy
-	local light = C.Frost
-	accent = accent or C.Cyan
-	if kind == "shop" then
-		iconPart(icon, 6, 12, 21, 14, light, 4)
-		iconPart(icon, 3, 6, 26, 9, accent, 3)
-		for x = 7, 23, 8 do iconPart(icon, x, 6, 4, 9, light, 2) end
-		iconPart(icon, 13, 17, 7, 9, ink, 2)
-	elseif kind == "pack" then
-		iconPart(icon, 11, 3, 10, 9, accent, 4)
-		iconPart(icon, 6, 8, 21, 18, light, 6)
-		iconPart(icon, 9, 16, 15, 7, accent, 3)
-		iconPart(icon, 14, 14, 5, 4, ink, 1)
-	elseif kind == "mission" then
-		iconPart(icon, 8, 4, 17, 22, light, 4, 9)
-		iconPart(icon, 12, 4, 8, 5, accent, 2)
-		for y = 12, 20, 4 do iconPart(icon, 12, y, 9, 2, ink, 1, 9) end
-	elseif kind == "settings" then
-		for y = 6, 22, 8 do
-			iconPart(icon, 4, y, 24, 3, light, 2)
-			iconPart(icon, y == 14 and 20 or 10, y - 2, 6, 7, accent, 3)
-		end
-	elseif kind == "drill" then
-		iconPart(icon, 8, 9, 16, 11, light, 3, -20)
-		iconPart(icon, 20, 9, 10, 5, accent, 2, -20)
-		iconPart(icon, 10, 17, 6, 9, accent, 2, 12)
-	elseif kind == "coin" then
-		iconPart(icon, 4, 2, 24, 24, accent:Lerp(ink, 0.3), 12)
-		iconPart(icon, 6, 3, 20, 20, accent, 10)
-		iconPart(icon, 10, 7, 12, 12, accent:Lerp(light, 0.45), 6)
-		iconPart(icon, 14, 9, 4, 8, accent:Lerp(ink, 0.3), 2)
-	elseif kind == "bolt" then
-		iconPart(icon, 14, 1, 7, 15, accent, 2, 24)
-		iconPart(icon, 10, 11, 13, 5, accent, 2)
-		iconPart(icon, 12, 13, 7, 15, accent, 2, 24)
-		iconPart(icon, 16, 4, 2, 7, light, 1, 24)
-	elseif kind == "gem" then
-		iconPart(icon, 7, 5, 18, 18, accent:Lerp(ink, 0.25), 3, 45)
-		iconPart(icon, 9, 6, 14, 14, accent, 3, 45)
-		iconPart(icon, 12, 8, 5, 5, light, 2, 45)
-	elseif kind == "pet" then
-		iconPart(icon, 8, 1, 4, 9, accent, 2, -22)
-		iconPart(icon, 20, 1, 4, 9, accent, 2, 22)
-		iconPart(icon, 4, 6, 24, 21, accent, 11)
-		iconPart(icon, 10, 12, 5, 7, ink, 3)
-		iconPart(icon, 18, 12, 5, 7, ink, 3)
-		iconPart(icon, 11, 13, 2, 2, light, 1)
-		iconPart(icon, 19, 13, 2, 2, light, 1)
-		iconPart(icon, 13, 21, 6, 2, ink, 1)
-	elseif kind == "star" then
-		iconPart(icon, 8, 5, 17, 17, accent, 3)
-		iconPart(icon, 8, 5, 17, 17, accent, 3, 45)
-		iconPart(icon, 13, 10, 7, 7, light, 3)
-	elseif kind == "lock" then
-		local shackle = iconPart(icon, 10, 3, 12, 14, light, 6)
-		shackle.BackgroundTransparency = 1
-		Theme.stroke(shackle, light, 3)
-		iconPart(icon, 7, 12, 18, 14, light, 4)
-		iconPart(icon, 14, 16, 4, 6, ink, 2)
-	elseif kind == "robot" then
-		iconPart(icon, 15, 0, 2, 6, light, 1)
-		iconPart(icon, 13, 0, 6, 4, accent, 2)
-		iconPart(icon, 5, 6, 22, 18, light, 7)
-		iconPart(icon, 8, 10, 16, 8, ink, 4)
-		iconPart(icon, 11, 12, 3, 4, accent, 2)
-		iconPart(icon, 18, 12, 3, 4, accent, 2)
-	elseif kind == "pin" then
-		iconPart(icon, 12, 13, 9, 9, accent, 1, 45)
-		iconPart(icon, 8, 2, 16, 16, accent, 8)
-		iconPart(icon, 13, 7, 6, 6, ink, 3)
-	elseif kind == "target" then
-		iconPart(icon, 4, 2, 24, 24, accent, 12)
-		iconPart(icon, 8, 6, 16, 16, light, 8)
-		iconPart(icon, 12, 10, 8, 8, accent, 4)
-	elseif kind == "sound" then
-		iconPart(icon, 4, 10, 8, 9, light, 2)
-		iconPart(icon, 8, 6, 8, 17, light, 3, 0)
-		iconPart(icon, 19, 8, 3, 13, accent, 2)
-		iconPart(icon, 24, 5, 3, 19, accent, 2)
-	elseif kind == "motion" then
-		iconPart(icon, 3, 9, 14, 3, light, 2)
-		iconPart(icon, 6, 15, 18, 3, accent, 2)
-		iconPart(icon, 3, 21, 11, 3, light, 2)
-		iconPart(icon, 19, 6, 10, 10, accent, 5)
-	elseif kind == "sparkle" then
-		iconPart(icon, 14, 2, 4, 24, accent, 2)
-		iconPart(icon, 4, 12, 24, 4, accent, 2)
-		iconPart(icon, 12, 10, 8, 8, light, 2, 45)
-	elseif kind == "rebirth" then
-		-- Seta circular: anel aberto com ponta.
-		local ring = iconPart(icon, 5, 3, 22, 22, accent, 11)
-		ring.BackgroundTransparency = 1
-		Theme.stroke(ring, light, 4)
-		iconPart(icon, 18, 0, 9, 4, light, 2, 30)
-		iconPart(icon, 21, 4, 4, 8, light, 2, -20)
-		iconPart(icon, 12, 10, 8, 8, accent, 4)
-	elseif kind == "gift" then
-		iconPart(icon, 4, 11, 24, 16, accent, 3)
-		iconPart(icon, 2, 7, 28, 6, accent:Lerp(light, 0.25), 2)
-		iconPart(icon, 14, 7, 4, 20, light, 1)
-		iconPart(icon, 8, 1, 8, 7, light, 4, -25)
-		iconPart(icon, 16, 1, 8, 7, light, 4, 25)
-	elseif kind == "egg" then
-		iconPart(icon, 8, 2, 16, 25, accent, 9)
-		iconPart(icon, 10, 4, 6, 8, accent:Lerp(light, 0.5), 4)
-		iconPart(icon, 15, 15, 5, 5, accent:Lerp(ink, 0.3), 3)
-		iconPart(icon, 11, 20, 4, 4, accent:Lerp(ink, 0.3), 2)
-		iconPart(icon, 19, 9, 3, 3, light, 2)
-	elseif kind == "rocket" then
-		iconPart(icon, 12, 2, 9, 20, light, 4)
-		iconPart(icon, 13, 8, 6, 6, accent, 3)
-		iconPart(icon, 7, 15, 5, 9, accent, 2, -15)
-		iconPart(icon, 21, 15, 5, 9, accent, 2, 15)
-		iconPart(icon, 13, 22, 6, 6, C.Orange, 3)
-	elseif kind == "trophy" then
-		iconPart(icon, 8, 3, 16, 13, accent, 6)
-		iconPart(icon, 4, 5, 6, 8, accent:Lerp(ink, 0.2), 3)
-		iconPart(icon, 22, 5, 6, 8, accent:Lerp(ink, 0.2), 3)
-		iconPart(icon, 14, 15, 4, 6, accent, 1)
-		iconPart(icon, 9, 21, 14, 5, accent:Lerp(ink, 0.25), 2)
-		iconPart(icon, 12, 6, 3, 6, light, 1)
-	-- Ferramentas por família
-	elseif kind == "pickaxe" then
-		iconPart(icon, 14, 6, 4, 23, C.Gray:Lerp(light, 0.4), 2, 35)
-		iconPart(icon, 4, 4, 24, 6, accent, 3, -12)
-		iconPart(icon, 3, 6, 5, 7, accent:Lerp(light, 0.4), 2, -40)
-		iconPart(icon, 24, 2, 5, 7, accent:Lerp(light, 0.4), 2, 15)
-	elseif kind == "hammer" then
-		iconPart(icon, 14, 10, 4, 19, C.Gray:Lerp(light, 0.4), 2, 30)
-		iconPart(icon, 6, 2, 20, 12, accent, 3, 30)
-		iconPart(icon, 9, 4, 14, 3, accent:Lerp(light, 0.5), 1, 30)
-	elseif kind == "blade" then
-		iconPart(icon, 12, 18, 4, 11, C.Gray:Lerp(light, 0.4), 2, 40)
-		iconPart(icon, 8, 18, 12, 4, accent:Lerp(ink, 0.2), 2, 40)
-		iconPart(icon, 15, 1, 6, 21, accent, 3, 40)
-		iconPart(icon, 17, 3, 2, 14, light, 1, 40)
-	elseif kind == "laser" then
-		iconPart(icon, 4, 9, 20, 10, light, 4)
-		iconPart(icon, 7, 16, 6, 11, light, 2, -10)
-		iconPart(icon, 22, 11, 8, 6, accent, 3)
-		iconPart(icon, 8, 11, 12, 3, accent, 1)
-		iconPart(icon, 28, 12, 4, 4, accent:Lerp(light, 0.6), 2)
-	-- Minérios
-	elseif kind == "nugget" then
-		iconPart(icon, 4, 11, 15, 14, accent:Lerp(ink, 0.2), 6)
-		iconPart(icon, 13, 5, 15, 15, accent, 7)
-		iconPart(icon, 9, 16, 10, 9, accent, 4)
-		iconPart(icon, 17, 8, 5, 4, light, 2)
-	elseif kind == "shard" then
-		iconPart(icon, 7, 6, 7, 21, accent:Lerp(ink, 0.3), 2, -18)
-		iconPart(icon, 13, 2, 8, 25, accent, 2, 8)
-		iconPart(icon, 20, 9, 6, 17, accent:Lerp(ink, 0.15), 2, 28)
-		iconPart(icon, 15, 5, 2, 12, light, 1, 8)
-	elseif kind == "diamond" then
-		iconPart(icon, 5, 6, 22, 7, accent:Lerp(light, 0.35), 2)
-		iconPart(icon, 9, 8, 14, 14, accent, 2, 45)
-		iconPart(icon, 7, 6, 18, 6, accent:Lerp(light, 0.5), 2)
-		iconPart(icon, 12, 7, 4, 3, light, 1)
-	-- Variações de pet (rosto + acessório)
-	elseif kind == "petRock" or kind == "petCloud" or kind == "petBolt" or kind == "petIce" or kind == "petSun" then
-		if kind == "petSun" then
-			for angle = 0, 315, 45 do
-				local rad = math.rad(angle)
-				iconPart(icon, 14 + math.cos(rad) * 12, 13 + math.sin(rad) * 12, 5, 5, C.Gold, 2, angle)
-			end
-		elseif kind == "petBolt" then
-			iconPart(icon, 6, 0, 5, 11, C.Gold, 1, -25)
-			iconPart(icon, 21, 0, 5, 11, C.Gold, 1, 25)
-		elseif kind == "petIce" then
-			iconPart(icon, 14, 0, 4, 9, light, 1)
-			iconPart(icon, 8, 2, 4, 7, light, 1, -20)
-			iconPart(icon, 20, 2, 4, 7, light, 1, 20)
-		elseif kind == "petCloud" then
-			iconPart(icon, 1, 12, 12, 11, accent:Lerp(light, 0.3), 6)
-			iconPart(icon, 19, 12, 12, 11, accent:Lerp(light, 0.3), 6)
-		elseif kind == "petRock" then
-			iconPart(icon, 8, 1, 5, 8, C.Orange, 1, -15)
-			iconPart(icon, 15, 0, 5, 9, C.Gold, 1, 0)
-			iconPart(icon, 21, 2, 4, 7, C.Orange, 1, 15)
-		end
-		iconPart(icon, 5, 7, 22, 20, accent, (kind == "petRock" or kind == "petIce") and 5 or 10)
-		iconPart(icon, 10, 12, 5, 7, ink, 3)
-		iconPart(icon, 18, 12, 5, 7, ink, 3)
-		iconPart(icon, 11, 13, 2, 2, light, 1)
-		iconPart(icon, 19, 13, 2, 2, light, 1)
-		iconPart(icon, 13, 21, 6, 2, ink, 1)
+	local draw = kind and iconDrawers[kind]
+	if draw then
+		draw(icon, accent or C.Cyan, C.Navy, C.Frost)
 	end
 	return icon
 end
 
+-- Lista dos ícones disponíveis (útil para checagens e ferramentas de depuração).
+function Theme.illustrationKinds()
+	local kinds = {}
+	for kind in pairs(iconDrawers) do table.insert(kinds, kind) end
+	table.sort(kinds)
+	return kinds
+end
+
 -- Ícone dentro de um orbe de vidro com anel neon.
 function Theme.badge(parent, kind, accent, size)
+	accent = accent or C.Cyan
 	local badge = Instance.new("Frame")
 	badge.Name = "Badge"
 	badge.Size = UDim2.fromOffset(size, size)
@@ -759,7 +1111,8 @@ function Theme.badge(parent, kind, accent, size)
 	local icon = Theme.illustration(badge, kind, accent)
 	icon.ZIndex = 2
 	icon.AnchorPoint = Vector2.new(0.5, 0.5)
-	icon.Position = UDim2.fromScale(0.5, 0.52)
+	-- Ícones agora são 32×32 centrados: o centro do badge é o centro do desenho.
+	icon.Position = UDim2.fromScale(0.5, 0.5)
 	local scale = Instance.new("UIScale")
 	scale.Scale = (size * 0.72) / 32
 	scale.Parent = icon

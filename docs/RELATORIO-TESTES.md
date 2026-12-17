@@ -1,4 +1,36 @@
-# Relatório de testes — versão 2026.12.15-2 (3ª entrega)
+# Relatório de testes — versão 2026.12.17-1 (4ª entrega)
+
+## 4ª entrega: planetas Vulkar, Cryon e Nebulon
+
+Feita por 10 agentes em paralelo, cada um dono de arquivos definidos em
+`docs/EXPANSAO-PLANETAS.md` (contrato), e integrada/verificada em seguida.
+
+**Conteúdo novo:** 3 planetas (ilhas em X = 2400, 4800, 7200) com área de pouso,
+terminal da nave, venda, loja e mina; 9 minérios, 9 ferramentas (29 no total),
+9 mochilas (29), 9 pets (raridade nova **Lendário**), 3 ovos pagos só com Créditos
+(ficam no OVNI de Terra Nova e exigem a licença do planeta), teto de bônus de pets
++500%. Licença = nível + Créditos + planeta anterior, liberada no Hangar; viagem pelo
+Hangar (ação `Travel` validada no servidor, intervalo de 3 s). Ambientação por planeta
+(luz, névoa, partículas), guia/radar por planeta, ícones e modelos 3D novos, revisão
+visual dos minérios, pets, ferramentas e mochilas existentes.
+
+**Decisões de integração:**
+- Ferramentas e mochilas de planeta só podem ser compradas com a licença do planeta
+  (antes nada impedia comprá-las antes de liberar). Coberto por `tests/planets.spec.luau`.
+- Textura de partículas corrigida de `sparkles_main.dna` (caminho inexistente) para
+  `rbxasset://textures/particles/sparkles_main.dds` em 11 scripts — confirmar no Studio.
+- Contratos agora só pedem minérios que o jogador pode minerar.
+
+| Verificação desta entrega | Tipo | Resultado |
+| --- | --- | --- |
+| Compilação de todos os scripts, lint (0 avisos), `check_blocks`, `luau-analyze` (só globais do Roblox) | Executado | OK |
+| Suítes: inventory, progression, premium, **planets**, **balance**, receipts, DataService, ClientState | Executado / Simulado | PASS |
+| Simulação da economia (`tools/simulate_economy.py`): Vulkar aos ~33 min, Cryon ~59 min, Nebulon ~1h30, última compra ~2h | Simulado (modelo simplificado de jogador eficiente) | Metas atendidas |
+| Linha de visão nos planetas: 720 posições por planeta, com o cenário incluído | Simulado (geometria dos arquivos) | 0 bloqueios |
+| Cenário fora das áreas reservadas (mina, caminhos, estações) e orçamento de peças (≤ 250 jogável + ≤ 350 arte por planeta) | Simulado (geradores `tools/build_planets.py`, `tools/build_planet_art.py`) | OK |
+| Ícones: 56 kinds dentro de 32×32, nenhum ícone referenciado faltando | Simulado (Luau com mocks) | OK |
+| JSON e `rojo build` (~3,9 MB) | Executado | OK |
+| Viagem, transição, Hangar no celular, aparência dos planetas, pets/ferramentas/mochilas 3D, desempenho | **Não executado** (sem Studio) | Pendente: passos 16–22 abaixo |
 
 ## 3ª entrega: clique, visual espacial e HUD
 
@@ -46,7 +78,7 @@ do código · **Pendente** = precisa ser feito por você no Studio/servidor publ
 
 | Erro | Causa encontrada | Correção |
 | --- | --- | --- |
-| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.15-2` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
+| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.17-1` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
 | `ContentId: rbxassetid://203785492 failed … Asset type does not match` | O ID **não existe em nenhum arquivo nem em nenhum commit** do projeto: o jogo usa só recursos internos `rbxasset://`. Ele vem de um objeto antigo do seu lugar no Studio (o projeto usa `$ignoreUnknownInstances`, que preserva objetos fora do Rojo), de um modelo importado ou de um plugin. | Novo `AssetAudit.server.luau` (só no Studio): lista no Output cada `rbxassetid` com o caminho do objeto e a propriedade, destaca o `203785492` e aponta scripts fora das pastas do projeto. Abrindo o `.rbxlx` novo o objeto antigo não existe. Nenhum ID foi inventado. |
 | `[DataService] DataStore indisponível…` | Aviso esperado no Studio sem permissão de API, mas qualquer falha momentânea também caía no "modo memória". | O DataService agora distingue **permissão do Studio** (403/"publish") de **falha real**, usa um armazenamento separado no Studio (`GalaxyMiningPlayers_v1_Studio`) e, em produção, **nunca** joga em memória: sem DataStore o carregamento falha e o jogador é avisado, sem perfil vazio. |
 
@@ -108,7 +140,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 
 ## Pendente — roteiro para você no Studio
 
-0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.15-2`.
+0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.17-1`.
    Se não mostrar, o Studio está com um lugar antigo. Confira também as linhas
    `[AssetAudit]` (nenhum script fora do projeto e nenhum `203785492`).
 1. **Jogador novo:** Play → tela de carregamento, vinheta, cartão "Como jogar", ORBI.
@@ -143,3 +175,23 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     trás do vizinho e clicando nos cristais/anel em volta; no celular, tocar no
     minério e usar o botão MINERAR. Nenhuma mensagem "bloqueado por um obstáculo" fora
     de paredes reais.
+16. **Licença e viagem (4ª entrega):** com Créditos e nível (use um save de teste),
+    abrir o Hangar (terminal da nave), conferir requisitos ✔/✖, liberar Vulkar com dois
+    toques e tocar VIAJAR: transição em hiperespaço, chegada na plataforma de pouso,
+    banner "Vulkar". Tentar viajar duas vezes seguidas (intervalo de 3 s) e viajar para
+    um planeta bloqueado (recusado com motivo).
+17. **Planeta:** minerar os 3 minérios, vender no balcão do planeta, comprar na loja do
+    planeta; voltar a Terra Nova pelo terminal da nave. Sem licença, caminhar/cair na
+    ilha de um planeta deve devolver o jogador a Terra Nova.
+18. **Equipamento de planeta:** tentar comprar uma ferramenta de Vulkar sem a licença
+    (recusado com "Vulkar exige licença"); com a licença, comprar e ver o visual 3D na mão.
+19. **Ovos dos planetas:** no OVNI, Ovo de Magma bloqueado até liberar Vulkar; chocar e
+    ver um pet Lendário (anel e halo dourados — conferir se os anéis em Beam formam um
+    círculo e não um "S"; se formarem "S", inverter o sinal de `CurveSize1` em `makeRing`).
+20. **Ambientação:** céu/névoa/partículas de cada planeta e retorno à luz de Terra Nova;
+    com "Gráficos leves" e "Reduzir movimento" ligados, partículas somem e não há tween.
+21. **Visual 3D:** minérios novos, pets novos (bicos do pinguim e da fênix virados para
+    frente), ferramentas e mochilas dos planetas; partículas com a textura
+    `sparkles_main.dds` aparecendo (se ficarem quadradas/brancas, o caminho está errado).
+22. **Desempenho no celular:** em cada planeta, FPS estável no *Device Emulator* e no
+    aparelho real; Hangar em celular em pé sem sobreposição.

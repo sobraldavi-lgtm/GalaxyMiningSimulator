@@ -36,7 +36,7 @@ equal(inventory:Purchase("TitaniumDrill"), false, "Broca sem saldo suficiente")
 equal(inventory:Snapshot().Credits, 197, "Compra recusada preserva saldo")
 equal(inventory:Snapshot().Power, 5, "Compra recusada preserva poder")
 inventory:Add("Iron")
-equal(#Config.Backpacks, 20, "20 mochilas de Poeira Cósmica")
+equal(#Config.Backpacks, 29, "20 mochilas de Terra Nova + 9 dos planetas")
 equal(inventory:Snapshot().PowerCap, 3, "Mochila inicial limita poder em 3")
 equal(inventory:BuyBackpack("Unknown"), false, "Mochila inválida")
 equal(inventory:BuyBackpack("Dust01"), false, "Mochila inicial já possuída")
@@ -85,19 +85,20 @@ equal(trainer:EquipBackpack("Dust01"), false, "Não troca para mochila menor com
 trainer:Sell()
 equal(trainer:EquipBackpack("Dust01"), true, "Troca para mochila inicial vazia")
 equal(trainer:Snapshot().TrainingPower, 3, "Poder efetivo cai ao limite da mochila equipada")
-print("PASS: 20 mochilas, compra, equipar e limite de poder por mochila.")
+print("PASS: 29 mochilas, compra, equipar e limite de poder por mochila.")
 
 -- Ferramentas, minérios e pets ampliados.
-equal(#Config.Backpacks, 20, "20 mochilas")
+equal(#Config.Backpacks, 29, "29 mochilas (20 + 9 dos planetas)")
 local count = 0
 for id, upgrade in pairs(Config.Upgrades) do
 	if upgrade.Kind == "Tool" then count += 1 end
 end
-equal(count, 20, "Broca de Titânio + 19 novas ferramentas")
+equal(count, 29, "Broca de Titânio + Tool01–Tool28 (19 de Terra Nova + 9 dos planetas)")
 local oreCount = 0
 for _ in pairs(Config.Ores) do oreCount += 1 end
-equal(oreCount, 9, "3 minérios originais + 6 novos")
-equal(#Config.Pets, 6, "Lumini + 5 novos pets")
+equal(oreCount, 18, "9 minérios de Terra Nova + 9 dos planetas")
+equal(#Config.Pets, 15, "6 pets de Terra Nova + 9 dos planetas")
+equal(#Config.Eggs, 6, "3 ovos de Terra Nova + 3 dos planetas")
 local pets = InventoryModel.new(Config)
 pets.credits = 100
 equal(pets:HatchEgg("NovaEgg"), false, "Ovo Supernova sem saldo")
@@ -116,4 +117,4 @@ pets.credits = 5000
 equal(pets:Purchase("Tool03"), true, "Compra ferramenta nova")
 equal(pets:Purchase("TitaniumDrill"), false, "Não compra ferramenta inferior")
 equal(pets:Snapshot().ToolPower, 50, "Ferramenta nova equipada")
-print("PASS: 20 ferramentas, 9 minérios, 6 pets.")
+print("PASS: 29 ferramentas (Titânio + 28), 18 minérios, 15 pets, 6 ovos.")

@@ -249,9 +249,10 @@ Minerais básicos, hangar, loja, cavernas, missões e primeiras criaturas. Ambie
 
 **Vulkar — Planeta vulcânico**
 
-Expansão 0.2
+Implementado (expansão dos planetas, 16/12/2026)
 
-Minérios resistentes, proteção térmica e criaturas associadas ao calor.
+Basalto escuro e fendas de lava. Minérios: brasa vulcânica, magmita e pirônio. Pets do
+Ovo de Magma: Pyrra, Magmor e Fênix (Lendário). Ferramentas e mochilas temáticas de fogo.
 
 ---
 
@@ -259,9 +260,10 @@ Minérios resistentes, proteção térmica e criaturas associadas ao calor.
 
 **Cryon — Planeta congelado**
 
-Expansão 0.3
+Implementado (expansão dos planetas, 16/12/2026)
 
-Cavernas geladas, rotas de exploração e equipamentos especiais.
+Gelo, neve e aurora. Minérios: gelita, criolita e aurório. Pets do Ovo Glacial:
+Pinguix, Yetin e Aurora (Lendário). Ferramentas e mochilas temáticas de gelo.
 
 ---
 
@@ -269,15 +271,22 @@ Cavernas geladas, rotas de exploração e equipamentos especiais.
 
 **Nebulon — Planeta misterioso**
 
-Expansão futura
+Implementado (expansão dos planetas, 16/12/2026)
 
-Cristais prismáticos, criaturas raras e ruínas que revelam a história de Asterion.
+Cristais prismáticos, vazio escuro e estrelas. Minérios: prismita, pedra do vazio e
+asterita. Pets do Ovo Prismático: Prismo, Vazix e Astralis (Lendário).
 
 ### Desbloqueio de planetas
 
-Novos mundos exigirão uma combinação de nível, missão concluída e tecnologia de nave.
-
-Isso impede que o acesso dependa exclusivamente de acumular grandes quantidades de créditos.
+Decisão implementada: cada planeta é uma área liberada com **nível + Créditos + área
+anterior** (Vulkar: nível 8, 2 mi e Abismo do Oeste; Cryon: nível 12, 25 mi e Vulkar;
+Nebulon: nível 16, 120 mi e Cryon). A licença é comprada no **Hangar** (terminal da
+Orion Scout em Terra Nova ou terminal da nave em cada planeta), que também abre o mapa
+galáctico para viajar. A viagem é validada no servidor (licença, personagem vivo e
+intervalo de 3 s) e leva à plataforma de chegada do planeta. Cada planeta tem terminal
+de venda e de loja; os ovos dos planetas ficam no OVNI de Terra Nova e exigem o planeta
+liberado. Missões de licença e "tecnologia de nave" continuam como ideia futura.
+Números e tempos estimados: docs/BALANCEAMENTO.md.
 
 ---
 
@@ -478,13 +487,13 @@ Esse cronograma é uma meta inicial. Se algum sistema precisar de mais testes, a
 
 ## 16. Expansões futuras
 
-**Alpha 0.2 — Vulkar**
+**Alpha 0.2 — Vulkar** (implementado junto com Cryon e Nebulon em 16/12/2026)
 
 Segundo planeta, novos minerais, criaturas e viagem espacial funcional entre mundos.
 
 ---
 
-**Alpha 0.3 — Cryon**
+**Alpha 0.3 — Cryon** (implementado em 16/12/2026; novas missões ainda não)
 
 Planeta congelado, novas missões e equipamentos de exploração.
 

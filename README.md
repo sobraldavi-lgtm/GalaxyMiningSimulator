@@ -1,7 +1,7 @@
 # Galaxy Mining Simulator
 
 Simulador de mineração espacial no Roblox (Luau + Rojo). Ciclo: minerar → encher a
-mochila → vender → comprar ferramentas e mochilas → liberar áreas → pets → renascer.
+mochila → vender → comprar ferramentas e mochilas → liberar áreas e planetas → pets → renascer.
 
 ## Abrir e jogar (mais rápido)
 
@@ -36,7 +36,8 @@ Para editar com sincronização ao vivo, veja "Sincronizar com o Studio" abaixo.
 | Documento | Conteúdo |
 | --- | --- |
 | [docs/MONETIZACAO.md](docs/MONETIZACAO.md) | Passes, produtos, onde inserir cada ID, regras de compra |
-| [docs/BALANCEAMENTO.md](docs/BALANCEAMENTO.md) | Resumo dos números iniciais |
+| [docs/BALANCEAMENTO.md](docs/BALANCEAMENTO.md) | Números de áreas, planetas, equipamentos, pets e resultado da simulação |
+| [docs/EXPANSAO-PLANETAS.md](docs/EXPANSAO-PLANETAS.md) | Contrato da expansão dos planetas (nomes, coordenadas, regras) |
 | [docs/RELATORIO-TESTES.md](docs/RELATORIO-TESTES.md) | O que foi testado, como, e o que falta testar no Studio |
 | [docs/GDD.md](docs/GDD.md) | Design e decisões |
 
@@ -48,6 +49,25 @@ Estação de Venda a **sudeste** (≈105 studs do spawn), OVNI de pets a **sudoe
 Hangar a **leste** distante, placares perto do spawn. Áreas desbloqueáveis: **Minas do
 Leste** e **Abismo do Oeste**, cercadas por barreiras com requisitos na placa e
 terminal de acesso; o servidor também recusa mineração e devolve quem entra sem permissão.
+
+## Planetas e viagem
+
+Além de Terra Nova há três planetas, cada um uma ilha própria (`Workspace.Planets`) com
+3 minérios, terminal de venda, terminal de loja e terminal da nave:
+
+| Planeta | Requisitos da licença | Minérios |
+| --- | --- | --- |
+| Vulkar (vulcânico) | Abismo do Oeste + nível 8 + 2.000.000 Créditos | brasa vulcânica, magmita, pirônio |
+| Cryon (congelado) | Vulkar + nível 12 + 25.000.000 Créditos | gelita, criolita, aurório |
+| Nebulon (misterioso) | Cryon + nível 16 + 120.000.000 Créditos | prismita, pedra do vazio, asterita |
+
+Como viajar: vá ao **Hangar** (leste de Terra Nova) ou ao terminal da nave de um
+planeta e use o prompt **Ver nave e destinos**. O mapa galáctico mostra os planetas;
+compre a licença ali e escolha **viajar**. O servidor valida licença, personagem vivo e
+intervalo entre viagens (3 s) e leva você à plataforma de chegada; para voltar, use o
+terminal da nave do planeta. Ferramentas e mochilas dos planetas são vendidas na Loja
+Orion e nos terminais de loja; os ovos dos planetas ficam no OVNI de Terra Nova e
+exigem o planeta liberado. Números: [docs/BALANCEAMENTO.md](docs/BALANCEAMENTO.md).
 
 ## Estrutura
 
@@ -233,6 +253,10 @@ python3 tools/check_blocks.py src/*/*.luau tests/*.luau
 python3 tools/lint_luau.py src/*/*.luau
 ```
 
+`python3 tools/simulate_economy.py` simula a progressão de um jogador eficiente com os
+números do `MiningConfig.luau` e confere as metas de balanceamento (docs/BALANCEAMENTO.md);
+`luau tests/balance.spec.luau` confere a consistência dos dados (ainda fora do CI).
+
 O segundo aponta locais usados antes de serem declarados, que em Luau viram uma
 global nula e só falham em tempo de execução. Nenhum dos dois substitui o
 `luau-analyze` nem o teste no Studio.
@@ -241,7 +265,8 @@ global nula e só falham em tempo de execução. Nenhum dos dois substitui o
 
 A cada envio, `.github/workflows/verificacao.yml` roda no GitHub: os verificadores
 em Python, a compilação de todos os scripts com `luau-compile`, os testes de regra
-(inventário, progressão, pets/áreas/premium, simulação de recibos e de DataStore) e o
+(inventário, progressão, pets/áreas/premium, planetas, simulação de recibos e de
+DataStore) e o
 `rojo build`, que fica disponível para download como artefato da execução.
 O resultado aparece na aba Actions do repositório. Não usa segredos nem publica
 o jogo. A verificação cobre sintaxe, regras e a montagem do lugar; o
