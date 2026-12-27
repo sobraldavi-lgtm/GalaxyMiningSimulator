@@ -3,23 +3,25 @@ return table.freeze({
 	Power = 5,
 	-- Pets: bônus percentual sobre o poder da ferramenta. Espaços em PetSlots.
 	-- Obtidos só em ovos (gacha com Créditos, sem Robux); raridade do GDD.
+	-- Pets: o Id é interno e fica gravado no progresso (nunca mudar); Name, Color e
+	-- Look são só apresentação. O modelo 3D de cada Look está em client/PetModels.
 	Pets = table.freeze({
-		table.freeze({ Id = "Lumini", Name = "Lumini", Bonus = 0.1, Rarity = "Comum", Color = "#55B5FF", Look = "blob" }),
-		table.freeze({ Id = "Rokko", Name = "Rokko", Bonus = 0.15, Rarity = "Incomum", Color = "#9A7B5A", Look = "rock" }),
-		table.freeze({ Id = "Nebbi", Name = "Nebbi", Bonus = 0.2, Rarity = "Raro", Color = "#B58CFF", Look = "cloud" }),
-		table.freeze({ Id = "Zapi", Name = "Zapi", Bonus = 0.25, Rarity = "Raro", Color = "#FFE23D", Look = "bolt" }),
-		table.freeze({ Id = "Glacio", Name = "Glacio", Bonus = 0.32, Rarity = "Épico", Color = "#8FE8FF", Look = "ice" }),
-		table.freeze({ Id = "Solari", Name = "Solari", Bonus = 0.4, Rarity = "Épico", Color = "#FF9A2E", Look = "sun" }),
+		table.freeze({ Id = "Lumini", Name = "Gato", Bonus = 0.1, Rarity = "Comum", Color = "#F59B42", Look = "cat" }),
+		table.freeze({ Id = "Rokko", Name = "Corgi", Bonus = 0.15, Rarity = "Incomum", Color = "#E0934B", Look = "corgi" }),
+		table.freeze({ Id = "Nebbi", Name = "Coelho", Bonus = 0.2, Rarity = "Raro", Color = "#E7C9D8", Look = "bunny" }),
+		table.freeze({ Id = "Zapi", Name = "Axolote", Bonus = 0.25, Rarity = "Raro", Color = "#F9A9C4", Look = "axolotl" }),
+		table.freeze({ Id = "Glacio", Name = "Panda", Bonus = 0.32, Rarity = "Épico", Color = "#8FBF6A", Look = "panda" }),
+		table.freeze({ Id = "Solari", Name = "Unicórnio", Bonus = 0.4, Rarity = "Épico", Color = "#C58BEA", Look = "unicorn" }),
 		-- Expansão dos planetas (Planet = planeta de origem; ovos desses pets exigem o planeta liberado).
-		table.freeze({ Id = "Pyrra", Name = "Pyrra", Bonus = 0.5, Rarity = "Raro", Color = "#FF6A2A", Look = "salamander", Planet = "Vulkar" }),
-		table.freeze({ Id = "Magmor", Name = "Magmor", Bonus = 0.65, Rarity = "Épico", Color = "#FF3B1F", Look = "golem", Planet = "Vulkar" }),
-		table.freeze({ Id = "Fenix", Name = "Fênix", Bonus = 0.85, Rarity = "Lendário", Color = "#FFD23F", Look = "phoenix", Planet = "Vulkar" }),
-		table.freeze({ Id = "Pinguix", Name = "Pinguix", Bonus = 0.6, Rarity = "Raro", Color = "#9FE8FF", Look = "penguin", Planet = "Cryon" }),
-		table.freeze({ Id = "Yetin", Name = "Yetin", Bonus = 0.8, Rarity = "Épico", Color = "#E8F6FF", Look = "yeti", Planet = "Cryon" }),
-		table.freeze({ Id = "Aurora", Name = "Aurora", Bonus = 1.05, Rarity = "Lendário", Color = "#7CFFCB", Look = "fox", Planet = "Cryon" }),
-		table.freeze({ Id = "Prismo", Name = "Prismo", Bonus = 0.95, Rarity = "Raro", Color = "#FF7BF2", Look = "prism", Planet = "Nebulon" }),
-		table.freeze({ Id = "Vazix", Name = "Vazix", Bonus = 1.2, Rarity = "Épico", Color = "#6B4BFF", Look = "wisp", Planet = "Nebulon" }),
-		table.freeze({ Id = "Astralis", Name = "Astralis", Bonus = 1.6, Rarity = "Lendário", Color = "#FFF4B0", Look = "whale", Planet = "Nebulon" }),
+		table.freeze({ Id = "Pyrra", Name = "Dinossauro", Bonus = 0.5, Rarity = "Raro", Color = "#6CBF5A", Look = "dino", Planet = "Vulkar" }),
+		table.freeze({ Id = "Magmor", Name = "Cérbero", Bonus = 0.65, Rarity = "Épico", Color = "#C2412D", Look = "cerberus", Planet = "Vulkar" }),
+		table.freeze({ Id = "Fenix", Name = "Fênix", Bonus = 0.85, Rarity = "Lendário", Color = "#F7852A", Look = "phoenix", Planet = "Vulkar" }),
+		table.freeze({ Id = "Pinguix", Name = "Pinguim", Bonus = 0.6, Rarity = "Raro", Color = "#4F74A8", Look = "penguin", Planet = "Cryon" }),
+		table.freeze({ Id = "Yetin", Name = "Urso-polar", Bonus = 0.8, Rarity = "Épico", Color = "#2F8FA8", Look = "bear", Planet = "Cryon" }),
+		table.freeze({ Id = "Aurora", Name = "Raposa Boreal", Bonus = 1.05, Rarity = "Lendário", Color = "#5FC7BC", Look = "fox", Planet = "Cryon" }),
+		table.freeze({ Id = "Prismo", Name = "Coruja", Bonus = 0.95, Rarity = "Raro", Color = "#7B56B8", Look = "owl", Planet = "Nebulon" }),
+		table.freeze({ Id = "Vazix", Name = "Capivara", Bonus = 1.2, Rarity = "Épico", Color = "#A9754A", Look = "capybara", Planet = "Nebulon" }),
+		table.freeze({ Id = "Astralis", Name = "Dragão Galáctico", Bonus = 1.6, Rarity = "Lendário", Color = "#5B3FA8", Look = "dragon", Planet = "Nebulon" }),
 	}),
 	-- Cores de raridade (apresentação).
 	Rarities = table.freeze({
@@ -82,8 +84,8 @@ return table.freeze({
 			Goal = "Compre uma melhoria na Loja Orion", Credits = 100, Fragments = 1,
 			Orbi = "Com Créditos você melhora o equipamento. Visite a Loja Orion e compre sua primeira melhoria." }),
 		table.freeze({ Id = "AlienFriend", Title = "Amigo alienígena", Kind = "Pet", Target = "Lumini", Count = 1,
-			Goal = "Abra um Ovo Estelar no OVNI e equipe Lumini", Credits = 150, Fragments = 1,
-			Orbi = "Detectei ovos alienígenas no OVNI! Abra um Ovo Estelar: dele sempre nasce Lumini na primeira vez." }),
+			Goal = "Abra um Ovo Estelar no OVNI e equipe o Gato", Credits = 150, Fragments = 1,
+			Orbi = "Tem bicho preso no OVNI de resgate! Abra um Ovo Estelar: na primeira vez sempre nasce um gato." }),
 		table.freeze({ Id = "UnknownSignal", Title = "Sinal desconhecido", Kind = "Transmitter", Count = 1,
 			Goal = "Reative o transmissor da caverna azul", Credits = 250, Fragments = 1,
 			Orbi = "Um sinal estranho vem da caverna azul. Ao chegar ao nível 3, reative o transmissor lá dentro." }),

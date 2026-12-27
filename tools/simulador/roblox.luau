@@ -24,6 +24,8 @@ Vector2 = { new = v2, zero = v2(), one = v2(1, 1), xAxis = v2(1), yAxis = v2(0, 
 local v3m = {}
 function v3m.Dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 function v3m.Cross(a, b) return v3(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end
+function v3m.Min(a, b) return v3(math.min(a.X, b.X), math.min(a.Y, b.Y), math.min(a.Z, b.Z)) end
+function v3m.Max(a, b) return v3(math.max(a.X, b.X), math.max(a.Y, b.Y), math.max(a.Z, b.Z)) end
 function v3m.Lerp(a, b, t) return v3(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t, a.Z + (b.Z - a.Z) * t) end
 V3.__index = function(self, key)
 	if key == "Magnitude" then return math.sqrt(self.X ^ 2 + self.Y ^ 2 + self.Z ^ 2) end
@@ -233,6 +235,8 @@ Font = {
 	fromEnum = function(e) return setmetatable({ Family = e.Name, Weight = Enum.FontWeight.Regular, Style = Enum.FontStyle.Normal }, FT) end,
 }
 RaycastParams = { new = function() return setmetatable({ FilterType = Enum.RaycastFilterType.Exclude, FilterDescendantsInstances = {}, IgnoreWater = false, CollisionGroup = "Default", RespectCanCollide = false }, RP) end }
+local R3 = plain("Region3")
+Region3 = { new = function(a, b) return setmetatable({ Min = a, Max = b, Size = b - a }, R3) end }
 local RNG = valueType("Random")
 local rngm = {}
 RNG.__index = rngm
@@ -616,6 +620,49 @@ methods.Fire = function(self, ...) fire(getSig(self, "Event"), ...) end
 methods.InputHoldBegin = function(self) end
 methods.InputHoldEnd = function(self) end
 
+-- Terreno: guarda topo, base e material de cada coluna de 4 studs (o jogo só
+-- escreve relevos em forma de mapa de alturas, sem cavernas).
+Sim.ground = {}
+local function groundKey(x, z) return math.floor(x / 4) * 100003 + math.floor(z / 4) end
+function methods.WriteVoxels(self, region, resolution, materials, occupancy)
+	assert(data[self].class == "Terrain" and resolution == 4, "WriteVoxels: resolução precisa ser 4")
+	local low, size = region.Min, region.Size / 4
+	assert(low.X % 4 == 0 and low.Y % 4 == 0 and low.Z % 4 == 0, "WriteVoxels: região fora da grade de 4 studs")
+	assert(#materials == size.X and #materials[1] == size.Y and #materials[1][1] == size.Z and #occupancy == size.X, "WriteVoxels: tamanho das tabelas não bate com a região")
+	assert(size.X * size.Y * size.Z <= 4194304, "WriteVoxels: região grande demais")
+	for x = 1, size.X do
+		for z = 1, size.Z do
+			local top, bottom, material
+			for y = 1, size.Y do
+				local filled = occupancy[x][y][z]
+				if filled > 0 then
+					local floor = low.Y + (y - 1) * 4
+					bottom = bottom or floor + 4 - filled * 4
+					top, material = floor + filled * 4, materials[x][y][z]
+				end
+			end
+			if top then Sim.ground[groundKey(low.X + x * 4 - 4, low.Z + z * 4 - 4)] = { low.X + x * 4 - 2, low.Z + z * 4 - 2, top, bottom, material.Name } end
+		end
+	end
+end
+Sim.groundColors = {}
+function methods.SetMaterialColor(self, material, color) Sim.groundColors[material.Name] = color end
+function Sim.groundAt(x, z) local c = Sim.ground[groundKey(x, z)] return c and c[3], c and c[4], c end
+local function rayGround(origin, direction, limit)
+	local length = direction.Magnitude
+	if length < 0.01 then return nil end
+	local steps = math.ceil(math.min(length, 600) / 1.5)
+	for i = 0, steps do
+		local t = math.min(i * 1.5 / length, 1)
+		if t > limit then return nil end
+		local x, y, z = origin.X + direction.X * t, origin.Y + direction.Y * t, origin.Z + direction.Z * t
+		if y < 130 then
+			local top, bottom, c = Sim.groundAt(x, z)
+			if top and y <= top and y >= bottom then return t, c[5] end
+		end
+	end
+	return nil
+end
 -- Raio contra caixas orientadas (cilindros e esferas usam a caixa).
 local function filterOf(params)
 	local list = params and params.FilterDescendantsInstances or {}
@@ -650,6 +697,12 @@ function methods.Raycast(self, origin, direction, params)
 				end
 			end
 			if ok and normal and (not bestT or lo < bestT) and pass(part) then best, bestT, bestN = part, lo, normal end
+		end
+	end
+	if pass(workspace.Terrain) then
+		local t, material = rayGround(origin, direction, bestT or 1)
+		if t then
+			return setmetatable({ Instance = workspace.Terrain, Position = origin + direction * t, Normal = v3(0, 1, 0), Distance = t * direction.Magnitude, Material = Enum.Material[material] }, RR)
 		end
 	end
 	if not best then return nil end
@@ -814,6 +867,12 @@ local own = {} -- métodos específicos por classe
 methods.GetService = function(_, name) return service(name) end
 methods.IsLoaded = function() return Sim.now >= (Sim.loadTime or 1) end
 workspace = service("Workspace")
+do
+	local terrain = Instance.new("Terrain")
+	terrain.Name = "Terrain"
+	terrain.Parent = workspace
+	data[workspace].props.Terrain = terrain
+end
 data[game].props.JobId, data[game].props.PlaceId, data[game].props.GameId, data[game].props.CreatorId, data[game].props.PrivateServerId = "sim", 0, 0, 1, ""
 data[game].props.CreatorType = Enum.CreatorType.User
 methods.BindToClose = function(_, f) Sim.close = f end
@@ -876,6 +935,16 @@ data[players].props.RespawnTime = 5
 
 -- ---------- Cena vinda do Rojo ----------
 local decode = {
+	N = function(raw)
+		local n, keys = raw:split(","), {}
+		for i = 1, #n - 2, 3 do table.insert(keys, NumberSequenceKeypoint.new(tonumber(n[i]), tonumber(n[i + 1]), tonumber(n[i + 2]))) end
+		return NumberSequence.new(keys)
+	end,
+	C = function(raw)
+		local n, keys = raw:split(","), {}
+		for i = 1, #n - 4, 5 do table.insert(keys, ColorSequenceKeypoint.new(tonumber(n[i]), Color3.new(tonumber(n[i + 1]), tonumber(n[i + 2]), tonumber(n[i + 3])))) end
+		return ColorSequence.new(keys)
+	end,
 	n = tonumber, b = function(v) return v == "1" end, s = function(v) return (v:gsub("\\n", "\n"):gsub("\\t", "\t")) end,
 	v = function(v) local p = v:split(",") return v3(tonumber(p[1]), tonumber(p[2]), tonumber(p[3])) end,
 	w = function(v) local p = v:split(",") return v2(tonumber(p[1]), tonumber(p[2])) end,
@@ -1065,35 +1134,57 @@ local function json(v)
 	for k, x in pairs(v) do table.insert(t, '"' .. esc(tostring(k)) .. '":' .. json(x)) end
 	return "{" .. table.concat(t, ",") .. "}"
 end
+local viewport
 local function tree(self)
 	local d = data[self]
+	if d.class == "ViewportFrame" then
+		local out = {}
+		for k, v in pairs(d.props) do if type(v) ~= "function" and typeof(v) ~= "Instance" then table.insert(out, '"' .. k .. '":' .. json(v)) end end
+		return '{"class":"ViewportFrame","p":{' .. table.concat(out, ",") .. '},"c":[],"vp":' .. viewport(self) .. "}"
+	end
 	local out = {}
 	for k, v in pairs(d.props) do if type(v) ~= "function" and typeof(v) ~= "Instance" then table.insert(out, '"' .. k .. '":' .. json(v)) end end
 	local kids = {}
 	for _, c in ipairs(d.children) do table.insert(kids, tree(c)) end
 	return '{"class":"' .. d.class .. '","p":{' .. table.concat(out, ",") .. '},"c":[' .. table.concat(kids, ",") .. "]}"
 end
-local function litParts()
+local function partJson(p)
+	local d = data[p]
+	local extra, guis = "", {}
+	local t = 1 - (1 - p.Transparency) * (1 - p.LocalTransparencyModifier)
+	for _, c in ipairs(d.children) do
+		local class = data[c].class
+		if class == "SpecialMesh" then extra ..= ',"mesh":' .. json(c.MeshType) .. ',"ms":' .. json(c.Scale == v3() and v3(1, 1, 1) or c.Scale)
+		elseif class == "SurfaceGui" and c.Enabled then table.insert(guis, tree(c))
+		elseif class == "BillboardGui" and c.Enabled then extra ..= ',"bill":' .. tree(c)
+		elseif class == "ParticleEmitter" and c.Enabled then
+			extra ..= ',"fx":' .. json({ c = c.Color, r = c.Rate, s = c.Size, t = c.Transparency, l = c.Lifetime, v = c.Speed, e = c.LightEmission, a = c.Acceleration })
+		elseif isA(class, "Light") and c.Enabled then extra ..= ',"light":' .. json({ c = c.Color, r = c.Range, b = c.Brightness }) end
+	end
+	return '{"n":' .. json(d.props.Name) .. ',"k":"' .. d.class .. '","f":' .. json(p.CFrame) .. ',"s":' .. json(p.Size) .. ',"c":' .. json(p.Color)
+		.. ',"m":' .. json(p.Material) .. ',"h":' .. (d.class == "Part" and json(p.Shape) or '"' .. d.class .. '"') .. ',"t":' .. json(t)
+		.. ',"r":' .. json(p.Reflectance) .. ',"sh":' .. json(p.CastShadow) .. (#guis > 0 and ',"gui":[' .. table.concat(guis, ",") .. "]" or "") .. extra .. "}"
+end
+local function litParts(root)
 	local out = {}
-	for _, p in ipairs(workspace:GetDescendants()) do
+	for _, p in ipairs((root or workspace):GetDescendants()) do
 		local d = data[p]
-		if isA(d.class, "BasePart") and (p.Transparency < 1 or #d.children > 0) or d.class == "Highlight" then
-			if d.class ~= "Highlight" then
-				local extra, guis = "", {}
-				local t = 1 - (1 - p.Transparency) * (1 - p.LocalTransparencyModifier)
-				for _, c in ipairs(d.children) do
-					local class = data[c].class
-					if class == "SpecialMesh" then extra ..= ',"mesh":' .. json(c.MeshType) .. ',"ms":' .. json(c.Scale == v3() and v3(1, 1, 1) or c.Scale)
-					elseif class == "SurfaceGui" and c.Enabled then table.insert(guis, tree(c))
-					elseif class == "BillboardGui" and c.Enabled then extra ..= ',"bill":' .. tree(c)
-					elseif class == "ParticleEmitter" and c.Enabled then
-						extra ..= ',"fx":' .. json({ c = c.Color, r = c.Rate, s = c.Size, t = c.Transparency, l = c.Lifetime, v = c.Speed, e = c.LightEmission, a = c.Acceleration })
-					elseif isA(class, "Light") and c.Enabled then extra ..= ',"light":' .. json({ c = c.Color, r = c.Range, b = c.Brightness }) end
-				end
-				table.insert(out, '{"n":' .. json(d.props.Name) .. ',"k":"' .. d.class .. '","f":' .. json(p.CFrame) .. ',"s":' .. json(p.Size) .. ',"c":' .. json(p.Color)
-					.. ',"m":' .. json(p.Material) .. ',"h":' .. (d.class == "Part" and json(p.Shape) or '"' .. d.class .. '"') .. ',"t":' .. json(t)
-					.. ',"r":' .. json(p.Reflectance) .. ',"sh":' .. json(p.CastShadow) .. (#guis > 0 and ',"gui":[' .. table.concat(guis, ",") .. "]" or "") .. extra .. "}")
-			end
+		if d.class ~= "Terrain" and isA(d.class, "BasePart") and (p.Transparency < 1 or #d.children > 0) then table.insert(out, partJson(p)) end
+	end
+	return "[" .. table.concat(out, ",") .. "]"
+end
+-- Cena de um ViewportFrame: peças e câmera próprias.
+function viewport(self)
+	local camera = self.CurrentCamera
+	if not camera then return "null" end
+	return '{"cam":' .. json(camera.CFrame) .. ',"fov":' .. json(camera.FieldOfView) .. ',"parts":' .. litParts(self) .. "}"
+end
+-- Colunas de terreno perto da câmera: [x, z, topo, base, material].
+local function groundJson(at)
+	local out = {}
+	for _, c in pairs(Sim.ground) do
+		if math.abs(c[1] - at.X) < 900 then
+			table.insert(out, string.format('[%d,%d,%.2f,%.2f,"%s"]', c[1], c[2], c[3], c[4], c[5]))
 		end
 	end
 	return "[" .. table.concat(out, ",") .. "]"
@@ -1109,8 +1200,10 @@ function Sim.shot(name)
 	local fx = {}
 	for _, c in ipairs(L:GetChildren()) do table.insert(fx, tree(c)) end
 	for _, c in ipairs(camera:GetChildren()) do if c:IsA("PostEffect") then table.insert(fx, tree(c)) end end
+	local colors = {}
+	for name, color in pairs(Sim.groundColors) do table.insert(colors, '"' .. name .. '":' .. json(color)) end
 	realPrint("QUADRO\t" .. name .. '\t{"cam":' .. json(camera.CFrame) .. ',"fov":' .. json(camera.FieldOfView) .. ',"view":' .. json(Sim.viewport)
-		.. ',"light":' .. tree(L):gsub('"c":%[.*$', '"c":[' .. table.concat(fx, ",") .. "]}") .. ',"parts":' .. litParts()
+		.. ',"light":' .. tree(L):gsub('"c":%[.*$', '"c":[' .. table.concat(fx, ",") .. "]}") .. ',"parts":' .. litParts() .. ',"ground":' .. groundJson(camera.CFrame.Position) .. ',"groundColors":{' .. table.concat(colors, ",") .. "}"
 		.. ',"gui":[' .. table.concat(gui, ",") .. "]}")
 end
 function Sim.finish()

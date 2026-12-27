@@ -10,6 +10,7 @@ local GuiService = game:GetService("GuiService")
 local Theme = require(script.Parent.VisualTheme)
 local Sound = require(script.Parent.Sound)
 local ArtStyle = require(script.Parent.ArtStyle)
+local Portrait = require(script.Parent.Portrait)
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local remote = ClientState.Remote
@@ -99,6 +100,8 @@ for index, perk in ipairs(Config.Perks) do
 	})
 end
 
+local EGG_HEIGHT = 114 -- altura do cartão de ovo (vitrine de pets)
+
 -- ---------- Peças de desenho ----------
 local function edge(object, color, thickness)
 	local stroke = Instance.new("UIStroke")
@@ -135,44 +138,6 @@ local function text(parent, value, size, color, font)
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Parent = parent
 	return label
-end
-
--- Caixote de transporte (ovo): tábuas, cantoneiras e etiqueta de carga.
-local function crate(parent, color, size)
-	local box = Instance.new("Frame")
-	box.Name = "Crate"
-	box.Size = UDim2.fromOffset(size, size)
-	box.BackgroundColor3 = color:Lerp(P.Graphite, 0.45)
-	box.BorderSizePixel = 0
-	box.Rotation = -2
-	Theme.round(box, 3)
-	edge(box, P.Shadow, 1.5)
-	box.Parent = parent
-	local dark = color:Lerp(P.Shadow, 0.55)
-	for _, y in ipairs({ 0.22, 0.72 }) do
-		local slat = Instance.new("Frame")
-		slat.AnchorPoint = Vector2.new(0, 0.5)
-		slat.Position = UDim2.fromScale(0, y)
-		slat.Size = UDim2.new(1, 0, 0, math.max(2, size // 14))
-		slat.BackgroundColor3 = dark
-		slat.BorderSizePixel = 0
-		slat.Parent = box
-	end
-	for _, x in ipairs({ 0, 1 }) do
-		local post = Instance.new("Frame")
-		post.AnchorPoint = Vector2.new(x, 0)
-		post.Position = UDim2.fromScale(x, 0)
-		post.Size = UDim2.new(0, math.max(3, size // 10), 1, 0)
-		post.BackgroundColor3 = dark
-		post.BorderSizePixel = 0
-		post.Parent = box
-	end
-	local label = tag(box, "OVO", math.max(8, size // 5), P.Bone, P.Ink)
-	label.AnchorPoint = Vector2.new(0.5, 0.5)
-	label.Position = UDim2.fromScale(0.5, 0.47)
-	label.Size = UDim2.new(0.62, 0, 0, math.max(10, size // 3.6))
-	label.Rotation = 2
-	return box
 end
 
 -- ---------- Janela ----------
@@ -340,7 +305,7 @@ local function makeCard(item)
 	card.Name = item.Id
 	card.LayoutOrder = item.Order
 	card.BackgroundTransparency = 1
-	card.Size = UDim2.new(1, -8, 0, isEgg and 100 or 72)
+	card.Size = UDim2.new(1, -8, 0, isEgg and EGG_HEIGHT or 72)
 	local shadow = Instance.new("Frame")
 	shadow.Name = "Shadow"
 	shadow.Position = UDim2.fromOffset(3, 3)
@@ -368,15 +333,15 @@ local function makeCard(item)
 	stripe.ZIndex = 3
 	stripe.Parent = face
 
-	-- Ícone: caixote para ovos, adesivo plano para o resto.
+	-- Retrato 3D do próprio item; melhorias permanentes usam adesivo.
 	local icon
-	if isEgg then
-		icon = crate(face, item.Color, 44)
+	if item.Kind == "Perk" then
+		icon = Theme.badge(face, item.Icon, item.Color, 48)
 	else
-		icon = Theme.badge(face, item.Icon, item.Color, 44)
+		icon = Portrait.show(face, item.Kind, item.Id, { Size = 54, Color = item.Color })
 	end
 	icon.AnchorPoint = Vector2.new(0, 0)
-	icon.Position = UDim2.fromOffset(10, isEgg and 10 or 12)
+	icon.Position = item.Kind == "Perk" and UDim2.fromOffset(9, 10) or UDim2.fromOffset(6, isEgg and 8 or 7)
 	icon.ZIndex = 3
 
 	-- Selo do planeta de origem e cadeado dos ovos de planeta.
@@ -423,12 +388,33 @@ local function makeCard(item)
 	secondary.Position = UDim2.fromOffset(62, 46)
 	secondary.ZIndex = 3
 	if isEgg then
-		-- Lista de chances (até 4 linhas) no lugar das duas linhas de atributo.
-		primary.TextYAlignment = Enum.TextYAlignment.Top
-		primary.TextTruncate = Enum.TextTruncate.None
-		primary.TextWrapped = true
-		Theme.fitText(primary, 12, 7)
+		-- Vitrine no lugar das duas linhas de atributo: cada bicho que pode sair,
+		-- com nome e chance na cor da raridade.
+		primary.Visible = false
 		secondary.Visible = false
+	end
+	local odds = {}
+	if isEgg then
+		for index, entry in ipairs(item.Odds) do
+			local pet = ArtStyle.pet(entry[1])
+			local rarity = Color3.fromHex(Config.Rarities[pet.Rarity] or "#FFFFFF")
+			local x = 68 + (index - 1) * 62
+			local shot = Portrait.show(face, "Pet", pet.Id, { Size = 48, Color = item.Color })
+			shot.Position = UDim2.fromOffset(x + 4, 29)
+			shot.ZIndex = 3
+			local chance = text(face, "", 12, rarity, MONO)
+			chance.TextXAlignment = Enum.TextXAlignment.Center
+			chance.Position = UDim2.fromOffset(x - 3, 79)
+			chance.Size = UDim2.fromOffset(62, 14)
+			chance.ZIndex = 3
+			local label = text(face, pet.Name, 11, P.Chalk, Theme.Font.Body)
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			label.Position = UDim2.fromOffset(x - 3, 93)
+			label.Size = UDim2.fromOffset(62, 14)
+			label.ZIndex = 3
+			Theme.fitText(label, 11, 7)
+			table.insert(odds, { id = pet.Id, chance = entry[2], label = chance })
+		end
 	end
 
 	-- Progresso até poder comprar (só quando falta saldo) ou nível da melhoria.
@@ -451,7 +437,7 @@ local function makeCard(item)
 	price.TextTruncate = Enum.TextTruncate.None
 	if isEgg then
 		price.TextYAlignment = Enum.TextYAlignment.Top
-		Theme.fitText(price, 13, 8)
+		Theme.fitText(price, 13, 10)
 	else
 		Theme.fitText(price, 15, 9)
 	end
@@ -477,11 +463,11 @@ local function makeCard(item)
 		local width = face.AbsoluteSize.X
 		if width <= 0 then return end
 		local narrow = width < 440
-		local base = isEgg and 100 or 72
+		local base = isEgg and EGG_HEIGHT or 72
 		card.Size = UDim2.new(1, -8, 0, narrow and base + 46 or base)
 		local right = narrow and 10 or 8 + 120 + 10 + 96
 		name.Size = UDim2.new(1, -(116 + right), 0, 20)
-		primary.Size = UDim2.new(1, -(62 + right), 0, isEgg and 62 or 16)
+		primary.Size = UDim2.new(1, -(62 + right), 0, 16)
 		secondary.Size = UDim2.new(1, -(62 + right), 0, 16)
 		track.Position = UDim2.fromOffset(62, 64)
 		track.Size = UDim2.new(1, -(62 + right + 4), 0, 5)
@@ -501,7 +487,7 @@ local function makeCard(item)
 			price.AnchorPoint = Vector2.new(1, 0)
 			price.TextXAlignment = Enum.TextXAlignment.Right
 			price.Position = UDim2.new(1, -138, 0, isEgg and 10 or 0)
-			price.Size = UDim2.fromOffset(96, isEgg and 60 or 69)
+			price.Size = UDim2.fromOffset(96, isEgg and 84 or 69)
 			button.AnchorPoint = Vector2.new(1, isEgg and 0 or 0.5)
 			button.Position = isEgg and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -8, 0.5, 0)
 			if multiButton then
@@ -539,7 +525,7 @@ local function makeCard(item)
 	card.Parent = scroller
 	return {
 		item = item, frame = card, button = button, edge = rowEdge, ribbon = ribbon, stripe = stripe,
-		multiButton = multiButton, zoneLock = zoneLock, price = price,
+		multiButton = multiButton, odds = odds, zoneLock = zoneLock, price = price,
 		primary = primary, secondary = secondary, track = track, fill = fill,
 	}
 end
@@ -614,16 +600,10 @@ local function refresh()
 				end
 				if state.OwnedBackpacks[item.Id] then priceText, priceColor = "no estoque", P.Dust end
 			elseif item.Kind == "Egg" then
-				-- Chances sempre visíveis, na cor da raridade; "ok" marca pets já obtidos.
-				local lines = {}
-				for _, entry in ipairs(item.Odds) do
-					local pet = ArtStyle.pet(entry[1])
-					local hex = Config.Rarities[pet.Rarity] or "#FFFFFF"
-					table.insert(lines, string.format('<font color="%s">%s</font> %d%%%s', hex, pet.Name, entry[2],
-						state.OwnedPets[pet.Id] and string.format(' <font color="%s">ok</font>', DUST_HEX) or ""))
+				-- Chances sempre visíveis; "ok" marca os pets já obtidos.
+				for _, entry in ipairs(card.odds) do
+					entry.label.Text = entry.chance .. "%" .. (state.OwnedPets[entry.id] and " ok" or "")
 				end
-				card.primary.Text = table.concat(lines, "\n")
-				card.secondary.Text = ""
 				label = "Abrir"
 				color = state.Credits >= item.Price and P.Orange or C.Gray
 				local multiPrice = item.Price * Config.MultiOpen

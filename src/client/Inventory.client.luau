@@ -8,6 +8,7 @@
 local Theme = require(script.Parent.VisualTheme)
 local Sound = require(script.Parent.Sound)
 local ArtStyle = require(script.Parent.ArtStyle)
+local Portrait = require(script.Parent.Portrait)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -803,14 +804,15 @@ local function buildPets(body)
 		petCard.LayoutOrder = index
 		local _, edge = card(petCard)
 		petCard.Parent = holder
-		local portrait = Theme.badge(petCard, ArtStyle.petIcon(pet.Look), color, 72)
+		local portrait, look = Portrait.show(petCard, "Pet", pet.Id, { Size = 76, Color = color })
 		portrait.AnchorPoint = Vector2.new(0.5, 0)
 		portrait.Position = UDim2.new(0.5, 0, 0, 12)
 		portrait.ZIndex = 2
-		local locked = Theme.badge(petCard, "lock", STEEL, 72)
-		locked.AnchorPoint = Vector2.new(0.5, 0)
-		locked.Position = UDim2.new(0.5, 0, 0, 12)
-		locked.ZIndex = 2
+		-- Ainda não obtido: silhueta do bicho com um cadeado pequeno no canto.
+		local locked = Theme.badge(petCard, "lock", STEEL, 26)
+		locked.AnchorPoint = Vector2.new(0.5, 0.5)
+		locked.Position = UDim2.new(0.5, 34, 0, 82)
+		locked.ZIndex = 3
 		local name = text(petCard, pet.Name, 18, CHALK, DISPLAY)
 		name.Position = UDim2.fromOffset(4, 88)
 		name.Size = UDim2.new(1, -8, 0, 24)
@@ -843,7 +845,7 @@ local function buildPets(body)
 				remote:FireServer("EquipPet", pet.Id)
 			end
 		end)
-		cards[pet.Id] = { pet = pet, portrait = portrait, locked = locked, button = button, edge = edge, name = name, inUse = inUse }
+		cards[pet.Id] = { pet = pet, look = look, locked = locked, button = button, edge = edge, name = name, inUse = inUse }
 	end
 	wideAction(body, 3, "Ir ao OVNI de resgate", "pin", TEAL, function()
 		locate("PetShop", "Terminal", "o OVNI de resgate")
@@ -861,7 +863,7 @@ local function buildPets(body)
 		for id, entry in pairs(cards) do
 			local owned = s.OwnedPets[id] == true
 			local equipped = table.find(s.EquippedPets or {}, id) ~= nil
-			entry.portrait.Visible = owned
+			entry.look:Silhouette(not owned)
 			entry.locked.Visible = not owned
 			entry.inUse.Visible = equipped
 			entry.name.Text = owned and entry.pet.Name or "Não resgatado"
@@ -2045,7 +2047,11 @@ local function updateGoal(s)
 		if goalBadge then goalBadge:Destroy() end
 		local kind = full and "pack" or goal and goal.Icon or "star"
 		local color = full and BRICK or goal and goal.Color or MUSTARD
-		goalBadge = Theme.badge(goalBadgeHolder, kind, color, 48)
+		if goal and not full then
+			goalBadge = Portrait.show(goalBadgeHolder, goal.Kind, goal.Id, { Size = 48, Color = color })
+		else
+			goalBadge = Theme.badge(goalBadgeHolder, kind, color, 48)
+		end
 		Theme.pop(goalCard, 0.05)
 	end
 	-- Em telas estreitas o cartão só aparece quando a mochila enche.
@@ -2162,6 +2168,17 @@ local function showTutorial()
 	ok.AnchorPoint = Vector2.new(0.5, 1)
 	ok.Position = UDim2.new(0.5, 0, 1, -12)
 	ok.Activated:Connect(function() sheet:Destroy() end)
+	-- Abrir qualquer menu ou a loja fecha a folha: ela não pode cobrir o que o
+	-- jogador pediu para ver.
+	local watchers = {}
+	for _, name in ipairs({ "GalaxyShopOpen", "GalaxyMenuOpen", "GalaxyHangarOpen" }) do
+		table.insert(watchers, playerGui:GetAttributeChangedSignal(name):Connect(function()
+			if playerGui:GetAttribute(name) then sheet:Destroy() end
+		end))
+	end
+	sheet.Destroying:Connect(function()
+		for _, watcher in ipairs(watchers) do watcher:Disconnect() end
+	end)
 	-- O rádio do ORBI espera esta folha ser fechada.
 	playerGui:SetAttribute("GalaxyTutorialOpen", true)
 	sheet.Destroying:Connect(function() playerGui:SetAttribute("GalaxyTutorialOpen", false) end)
@@ -2192,28 +2209,10 @@ local function slotX(index, count)
 end
 
 local function buildShell(holder, egg, x, size)
-	local eggColor = Color3.fromHex(egg.Color)
-	local shell = Instance.new("Frame")
+	local shell = Portrait.show(holder, "Egg", egg.Id, { Size = size * 1.5, Bare = true })
 	shell.AnchorPoint = Vector2.new(0.5, 0.5)
 	shell.Position = UDim2.fromScale(x, 0.42)
-	shell.Size = UDim2.fromOffset(size, size * 1.27)
-	shell.BackgroundColor3 = eggColor
-	shell.BorderSizePixel = 0
 	shell.ZIndex = 3
-	Theme.round(shell, 999)
-	outline(shell, INK, 3)
-	shell.Parent = holder
-	for _, spot in ipairs({ { 0.3, 0.35, 0.23 }, { 0.68, 0.55, 0.17 }, { 0.4, 0.75, 0.13 } }) do
-		local dot = Instance.new("Frame")
-		dot.AnchorPoint = Vector2.new(0.5, 0.5)
-		dot.Position = UDim2.fromScale(spot[1], spot[2])
-		dot.Size = UDim2.fromOffset(size * spot[3], size * spot[3])
-		dot.BackgroundColor3 = eggColor:Lerp(BONE, 0.6)
-		dot.BorderSizePixel = 0
-		dot.ZIndex = 4
-		Theme.round(dot, 99)
-		dot.Parent = shell
-	end
 	return shell
 end
 
@@ -2228,7 +2227,7 @@ local function revealOne(holder, hatch, x, size)
 		Theme.rays(holder, { Color = rarityColor, Alt = color, Length = 380 * scale, Width = 26 * scale, Count = 10,
 			Position = UDim2.fromScale(x, 0.42), Transparency = 0.55 })
 	end
-	local portrait = Theme.badge(holder, ArtStyle.petIcon(pet.Look), color, size)
+	local portrait = Portrait.show(holder, "Pet", pet.Id, { Size = size, Color = color })
 	portrait.AnchorPoint = Vector2.new(0.5, 0.5)
 	portrait.Position = UDim2.fromScale(x, 0.42)
 	portrait.ZIndex = 3

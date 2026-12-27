@@ -96,9 +96,9 @@ local function rgb(r, g, b) return Color3.new(r, g, b) end
 -- lâmpadas chegam ao limiar do brilho.
 local profiles = {
 	Vulkar = {
-		Lighting = { Ambient = rgb(0.4, 0.3, 0.25), OutdoorAmbient = rgb(0.6, 0.47, 0.4), Brightness = 3,
-			ExposureCompensation = 0.25, ColorShift_Top = rgb(1, 0.8, 0.62), ColorShift_Bottom = rgb(0.3, 0.19, 0.15) },
-		Atmosphere = { Density = 0.36, Haze = 1.8, Offset = 0.1, Glare = 0.12, Color = rgb(0.5, 0.34, 0.25),
+		Lighting = { Ambient = rgb(0.52, 0.38, 0.32), OutdoorAmbient = rgb(0.78, 0.58, 0.48), Brightness = 3.6,
+			ExposureCompensation = 0.55, ColorShift_Top = rgb(1, 0.8, 0.62), ColorShift_Bottom = rgb(0.3, 0.19, 0.15) },
+		Atmosphere = { Density = 0.36, Haze = 1.8, Offset = 0.1, Glare = 0.12, Color = rgb(0.72, 0.4, 0.26),
 			Decay = rgb(0.32, 0.21, 0.16) },
 		Bloom = { Intensity = 0.35, Size = 18, Threshold = 1.8 },
 		Color = { Contrast = 0.1, Saturation = -0.08, Brightness = 0, TintColor = rgb(1, 0.95, 0.9) },
@@ -116,10 +116,10 @@ local profiles = {
 		Stars = 2000,
 	},
 	Nebulon = {
-		Lighting = { Ambient = rgb(0.38, 0.33, 0.47), OutdoorAmbient = rgb(0.56, 0.5, 0.68), Brightness = 2.8,
-			ExposureCompensation = 0.28, ColorShift_Top = rgb(0.86, 0.78, 0.97), ColorShift_Bottom = rgb(0.22, 0.17, 0.29) },
+		Lighting = { Ambient = rgb(0.5, 0.45, 0.6), OutdoorAmbient = rgb(0.74, 0.68, 0.86), Brightness = 3.4,
+			ExposureCompensation = 0.55, ColorShift_Top = rgb(0.86, 0.78, 0.97), ColorShift_Bottom = rgb(0.22, 0.17, 0.29) },
 		-- Névoa violeta rala: as estrelas continuam visíveis.
-		Atmosphere = { Density = 0.26, Haze = 0.8, Offset = 0.03, Glare = 0.08, Color = rgb(0.33, 0.26, 0.42),
+		Atmosphere = { Density = 0.26, Haze = 0.8, Offset = 0.03, Glare = 0.08, Color = rgb(0.42, 0.32, 0.62),
 			Decay = rgb(0.38, 0.29, 0.47) },
 		Bloom = { Intensity = 0.4, Size = 18, Threshold = 1.75 },
 		Color = { Contrast = 0.12, Saturation = -0.05, Brightness = 0, TintColor = rgb(0.97, 0.94, 1) },
@@ -220,34 +220,53 @@ local planetParticles = {
 	},
 }
 
--- ---------- Aurora discreta de Cryon ----------
--- Cortina de faixas verde-água pálidas e muito translúcidas ao longe, presa à origem do planeta.
+-- ---------- Aurora de Cryon ----------
+-- Duas cortinas curvas atrás do pico: painéis invisíveis lado a lado, cada um com um
+-- degradê vertical (verde embaixo, azul ou violeta em cima, sumindo nas pontas).
 local aurora = Instance.new("Folder")
 aurora.Name = "CryonAurora"
 local auroraBands = {}
 do
 	local cryon = planetById.Cryon
-	if cryon then
-		local center = Vector3.new(cryon.Origin[1], 0, cryon.Origin[2])
-		local colors = { Color3.fromHex("#7FD9C4"), Color3.fromHex("#8FCFD6") }
-		for step = 0, 9 do
-			local angle = -2.1 + step * 0.09
-			local radius = 520 + math.sin(step * 0.7) * 30
-			local position = center + Vector3.new(math.cos(angle) * radius, 230 + math.sin(step * 0.9) * 16,
-				math.sin(angle) * radius)
-			local band = Instance.new("Part")
-			band.Anchored = true
-			band.CanCollide = false
-			band.CanQuery = false
-			band.CanTouch = false
-			band.CastShadow = false
-			band.Material = Enum.Material.Neon
-			band.Color = colors[step // 3 % #colors + 1]
-			band.Transparency = 0.93
-			band.Size = Vector3.new(30, 80 + math.sin(step * 1.3) * 24, 1)
-			band.CFrame = CFrame.lookAt(position, Vector3.new(center.X, position.Y, center.Z))
-			band.Parent = aurora
-			table.insert(auroraBands, { part = band, phase = step * 0.5 })
+	local curtains = {
+		{ z = -330, y = 150, height = 120, wave = 46, count = 30, step = 22, low = "#46F0B0", high = "#2A7BD8" },
+		{ z = -390, y = 205, height = 100, wave = 60, count = 28, step = 27, low = "#5CF5A6", high = "#7A5BE8" },
+	}
+	for row, curtain in ipairs(cryon and curtains or {}) do
+		local function at(index)
+			return Vector3.new(cryon.Origin[1] + (index - curtain.count / 2) * curtain.step, curtain.y,
+				cryon.Origin[2] + curtain.z + curtain.wave * math.sin(index * 0.42 + row * 2) + 18 * math.sin(index * 1.1))
+		end
+		for index = 0, curtain.count - 1 do
+			local from, to = at(index), at(index + 1)
+			local panel = Instance.new("Part")
+			panel.Anchored, panel.CanCollide, panel.CanQuery, panel.CanTouch, panel.CastShadow = true, false, false, false, false
+			panel.Transparency = 1
+			panel.Size = Vector3.new((to - from).Magnitude + 0.3, curtain.height * (0.8 + 0.2 * math.sin(index * 0.7)), 0.2)
+			-- Face traseira (+Z) voltada para o planeta.
+			panel.CFrame = CFrame.fromMatrix((from + to) / 2, (to - from).Unit, Vector3.yAxis)
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = Enum.NormalId.Back
+			gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+			gui.CanvasSize = Vector2.new(32, 256)
+			gui.LightInfluence = 0
+			gui.MaxDistance = 2000
+			gui.Parent = panel
+			local glow = Instance.new("Frame")
+			glow.Size = UDim2.fromScale(1, 1)
+			glow.BorderSizePixel = 0
+			glow.BackgroundColor3 = Color3.new(1, 1, 1)
+			glow.Parent = gui
+			-- Mais fraca nas extremidades da cortina, com variação entre painéis.
+			local fade = math.min(0.95, 0.25 + 0.2 * (1 + math.sin(index * 0.9 + row)) + 0.35 * math.abs(2 * index / curtain.count - 1) ^ 3)
+			local gradient = Instance.new("UIGradient")
+			gradient.Rotation = 90
+			gradient.Color = ColorSequence.new(Color3.fromHex(curtain.high), Color3.fromHex(curtain.low))
+			gradient.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.72, fade),
+				NumberSequenceKeypoint.new(0.93, math.min(fade + 0.1, 0.96)), NumberSequenceKeypoint.new(1, 1) })
+			gradient.Parent = glow
+			panel.Parent = aurora
+			table.insert(auroraBands, { glow = glow, phase = index * 0.35 + row * 2 })
 		end
 	end
 end
@@ -310,7 +329,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if aurora.Parent and not playerGui:GetAttribute("GalaxyReduceMotion") then
 		local t = os.clock()
 		for _, band in ipairs(auroraBands) do
-			band.part.Transparency = 0.9 + (math.sin(t * 0.5 + band.phase) + 1) * 0.03
+			band.glow.BackgroundTransparency = 0.16 + 0.16 * math.sin(t * 0.5 + band.phase)
 		end
 	end
 end)

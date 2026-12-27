@@ -128,6 +128,8 @@ def cena(fontes):
                 campos.append(f"{k}:d:{num(p,'S')},{num(p,'O')}")
             elif t == "Vector2":
                 campos.append(f"{k}:w:{num(p,'X')},{num(p,'Y')}")
+            elif t in ("NumberSequence", "ColorSequence", "NumberRange"):
+                campos.append(f"{k}:{dict(NumberSequence='N', ColorSequence='C', NumberRange='R')[t]}:" + ",".join(p.text.split()))
             elif t == "Font":
                 campos.append(f"{k}:F:{p.find('Family')[0].text}|")
             elif t == "token":

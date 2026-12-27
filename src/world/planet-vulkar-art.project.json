@@ -2,817 +2,6 @@
   "name": "vulkarArt",
   "tree": {
     "$className": "Model",
-    "Volcano": {
-      "$className": "Folder",
-      "Layer0": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            9.101,
-            54,
-            54
-          ],
-          "Position": [
-            2400.0,
-            5.05,
-            -124.0
-          ],
-          "Color": [
-            0.38,
-            0.269,
-            0.266
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": true,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            160.021,
-            90
-          ]
-        }
-      },
-      "Layer1": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            13.087,
-            44.548,
-            44.548
-          ],
-          "Position": [
-            2398.975,
-            16.144,
-            -124.918
-          ],
-          "Color": [
-            0.405,
-            0.269,
-            0.243
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": true,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            52.34,
-            90
-          ]
-        }
-      },
-      "Layer2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            12.751,
-            33.341,
-            33.341
-          ],
-          "Position": [
-            2400.214,
-            29.063,
-            -126.551
-          ],
-          "Color": [
-            0.371,
-            0.264,
-            0.259
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": true,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            107.653,
-            90
-          ]
-        }
-      },
-      "Layer3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            10.694,
-            25.611,
-            25.611
-          ],
-          "Position": [
-            2401.848,
-            40.786,
-            -126.561
-          ],
-          "Color": [
-            0.41,
-            0.273,
-            0.247
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": true,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            6.815,
-            90
-          ]
-        }
-      },
-      "Layer4": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            3.992,
-            19.676,
-            19.676
-          ],
-          "Position": [
-            2401.318,
-            48.129,
-            -127.508
-          ],
-          "Color": [
-            0.372,
-            0.265,
-            0.26
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": true,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            178.313,
-            90
-          ]
-        }
-      },
-      "CraterLava": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.6,
-            14,
-            14
-          ],
-          "Position": [
-            2401.318,
-            50.175,
-            -127.508
-          ],
-          "Color": [
-            1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        },
-        "Light": {
-          "$className": "PointLight",
-          "$properties": {
-            "Color": [
-              1.0,
-              0.42,
-              0.08
-            ],
-            "Range": 40,
-            "Brightness": 1.6,
-            "Shadows": false
-          }
-        }
-      },
-      "LavaDrip": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            1.0,
-            9.101,
-            1.77
-          ],
-          "Position": [
-            2393.541,
-            5.05,
-            -98.093
-          ],
-          "Color": [
-            1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -98.626,
-            0
-          ]
-        }
-      },
-      "LavaStep": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            5.326,
-            0.25,
-            1.77
-          ],
-          "Position": [
-            2394.04,
-            9.651,
-            -100.095
-          ],
-          "Color": [
-            1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -107.179,
-            0
-          ]
-        }
-      },
-      "Crust": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            5.926,
-            0.2,
-            3.37
-          ],
-          "Position": [
-            2394.04,
-            9.621,
-            -100.095
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -107.735,
-            0
-          ]
-        }
-      },
-      "LavaDrip2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            1.0,
-            13.087,
-            1.848
-          ],
-          "Position": [
-            2393.659,
-            16.144,
-            -103.596
-          ],
-          "Color": [
-            1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -104.801,
-            0
-          ]
-        }
-      },
-      "LavaStep2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            6.203,
-            0.25,
-            1.848
-          ],
-          "Position": [
-            2394.264,
-            22.737,
-            -106.024
-          ],
-          "Color": [
-            1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -99.443,
-            0
-          ]
-        }
-      },
-      "Crust2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            6.803,
-            0.2,
-            3.448
-          ],
-          "Position": [
-            2394.264,
-            22.707,
-            -106.024
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -101.039,
-            0
-          ]
-        }
-      },
-      "LavaDrip3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            1.0,
-            12.751,
-            1.533
-          ],
-          "Position": [
-            2396.254,
-            29.063,
-            -110.667
-          ],
-          "Color": [
-            1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -104.871,
-            0
-          ]
-        }
-      },
-      "LavaStep3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            4.465,
-            0.25,
-            1.533
-          ],
-          "Position": [
-            2396.649,
-            35.488,
-            -112.251
-          ],
-          "Color": [
-            1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -102.328,
-            0
-          ]
-        }
-      },
-      "Crust3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            5.065,
-            0.2,
-            3.133
-          ],
-          "Position": [
-            2396.649,
-            35.458,
-            -112.251
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -103.397,
-            0
-          ]
-        }
-      },
-      "LavaDrip4": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            1.0,
-            10.694,
-            1.701
-          ],
-          "Position": [
-            2398.823,
-            40.786,
-            -114.427
-          ],
-          "Color": [
-            1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -107.704,
-            0
-          ]
-        }
-      },
-      "LavaStep4": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            3.567,
-            0.25,
-            1.701
-          ],
-          "Position": [
-            2399.109,
-            46.183,
-            -115.575
-          ],
-          "Color": [
-            1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -99.498,
-            0
-          ]
-        }
-      },
-      "Crust4": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            4.167,
-            0.2,
-            3.301
-          ],
-          "Position": [
-            2399.109,
-            46.153,
-            -115.575
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0,
-            -108.893,
-            0
-          ]
-        }
-      },
-      "Smoke": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            10.0,
-            8.145,
-            10.0
-          ],
-          "Position": [
-            2401.318,
-            56.125,
-            -127.508
-          ],
-          "Color": [
-            0.24,
-            0.21,
-            0.21
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.6
-        }
-      },
-      "Smoke2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            14.665,
-            13.19,
-            14.665
-          ],
-          "Position": [
-            2404.702,
-            61.625,
-            -130.754
-          ],
-          "Color": [
-            0.24,
-            0.21,
-            0.21
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.65
-        }
-      },
-      "Smoke3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            18.765,
-            16.831,
-            18.765
-          ],
-          "Position": [
-            2407.992,
-            69.691,
-            -134.352
-          ],
-          "Color": [
-            0.24,
-            0.21,
-            0.21
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.7
-        }
-      },
-      "Smoke4": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            21.215,
-            20.919,
-            21.215
-          ],
-          "Position": [
-            2406.297,
-            80.011,
-            -139.999
-          ],
-          "Color": [
-            0.24,
-            0.21,
-            0.21
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.75
-        }
-      },
-      "Smoke5": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            25.694,
-            24.449,
-            25.694
-          ],
-          "Position": [
-            2408.732,
-            91.68,
-            -143.886
-          ],
-          "Color": [
-            0.24,
-            0.21,
-            0.21
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.8
-        }
-      },
-      "Smoke6": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            31.608,
-            29.537,
-            31.608
-          ],
-          "Position": [
-            2406.786,
-            105.811,
-            -148.21
-          ],
-          "Color": [
-            0.24,
-            0.21,
-            0.21
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.85
-        }
-      },
-      "Smoke7": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            38.634,
-            31.64,
-            38.634
-          ],
-          "Position": [
-            2408.719,
-            123.196,
-            -153.601
-          ],
-          "Color": [
-            0.24,
-            0.21,
-            0.21
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.9
-        }
-      }
-    },
     "LavaRivers": {
       "$className": "Folder",
       "Crust0_": {
@@ -7412,1848 +6601,562 @@
         }
       }
     },
-    "Horizon": {
+    "Crateras": {
       "$className": "Folder",
-      "Volcano0_": {
+      "Cratera0": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Size": [
-            24.248,
-            52.301,
-            52.301
-          ],
-          "Position": [
-            2682.927,
-            6.124,
-            -160.518
-          ],
-          "Color": [
-            0.375,
-            0.267,
-            0.263
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
           "CanCollide": false,
           "CanTouch": false,
           "CanQuery": false,
           "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano0_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
           "Size": [
-            21.287,
-            35.015,
-            35.015
-          ],
-          "Position": [
-            2682.812,
-            28.891,
-            -157.99
-          ],
-          "Color": [
-            0.385,
-            0.275,
-            0.271
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano0_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            23.737,
-            22.437,
-            22.437
-          ],
-          "Position": [
-            2686.181,
-            51.403,
-            -155.013
-          ],
-          "Color": [
-            0.395,
-            0.28,
-            0.277
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Crater0": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.5,
-            13.075,
-            13.075
-          ],
-          "Position": [
-            2684.328,
-            63.472,
-            -153.769
+            11,
+            1,
+            11
           ],
           "Color": [
             1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Plume0": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            24,
-            20,
-            24
-          ],
-          "Position": [
-            2684.328,
-            77.272,
-            -153.769
-          ],
-          "Color": [
-            0.22,
-            0.19,
-            0.19
+            0.478,
+            0.157
           ],
           "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.72
-        }
-      },
-      "Volcano1_": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            25.753,
-            63.472,
-            63.472
-          ],
+          "Transparency": 1,
           "Position": [
-            2117.075,
-            6.877,
-            -91.992
-          ],
-          "Color": [
-            0.375,
-            0.267,
-            0.263
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
+            2406,
+            78,
+            -178
           ]
+        },
+        "Fumaca": {
+          "$className": "ParticleEmitter",
+          "$properties": {
+            "Color": {
+              "ColorSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "color": [
+                      0.478,
+                      0.227,
+                      0.133
+                    ]
+                  },
+                  {
+                    "time": 0.25,
+                    "color": [
+                      0.29,
+                      0.235,
+                      0.227
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "color": [
+                      0.165,
+                      0.145,
+                      0.149
+                    ]
+                  }
+                ]
+              }
+            },
+            "Size": {
+              "NumberSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "value": 7.15,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 1,
+                    "value": 28.6,
+                    "envelope": 1
+                  }
+                ]
+              }
+            },
+            "Transparency": {
+              "NumberSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "value": 0.55,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 0.6,
+                    "value": 0.72,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 1,
+                    "value": 1,
+                    "envelope": 0
+                  }
+                ]
+              }
+            },
+            "Texture": "rbxasset://textures/particles/smoke_main.dds",
+            "Lifetime": {
+              "NumberRange": [
+                6,
+                9
+              ]
+            },
+            "Rate": 5,
+            "Speed": {
+              "NumberRange": [
+                7,
+                11
+              ]
+            },
+            "SpreadAngle": {
+              "Vector2": [
+                9,
+                9
+              ]
+            },
+            "Acceleration": [
+              1.2,
+              0.6,
+              0
+            ],
+            "LightEmission": 0.05,
+            "LightInfluence": 0.6
+          }
+        },
+        "Brilho": {
+          "$className": "PointLight",
+          "$properties": {
+            "Color": [
+              1.0,
+              0.478,
+              0.157
+            ],
+            "Range": 60,
+            "Brightness": 4,
+            "Shadows": false
+          }
         }
       },
-      "Volcano1_2": {
+      "Cratera1": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Size": [
-            30.22,
-            44.234,
-            44.234
-          ],
-          "Position": [
-            2118.656,
-            34.863,
-            -95.529
-          ],
-          "Color": [
-            0.385,
-            0.275,
-            0.271
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
           "CanCollide": false,
           "CanTouch": false,
           "CanQuery": false,
           "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano1_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
           "Size": [
-            31.881,
-            23.351,
-            23.351
-          ],
-          "Position": [
-            2115.898,
-            65.913,
-            -95.525
-          ],
-          "Color": [
-            0.395,
-            0.28,
-            0.277
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Crater1": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.5,
-            15.868,
-            15.868
-          ],
-          "Position": [
-            2118.578,
-            82.054,
-            -92.028
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano2_": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            23.455,
-            57.223,
-            57.223
-          ],
-          "Position": [
-            2394.822,
-            5.728,
-            -253.613
-          ],
-          "Color": [
-            0.375,
-            0.267,
-            0.263
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano2_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            22.374,
-            38.283,
-            38.283
-          ],
-          "Position": [
-            2395.489,
-            28.642,
-            -252.346
-          ],
-          "Color": [
-            0.385,
-            0.275,
-            0.271
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano2_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            25.812,
-            25.784,
-            25.784
-          ],
-          "Position": [
-            2397.133,
-            52.735,
-            -249.535
-          ],
-          "Color": [
-            0.395,
-            0.28,
-            0.277
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Crater2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.5,
-            14.306,
-            14.306
-          ],
-          "Position": [
-            2398.645,
-            65.841,
-            -246.581
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano3_": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            23.498,
-            52.196,
-            52.196
-          ],
-          "Position": [
-            2226.533,
-            5.749,
-            -233.798
-          ],
-          "Color": [
-            0.375,
-            0.267,
-            0.263
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano3_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            21.778,
-            36.392,
-            36.392
-          ],
-          "Position": [
-            2226.191,
-            28.387,
-            -234.743
-          ],
-          "Color": [
-            0.385,
-            0.275,
-            0.271
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano3_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            25.433,
-            23.378,
-            23.378
-          ],
-          "Position": [
-            2227.059,
-            51.993,
-            -236.61
-          ],
-          "Color": [
-            0.395,
-            0.28,
-            0.277
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Crater3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.5,
-            13.049,
-            13.049
-          ],
-          "Position": [
-            2230.271,
-            64.909,
-            -240.248
+            6,
+            1,
+            6
           ],
           "Color": [
             1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Plume3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            24,
-            20,
-            24
-          ],
-          "Position": [
-            2230.271,
-            78.709,
-            -240.248
-          ],
-          "Color": [
-            0.22,
-            0.19,
-            0.19
+            0.478,
+            0.157
           ],
           "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.72
-        }
-      },
-      "Volcano4_": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            35.309,
-            70.34,
-            70.34
-          ],
+          "Transparency": 1,
           "Position": [
-            2361.019,
-            11.654,
-            -263.495
-          ],
-          "Color": [
-            0.375,
-            0.267,
-            0.263
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
+            2568,
+            40,
+            -98
           ]
+        },
+        "Fumaca": {
+          "$className": "ParticleEmitter",
+          "$properties": {
+            "Color": {
+              "ColorSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "color": [
+                      0.478,
+                      0.227,
+                      0.133
+                    ]
+                  },
+                  {
+                    "time": 0.25,
+                    "color": [
+                      0.29,
+                      0.235,
+                      0.227
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "color": [
+                      0.165,
+                      0.145,
+                      0.149
+                    ]
+                  }
+                ]
+              }
+            },
+            "Size": {
+              "NumberSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "value": 3.9000000000000004,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 1,
+                    "value": 15.600000000000001,
+                    "envelope": 1
+                  }
+                ]
+              }
+            },
+            "Transparency": {
+              "NumberSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "value": 0.55,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 0.6,
+                    "value": 0.72,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 1,
+                    "value": 1,
+                    "envelope": 0
+                  }
+                ]
+              }
+            },
+            "Texture": "rbxasset://textures/particles/smoke_main.dds",
+            "Lifetime": {
+              "NumberRange": [
+                6,
+                9
+              ]
+            },
+            "Rate": 2,
+            "Speed": {
+              "NumberRange": [
+                7,
+                11
+              ]
+            },
+            "SpreadAngle": {
+              "Vector2": [
+                9,
+                9
+              ]
+            },
+            "Acceleration": [
+              1.2,
+              0.6,
+              0
+            ],
+            "LightEmission": 0.05,
+            "LightInfluence": 0.6
+          }
+        },
+        "Brilho": {
+          "$className": "PointLight",
+          "$properties": {
+            "Color": [
+              1.0,
+              0.478,
+              0.157
+            ],
+            "Range": 60,
+            "Brightness": 2,
+            "Shadows": false
+          }
         }
       },
-      "Volcano4_2": {
+      "Cratera2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Size": [
-            28.075,
-            42.458,
-            42.458
-          ],
-          "Position": [
-            2364.009,
-            43.346,
-            -265.034
-          ],
-          "Color": [
-            0.385,
-            0.275,
-            0.271
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
           "CanCollide": false,
           "CanTouch": false,
           "CanQuery": false,
           "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano4_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
           "Size": [
-            27.445,
-            29.01,
-            29.01
-          ],
-          "Position": [
-            2367.075,
-            71.106,
-            -264.316
-          ],
-          "Color": [
-            0.395,
-            0.28,
-            0.277
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Crater4": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.5,
-            17.585,
-            17.585
-          ],
-          "Position": [
-            2364.733,
-            85.029,
-            -267.371
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano5_": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            25.304,
-            60.853,
-            60.853
-          ],
-          "Position": [
-            2452.65,
-            6.652,
-            -290.571
-          ],
-          "Color": [
-            0.375,
-            0.267,
-            0.263
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano5_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            29.498,
-            39.298,
-            39.298
-          ],
-          "Position": [
-            2450.937,
-            34.053,
-            -291.374
-          ],
-          "Color": [
-            0.385,
-            0.275,
-            0.271
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano5_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            31.278,
-            25.348,
-            25.348
-          ],
-          "Position": [
-            2453.828,
-            64.441,
-            -289.092
-          ],
-          "Color": [
-            0.395,
-            0.28,
-            0.277
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Crater5": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.5,
-            15.213,
-            15.213
-          ],
-          "Position": [
-            2450.491,
-            80.28,
-            -291.197
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano6_": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            36.624,
-            78.607,
-            78.607
-          ],
-          "Position": [
-            2277.363,
-            12.312,
-            -290.491
-          ],
-          "Color": [
-            0.375,
-            0.267,
-            0.263
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano6_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            38.338,
-            51.41,
-            51.41
-          ],
-          "Position": [
-            2279.818,
-            49.793,
-            -287.82
-          ],
-          "Color": [
-            0.385,
-            0.275,
-            0.271
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano6_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            36.903,
-            37.36,
-            37.36
-          ],
-          "Position": [
-            2277.374,
-            87.413,
-            -291.448
-          ],
-          "Color": [
-            0.395,
-            0.28,
-            0.277
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Crater6": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.5,
-            19.652,
-            19.652
-          ],
-          "Position": [
-            2273.92,
-            106.065,
-            -292.144
+            7,
+            1,
+            7
           ],
           "Color": [
             1.0,
-            0.42,
-            0.08
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Plume6": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            24,
-            20,
-            24
-          ],
-          "Position": [
-            2273.92,
-            119.865,
-            -292.144
-          ],
-          "Color": [
-            0.22,
-            0.19,
-            0.19
+            0.478,
+            0.157
           ],
           "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball",
-          "Transparency": 0.72
+          "Transparency": 1,
+          "Position": [
+            2224,
+            47,
+            -72
+          ]
+        },
+        "Fumaca": {
+          "$className": "ParticleEmitter",
+          "$properties": {
+            "Color": {
+              "ColorSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "color": [
+                      0.478,
+                      0.227,
+                      0.133
+                    ]
+                  },
+                  {
+                    "time": 0.25,
+                    "color": [
+                      0.29,
+                      0.235,
+                      0.227
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "color": [
+                      0.165,
+                      0.145,
+                      0.149
+                    ]
+                  }
+                ]
+              }
+            },
+            "Size": {
+              "NumberSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "value": 4.55,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 1,
+                    "value": 18.2,
+                    "envelope": 1
+                  }
+                ]
+              }
+            },
+            "Transparency": {
+              "NumberSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "value": 0.55,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 0.6,
+                    "value": 0.72,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 1,
+                    "value": 1,
+                    "envelope": 0
+                  }
+                ]
+              }
+            },
+            "Texture": "rbxasset://textures/particles/smoke_main.dds",
+            "Lifetime": {
+              "NumberRange": [
+                6,
+                9
+              ]
+            },
+            "Rate": 2,
+            "Speed": {
+              "NumberRange": [
+                7,
+                11
+              ]
+            },
+            "SpreadAngle": {
+              "Vector2": [
+                9,
+                9
+              ]
+            },
+            "Acceleration": [
+              1.2,
+              0.6,
+              0
+            ],
+            "LightEmission": 0.05,
+            "LightInfluence": 0.6
+          }
+        },
+        "Brilho": {
+          "$className": "PointLight",
+          "$properties": {
+            "Color": [
+              1.0,
+              0.478,
+              0.157
+            ],
+            "Range": 60,
+            "Brightness": 2,
+            "Shadows": false
+          }
         }
       },
-      "Volcano7_": {
+      "Cratera3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Size": [
-            28.616,
-            73.045,
-            73.045
-          ],
-          "Position": [
-            2503.481,
-            8.308,
-            -308.327
-          ],
-          "Color": [
-            0.375,
-            0.267,
-            0.263
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
           "CanCollide": false,
           "CanTouch": false,
           "CanQuery": false,
           "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano7_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
           "Size": [
-            35.667,
-            49.374,
-            49.374
-          ],
-          "Position": [
-            2500.813,
-            40.45,
-            -307.686
+            5,
+            1,
+            5
           ],
           "Color": [
-            0.385,
-            0.275,
-            0.271
+            1.0,
+            0.478,
+            0.157
           ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano7_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            30.398,
-            30.993,
-            30.993
-          ],
+          "Material": "SmoothPlastic",
+          "Transparency": 1,
           "Position": [
-            2499.751,
-            73.482,
-            -310.503
-          ],
-          "Color": [
-            0.395,
-            0.28,
-            0.277
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
+            2272,
+            30,
+            158
           ]
-        }
-      },
-      "Crater7": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.5,
-            18.261,
-            18.261
-          ],
-          "Position": [
-            2496.224,
-            88.882,
-            -313.718
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano8_": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            32.849,
-            64.505,
-            64.505
-          ],
-          "Position": [
-            2686.848,
-            10.424,
-            -143.299
-          ],
-          "Color": [
-            0.375,
-            0.267,
-            0.263
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano8_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            26.479,
-            44.175,
-            44.175
-          ],
-          "Position": [
-            2688.063,
-            40.088,
-            -143.515
-          ],
-          "Color": [
-            0.385,
-            0.275,
-            0.271
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Volcano8_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            29.422,
-            24.089,
-            24.089
-          ],
-          "Position": [
-            2691.925,
-            68.039,
-            -140.528
-          ],
-          "Color": [
-            0.395,
-            0.28,
-            0.277
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Crater8": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            0.5,
-            16.126,
-            16.126
-          ],
-          "Position": [
-            2690.629,
-            82.95,
-            -139.269
-          ],
-          "Color": [
-            0.36,
-            0.13,
-            0.07
-          ],
-          "Material": "CrackedLava",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Crag0": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            13.931,
-            37.08,
-            12.86
-          ],
-          "Position": [
-            2653.018,
-            14.54,
-            15.367
-          ],
-          "Color": [
-            0.378,
-            0.251,
-            0.227
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            4.188,
-            52.411,
-            5.366
-          ]
-        }
-      },
-      "Crag1": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            15.607,
-            29.096,
-            15.282
-          ],
-          "Position": [
-            2497.417,
-            10.548,
-            236.167
-          ],
-          "Color": [
-            0.413,
-            0.274,
-            0.247
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0.716,
-            13.613,
-            -2.84
-          ]
-        }
-      },
-      "Crag2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            9.19,
-            27.193,
-            12.025
-          ],
-          "Position": [
-            2322.654,
-            9.596,
-            -181.8
-          ],
-          "Color": [
-            0.4,
-            0.266,
-            0.24
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            -3.305,
-            8.739,
-            1.623
-          ]
-        }
-      },
-      "Crag3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            15.044,
-            38.453,
-            11.209
-          ],
-          "Position": [
-            2184.995,
-            15.227,
-            111.722
-          ],
-          "Color": [
-            0.396,
-            0.262,
-            0.237
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0.948,
-            17.909,
-            -0.765
-          ]
-        }
-      },
-      "Crag4": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            12.954,
-            41.505,
-            14.994
-          ],
-          "Position": [
-            2641.857,
-            16.752,
-            50.074
-          ],
-          "Color": [
-            0.391,
-            0.26,
-            0.235
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            0.27,
-            11.908,
-            5.278
-          ]
-        }
-      },
-      "Crag5": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            15.663,
-            20.957,
-            12.97
-          ],
-          "Position": [
-            2540.494,
-            6.478,
-            159.67
-          ],
-          "Color": [
-            0.378,
-            0.251,
-            0.227
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            -0.466,
-            2.126,
-            0.216
-          ]
-        }
-      },
-      "Crag6": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            10.225,
-            32.043,
-            13.254
-          ],
-          "Position": [
-            2601.225,
-            12.022,
-            -28.913
-          ],
-          "Color": [
-            0.388,
-            0.256,
-            0.232
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            8.871,
-            32.296,
-            0.128
-          ]
-        }
-      },
-      "Crag7": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            11.88,
-            35.389,
-            9.796
-          ],
-          "Position": [
-            2209.213,
-            13.695,
-            22.804
-          ],
-          "Color": [
-            0.395,
-            0.261,
-            0.236
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            2.602,
-            79.081,
-            -11.567
-          ]
-        }
-      },
-      "Crag8": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            14.03,
-            22.892,
-            11.165
-          ],
-          "Position": [
-            2653.43,
-            7.446,
-            38.978
-          ],
-          "Color": [
-            0.407,
-            0.27,
-            0.245
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            -4.49,
-            65.05,
-            1.396
-          ]
-        }
-      },
-      "Crag9": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            12.647,
-            21.576,
-            11.1
-          ],
-          "Position": [
-            2582.057,
-            6.788,
-            181.109
-          ],
-          "Color": [
-            0.387,
-            0.255,
-            0.23
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            -8.975,
-            30.39,
-            -1.052
-          ]
-        }
-      },
-      "Crag10": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            9.368,
-            37.224,
-            14.678
-          ],
-          "Position": [
-            2215.247,
-            14.612,
-            175.303
-          ],
-          "Color": [
-            0.388,
-            0.258,
-            0.234
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            -10.934,
-            5.959,
-            -8.98
-          ]
-        }
-      },
-      "Crag11": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            10.929,
-            42.943,
-            10.823
-          ],
-          "Position": [
-            2606.592,
-            17.472,
-            57.5
-          ],
-          "Color": [
-            0.381,
-            0.252,
-            0.228
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            9.596,
-            12.912,
-            -10.562
-          ]
-        }
-      },
-      "Crag12": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            8.881,
-            29.394,
-            13.746
-          ],
-          "Position": [
-            2242.514,
-            10.697,
-            192.729
-          ],
-          "Color": [
-            0.401,
-            0.267,
-            0.241
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            -10.15,
-            5.076,
-            -3.51
-          ]
-        }
-      },
-      "Crag13": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            15.366,
-            43.682,
-            15.907
-          ],
-          "Position": [
-            2272.303,
-            17.841,
-            -136.888
-          ],
-          "Color": [
-            0.389,
-            0.259,
-            0.234
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            7.755,
-            35.845,
-            -4.95
-          ]
-        }
-      },
-      "Crag14": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            11.246,
-            29.61,
-            14.23
-          ],
-          "Position": [
-            2226.436,
-            10.805,
-            -86.364
-          ],
-          "Color": [
-            0.394,
-            0.261,
-            0.236
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            3.783,
-            88.783,
-            3.685
-          ]
-        }
-      },
-      "Crag15": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            8.068,
-            34.558,
-            13.921
-          ],
-          "Position": [
-            2615.403,
-            13.279,
-            -68.416
-          ],
-          "Color": [
-            0.411,
-            0.272,
-            0.246
-          ],
-          "Material": "Basalt",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            8.275,
-            67.361,
-            -6.579
-          ]
+        },
+        "Fumaca": {
+          "$className": "ParticleEmitter",
+          "$properties": {
+            "Color": {
+              "ColorSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "color": [
+                      0.478,
+                      0.227,
+                      0.133
+                    ]
+                  },
+                  {
+                    "time": 0.25,
+                    "color": [
+                      0.29,
+                      0.235,
+                      0.227
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "color": [
+                      0.165,
+                      0.145,
+                      0.149
+                    ]
+                  }
+                ]
+              }
+            },
+            "Size": {
+              "NumberSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "value": 3.25,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 1,
+                    "value": 13.0,
+                    "envelope": 1
+                  }
+                ]
+              }
+            },
+            "Transparency": {
+              "NumberSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "value": 0.55,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 0.6,
+                    "value": 0.72,
+                    "envelope": 0
+                  },
+                  {
+                    "time": 1,
+                    "value": 1,
+                    "envelope": 0
+                  }
+                ]
+              }
+            },
+            "Texture": "rbxasset://textures/particles/smoke_main.dds",
+            "Lifetime": {
+              "NumberRange": [
+                6,
+                9
+              ]
+            },
+            "Rate": 2,
+            "Speed": {
+              "NumberRange": [
+                7,
+                11
+              ]
+            },
+            "SpreadAngle": {
+              "Vector2": [
+                9,
+                9
+              ]
+            },
+            "Acceleration": [
+              1.2,
+              0.6,
+              0
+            ],
+            "LightEmission": 0.05,
+            "LightInfluence": 0.6
+          }
+        },
+        "Brilho": {
+          "$className": "PointLight",
+          "$properties": {
+            "Color": [
+              1.0,
+              0.478,
+              0.157
+            ],
+            "Range": 60,
+            "Brightness": 1.5,
+            "Shadows": false
+          }
         }
       }
     }

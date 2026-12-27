@@ -94,6 +94,7 @@ jobs:
         run: |
           python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_relevo.luau
 
       # Arquivo do lugar para abrir direto no Studio (aba Actions > execução > Artifacts).
       - name: Publicar o .rbxlx como artefato da execução
