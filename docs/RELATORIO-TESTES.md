@@ -1,4 +1,21 @@
-# Relatório de testes — versão 2026.12.27-2 (6ª entrega)
+# Relatório de testes — versão 2026.12.28-1 (7ª entrega)
+
+## 7ª entrega: bichos, relevo, equipamento e celular
+
+Um robô jogou a versão anterior no Roblox simulado e escreveu `docs/RELATORIO-JOGADOR.md`.
+Boa parte desta entrega responde a ele. Preços, chances, bônus e poder não mudaram.
+
+| Verificação desta entrega | Tipo | Resultado |
+| --- | --- | --- |
+| Compilação, lint, `check_blocks`, JSON e `rojo build` | Executado | OK |
+| 8 suítes de testes (com o caso novo de mochila cheia) e simulação da economia | Executado / Simulado | PASS |
+| Cena de entrada completa e pulada, com o relevo novo | Simulado | OK |
+| `cenario_relevo`: nenhuma construção soterrada, 54 depósitos com visão livre, rampas subíveis | Simulado | OK |
+| `cenario_mira`: 48 de 48 cliques e toques no depósito certo (antes, o robô acertou 62 de 90) | Simulado | OK |
+| Partida até o primeiro pet no PC (1280x720) e no celular (844x390 e 390x844) | Simulado (desenho aproximado) | Revisado |
+| Terrain, ViewportFrame, coordenadas reais de mouse e toque, FPS e som | **Não executado** (sem Studio) | Pendente: passos 31–35 |
+
+
 
 ## 6ª entrega: turno da noite na fronteira e cena de entrada
 
@@ -119,7 +136,7 @@ do código · **Pendente** = precisa ser feito por você no Studio/servidor publ
 
 | Erro | Causa encontrada | Correção |
 | --- | --- | --- |
-| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.27-2` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
+| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão <data>` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
 | `ContentId: rbxassetid://203785492 failed … Asset type does not match` | O ID **não existe em nenhum arquivo nem em nenhum commit** do projeto: o jogo usa só recursos internos `rbxasset://`. Ele vem de um objeto antigo do seu lugar no Studio (o projeto usa `$ignoreUnknownInstances`, que preserva objetos fora do Rojo), de um modelo importado ou de um plugin. | Novo `AssetAudit.server.luau` (só no Studio): lista no Output cada `rbxassetid` com o caminho do objeto e a propriedade, destaca o `203785492` e aponta scripts fora das pastas do projeto. Abrindo o `.rbxlx` novo o objeto antigo não existe. Nenhum ID foi inventado. |
 | `[DataService] DataStore indisponível…` | Aviso esperado no Studio sem permissão de API, mas qualquer falha momentânea também caía no "modo memória". | O DataService agora distingue **permissão do Studio** (403/"publish") de **falha real**, usa um armazenamento separado no Studio (`GalaxyMiningPlayers_v1_Studio`) e, em produção, **nunca** joga em memória: sem DataStore o carregamento falha e o jogador é avisado, sem perfil vazio. |
 
@@ -181,7 +198,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 
 ## Pendente — roteiro para você no Studio
 
-0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.27-1`.
+0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.28-1`.
    Se não mostrar, o Studio está com um lugar antigo. Confira também as linhas
    `[AssetAudit]` (nenhum script fora do projeto e nenhum `203785492`).
 1. **Jogador novo:** Play → tela de carregamento, vinheta, cartão "Como jogar", ORBI.
@@ -192,7 +209,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 5. **Áreas:** tentar entrar nas Minas do Leste sem liberar (barreira; se atravessar,
    volta à entrada); placas "BLOQUEADA"; liberar no menu Áreas (J) com dois toques;
    barreira some só para você; minerar prata.
-6. **Pets:** OVNI → Ovo Estelar → Lumini equipada; chegar ao nível 4 e equipar 2 pets;
+6. **Pets:** OVNI → Ovo Estelar → Gato equipada; chegar ao nível 4 e equipar 2 pets;
    "EQUIPAR MELHOR"; ver os pets seguindo o personagem.
 7. **Salvamento:** com API Services ligada, sair e voltar → tudo preservado (Créditos,
    ferramentas, mochilas, pets equipados, áreas, boosts restantes, missões).
@@ -255,3 +272,13 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 30. **Visual e desempenho:** Lighting.Technology em "Future" ou "ShadowMap" (o Rojo não
     define); áreas bloqueadas com cerca, que some ao liberar; clicar no minério novo;
     Vulkar e Nebulon legíveis; FPS no celular com e sem "Efeitos do cenário".
+31. **Mira:** com o mouse na ponta de um cristal, o contorno acende nesse cristal (não no
+    de trás) e o golpe conta nele. Repetir com toque direto no minério e com R2.
+32. **Relevo:** esperar o Terrain aparecer nos quatro mundos; nada flutuando ou enterrado,
+    pets andando sobre as colinas, nenhum buraco na borda. Quem cair da borda renasce.
+33. **Retratos 3D:** loja, mochila e revelação do ovo mostram os bichos e itens girados para
+    a frente; rolar as listas sem travar em celular fraco.
+34. **Celular:** botão Menu abre e fecha a gaveta; "Minerar" não cobre o pulo do Roblox,
+    deitado e em pé; o boneco e o minério ficam à vista.
+35. **Mochila cheia:** minerar cristal até 18/20: o medidor fica vermelho, a linha laranja
+    vira para a venda e o cartão diz "Vá vender".

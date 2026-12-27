@@ -198,7 +198,7 @@ remote.OnServerEvent:Connect(function(player, action, target)
 	end
 
 	if not Inventory.CanFit(player, deposit.OreType) then
-		remote:FireClient(player, { Message = "Mochila cheia para este minério. Siga a rota verde até a Estação de Venda." })
+		remote:FireClient(player, { Message = "Não cabe mais este minério. Siga a linha laranja até a venda." })
 		return
 	end
 	local playerStates = states[player]

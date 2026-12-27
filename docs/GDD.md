@@ -161,41 +161,46 @@ Este será um dos principais diferenciais do jogo.
 
 As criaturas não serão apenas acessórios visuais. Cada espécie possuirá uma característica que influencia a mineração ou a exploração.
 
+Desde 28/12/2026 os pets são bichos que o público de simuladores reconhece (gato, corgi,
+coelho, axolote, panda, unicórnio, dinossauro, cérbero, fênix, pinguim, urso-polar, raposa,
+coruja, capivara e dragão), com modelos próprios deste jogo. Só nome e aparência mudaram:
+os `Id` salvos (`Lumini`, `Rokko`…), bônus, chances e preços são os mesmos.
 
 
-**Lumini**
+
+**Gato**
 
 (Comum)
 
-Criatura azul associada aos cristais. Concede +10% de poder de mineração.
+Gato laranja de capacete, primeiro bicho resgatado. Concede +10% de poder de mineração.
 
 
 
-**Rokko**
+**Corgi**
 
 (Incomum)
 
-Criatura rochosa que concede +15% de poder contra minérios metálicos.
+Corgi minerador que concede +15% de poder contra minérios metálicos.
 
 
 
-**Nebbi**
+**Coelho**
 
 (Raro)
 
-Criatura flutuante que concede +10% de capacidade de mochila.
+Coelho lunar que concede +10% de capacidade de mochila.
 
 
 
-**Solari**
+**Unicórnio**
 
 (Épico)
 
-Criatura energética que concede +25% de poder de mineração.
+Unicórnio solar que concede +25% de poder de mineração.
 
 ### Como obter criaturas?
 
-No MVP, os jogadores poderão descobrir criaturas por meio de **missões, exploração e resgates garantidos no OVNI**, sem sorteios aleatórios. A primeira oferta de Terra Nova é Lumini por 75 Créditos. Depois do resgate, o terminal permite equipar ou guardar Lumini.
+No MVP, os jogadores poderão descobrir criaturas por meio de **missões, exploração e resgates garantidos no OVNI**, sem sorteios aleatórios. A primeira oferta de Terra Nova é Gato por 75 Créditos. Depois do resgate, o terminal permite equipar ou guardar Gato.
 
 O sistema de incubação de ovos alienígenas ficará para uma expansão futura, com regras e probabilidades claramente apresentadas caso seja adotado.
 
@@ -252,7 +257,7 @@ Minerais básicos, hangar, loja, cavernas, missões e primeiras criaturas. Ambie
 Implementado (expansão dos planetas, 16/12/2026)
 
 Basalto escuro e fendas de lava. Minérios: brasa vulcânica, magmita e pirônio. Pets do
-Ovo de Magma: Pyrra, Magmor e Fênix (Lendário). Ferramentas e mochilas temáticas de fogo.
+Ovo de Magma: Dinossauro, Cérbero e Fênix (Lendário). Ferramentas e mochilas temáticas de fogo.
 
 ---
 
@@ -263,7 +268,7 @@ Ovo de Magma: Pyrra, Magmor e Fênix (Lendário). Ferramentas e mochilas temáti
 Implementado (expansão dos planetas, 16/12/2026)
 
 Gelo, neve e aurora. Minérios: gelita, criolita e aurório. Pets do Ovo Glacial:
-Pinguix, Yetin e Aurora (Lendário). Ferramentas e mochilas temáticas de gelo.
+Pinguim, Urso-polar e Raposa Boreal (Lendário). Ferramentas e mochilas temáticas de gelo.
 
 ---
 
@@ -274,7 +279,7 @@ Pinguix, Yetin e Aurora (Lendário). Ferramentas e mochilas temáticas de gelo.
 Implementado (expansão dos planetas, 16/12/2026)
 
 Cristais prismáticos, vazio escuro e estrelas. Minérios: prismita, pedra do vazio e
-asterita. Pets do Ovo Prismático: Prismo, Vazix e Astralis (Lendário).
+asterita. Pets do Ovo Prismático: Coruja, Capivara e Dragão Galáctico (Lendário).
 
 ### Desbloqueio de planetas
 
@@ -330,7 +335,7 @@ Ajuda o jogador a aprender mineração, inventário, criaturas e viagens espacia
 1. **Primeiro contato:** minerar cinco unidades de ferro espacial.
 2. **Primeira venda:** vender recursos na estação.
 3. **Tecnologia aprimorada:** comprar a primeira melhoria.
-4. **Amigo alienígena:** descobrir e equipar Lumini.
+4. **Amigo alienígena:** descobrir e equipar Gato.
 5. **Sinal desconhecido:** encontrar a caverna azul e reativar o transmissor.
 
 Cada missão apresentará uma mecânica nova e oferecerá recompensas úteis.
@@ -542,14 +547,14 @@ Os trechos de simuladores e de progresso acima vieram sem controles funcionais;
 nenhum sistema foi implementado.
 
 Escopo operacional do MVP: Terra Nova; mineração por cliques; inventário por peso;
-venda e loja; três criaturas (Lumini, Rokko e Nebbi); cinco missões de ORBI;
+venda e loja; três criaturas (Gato, Corgi e Coelho); cinco missões de ORBI;
 interfaces; progressão; salvamento; apresentação da Orion Scout no hangar.
-Solari permanece no catálogo para expansão. Não haverá outros planetas jogáveis no MVP.
+Unicórnio permanece no catálogo para expansão. Não haverá outros planetas jogáveis no MVP.
 
 Pendências para detalhar antes de implementar: distância definitiva de mineração,
 arredondamento da capacidade com bônus,
 recompensas e XP por ação/missão, desbloqueio do terceiro espaço de criatura
-e fluxo exato de descoberta de Rokko e Nebbi.
+e fluxo exato de descoberta de Corgi e Coelho.
 Não inventar esses valores durante a criação da estrutura.
 
 ## Decisões durante o protótipo
@@ -591,7 +596,7 @@ aleatórios" do MVP. Regras mantidas para proteger o jogador:
 - Ovos custam **Créditos** (sem Robux, sem monetização no MVP).
 - As **chances de cada pet são sempre mostradas** no cartão do ovo.
 - O sorteio acontece **só no servidor**; o cliente apenas anima o resultado.
-- Quem ainda não tem pets e abre um ovo que contém Lumini recebe **Lumini**, para
+- Quem ainda não tem pets e abre um ovo que contém Gato recebe **Gato**, para
   que a missão "Amigo alienígena" não dependa de sorte.
 - Pet repetido devolve **50%** do preço do ovo; pet novo é equipado se for melhor.
 
@@ -599,11 +604,11 @@ Ovos iniciais (hipóteses para testes, em `MiningConfig.Eggs`):
 
 | Ovo | Preço | Chances |
 | --- | --- | --- |
-| Ovo Estelar | 75 | Lumini 70% · Rokko 25% · Nebbi 5% |
-| Ovo Cometa | 600 | Rokko 40% · Nebbi 35% · Zapi 20% · Glacio 5% |
-| Ovo Supernova | 2.500 | Zapi 45% · Glacio 35% · Solari 20% |
+| Ovo Estelar | 75 | Gato 70% · Corgi 25% · Coelho 5% |
+| Ovo Cometa | 600 | Corgi 40% · Coelho 35% · Axolote 20% · Panda 5% |
+| Ovo Supernova | 2.500 | Axolote 45% · Panda 35% · Unicórnio 20% |
 
-Raridades: Lumini Comum, Rokko Incomum, Nebbi e Zapi Raros, Glacio e Solari Épicos.
+Raridades: Gato Comum, Corgi Incomum, Coelho e Axolote Raros, Panda e Unicórnio Épicos.
 Se ovos forem vendidos por Robux no futuro, as regras do Roblox exigem mostrar as
 chances antes da compra (já atendido) e a decisão deve ser revisada à parte.
 

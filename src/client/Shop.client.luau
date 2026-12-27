@@ -44,13 +44,11 @@ local MONO = Theme.Font.Mono or pickFont("RobotoMono", Enum.Font.Code)
 
 -- ---------- Catálogo (derivado da configuração compartilhada) ----------
 local categories = {
-	{ Id = "Backpacks", Name = "Mochilas", Icon = "pack", Accent = P.Orange, Code = "MC" },
-	{ Id = "Tools", Name = "Ferramentas", Icon = "drill", Accent = P.Bone, Code = "FR" },
-	{ Id = "Pets", Name = "Ovos", Icon = "egg", Accent = P.Moss, Code = "OV" },
-	{ Id = "Perks", Name = "Fragmentos", Icon = "star", Accent = P.Plum, Code = "FG" },
+	{ Id = "Backpacks", Name = "Mochilas", Icon = "pack", Accent = P.Orange },
+	{ Id = "Tools", Name = "Ferramentas", Icon = "drill", Accent = P.Bone },
+	{ Id = "Pets", Name = "Ovos", Icon = "egg", Accent = P.Moss },
+	{ Id = "Perks", Name = "Fragmentos", Icon = "star", Accent = P.Plum },
 }
-local categoryCode = {}
-for _, category in ipairs(categories) do categoryCode[category.Id] = category.Code end
 
 local items = {}
 for index, backpack in ipairs(Config.Backpacks) do
@@ -148,7 +146,7 @@ gui.DisplayOrder = 20
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
-local shop = Theme.window(gui, "LJ-01  Loja Orion", { MaxSize = Vector2.new(860, 520), Accent = P.Orange, Icon = "shop" })
+local shop = Theme.window(gui, "Loja Orion", { MaxSize = Vector2.new(860, 520), Accent = P.Orange, Icon = "shop" })
 local header = shop.Header
 local body = shop.Body
 
@@ -228,7 +226,7 @@ columns.LayoutOrder = -1
 columns.BackgroundTransparency = 1
 columns.Size = UDim2.new(1, -8, 0, 16)
 columns.Parent = scroller
-local columnItem = text(columns, "CÓD.   ITEM", 11, P.Dust, MONO)
+local columnItem = text(columns, "ITEM", 11, P.Dust, MONO)
 columnItem.Position = UDim2.fromOffset(60, 0)
 columnItem.Size = UDim2.new(0.5, -60, 1, 0)
 local columnPrice = text(columns, "PREÇO", 11, P.Dust, MONO)
@@ -362,13 +360,8 @@ local function makeCard(item)
 		zoneLock.Visible = false
 	end
 
-	local code = tag(face, string.format("%s-%02d", categoryCode[item.Category] or "IT", item.Order), 11)
-	code.Position = UDim2.fromOffset(62, 8)
-	code.Size = UDim2.fromOffset(48, 16)
-	code.ZIndex = 3
-
-	local name = text(face, item.Name, 16, P.Chalk)
-	name.Position = UDim2.fromOffset(116, 5)
+	local name = text(face, item.Name, 18, P.Chalk)
+	name.Position = UDim2.fromOffset(70, 4)
 	name.ZIndex = 3
 
 	-- Carimbo "Próxima" (meta atual da categoria).
@@ -381,11 +374,11 @@ local function makeCard(item)
 
 	local primary = text(face, "", 13, P.Chalk, MONO)
 	primary.RichText = true
-	primary.Position = UDim2.fromOffset(62, 28)
+	primary.Position = UDim2.fromOffset(70, 28)
 	primary.ZIndex = 3
 	local secondary = text(face, "", 12, P.Dust, Theme.Font.Body)
 	secondary.RichText = true
-	secondary.Position = UDim2.fromOffset(62, 46)
+	secondary.Position = UDim2.fromOffset(70, 46)
 	secondary.ZIndex = 3
 	if isEgg then
 		-- Vitrine no lugar das duas linhas de atributo: cada bicho que pode sair,
@@ -398,7 +391,7 @@ local function makeCard(item)
 		for index, entry in ipairs(item.Odds) do
 			local pet = ArtStyle.pet(entry[1])
 			local rarity = Color3.fromHex(Config.Rarities[pet.Rarity] or "#FFFFFF")
-			local x = 68 + (index - 1) * 62
+			local x = 76 + (index - 1) * 62
 			local shot = Portrait.show(face, "Pet", pet.Id, { Size = 48, Color = item.Color })
 			shot.Position = UDim2.fromOffset(x + 4, 29)
 			shot.ZIndex = 3
@@ -466,11 +459,11 @@ local function makeCard(item)
 		local base = isEgg and EGG_HEIGHT or 72
 		card.Size = UDim2.new(1, -8, 0, narrow and base + 46 or base)
 		local right = narrow and 10 or 8 + 120 + 10 + 96
-		name.Size = UDim2.new(1, -(116 + right), 0, 20)
-		primary.Size = UDim2.new(1, -(62 + right), 0, 16)
-		secondary.Size = UDim2.new(1, -(62 + right), 0, 16)
-		track.Position = UDim2.fromOffset(62, 64)
-		track.Size = UDim2.new(1, -(62 + right + 4), 0, 5)
+		name.Size = UDim2.new(1, -(70 + right), 0, 22)
+		primary.Size = UDim2.new(1, -(70 + right), 0, 16)
+		secondary.Size = UDim2.new(1, -(70 + right), 0, 16)
+		track.Position = UDim2.fromOffset(70, 64)
+		track.Size = UDim2.new(1, -(70 + right + 4), 0, 5)
 		if narrow then
 			local y = base - 4
 			price.AnchorPoint = Vector2.new(0, 0)
@@ -495,7 +488,7 @@ local function makeCard(item)
 				multiButton.Position = UDim2.new(1, -8, 1, -10)
 			end
 		end
-		ribbon.Position = UDim2.new(0, 116 + math.min(name.TextBounds.X, math.max(name.AbsoluteSize.X - 70, 0)) + 8, 0, 15)
+		ribbon.Position = UDim2.new(0, 70 + math.min(name.TextBounds.X, math.max(name.AbsoluteSize.X - 70, 0)) + 8, 0, 15)
 	end
 	face:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply)
 	name:GetPropertyChangedSignal("TextBounds"):Connect(apply)

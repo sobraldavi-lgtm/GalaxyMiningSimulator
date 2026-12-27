@@ -70,6 +70,14 @@ function InventoryModel:CanFit(oreType)
 	return ore ~= nil and self.weight + ore.Weight <= self.capacity
 end
 
+-- Cheia de verdade: não cabe mais o minério que o jogador está quebrando (com
+-- cristal, de peso 3, a mochila de 20 para em 18). Com a venda automática ligada
+-- nunca conta como cheia: o próximo golpe vende e segue.
+function InventoryModel:IsFull()
+	if self.weight <= 0 or self:CanAutoSell() then return false end
+	return self.weight >= self.capacity or (self.lastOre ~= nil and not self:CanFit(self.lastOre))
+end
+
 local function findPerk(config, id)
 	for _, perk in ipairs(config.Perks) do
 		if perk.Id == id then return perk end
@@ -555,6 +563,7 @@ function InventoryModel:UnlockZone(id)
 end
 
 function InventoryModel:Add(oreType)
+	self.lastOre = oreType
 	if not self:CanFit(oreType) then
 		return false
 	end
@@ -1128,6 +1137,7 @@ function InventoryModel:Snapshot()
 		Items = table.clone(self.items),
 		Weight = self.weight,
 		Capacity = self.capacity,
+		Full = self:IsFull(),
 		Credits = self.credits,
 		OwnedPets = table.clone(self.ownedPets),
 		EquippedPets = table.clone(self.equippedPets),

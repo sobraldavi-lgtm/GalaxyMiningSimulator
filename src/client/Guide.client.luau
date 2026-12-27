@@ -244,7 +244,7 @@ local function resolve(origin)
 	if not state then return nil end
 	local here = currentPlanet(origin)
 	local away = here ~= "TerraNova"
-	if state.Weight >= state.Capacity then
+	if state.Full then
 		-- Cada planeta tem seu terminal de venda.
 		local counter
 		if away then

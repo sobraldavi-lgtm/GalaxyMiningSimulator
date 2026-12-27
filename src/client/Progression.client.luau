@@ -279,19 +279,27 @@ end
 local queue = {}
 local showing = false
 
+local BUSY = { "GalaxyHatching", "GalaxyMenuOpen", "GalaxyShopOpen", "GalaxyHangarOpen" }
 local function showNext()
+	-- Um cartão por vez, e nunca por cima da revelação de um pet ou de uma janela.
 	if showing or #queue == 0 then return end
+	for _, name in ipairs(BUSY) do
+		if playerGui:GetAttribute(name) then return end
+	end
 	showing = true
 	local item = table.remove(queue, 1)
 	Sound.play("reward", item.Pitch or 1.2)
 	if item.Confetti then Theme.confetti(stage, item.Confetti) end
 	local holder = Instance.new("Frame")
 	holder.AnchorPoint = Vector2.new(0.5, 0.5)
-	holder.Position = UDim2.fromScale(0.5, 0.38)
+	holder.Position = UDim2.fromScale(0.5, 0.46)
 	holder.Size = UDim2.fromOffset(440, 220)
 	holder.BackgroundTransparency = 1
 	holder.Parent = stage
+	-- Em telas pequenas o cartão encolhe: não pode esconder o jogo.
+	local full = (stage.AbsoluteSize.Y < 520 or stage.AbsoluteSize.X < 480) and 0.7 or 1
 	local scale = Instance.new("UIScale")
+	scale.Scale = full
 	scale.Parent = holder
 	-- Ficha carimbada: ícone/plaqueta em cima e folha osso com o registro.
 	if item.BadgeText then
@@ -332,8 +340,8 @@ local function showNext()
 	detail.ZIndex = 5
 	Theme.fitText(detail, 16, 9)
 	if not Theme.reducedMotion(holder) then
-		scale.Scale = 0.7
-		TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		scale.Scale = full * 0.7
+		TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = full }):Play()
 	end
 	task.delay(2.6, function()
 		local function finish()
@@ -353,7 +361,11 @@ end
 
 local function celebrate(item)
 	table.insert(queue, item)
-	showNext()
+	-- Espera um passo: a revelação do mesmo pacote do servidor marca a tela antes.
+	task.delay(0.1, showNext)
+end
+for _, name in ipairs(BUSY) do
+	playerGui:GetAttributeChangedSignal(name):Connect(function() task.delay(0.1, showNext) end)
 end
 
 -- ---------- Layout ----------
@@ -362,19 +374,22 @@ local function layout()
 	local size = gui.AbsoluteSize
 	local wide = size.X >= 900 and size.Y >= 520
 	wideLayout = wide
-	-- Celular deitado (estreito mas largo o bastante): XP e missão lado a lado,
-	-- para a pilha do topo não invadir o painel de mineração em telas baixas.
+	-- Celular deitado (estreito mas largo o bastante): nível e missão no canto
+	-- direito, instrumentos no esquerdo; o meio da tela fica para o jogo.
 	local split = not wide and size.X >= 560
-	xpBar.Position = wide and UDim2.new(0.5, 8, 0, 72) or split and UDim2.new(0.25, 12, 0, 146)
-		or UDim2.new(0.5, 8, 0, 140)
-	xpBar.Size = wide and UDim2.new(0.5, 0, 0, 30) or split and UDim2.new(0.5, -36, 0, 30) or UDim2.new(1, -40, 0, 30)
-	tracker.AnchorPoint = wide and Vector2.new(1, 0) or Vector2.new(0.5, 0)
-	tracker.Position = wide and UDim2.new(1, -14, 0, 74) or split and UDim2.new(0.75, 0, 0, 136)
-		or UDim2.new(0.5, 0, 0, 176)
-	tracker.Size = wide and UDim2.fromOffset(250, 104) or split and UDim2.new(0.5, -16, 0, 50)
-		or UDim2.new(1, -24, 0, 50)
+	xpBar.Position = wide and UDim2.fromOffset(248, 76) or split and UDim2.new(0.75, 4, 0, 6)
+		or UDim2.new(0.5, 40, 0, 72)
+	xpBar.Size = wide and UDim2.fromOffset(440, 30) or split and UDim2.new(0.5, -40, 0, 28) or UDim2.new(1, -116, 0, 28)
+	tracker.AnchorPoint = (wide or split) and Vector2.new(1, 0) or Vector2.new(0.5, 0)
+	tracker.Position = wide and UDim2.new(1, -14, 0, 74) or split and UDim2.new(1, -10, 0, 40)
+		or UDim2.new(0.5, 34, 0, 106)
+	tracker.Size = wide and UDim2.fromOffset(250, 104) or split and UDim2.new(0.36, 0, 0, 50)
+		or UDim2.new(1, -92, 0, 50)
 	local trackerLimit = tracker:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", tracker)
 	trackerLimit.MaxSize = Vector2.new(wide and 250 or 420, 104)
+	-- Canto inferior livre para o botão Minerar no celular.
+	testChip.AnchorPoint = wide and Vector2.new(1, 1) or split and Vector2.zero or Vector2.new(0, 1)
+	testChip.Position = wide and UDim2.new(1, -10, 1, -10) or split and UDim2.fromOffset(8, 112) or UDim2.new(0, 12, 1, -80)
 	trackerHeader.Visible = wide
 	trackerGoal.Visible = wide
 	trackerBadgeHolder.Position = wide and UDim2.fromOffset(10, 28) or UDim2.fromOffset(6, 1)
@@ -388,8 +403,8 @@ local function layout()
 	trackerTrack.Position = UDim2.fromOffset(left, wide and 72 or 28)
 	trackerTrack.Size = UDim2.new(1, -(left + 12), 0, wide and 18 or 14)
 	-- Acima do painel de mineração e à esquerda do selo de combo.
-	dialog.Position = wide and UDim2.new(0, 206, 1, -128) or UDim2.new(0, 26, 1, -170)
-	dialog.Size = wide and UDim2.fromOffset(340, 92) or UDim2.new(1, -40, 0, 84)
+	dialog.Position = wide and UDim2.new(0, 206, 1, -128) or split and UDim2.new(0.2, 0, 1, -92) or UDim2.new(0, 26, 1, -170)
+	dialog.Size = wide and UDim2.fromOffset(340, 92) or split and UDim2.new(0.5, 0, 0, 72) or UDim2.new(1, -40, 0, 84)
 	local dialogLimit = dialog:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", dialog)
 	dialogLimit.MaxSize = Vector2.new(420, 92)
 end
@@ -411,7 +426,7 @@ ClientState.Subscribe(function(s)
 	testChip.Visible = s.SaveMode == "memory"
 
 	-- Rastreador de missão (some com a mochila cheia em telas estreitas)
-	cargoFull = s.Weight >= s.Capacity
+	cargoFull = s.Full == true
 	local mission = Config.Missions[s.MissionIndex]
 	-- Depois da campanha, o rastreador mostra o contrato mais perto de terminar.
 	local contract
@@ -549,7 +564,7 @@ hangarGui.ResetOnSpawn = false
 hangarGui.DisplayOrder = 20
 hangarGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 hangarGui.Parent = playerGui
-local hangar = Theme.window(hangarGui, "HG-02  Hangar Orion", { MaxSize = Vector2.new(860, 500), Accent = P.Teal, Icon = "rocket" })
+local hangar = Theme.window(hangarGui, "Hangar Orion", { MaxSize = Vector2.new(860, 500), Accent = P.Teal, Icon = "rocket" })
 local hangarBody = hangar.Body
 
 -- Mapa (esquerda ou topo) e lista de destinos (direita ou embaixo).
@@ -617,12 +632,8 @@ shipBadge.Position = UDim2.new(0, 10, 0.5, 0)
 local shipName = text(shipCard, "Orion Scout", 18, P.Chalk)
 shipName.TextXAlignment = Enum.TextXAlignment.Left
 shipName.Position = UDim2.fromOffset(68, 8)
-shipName.Size = UDim2.new(1, -140, 0, 22)
+shipName.Size = UDim2.new(1, -78, 0, 22)
 Theme.fitText(shipName, 18, 10)
-local shipCode = tag(shipCard, "NV-01", 11, P.Bone)
-shipCode.AnchorPoint = Vector2.new(1, 0)
-shipCode.Position = UDim2.new(1, -10, 0, 10)
-shipCode.Size = UDim2.fromOffset(50, 16)
 local shipLine = text(shipCard, "", 12, P.Dust, Theme.Font.Body)
 shipLine.TextXAlignment = Enum.TextXAlignment.Left
 shipLine.Position = UDim2.fromOffset(68, 32)
@@ -802,9 +813,6 @@ for index, planet in ipairs(Config.Planets) do
 	stripe.Parent = row
 	local badge = Theme.badge(row, ArtStyle.planetIcon(planet.Id), color, 52)
 	badge.Position = UDim2.fromOffset(14, 12)
-	local code = tag(row, string.format("RT-%02d", index), 10, P.Bone)
-	code.Position = UDim2.fromOffset(14, 70)
-	code.Size = UDim2.fromOffset(52, 15)
 	local name = text(row, planet.Name, 18, P.Chalk)
 	name.TextXAlignment = Enum.TextXAlignment.Left
 	name.Position = UDim2.fromOffset(76, 8)

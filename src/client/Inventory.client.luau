@@ -141,7 +141,7 @@ local findPet = ArtStyle.pet
 local goals = {}
 for _, backpack in ipairs(Config.Backpacks) do
 	if backpack.Price > 0 then
-		table.insert(goals, { Kind = "Backpack", Id = backpack.Id, Name = backpack.Name, Price = backpack.Price,
+		table.insert(goals, { Kind = "Backpack", Id = backpack.Id, Name = backpack.Name, Price = backpack.Price, Capacity = backpack.Capacity,
 			Icon = "pack", Color = Color3.fromHex(backpack.Color), Detail = "Mochila, carga " .. Theme.format(backpack.Capacity) })
 	end
 end
@@ -158,12 +158,21 @@ do
 end
 table.sort(goals, function(a, b) return a.Price < b.Price end)
 
--- Item mais barato ainda não obtido (ferramentas só se forem melhores).
+local function bestCapacity(s)
+	local best = 0
+	for _, backpack in ipairs(Config.Backpacks) do
+		if s.OwnedBackpacks[backpack.Id] then best = math.max(best, backpack.Capacity) end
+	end
+	return best
+end
+
+-- Item mais barato ainda não obtido (ferramentas e mochilas só se forem melhores).
 local function nextGoal(s)
 	for _, goal in ipairs(goals) do
 		local owned
 		if goal.Kind == "Backpack" then
-			owned = s.OwnedBackpacks[goal.Id]
+			-- Mochila menor que a melhor já comprada não é meta de ninguém.
+			owned = s.OwnedBackpacks[goal.Id] or goal.Capacity <= bestCapacity(s)
 		elseif goal.Kind == "Egg" then
 			owned = next(s.OwnedPets) ~= nil
 		else
@@ -467,13 +476,13 @@ end
 -- ---------- Janelas de menu ----------
 -- Cada janela tem uma etiqueta numerada, como ficha de almoxarifado.
 local windowStyles = {
-	["Mochila"] = { Title = "Mochila", Tag = "MO-02", Accent = TEAL, Icon = "pack" },
-	["Missões"] = { Title = "Missões", Tag = "MS-03", Accent = TEAL, Icon = "mission" },
-	["Configurações"] = { Title = "Ajustes", Tag = "AJ-08", Accent = STEEL, Icon = "settings" },
-	["Renascer"] = { Title = "Renascer", Tag = "RN-06", Accent = PLUM, Icon = "rebirth" },
-	["Prêmio"] = { Title = "Prêmio diário", Tag = "PD-04", Accent = MUSTARD, Icon = "gift" },
-	["Áreas"] = { Title = "Áreas de mineração", Tag = "AR-05", Accent = TEAL, Icon = "pin" },
-	["Premium"] = { Title = "Loja premium", Tag = "PR-07", Accent = PLUM, Icon = "star" },
+	["Mochila"] = { Title = "Mochila", Accent = TEAL, Icon = "pack" },
+	["Missões"] = { Title = "Missões", Accent = TEAL, Icon = "mission" },
+	["Configurações"] = { Title = "Ajustes", Accent = STEEL, Icon = "settings" },
+	["Renascer"] = { Title = "Renascer", Accent = PLUM, Icon = "rebirth" },
+	["Prêmio"] = { Title = "Prêmio diário", Accent = MUSTARD, Icon = "gift" },
+	["Áreas"] = { Title = "Áreas de mineração", Accent = TEAL, Icon = "pin" },
+	["Premium"] = { Title = "Loja premium", Accent = PLUM, Icon = "star" },
 }
 local windows = {}
 local state
@@ -499,12 +508,8 @@ local function getWindow(name)
 	if windows[name] then return windows[name] end
 	local style = windowStyles[name]
 	local parts = Theme.window(gui, style.Title, {
-		MaxSize = Vector2.new(664, 464), ZIndex = 5, Accent = style.Accent, Icon = style.Icon, Tag = style.Tag,
+		MaxSize = Vector2.new(664, 464), ZIndex = 5, Accent = style.Accent, Icon = style.Icon,
 	})
-	-- Sem etiqueta própria no tema: o código vai no começo do título.
-	if not parts.Tag and parts.Title then
-		parts.Title.Text = style.Tag .. "  " .. parts.Title.Text
-	end
 	local tabsBar = Instance.new("Frame")
 	tabsBar.Name = "Tabs"
 	tabsBar.BackgroundTransparency = 1
@@ -753,7 +758,7 @@ local function buildOres(body)
 
 	view.update = function(s)
 		cargoValue.Text = Theme.compact(s.Weight) .. "/" .. Theme.compact(s.Capacity)
-		cargoValue.TextColor3 = s.Weight >= s.Capacity and BRICK or CHALK
+		cargoValue.TextColor3 = s.Full and BRICK or CHALK
 		cargoCaption.Text = s.BackpackName or "Carga"
 		local worth = 0
 		for _, entry in ipairs(oreList) do
@@ -904,11 +909,25 @@ local function buildDaily(body)
 	hint.Size = UDim2.new(1, -88, 0, 24)
 	Theme.fitText(hint, 13, 8)
 
-	local holder = gridHolder(body, 2, UDim2.fromOffset(112, 136))
+	-- O botão vem antes da grade: fica à vista em qualquer tamanho de tela.
+	local claim = Theme.action(body, "Receber", ORANGE, { Size = UDim2.new(1, 0, 0, 60), Icon = "gift", TextSize = 24 })
+	claim.LayoutOrder = 2
+	local function claimToday()
+		if state and state.DailyAvailable then
+			remote:FireServer("ClaimDaily")
+		end
+	end
+	claim.Activated:Connect(claimToday)
+
+	-- Sete cartões numa linha só (a semana inteira de uma vez).
+	local holder = gridHolder(body, 3, UDim2.fromOffset(80, 146))
 	local cards = {}
 	for day, reward in ipairs(Config.DailyRewards) do
-		local dayCard = Instance.new("Frame")
+		local dayCard = Instance.new("TextButton") -- tocar no cartão de hoje também recebe
+		dayCard.Text = ""
+		dayCard.AutoButtonColor = false
 		dayCard.LayoutOrder = day
+		dayCard.Activated:Connect(claimToday)
 		local face, edge = card(dayCard)
 		dayCard.Parent = holder
 		local title = text(dayCard, "Dia " .. day, 15, CHALK, DISPLAY)
@@ -928,19 +947,19 @@ local function buildDaily(body)
 		local status = stamp(dayCard, "", BONE, 11)
 		status.AnchorPoint = Vector2.new(0.5, 1)
 		status.Position = UDim2.new(0.5, 0, 1, -9)
-		status.Size = UDim2.new(1, -16, 0, 18)
+		status.Size = UDim2.new(1, -10, 0, 20)
 		cards[day] = { face = face, edge = edge, credits = amount, status = status, reward = reward }
 	end
 
-	local claim = Theme.action(body, "Receber", ORANGE, { Size = UDim2.new(1, 0, 0, 56), Icon = "gift", TextSize = 22 })
-	claim.LayoutOrder = 3
-	claim.Activated:Connect(function()
-		if state and state.DailyAvailable then
-			remote:FireServer("ClaimDaily")
-		end
-	end)
-
+	local couldClaim = false
 	view.update = function(s)
+		-- Recebeu: mostra o carimbo um instante e devolve o jogo.
+		if couldClaim and not s.DailyAvailable then
+			task.delay(1.4, function()
+				if currentMenu == "Prêmio" then closeMenu() end
+			end)
+		end
+		couldClaim = s.DailyAvailable
 		local continues = (s.DailyLastDay or 0) == (s.ServerDay or 0) - 1
 		local nextStreak = s.DailyAvailable and (continues and s.DailyStreak + 1 or 1) or s.DailyStreak
 		local current = (math.max(nextStreak, 1) - 1) % #Config.DailyRewards + 1
@@ -1143,6 +1162,8 @@ local function buildMissions(body)
 				badge.Position = UDim2.fromOffset(0, 0)
 			end
 			entry.status.Text = done and "FEITA" or current and "EM CURSO" or "TRAVADA"
+			-- A missão atual abre a lista; as cumpridas descem para o fim, depois dos contratos.
+			entry.row.LayoutOrder = done and 60 + index or index + 1
 			entry.status.BackgroundColor3 = done and MOSS or current and MUSTARD or DUST
 			entry.face.BackgroundColor3 = (current or done) and GRAPHITE or EMPTY
 			local ratio = done and 1 or current and math.clamp(s.MissionProgress / entry.mission.Count, 0, 1) or 0
@@ -1435,7 +1456,7 @@ local function buildZones(body)
 			if unlocked then
 				entry.requirement.Text = "Liberada"
 				entry.requirement.TextColor3 = MOSS
-				Theme.setText(entry.button, "Ir à área")
+				Theme.setText(entry.button, "Mostrar caminho")
 				Theme.setTint(entry.button, TEAL)
 			else
 				local function check(ok) return ok and " (ok)" or " (falta)" end
@@ -1843,10 +1864,36 @@ for index, entry in ipairs({
 	alertDots[target] = dot
 end
 
+-- Telas pequenas: as teclas moram numa gaveta aberta por um botão só.
+local drawerOpen = false
+local layout
+local drawerButton = Theme.action(gui, "Menu", BONE, { Size = UDim2.fromOffset(72, 48), TextSize = 18, Radius = 6 })
+drawerButton.Name = "MenuDrawer"
+drawerButton.Visible = false
+local drawerDot = stamp(drawerButton, "!", BRICK, 13)
+drawerDot.TextColor3 = CHALK
+drawerDot.Position = UDim2.new(1, -12, 0, -6)
+drawerDot.Size = UDim2.fromOffset(18, 18)
+drawerDot.ZIndex = 11
+drawerDot.Visible = false
+local function setDrawer(open)
+	drawerOpen = open
+	layout()
+end
+drawerButton.Activated:Connect(function() setDrawer(not drawerOpen) end)
+for _, button in ipairs(buttons) do
+	button.Activated:Connect(function() if drawerOpen then setDrawer(false) end end)
+end
+
 -- O aviso só "salta" quando aparece; nada pulsa continuamente.
 local function setAlert(name, visible)
 	local dot = alertDots[name]
 	if not dot then return end
+	task.defer(function()
+		local any = false
+		for _, other in pairs(alertDots) do any = any or other.Visible end
+		drawerDot.Visible = any
+	end)
 	if visible and not dot.Visible then
 		dot.Visible = true
 		Theme.pop(dot, 0.3)
@@ -1892,63 +1939,66 @@ end)
 
 -- ---------- Layout responsivo ----------
 -- Tela larga: instrumentos no canto superior esquerdo e teclado em coluna dupla
--- à esquerda. Estreita (celular): instrumentos e teclado em faixas no topo.
+-- à esquerda. Estreita (celular): instrumentos numa faixa fina e o teclado numa
+-- gaveta, para o jogo aparecer.
 local wideLayout = true
-local function layout()
+function layout()
 	local size = gui.AbsoluteSize
 	local wide = size.X >= 900 and size.Y >= 520
+	local split = not wide and size.X >= 560 -- celular deitado
 	wideLayout = wide
 
 	-- Instrumentos.
-	currencies.AnchorPoint = wide and Vector2.new(0, 0) or Vector2.new(0.5, 0)
-	currencies.Position = wide and UDim2.fromOffset(12, 8) or UDim2.new(0.5, 0, 0, 8)
-	currencies.Size = wide and UDim2.fromOffset(456, 60) or UDim2.new(1, -24, 0, 56)
+	currencies.AnchorPoint = (wide or split) and Vector2.new(0, 0) or Vector2.new(0.5, 0)
+	currencies.Position = wide and UDim2.fromOffset(12, 8) or split and UDim2.fromOffset(8, 4) or UDim2.new(0.5, 0, 0, 8)
+	currencies.Size = wide and UDim2.fromOffset(456, 60) or split and UDim2.new(0.5, -20, 0, 48) or UDim2.new(1, -24, 0, 56)
 
-	-- Teclado: 2 colunas de teclas 72x64 (larga) ou uma fileira (estreita).
-	local columns = 2
+	-- Teclado: 2 colunas de teclas 72x64 (larga) ou gaveta de 4x2 (estreita).
+	local columns = wide and 2 or 4
 	local rows = math.ceil(#buttons / columns)
-	navigation.AnchorPoint = wide and Vector2.new(0, 0.5) or Vector2.new(0.5, 0)
-	navigation.Position = wide and UDim2.new(0, 12, 0.5, 16) or UDim2.new(0.5, 0, 0, 72)
-	navigation.Size = wide and UDim2.fromOffset(columns * 72 + 8 + 16, rows * 64 + (rows - 1) * 8 + 19)
-		or UDim2.new(1, -24, 0, 60)
-	navKeys.Position = wide and UDim2.fromOffset(8, 8) or UDim2.fromOffset(4, 5)
-	navKeys.Size = wide and UDim2.new(1, -16, 1, -19) or UDim2.new(1, -8, 1, -13)
-	navGrid.CellSize = wide and UDim2.fromOffset(72, 64) or UDim2.new(1 / #buttons, -4, 1, 0)
-	navGrid.CellPadding = wide and UDim2.fromOffset(8, 8) or UDim2.fromOffset(4, 0)
+	local drawerTop = split and 58 or 72
+	drawerButton.Visible = not wide
+	drawerButton.Position = UDim2.fromOffset(split and 8 or 12, drawerTop)
+	Theme.setText(drawerButton, drawerOpen and "Fechar" or "Menu")
+	navigation.Visible = wide or drawerOpen
+	navigation.ZIndex = 4
+	navigation.AnchorPoint = wide and Vector2.new(0, 0.5) or Vector2.zero
+	navigation.Position = wide and UDim2.new(0, 12, 0.5, 16) or UDim2.fromOffset(split and 8 or 12, drawerTop + 54)
+	navigation.Size = UDim2.fromOffset(columns * 72 + (columns - 1) * 8 + 16, rows * 64 + (rows - 1) * 8 + 19)
+	navKeys.Position = UDim2.fromOffset(8, 8)
+	navKeys.Size = UDim2.new(1, -16, 1, -19)
+	navGrid.CellSize = UDim2.fromOffset(72, 64)
+	navGrid.CellPadding = UDim2.fromOffset(8, 8)
 	for _, button in ipairs(buttons) do
 		local hint = button:FindFirstChild("KeyHint")
 		if hint then hint.Visible = wide and not UserInputService.TouchEnabled end
 		local face = button:FindFirstChild("Face")
 		local icon = face and face:FindFirstChild("Illustration")
 		local iconScale = icon and icon:FindFirstChild("IconScale")
-		if iconScale then iconScale.Scale = wide and 1.1 or 0.85 end
+		if iconScale then iconScale.Scale = 1.1 end
 	end
 
-	-- Larga: logo abaixo dos instrumentos. Estreita: à esquerda, sob o teclado,
-	-- para não cobrir o rastreador de missão (metade direita em celular deitado).
+	-- Larga: abaixo do nível. Celular: ao lado do botão Menu ou abaixo dele.
 	boostBar.AnchorPoint = Vector2.new(0, 0)
-	boostBar.Position = wide and UDim2.fromOffset(12, 76) or UDim2.new(0, 12, 0, 140)
+	boostBar.Position = wide and UDim2.fromOffset(12, 114) or split and UDim2.fromOffset(88, 58) or UDim2.fromOffset(12, 164)
 	boostBar.Size = wide and UDim2.fromOffset(456, 28) or UDim2.new(0.5, -20, 0, 28)
 	boostLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 	for _, entry in pairs(boostChips) do
 		entry.chip.Size = UDim2.fromOffset(wide and 168 or 128, 28)
 	end
 	toasts.AnchorPoint = Vector2.new(0.5, 0)
-	-- Em telas estreitas as notificações passam por cima do teclado (somem em 3 s
-	-- e não bloqueiam toques), em vez de cair sobre o painel de mineração.
-	toasts.Position = wide and UDim2.new(0.5, 0, 0, 112) or UDim2.new(0.5, 0, 0, 72)
+	toasts.Position = wide and UDim2.new(0.5, 0, 0, 96) or UDim2.new(0.5, 0, 0, split and 94 or 168)
 	toasts.Size = UDim2.new(1, -40, 0, 168)
 	local toastLimit = toasts:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", toasts)
 	toastLimit.MaxSize = Vector2.new(400, 168)
 
 	-- Cartão de compra: completo à direita (tela larga) ou compacto no topo.
-	goalCard.AnchorPoint = wide and Vector2.new(1, 0.5) or Vector2.new(0.5, 0)
-	-- Celular deitado: o alerta ocupa o lugar do rastreador de missão (metade direita).
-	local split = not wide and size.X >= 560
-	goalCard.Position = wide and UDim2.new(1, -12, 0.5, 32) or split and UDim2.new(0.75, 0, 0, 136)
-		or UDim2.new(0.5, 0, 0, 176)
-	goalCard.Size = wide and UDim2.fromOffset(248, 176) or split and UDim2.new(0.5, -16, 0, 52)
-		or UDim2.new(1, -24, 0, 64)
+	goalCard.AnchorPoint = wide and Vector2.new(1, 0.5) or split and Vector2.new(1, 0) or Vector2.new(0.5, 0)
+	-- Celular: o alerta ocupa o lugar do rastreador de missão.
+	goalCard.Position = wide and UDim2.new(1, -12, 0.5, 32) or split and UDim2.new(1, -10, 0, 40)
+		or UDim2.new(0.5, 34, 0, 106)
+	goalCard.Size = wide and UDim2.fromOffset(248, 176) or split and UDim2.new(0.36, 0, 0, 52)
+		or UDim2.new(1, -92, 0, 64)
 	goalDetail.Visible = not split
 	local cardLimit = goalCard:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", goalCard)
 	cardLimit.MaxSize = Vector2.new(wide and 248 or 420, 176)
@@ -1995,7 +2045,7 @@ currencies:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
 
 local function updateGoal(s)
-	local full = s.Weight >= s.Capacity
+	local full = s.Full == true
 	local goal = nextGoal(s)
 	local key
 	if full then
@@ -2135,20 +2185,16 @@ local function showTutorial()
 	band.Size = UDim2.new(1, 0, 0, 44)
 	band.Parent = sheet
 	Theme.round(band, 5)
-	local tag = stamp(band, "OS-01", BONE, 11)
-	tag.AnchorPoint = Vector2.new(0, 0.5)
-	tag.Position = UDim2.new(0, 16, 0.5, 0)
-	tag.Size = UDim2.fromOffset(52, 18)
 	local header = text(band, "Seu primeiro turno", 20, CHALK, DISPLAY)
 	header.TextXAlignment = Enum.TextXAlignment.Left
-	header.Position = UDim2.fromOffset(80, 0)
-	header.Size = UDim2.new(1, -96, 1, 0)
+	header.Position = UDim2.fromOffset(16, 0)
+	header.Size = UDim2.new(1, -32, 1, 0)
 	Theme.fitText(header, 20, 12)
 	local steps = {
-		{ "gem", TEAL, "Clique nos minérios do Campo Inicial, ao norte." },
-		{ "coin", MUSTARD, "Mochila cheia? Venda na Estação, a sudeste." },
-		{ "shop", ORANGE, "Na Loja Orion, a oeste, troque ferramenta e mochila." },
-		{ "egg", PLUM, "Pets do OVNI e áreas novas aumentam o ganho." },
+		{ "gem", TEAL, "Siga a linha laranja até a mina e clique nos minérios." },
+		{ "coin", MUSTARD, "Mochila cheia? A linha leva você até a venda." },
+		{ "shop", ORANGE, "Gaste na Loja Orion: ferramenta e mochila melhores." },
+		{ "egg", PLUM, "Abra um ovo no OVNI. O primeiro pet já dá bônus." },
 	}
 	for index, step in ipairs(steps) do
 		local y = 52 + (index - 1) * 48
@@ -2270,7 +2316,19 @@ function playHatch(list)
 	local egg = findEgg(list[1] and list[1].Egg)
 	if not egg then return end
 	hatching = true
+	-- Missão cumprida e nível novo esperam a revelação acabar (Progression.client).
+	playerGui:SetAttribute("GalaxyHatching", true)
 	local count = #list
+	-- Fundo escuro na tela inteira: a revelação não disputa com a loja atrás.
+	local curtain = Instance.new("Frame")
+	curtain.Name = "HatchCurtain"
+	curtain.Active = true
+	curtain.BackgroundColor3 = SHADOW
+	curtain.BackgroundTransparency = 0.12
+	curtain.BorderSizePixel = 0
+	curtain.Position = UDim2.fromOffset(0, -80)
+	curtain.Size = UDim2.new(1, 0, 1, 160)
+	curtain.Parent = stage
 	local size = count == 1 and 150 or 104
 	local holder = Instance.new("Frame")
 	holder.Name = "Hatch"
@@ -2288,9 +2346,14 @@ function playHatch(list)
 	local function finish()
 		local function done()
 			holder:Destroy()
+			curtain:Destroy()
 			hatching = false
 			local nextList = table.remove(hatchQueue, 1)
-			if nextList then playHatch(nextList) end
+			if nextList then
+				playHatch(nextList)
+			else
+				playerGui:SetAttribute("GalaxyHatching", false)
+			end
 		end
 		if Theme.reducedMotion(holder) then
 			done()
@@ -2415,7 +2478,7 @@ local function affordableUpgrades(s)
 		if goal.Price <= s.Credits then
 			if goal.Kind == "Tool" and not s.OwnedUpgrades[goal.Id] and goal.Power > s.ToolPower then
 				table.insert(list, goal)
-			elseif goal.Kind == "Backpack" and not s.OwnedBackpacks[goal.Id] then
+			elseif goal.Kind == "Backpack" and not s.OwnedBackpacks[goal.Id] and goal.Capacity > bestCapacity(s) then
 				table.insert(list, goal)
 			elseif goal.Kind == "Egg" and next(s.OwnedPets) == nil then
 				table.insert(list, goal)
@@ -2437,7 +2500,7 @@ local function updateAlerts(s)
 	end
 	setAlert("Loja", #upgrades > 0 or perkReady)
 	setAlert("Renascer", s.RebirthCost ~= nil and s.Credits >= s.RebirthCost)
-	setAlert("Mochila", s.Weight >= s.Capacity)
+	setAlert("Mochila", s.Full == true)
 	setAlert("Prêmio", s.DailyAvailable == true)
 	setAlert("Missões", false)
 	local zoneReady = false
@@ -2459,7 +2522,7 @@ local function updateAlerts(s)
 		end
 	end
 	if fresh and alertsReady then
-		notify("Saldo fecha: " .. fresh.Name .. ". Loja na tecla L.", "success")
+		notify("Já dá para comprar: " .. fresh.Name .. "!", "success")
 	end
 	alertsReady = true
 end
@@ -2517,7 +2580,7 @@ ClientState.Subscribe(function(snapshot)
 	lastCredits = snapshot.Credits
 
 	-- Carga: medidor, aviso de mochila cheia (uma vez, ao encher) e coletas.
-	local full = snapshot.Weight >= snapshot.Capacity
+	local full = snapshot.Full == true
 	cargoPill.value.Text = Theme.compact(snapshot.Weight) .. "/" .. Theme.compact(snapshot.Capacity)
 	cargoPill.value.TextColor3 = full and BRICK or CHALK
 	cargoPill.caption.Text = full and "Mochila cheia" or "Carga"

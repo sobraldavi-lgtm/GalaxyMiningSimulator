@@ -73,7 +73,7 @@ Tudo que anima respeita **Movimento reduzido**.
 - **Contratos da Orion:** seção na janela de Missões e no rastreador da HUD (o contrato mais perto de terminar), com celebração "CONTRATO CONCLUÍDO!"; o guia aponta para o minério de contratos de mineração.
 - **Venda automática:** em Ajustes, interruptor a partir do nível 5 (antes disso, uma linha bloqueada explica o requisito).
 - **Estátua do ORBI e vagalumes:** um marco do ORBI acenando, de frente para a praça, num ponto livre perto do centro (com colisão local), e vagalumes subindo de parte das flores-lanterna.
-- **Pets, acabamento de desenho:** contorno escuro (Highlight, nos 12 pets mais próximos da câmera), olhar para a câmera ou para o dono quando parados, pezinhos que balançam ao andar, Nebbi e Solari pairando mais alto e etiqueta com a raridade colorida.
+- **Pets, acabamento de desenho:** contorno escuro (Highlight, nos 12 pets mais próximos da câmera), olhar para a câmera ou para o dono quando parados, pezinhos que balançam ao andar, Coelho e Unicórnio pairando mais alto e etiqueta com a raridade colorida.
 - **Mapa** (`MapDetails.client.luau`): cerca de 140 grupos de flora alienígena (cogumelos com pintas brilhantes, grama, brotos de cristal e flores-lanterna) só no chão aberto, sem cobrir caminhos, crateras ou construções; títulos de zona ao entrar em cada área (Praça, Mina, Caverna Azul, Loja, Venda, Pets, Hangar).
 - **Loja de Fragmentos:** quarta aba da loja (a barra lateral agora rola em telas baixas). Cada cartão mostra o nível, uma barra de nível, o efeito atual → próximo e o preço em ◆; o "!" da Loja também acende quando há Fragmentos para uma melhoria.
 - **Moedas na venda:** ao vender, moedas se espalham e voam até o contador de Créditos.
@@ -109,4 +109,4 @@ Tudo que anima respeita **Movimento reduzido**.
 2. Testar telas de celular em paisagem: pílulas, janelas e a grade da loja.
 3. Conferir prompts com teclado, controle e toque, incluindo segurar para vender.
 4. Conferir se as animações do cenário não atravessam construções e se o desempenho continua estável.
-5. Testar os estados de mochila cheia, item "PRÓXIMA", pet equipado, compra e resgate de Lumini, com e sem Movimento reduzido.
+5. Testar os estados de mochila cheia, item "PRÓXIMA", pet equipado, compra e resgate de Gato, com e sem Movimento reduzido.

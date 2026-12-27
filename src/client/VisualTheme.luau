@@ -33,8 +33,6 @@
 --   Theme.contrastText(color)                    Ink ou Chalk, o que ler melhor sobre `color`.
 --   Theme.Font.Mono                              RobotoMono (reserva Code) para números.
 --   Theme.meter(track, fill, options?)           options.Segments (padrão 10).
---   Theme.window(..., { Tag = "LJ-01" })          etiqueta do cabeçalho; também aceita o
---                                                título "LJ-01  Loja Orion" (separa sozinho).
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
@@ -397,7 +395,7 @@ function Theme.hazardStripe(parent: Instance, options)
 	return stripe
 end
 
--- Etiqueta (adesivo) com código curto em mono: "LJ-01", "VENDA", "A-03".
+-- Etiqueta (adesivo) com texto curto em mono: "VENDA", "PRÓXIMA".
 function Theme.tag(parent: Instance, text: string, color: Color3?, textColor: Color3?)
 	local back = color or C.Bone
 	local tag = Instance.new("TextLabel")
@@ -1642,33 +1640,13 @@ end
 
 -- ---------- Janela modal padrão (loja e menus) ----------
 
--- Código de etiqueta estável a partir do título: "Mochila" → "MC-04".
-local function windowCode(titleText: string): string
-	local letters = {}
-	local word = string.match(titleText, "%a+") or "OR"
-	for letter in string.gmatch(string.upper(word), "%a") do
-		if #letters == 0 or not string.find("AEIOU", letter, 1, true) then
-			table.insert(letters, letter)
-		end
-		if #letters == 2 then break end
-	end
-	while #letters < 2 do table.insert(letters, "X") end
-	local sum = 0
-	for index = 1, #titleText do sum += string.byte(titleText, index) end
-	return string.format("%s-%02d", table.concat(letters), sum % 9 + 1)
-end
-
--- Cabeçalho em faixa sólida: selo do ícone, etiqueta numerada ("LJ-01"),
--- título em caixa normal, botão fechar e faixa de segurança embaixo.
--- options: Accent, MaxSize, ZIndex, Icon, Tag (código da etiqueta).
--- Se o título já vier como "LJ-01  Loja Orion", o código vira a etiqueta.
+-- Cabeçalho em faixa sólida na cor da janela: selo do ícone, título em caixa
+-- normal, botão fechar e faixa de segurança embaixo.
+-- options: Accent, MaxSize, ZIndex, Icon.
 function Theme.window(parent: Instance, titleText: string, options)
 	options = options or {}
 	local accent = options.Accent or C.Orange
 	local maxSize = options.MaxSize or Vector2.new(780, 480)
-	local code, rest = string.match(titleText, "^(%u%u?%u?%-%d+)%s+(.+)$")
-	local tagText = options.Tag or code or windowCode(titleText)
-	local shownTitle = rest or titleText
 
 	local overlay = Instance.new("TextButton")
 	overlay.Name = "Overlay"
@@ -1691,6 +1669,14 @@ function Theme.window(parent: Instance, titleText: string, options)
 	holder.BackgroundTransparency = 1
 	holder.Active = true
 	holder.Parent = overlay
+	-- Celular deitado: a janela usa quase a tela toda (cabem mais itens).
+	local function fit()
+		local short = overlay.AbsoluteSize.Y > 0 and overlay.AbsoluteSize.Y < 420
+		holder.Position = UDim2.fromScale(0.5, short and 0.5 or 0.52)
+		holder.Size = UDim2.fromScale(short and 0.98 or 0.94, short and 0.96 or 0.84)
+	end
+	overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = maxSize
 	limit.Parent = holder
@@ -1731,7 +1717,8 @@ function Theme.window(parent: Instance, titleText: string, options)
 	header.ZIndex = 3
 	header.Position = UDim2.fromOffset(0, 0)
 	header.Size = UDim2.new(1, 0, 0, 56)
-	header.BackgroundColor3 = C.Graphite
+	-- Cada janela tem a sua cor no cabeçalho: dá para saber qual abriu de relance.
+	header.BackgroundColor3 = accent
 	header.BorderSizePixel = 0
 	Theme.round(header, 6)
 	header.Parent = window
@@ -1739,14 +1726,14 @@ function Theme.window(parent: Instance, titleText: string, options)
 	local headerBase = Instance.new("Frame")
 	headerBase.Name = "HeaderBase"
 	headerBase.BorderSizePixel = 0
-	headerBase.BackgroundColor3 = C.Graphite
+	headerBase.BackgroundColor3 = accent
 	headerBase.Position = UDim2.new(0, 0, 1, -6)
 	headerBase.Size = UDim2.new(1, 0, 0, 6)
 	headerBase.Parent = header
 	local hazard = Theme.hazardStripe(header, {
 		Position = UDim2.new(0, 0, 1, 0),
 		Size = UDim2.new(1, 0, 0, 6),
-		Color = accent == C.Orange and C.Orange or accent,
+		Color = accent,
 	})
 	hazard.ZIndex = 2
 
@@ -1755,18 +1742,15 @@ function Theme.window(parent: Instance, titleText: string, options)
 	badge.AnchorPoint = Vector2.new(0, 0.5)
 	badge.Position = UDim2.new(0, 10, 0.5, 0)
 
-	local tag = Theme.tag(header, tagText, accent)
-	tag.ZIndex = 2
-	tag.AnchorPoint = Vector2.new(0, 0.5)
-	tag.Position = UDim2.new(0, 60, 0.5, 0)
-	local titleLeft = 60 + tag.Size.X.Offset + 10
-
-	local title = Theme.title(header, shownTitle, 26, C.Chalk)
+	local titleLeft = 62
+	-- Tinta escura sobre cores claras, giz sobre cores escuras.
+	local bright = accent.R * 0.3 + accent.G * 0.59 + accent.B * 0.11 > 0.5
+	local title = Theme.title(header, titleText, 30, bright and C.Ink or C.Chalk)
 	title.Font = Theme.Font.Hero
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.Position = UDim2.fromOffset(titleLeft, 2)
 	title.Size = UDim2.new(1, -(titleLeft + 62), 1, -4)
-	Theme.fitText(title, 26, 12)
+	Theme.fitText(title, 30, 12)
 
 	local close = Theme.action(header, "X", C.Brick, { Size = UDim2.fromOffset(42, 42), Radius = 12, TextSize = 22, Name = "Close" })
 	close.AnchorPoint = Vector2.new(1, 0.5)
@@ -1788,7 +1772,6 @@ function Theme.window(parent: Instance, titleText: string, options)
 		Window = window,
 		Header = header,
 		Badge = badge,
-		Tag = tag,
 		Hazard = hazard,
 		Title = title,
 		Close = close,

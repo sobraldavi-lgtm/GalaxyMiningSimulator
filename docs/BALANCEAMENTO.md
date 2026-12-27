@@ -57,19 +57,19 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 | Nebulon | Cortador Prismático 55.000 / 160 mi; Martelo do Vazio 80.000 / 220 mi; Emissor de Asterita 115.000 / 300 mi | Prismática 11.200 / 308 / 130 mi; Vazio 13.000 / 332 / 180 mi; Asterita 15.000 / 357 / 250 mi |
 
 - Ovos com Créditos (nunca com Robux): Estelar 75, Cometa 600, Supernova 2.500, com
-  chances visíveis, primeiro pet garantido (Lumini) e garantia de Raro+ na 10ª abertura.
+  chances visíveis, primeiro pet garantido (Gato) e garantia de Raro+ na 10ª abertura.
 - Ovos dos planetas, só no OVNI de Terra Nova e com o planeta liberado:
 
 | Ovo | Preço | Planeta | Chances (bônus de poder) |
 | --- | --- | --- | --- |
-| Ovo de Magma | 1.200.000 | Vulkar | Pyrra 60% (+50%), Magmor 32% (+65%), Fênix 8% (+85%, Lendário) |
-| Ovo Glacial | 6.000.000 | Cryon | Pinguix 60% (+60%), Yetin 32% (+80%), Aurora 8% (+105%, Lendário) |
-| Ovo Prismático | 30.000.000 | Nebulon | Prismo 60% (+95%), Vazix 32% (+120%), Astralis 8% (+160%, Lendário) |
+| Ovo de Magma | 1.200.000 | Vulkar | Dinossauro 60% (+50%), Cérbero 32% (+65%), Fênix 8% (+85%, Lendário) |
+| Ovo Glacial | 6.000.000 | Cryon | Pinguim 60% (+60%), Urso-polar 32% (+80%), Raposa Boreal 8% (+105%, Lendário) |
+| Ovo Prismático | 30.000.000 | Nebulon | Coruja 60% (+95%), Capivara 32% (+120%), Dragão Galáctico 8% (+160%, Lendário) |
 
   Cada ovo de planeta custa ≈ 2–4 min de mineração na fase dele (abrir 3 de uma vez).
 - **Espaços de pet:** 1 no início, 2 no nível 4 (GDD), 3 no nível 8; +2 com o passe.
   Bônus somados, teto de +500% (era +100%; ampliado para os pets dos planetas — três
-  Astralis somam +480%).
+  Dragão Galáctico somam +480%).
 
 ## Progressão
 
@@ -86,7 +86,7 @@ simula um jogador eficiente: 1 golpe a cada 0,2 s, minério liberado de maior
 Créditos/s, 20 s de caminhada por venda (ou venda automática a 80% a partir do nível
 5, se render mais), compra sempre o item mais barato disponível (próxima ferramenta,
 próxima mochila, próxima área, ovos da fase) e pets "típicos" por fase (ex.: 3 Ovos de
-Magma → Pyrra + Magmor + Glacio = +147%). Sem treino, perks, boosts, renascimento nem
+Magma → Dinossauro + Cérbero + Panda = +147%). Sem treino, perks, boosts, renascimento nem
 Robux (cenário conservador). Sai com erro se alguma meta falhar. Resultado atual:
 
 | Etapa | Tempo (acumulado) | Duração da fase |

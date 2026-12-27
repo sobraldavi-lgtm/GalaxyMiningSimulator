@@ -421,6 +421,8 @@ INST.__newindex = function(self, key, value)
 	if d.props[key] == value and value ~= nil then return end
 	if key == "CFrame" and isA(d.class, "BasePart") and d.props.CFrame then Sim.moved(self, value) end
 	d.props[key] = value
+	-- Objetos de valor (NumberValue…): Changed dispara com o valor novo.
+	if key == "Value" and d.sig.Changed then fire(d.sig.Changed, value) end
 	if next(d.sig) then changed(self, key); if key == "CFrame" then changed(self, "Position") end end
 end
 INST.__tostring = function(self) return self.Name end
@@ -723,6 +725,8 @@ function methods.ViewportPointToRay(self, x, y)
 	local dir = c:VectorToWorldSpace(v3((x / size.X * 2 - 1) * h * size.X / size.Y, (1 - y / size.Y * 2) * h, -1).Unit)
 	return setmetatable({ Origin = c.Position, Direction = dir }, RAY)
 end
+-- Igual ao anterior, mas descontando a barra superior (coordenadas de toque e de GUI).
+function methods.ScreenPointToRay(self, x, y) return methods.ViewportPointToRay(self, x, y + 58) end
 function methods.WorldToViewportPoint(self, point)
 	local p, size = self.CFrame:PointToObjectSpace(point), Sim.viewport
 	local h = math.tan(math.rad(self.FieldOfView) / 2)

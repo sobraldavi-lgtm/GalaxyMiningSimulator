@@ -64,9 +64,9 @@ return table.freeze({
 		CaveLevel = 3, -- GDD: nível 3 dá acesso à caverna azul
 		LevelRewards = table.freeze({
 			[2] = "Minas do Leste disponíveis",
-			[3] = "Acesso à caverna azul",
+			[3] = "Transmissor da caverna azul",
 			[4] = "Segundo espaço de pet",
-			[5] = "Missão do transmissor e Abismo do Oeste",
+			[5] = "Abismo do Oeste disponível",
 			[8] = "Terceiro espaço de pet e licença para Vulkar",
 			[12] = "Licença para Cryon",
 			[16] = "Licença para Nebulon",

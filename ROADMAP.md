@@ -22,7 +22,7 @@
 5. Estação de pets com OVNI em Terra Nova: 6 pets com bônus obtidos por gacha de ovos
    (chances visíveis, sorteio no servidor, primeiro pet garantido, abrir 3 e garantia
    de raro a cada 10); pets visíveis para todos.
-   Fluxo de descoberta de Rokko e Nebbi e segundo espaço de criatura pendentes.
+   Fluxo de descoberta de Corgi e Coelho e segundo espaço de criatura pendentes.
 6. Cinco missões de ORBI, XP e níveis, Fragmentos Estelares, renascimento, placares,
    salvamento com DataStore e apresentação da Orion Scout no hangar: implementados
    (decisões no GDD, 08/11/2026); testes de regra em tests/progression.spec.luau;
@@ -52,6 +52,6 @@
 
 Planetas além de Terra Nova, Vulkar, Cryon e Nebulon, pilotagem livre, missões
 de licença planetária, evolução de criaturas, incubação
-e sistemas avançados. Solari permanece no catálogo futuro.
+e sistemas avançados. Unicórnio permanece no catálogo futuro.
 Os números do GDD são hipóteses para testes, não compromissos definitivos.
 

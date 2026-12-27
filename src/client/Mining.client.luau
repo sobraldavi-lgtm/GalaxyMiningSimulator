@@ -99,13 +99,14 @@ panelPadding.Parent = panel
 -- Distintivo grande com a cor do minério, saindo pela borda esquerda.
 local oreBadge
 local badgeColor
+local badgeTop = 12
 local function setBadge(color, kind)
 	if badgeColor == color and oreBadge then return end
 	badgeColor = color
 	if oreBadge then oreBadge:Destroy() end
 	oreBadge = Theme.badge(panel, kind or "gem", color, 64)
 	oreBadge.AnchorPoint = Vector2.new(0, 0)
-	oreBadge.Position = UDim2.fromOffset(-10, 12)
+	oreBadge.Position = UDim2.fromOffset(-10, badgeTop)
 	oreBadge.ZIndex = 4
 end
 setBadge(C.Gray)
@@ -122,12 +123,12 @@ track.Size = UDim2.new(1, -86, 0, 22)
 track.Parent = panel
 local fill = Instance.new("Frame")
 fill.Size = UDim2.fromScale(0, 1)
-fill.BackgroundColor3 = P.Bone
+fill.BackgroundColor3 = P.Teal
 fill.Parent = track
 Theme.meter(track, fill)
 local hpText = text(track, "", 14, P.Chalk, MONO)
 hpText.TextStrokeColor3 = P.Shadow
-hpText.TextStrokeTransparency = 0.3
+hpText.TextStrokeTransparency = 0
 hpText.Size = UDim2.fromScale(1, 1)
 hpText.ZIndex = 3
 
@@ -180,16 +181,35 @@ local function bumpCombo()
 	end)
 end
 
-local touchButton = Theme.action(panel, "Minerar", P.Orange,
-	{ Size = UDim2.new(1, -24, 0, 50), Icon = "drill", TextSize = 22, Silent = true, Radius = 6 })
-touchButton.AnchorPoint = Vector2.new(0.5, 1)
-touchButton.Position = UDim2.new(0.5, 0, 1, -8)
+-- No toque, o botão fica no polegar direito (ao lado do pulo do Roblox) e o
+-- painel vira uma faixa baixa: o boneco e o minério continuam à vista.
+local touchButton = Theme.action(gui, "Minerar", P.Orange,
+	{ Size = UDim2.fromOffset(104, 72), TextSize = 20, Silent = true, Radius = 6 })
+touchButton.Name = "MineButton"
+touchButton.AnchorPoint = Vector2.new(1, 1)
 local function layout()
 	local touch = UserInputService.TouchEnabled
-	touchButton.Visible = touch
-	panel.Size = touch and UDim2.new(0.6, 0, 0, 156) or UDim2.new(0.8, 0, 0, 96)
+	touchButton.Visible = touch and panel.Visible
+	local small = gui.AbsoluteSize.Y < 520 or gui.AbsoluteSize.X < 900
+	local tall = gui.AbsoluteSize.X < 560 -- celular em pé
+	-- O pulo do Roblox ocupa ~95 px (telas baixas) ou ~170 px do canto.
+	touchButton.Position = UDim2.new(1, small and -106 or -180, 1, tall and -108 or -18)
+	local slim = touch and small
+	panel.Size = slim and UDim2.new(tall and 0.66 or 0.4, 0, 0, 62) or UDim2.new(0.8, 0, 0, 96)
+	panel.Position = UDim2.new(tall and 0.38 or slim and 0.46 or 0.5, 0, 1, slim and -10 or -16)
+	badgeTop = slim and -6 or 12
+	if oreBadge then oreBadge.Position = UDim2.fromOffset(-10, badgeTop) end
+	tool.Visible = not slim
+	status.Position = UDim2.fromOffset(72, slim and 44 or 74)
+	title.Position = UDim2.fromOffset(72, slim and 3 or 8)
+	title.Size = UDim2.new(1, -84, 0, slim and 20 or 24)
+	track.Position = UDim2.fromOffset(72, slim and 24 or 34)
+	track.Size = UDim2.new(1, -86, 0, slim and 18 or 22)
 end
 layout()
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+panel:GetPropertyChangedSignal("Visible"):Connect(layout)
+UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(layout)
 
 -- Golpes necessários com o poder atual (fórmula do GDD: ⌈resistência / poder⌉).
 local function hitsFor(resistance)
@@ -323,7 +343,10 @@ local function hideMiningSign(object)
 	local depositSign = anchor.Name == "Name" and parent.Name == "OreDeposits" and home ~= nil
 		and ((home.Name == "TerraNova" and home.Parent == workspace)
 			or (home.Parent ~= nil and home.Parent.Name == "Planets" and home.Parent.Parent == workspace))
-	if zoneSign or depositSign then object.Enabled = false end
+	if not (zoneSign or depositSign) then return end
+	-- Destruir, e não só desligar: a cena de entrada religa os letreiros que
+	-- encontrou ligados quando termina.
+	task.defer(object.Destroy, object)
 	if depositSign and anchor:IsA("BasePart") then makePlate(anchor, folder.Name) end
 end
 workspace.DescendantAdded:Connect(hideMiningSign)
@@ -390,7 +413,7 @@ local activePiece
 local remainingByBase = {}
 local messageUntil = 0
 local barTween
-local steady = P.Bone -- barra de resistência normal
+local steady = P.Teal -- barra de resistência normal
 local orange = P.Orange -- pouca resistência restante / fora de alcance
 
 local function setBar(remaining, maximum)
@@ -535,18 +558,15 @@ local function nearestDeposit(point)
 	return best
 end
 
-local function findTarget(screenPosition, useViewport)
+local function findTarget(screenPosition, fromTouch)
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return
 	end
-	local ray
-	if useViewport then
-		ray = camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
-	else
-		local inset = GuiService:GetGuiInset()
-		ray = camera:ViewportPointToRay(screenPosition.X - inset.X, screenPosition.Y - inset.Y)
-	end
+	-- GetMouseLocation e o centro da tela contam a partir do topo da tela inteira;
+	-- o toque (TouchTap) já chega sem a barra superior do Roblox.
+	local ray = fromTouch and camera:ScreenPointToRay(screenPosition.X, screenPosition.Y)
+		or camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = player.Character and { player.Character } or {}
@@ -572,8 +592,8 @@ local function requestAction(action, piece)
 	end
 end
 
-local function mine(screenPosition, useViewport)
-	local piece = findTarget(screenPosition, useViewport)
+local function mine(screenPosition, fromTouch)
+	local piece = findTarget(screenPosition, fromTouch)
 	selectPiece(piece)
 	requestAction(piece and "Hit" or "Practice", piece)
 end
@@ -607,10 +627,10 @@ RunService.Heartbeat:Connect(function(dt)
 		if camera then
 			local inset = GuiService:GetGuiInset()
 			crosshair.Position = UDim2.fromOffset(camera.ViewportSize.X / 2 - inset.X, camera.ViewportSize.Y / 2 - inset.Y)
-			selectPiece(findTarget(camera.ViewportSize / 2, true))
+			selectPiece(findTarget(camera.ViewportSize / 2))
 		end
 	elseif inputType == Enum.UserInputType.MouseMovement or inputType == Enum.UserInputType.MouseButton1 then
-		selectPiece(findTarget(UserInputService:GetMouseLocation(), false))
+		selectPiece(findTarget(UserInputService:GetMouseLocation()))
 	elseif activePiece and activePiece.Parent then
 		selectPiece(activePiece)
 	end
@@ -623,9 +643,8 @@ end)
 
 -- Camadas só visuais que nunca devem bloquear a mineração.
 local passThrough = { GalaxyVignette = true, GalaxyCelebration = true, GalaxyLoading = true, GalaxyProgressStage = true, GalaxyZone = true }
-local function overHud(position)
-	local inset = GuiService:GetGuiInset()
-	local point = position - inset
+local function overHud(position, fromTouch)
+	local point = fromTouch and position or position - GuiService:GetGuiInset()
 	for _, object in ipairs(playerGui:GetGuiObjectsAtPosition(point.X, point.Y)) do
 		local layer = object:FindFirstAncestorWhichIsA("LayerCollector")
 		local decorative = layer and passThrough[layer.Name]
@@ -647,19 +666,19 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		local position = UserInputService:GetMouseLocation()
-		if not overHud(position) then mine(position, false) end
+		if not overHud(position) then mine(position) end
 	elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
 		local camera = workspace.CurrentCamera
 		if camera and not GuiService.SelectedObject then
-			mine(camera.ViewportSize / 2, true)
+			mine(camera.ViewportSize / 2)
 		end
 	end
 end)
 -- TouchTap evita minerar ao arrastar a câmera ou usar o controle de movimento.
 UserInputService.TouchTap:Connect(function(positions, processed)
-	if not processed and #positions == 1 and not GuiService.MenuIsOpen and not overHud(positions[1])
+	if not processed and #positions == 1 and not GuiService.MenuIsOpen and not overHud(positions[1], true)
 		and not playerGui:GetAttribute("GalaxyMenuOpen") then
-		mine(positions[1], false)
+		mine(positions[1], true)
 	end
 end)
 

@@ -115,6 +115,20 @@ pouso e o minerador com o título. Os cortes são uma comporta que fecha e abre.
 todos, sempre pode ser pulada (botão, Espaço, Enter ou B) e respeita "Movimento reduzido"
 (planos parados). Não mostra HUD, prompts nem letreiros até devolver o controle.
 
+## Direção 10.0: bichos, relevo e equipamento de verdade
+
+- **Pets** (`PetModels.luau`): 15 bichos reconhecíveis por qualquer jogador de simulador,
+  cabeça grande, olho grande com brilho, focinho, orelhas e pose própria. Espécies comuns
+  ao gênero, modelos nossos: não copiar pet, nome ou arte de outro jogo.
+- **Ferramentas e mochilas** (`GearModels.luau`): famílias com silhueta diferente (broca,
+  picareta, martelo, lâmina, laser; lona, casco, jato e uma por planeta) que crescem com o preço.
+- **Relevo** (`TerrainShape.luau` + `Terrain.server.luau`): Terrain do Roblox com colinas
+  longe das construções e serra na borda. Vulkar tem vulcões, Cryon picos, Nebulon mesas.
+- **Retratos** (`Portrait.luau`): a interface mostra o modelo 3D do item, nunca ícone genérico.
+- **Janelas:** cabeçalho na cor da janela; sem códigos decorativos ("LJ-01").
+- **Topo da tela livre:** nível junto dos créditos; um cartão de comemoração por vez, nunca
+  sobre janela ou revelação de pet. No celular, menus na gaveta e "Minerar" no polegar.
+
 ## Regras de convivência (iguais às da expansão)
 
 - Não mudar regras de jogo, balanceamento, nomes de instâncias usados por scripts

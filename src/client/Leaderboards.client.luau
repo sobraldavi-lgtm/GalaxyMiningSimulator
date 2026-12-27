@@ -67,9 +67,9 @@ local folder = workspace:WaitForChild("TerraNova"):WaitForChild("Leaderboards", 
 if not data or not folder then return end
 
 local boards = {
-	{ Part = "BoardLifetime", Key = "Lifetime", Code = "QD-01", Title = "Top mineradores", Subtitle = "Créditos ganhos em vendas",
+	{ Part = "BoardLifetime", Key = "Lifetime", Title = "Top mineradores", Subtitle = "Créditos ganhos em vendas",
 		Accent = P.Orange, Icon = "coin", Format = function(value) return Theme.compact(value) .. " Cr" end },
-	{ Part = "BoardRebirths", Key = "Rebirths", Code = "QD-02", Title = "Top renascimentos", Subtitle = "Quem mais renasceu",
+	{ Part = "BoardRebirths", Key = "Rebirths", Title = "Top renascimentos", Subtitle = "Quem mais renasceu",
 		Accent = P.Teal, Icon = "rebirth", Format = function(value) return Theme.format(value) .. "x" end },
 }
 -- Plaquetas de pódio pintadas (ouro velho, aço, cobre), sem brilho.
@@ -112,18 +112,13 @@ local function build(spec, part)
 	local title = text(header, spec.Title, 40, P.Ink)
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.Position = UDim2.fromOffset(92, 6)
-	title.Size = UDim2.new(1, -200, 0, 46)
+	title.Size = UDim2.new(1, -104, 0, 46)
 	Theme.fitText(title, 40, 16)
 	local subtitle = text(header, spec.Subtitle, 20, P.Ink, Theme.Font.Body)
 	subtitle.TextXAlignment = Enum.TextXAlignment.Left
 	subtitle.TextTransparency = 0.2
 	subtitle.Position = UDim2.fromOffset(92, 52)
 	subtitle.Size = UDim2.new(1, -104, 0, 24)
-	local code = text(header, spec.Code, 18, P.Ink, MONO)
-	code.AnchorPoint = Vector2.new(1, 0)
-	code.Position = UDim2.new(1, -14, 0, 10)
-	code.Size = UDim2.fromOffset(90, 22)
-	code.TextXAlignment = Enum.TextXAlignment.Right
 
 	local rows = {}
 	for rank = 1, 10 do

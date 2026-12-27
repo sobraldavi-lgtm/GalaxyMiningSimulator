@@ -184,7 +184,13 @@ function Service.CanFit(player, oreType)
 				{ LevelUp = levelUp, Missions = missions })
 		end
 	end
-	return inventory:CanFit(oreType)
+	local fits = inventory:CanFit(oreType)
+	-- Trocou para um minério que não cabe: a HUD precisa saber que é hora de vender.
+	if not fits and inventory.lastOre ~= oreType then
+		inventory.lastOre = oreType
+		publish(player)
+	end
+	return fits
 end
 
 Service.Publish = function(player, message, tone, extra)

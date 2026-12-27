@@ -223,16 +223,20 @@ python3 tools/check_mining_sight.py   # linha de visão da mineração no mapa
 
 O jogo inteiro também roda num Roblox simulado (não substitui o Studio), depois do
 `rojo build`. O primeiro cenário confere a cena de entrada do começo ao fim; o segundo,
-o botão "Pular" com movimento reduzido:
+o botão "Pular" com movimento reduzido; os outros, o relevo e a mira do clique:
 
 ```
 python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
 python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_relevo.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_mira.luau
 ```
 
 O visual do mapa foi aplicado uma vez com `python3 tools/restyle_retro.py` (recusa rodar
 de novo). A fronteira (serra, poço, máquinas, nave) e a
 cor do terreno vêm de `python3 tools/build_frontier.py`, que pode rodar de novo à vontade.
+Depois de qualquer gerador de cenário (`build_frontier`, `build_planets`, `build_planet_art`), rode
+`python3 tools/build_terrain_scenery.py`: ele tira as pedras de enfeite que o Terrain substituiu.
 O estilo da interface fica em `src/client/VisualTheme.luau` e a direção de arte
 ("Companhia de Mineração Orion") em `docs/DIRECAO-DE-ARTE.md`.
 
