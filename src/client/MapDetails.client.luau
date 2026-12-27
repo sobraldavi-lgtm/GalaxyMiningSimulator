@@ -1,17 +1,53 @@
--- Detalhes do mapa (só neste cliente): flora alienígena no chão aberto e
--- títulos de zona ao entrar em cada área. Nada colide nem recebe cliques.
+-- Detalhes do mapa (só neste cliente): vegetação rasteira, estacas de
+-- topografia, a estátua do ORBI, agulhas de rocha e a placa de zona que
+-- aparece ao entrar em cada área. Nada colide (exceto estátua e agulhas, só
+-- localmente) nem recebe cliques.
+-- Direção de arte 8.0 ("Companhia de Mineração Orion"): cores chapadas e
+-- foscas, neon só em luzes pequenas.
 -- Respeita "Efeitos do cenário" (modo de desempenho) e "Movimento reduzido".
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local Theme = require(script.Parent:WaitForChild("VisualTheme"))
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("MiningConfig"))
-local C = Theme.Color
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local world = workspace:WaitForChild("TerraNova")
 
--- ---------- Flora alienígena ----------
+-- Paleta da direção de arte (docs/DIRECAO-DE-ARTE.md).
+local PAL = {
+	Orange = Color3.fromHex("#F26B1D"),
+	Bone = Color3.fromHex("#E9E1CF"),
+	Graphite = Color3.fromHex("#2C3236"),
+	Charcoal = Color3.fromHex("#1F2326"),
+	Ink = Color3.fromHex("#1A1C1E"),
+	Outline = Color3.fromHex("#121416"),
+	Mustard = Color3.fromHex("#E8B42C"),
+	Moss = Color3.fromHex("#6BA34A"),
+	Petrol = Color3.fromHex("#2F7F86"),
+	Brick = Color3.fromHex("#C2412D"),
+	Plum = Color3.fromHex("#7A4E9A"),
+	Plate = Color3.fromHex("#5C6166"),
+	Sodium = Color3.fromHex("#FFB36B"),
+	Concrete = Color3.fromHex("#8C8880"),
+	Rock = Color3.fromHex("#6A5040"),
+	Wood = Color3.fromHex("#6E5039"),
+}
+
+-- Fontes: Oswald para títulos e etiquetas, com reserva segura.
+local function fontFace(family, weight, fallback)
+	local ok, face = pcall(Font.new, "rbxasset://fonts/families/" .. family .. ".json", weight)
+	if ok and face then return face end
+	return Font.fromEnum(fallback)
+end
+local TITLE_FONT = fontFace("Oswald", Enum.FontWeight.Bold, Enum.Font.GothamBold)
+local BODY_FONT = fontFace("Nunito", Enum.FontWeight.SemiBold, Enum.Font.GothamMedium)
+local CODE_FONT = fontFace("RobotoMono", Enum.FontWeight.Bold, Enum.Font.Code)
+
+local function reducedMotion()
+	return playerGui:GetAttribute("GalaxyReduceMotion") == true
+end
+
+-- ---------- Vegetação e adereços ----------
 local flora = Instance.new("Folder")
 flora.Name = "GalaxyFlora"
 
@@ -35,77 +71,69 @@ local function piece(cframe, size, color, material, shape, transparency)
 end
 
 local VERTICAL = CFrame.Angles(0, 0, math.rad(90))
-local CAPS = { Color3.fromHex("#5B3FD1"), Color3.fromHex("#2BA6A0"), Color3.fromHex("#B0408F"), Color3.fromHex("#3D6FD8") }
-local GRASS = { Color3.fromHex("#2D6E70"), Color3.fromHex("#4B3B8F"), Color3.fromHex("#2F5C8A") }
-local GLOW = { Color3.fromHex("#7CF3E6"), Color3.fromHex("#FF8AD8"), Color3.fromHex("#9EB7FF") }
+-- Fungos e capim de planeta poeirento: tons secos, nada fluorescente.
+local CAPS = { Color3.fromHex("#9C6B45"), Color3.fromHex("#7D5B7A"), Color3.fromHex("#B88A4A"), Color3.fromHex("#5F7266") }
+local GRASS = { Color3.fromHex("#5E6B45"), Color3.fromHex("#6F6A48"), Color3.fromHex("#4E5F55") }
+local STEMS = Color3.fromHex("#CFC3AA")
+local CRYSTALS = { Color3.fromHex("#5E8A93"), Color3.fromHex("#8A7096"), Color3.fromHex("#7D8C6A") }
 
-local lanterns = {} -- bulbos que ganham vagalumes (declarado antes de kinds.lantern usar)
 local kinds = {}
 function kinds.mushrooms(at, rng)
 	for _ = 1, rng:NextInteger(2, 4) do
 		local offset = Vector3.new(rng:NextNumber(-1.4, 1.4), 0, rng:NextNumber(-1.4, 1.4))
-		local height = rng:NextNumber(0.8, 2.2)
+		local height = rng:NextNumber(0.7, 1.9)
 		local base = at + offset
-		piece(CFrame.new(base + Vector3.new(0, height / 2, 0)) * VERTICAL, Vector3.new(height, 0.28, 0.28),
-			Color3.fromHex("#D9D2F2"))
-		local capSize = rng:NextNumber(1.1, 2)
-		local cap = CAPS[rng:NextInteger(1, #CAPS)]
-		piece(CFrame.new(base + Vector3.new(0, height, 0)), Vector3.new(capSize, capSize * 0.5, capSize), cap,
+		local lean = CFrame.Angles(math.rad(rng:NextNumber(-8, 8)), 0, math.rad(rng:NextNumber(-8, 8)))
+		piece(CFrame.new(base + Vector3.new(0, height / 2, 0)) * lean * VERTICAL, Vector3.new(height, 0.3, 0.3), STEMS)
+		local capSize = rng:NextNumber(1, 1.9)
+		local cap = CAPS[rng:NextInteger(1, #CAPS)]:Lerp(PAL.Bone, rng:NextNumber(0, 0.1))
+		piece(CFrame.new(base + Vector3.new(0, height, 0)) * lean, Vector3.new(capSize, capSize * 0.45, capSize), cap,
 			Enum.Material.SmoothPlastic, Enum.PartType.Ball)
-		-- Pintas brilhantes: acento pequeno de neon.
-		for _ = 1, 2 do
-			local angle = rng:NextNumber(0, math.pi * 2)
-			piece(CFrame.new(base + Vector3.new(math.cos(angle) * capSize * 0.28, height + capSize * 0.18,
-				math.sin(angle) * capSize * 0.28)), Vector3.new(0.18, 0.12, 0.18), GLOW[rng:NextInteger(1, #GLOW)],
-				Enum.Material.Neon, Enum.PartType.Ball)
-		end
+		-- Pintas foscas (sem brilho).
+		local angle = rng:NextNumber(0, math.pi * 2)
+		piece(CFrame.new(base + Vector3.new(math.cos(angle) * capSize * 0.28, height + capSize * 0.17,
+			math.sin(angle) * capSize * 0.28)), Vector3.new(0.2, 0.1, 0.2), PAL.Bone, Enum.Material.SmoothPlastic,
+			Enum.PartType.Ball)
 	end
 end
 function kinds.grass(at, rng)
 	local color = GRASS[rng:NextInteger(1, #GRASS)]
 	for _ = 1, rng:NextInteger(5, 8) do
-		local height = rng:NextNumber(0.8, 1.8)
+		local height = rng:NextNumber(0.7, 1.6)
 		local yaw = rng:NextNumber(0, math.pi * 2)
 		local lean = rng:NextNumber(10, 30)
 		piece(CFrame.new(at + Vector3.new(rng:NextNumber(-0.8, 0.8), 0, rng:NextNumber(-0.8, 0.8)))
 			* CFrame.Angles(0, yaw, 0) * CFrame.Angles(math.rad(lean), 0, 0) * CFrame.new(0, height / 2, 0),
-			Vector3.new(0.14, height, 0.3), color:Lerp(Color3.new(1, 1, 1), rng:NextNumber(0, 0.15)))
+			Vector3.new(0.14, height, 0.3), color:Lerp(PAL.Bone, rng:NextNumber(0, 0.15)), Enum.Material.Grass)
 	end
 end
 function kinds.crystals(at, rng)
-	local color = GLOW[rng:NextInteger(1, #GLOW)]
+	-- Cristal bruto meio enterrado: vidro fosco, sem ponta brilhante.
+	local color = CRYSTALS[rng:NextInteger(1, #CRYSTALS)]
 	for _ = 1, rng:NextInteger(2, 3) do
-		local height = rng:NextNumber(0.8, 1.8)
+		local height = rng:NextNumber(0.7, 1.6)
 		local frame = CFrame.new(at + Vector3.new(rng:NextNumber(-0.6, 0.6), 0, rng:NextNumber(-0.6, 0.6)))
-			* CFrame.Angles(math.rad(rng:NextNumber(-20, 20)), rng:NextNumber(0, 6), math.rad(rng:NextNumber(-20, 20)))
-			* CFrame.new(0, height / 2, 0)
-		local crystal = piece(frame * CFrame.Angles(0, math.rad(45), 0), Vector3.new(0.4, height, 0.4),
-			color:Lerp(Color3.fromHex("#1A1440"), 0.3), Enum.Material.Glass, nil, 0.2)
-		crystal.Reflectance = 0.3
-		piece(frame * CFrame.new(0, height / 2, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45)),
-			Vector3.new(0.26, 0.26, 0.26), color, Enum.Material.Neon)
+			* CFrame.Angles(math.rad(rng:NextNumber(-25, 25)), rng:NextNumber(0, 6), math.rad(rng:NextNumber(-25, 25)))
+			* CFrame.new(0, height / 2 - 0.2, 0)
+		local crystal = piece(frame * CFrame.Angles(0, math.rad(45), 0), Vector3.new(0.45, height, 0.45),
+			color, Enum.Material.Glass, nil, 0.15)
+		crystal.Reflectance = 0.1
 	end
+	piece(CFrame.new(at + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6), 0),
+		Vector3.new(1.6, 0.4, 1.3), PAL.Rock, Enum.Material.Rock)
 end
-function kinds.lantern(at, rng)
-	local height = rng:NextNumber(2.4, 3.6)
-	piece(CFrame.new(at + Vector3.new(0, height / 2, 0)) * VERTICAL, Vector3.new(height, 0.16, 0.16), Color3.fromHex("#2D6E70"))
-	for side = -1, 1, 2 do
-		piece(CFrame.new(at + Vector3.new(side * 0.35, height * 0.45, 0)) * CFrame.Angles(0, 0, math.rad(side * -50)),
-			Vector3.new(0.12, 0.5, 0.35), Color3.fromHex("#3F8F7A"))
-	end
-	local color = GLOW[rng:NextInteger(1, #GLOW)]
-	local bulb = piece(CFrame.new(at + Vector3.new(0, height + 0.3, 0)), Vector3.new(0.7, 0.85, 0.7), color,
-		Enum.Material.Neon, Enum.PartType.Ball, 0.15)
-	table.insert(lanterns, bulb)
-	if rng:NextNumber() < 0.35 then
-		local light = Instance.new("PointLight")
-		light.Color = color
-		light.Range = 9
-		light.Brightness = 0.7
-		light.Parent = bulb
-	end
+function kinds.stake(at, rng)
+	-- Estaca de topografia: madeira, fita laranja e etiqueta numerada.
+	local height = rng:NextNumber(1.8, 2.8)
+	local tilt = CFrame.Angles(math.rad(rng:NextNumber(-6, 6)), rng:NextNumber(0, 6), math.rad(rng:NextNumber(-6, 6)))
+	local base = CFrame.new(at) * tilt
+	piece(base * CFrame.new(0, height / 2, 0), Vector3.new(0.22, height, 0.22), PAL.Wood, Enum.Material.Wood)
+	piece(base * CFrame.new(0, height - 0.25, 0), Vector3.new(0.26, 0.3, 0.26), PAL.Orange, Enum.Material.SmoothPlastic)
+	piece(base * CFrame.new(0.45, height - 0.35, 0) * CFrame.Angles(0, 0, math.rad(-12)),
+		Vector3.new(0.8, 0.22, 0.04), PAL.Orange, Enum.Material.Fabric)
+	piece(base * CFrame.new(0, height * 0.55, -0.13), Vector3.new(0.2, 0.3, 0.03), PAL.Bone, Enum.Material.SmoothPlastic)
 end
-local kindList = { "mushrooms", "mushrooms", "grass", "grass", "grass", "crystals", "lantern" }
+local kindList = { "mushrooms", "mushrooms", "grass", "grass", "grass", "crystals", "stake" }
 
 -- Áreas ocupadas: caixa orientada (3D) de cada peça, num índice por células de 16 studs.
 -- O teste em 3D funciona para qualquer rotação (discos e cilindros deitados inclusive).
@@ -143,6 +171,56 @@ local function blocked(point)
 	return false
 end
 
+-- Placa pintada para BillboardGui: fundo osso, contorno fino e sombra sólida.
+local function paintedPlate(parent, title, subtitle, accent)
+	local shadow = Instance.new("Frame")
+	shadow.Position = UDim2.fromOffset(3, 3)
+	shadow.Size = UDim2.new(1, -3, 1, -3)
+	shadow.BackgroundColor3 = PAL.Outline
+	shadow.BorderSizePixel = 0
+	shadow.Parent = parent
+	local plate = Instance.new("Frame")
+	plate.Size = UDim2.new(1, -3, 1, -3)
+	plate.BackgroundColor3 = PAL.Bone
+	plate.BorderSizePixel = 0
+	plate.Parent = parent
+	for _, frame in ipairs({ shadow, plate }) do
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 4)
+		corner.Parent = frame
+	end
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = PAL.Outline
+	stroke.Thickness = 1
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Parent = plate
+	local tab = Instance.new("Frame")
+	tab.Size = UDim2.new(0, 6, 1, 0)
+	tab.BackgroundColor3 = accent
+	tab.BorderSizePixel = 0
+	tab.Parent = plate
+	local name = Instance.new("TextLabel")
+	name.BackgroundTransparency = 1
+	name.Position = UDim2.new(0, 14, 0, 2)
+	name.Size = UDim2.new(1, -20, 0.58, 0)
+	name.FontFace = TITLE_FONT
+	name.Text = title
+	name.TextColor3 = PAL.Ink
+	name.TextScaled = true
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	name.Parent = plate
+	local role = Instance.new("TextLabel")
+	role.BackgroundTransparency = 1
+	role.Position = UDim2.new(0, 14, 0.58, 0)
+	role.Size = UDim2.new(1, -20, 0.36, 0)
+	role.FontFace = BODY_FONT
+	role.Text = subtitle
+	role.TextColor3 = PAL.Graphite
+	role.TextScaled = true
+	role.TextXAlignment = Enum.TextXAlignment.Left
+	role.Parent = plate
+end
+
 -- ---------- Estátua do ORBI (marco perto da praça) ----------
 -- Procura um ponto livre perto do centro e monta o robô de frente para a praça.
 local function areaFree(center, radius)
@@ -171,11 +249,12 @@ local function buildStatue(params)
 		if spot then break end
 	end
 	if not spot then return end
-	local facing = CFrame.lookAt(spot, Vector3.new(0, spot.Y, 0))
+	-- Leve giro: a estátua não fica perfeitamente alinhada à praça.
+	local facing = CFrame.lookAt(spot, Vector3.new(0, spot.Y, 0)) * CFrame.Angles(0, math.rad(7), 0)
 	local function at(x, y, z) return facing * CFrame.new(x, y, z) end
-	local FROST = Color3.fromHex("#E6ECFF")
-	local METAL = Color3.fromHex("#2A2147")
-	local CYAN = Color3.fromHex("#5CF0FF")
+	local BODY = PAL.Bone
+	local TRIM = PAL.Orange
+	local DARK = PAL.Graphite
 	local parts = {}
 	local function add(cframe, size, color, material, shape, solid)
 		local part = piece(cframe, size, color, material, shape)
@@ -183,54 +262,53 @@ local function buildStatue(params)
 		table.insert(parts, part)
 		return part
 	end
-	add(at(0, 0.6, 0) * VERTICAL, Vector3.new(1.2, 10, 10), METAL, Enum.Material.Metal, Enum.PartType.Cylinder, true)
-	add(at(0, 1.6, 0) * VERTICAL, Vector3.new(0.8, 8, 8), METAL:Lerp(FROST, 0.15), Enum.Material.Metal, Enum.PartType.Cylinder, true)
-	add(at(0, 2.05, 0) * VERTICAL, Vector3.new(0.1, 8.2, 8.2), CYAN, Enum.Material.Neon, Enum.PartType.Cylinder)
-	add(at(0, 4.6, 0), Vector3.new(4, 4.4, 3.4), FROST, Enum.Material.SmoothPlastic, Enum.PartType.Ball, true)
-	add(at(0, 4.4, -1.55), Vector3.new(1.6, 1.2, 0.3), CYAN:Lerp(METAL, 0.5), Enum.Material.SmoothPlastic)
-	add(at(0, 8.2, 0), Vector3.new(4.6, 3.8, 3.8), FROST, Enum.Material.SmoothPlastic, Enum.PartType.Ball, true)
-	add(at(0, 8.2, -1.75), Vector3.new(3.4, 1.7, 0.45), Color3.fromHex("#120A26"), Enum.Material.Glass)
+	-- Pedestal de concreto com faixa pintada.
+	add(at(0, 0.6, 0) * VERTICAL, Vector3.new(1.2, 10, 10), PAL.Concrete, Enum.Material.Concrete, Enum.PartType.Cylinder, true)
+	add(at(0, 1.6, 0) * VERTICAL, Vector3.new(0.8, 8, 8), PAL.Concrete:Lerp(PAL.Ink, 0.12), Enum.Material.Concrete,
+		Enum.PartType.Cylinder, true)
+	add(at(0, 2.05, 0) * VERTICAL, Vector3.new(0.1, 8.2, 8.2), PAL.Mustard, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+	-- Corpo em metal pintado.
+	add(at(0, 4.6, 0), Vector3.new(4, 4.4, 3.4), BODY, Enum.Material.Metal, Enum.PartType.Ball, true)
+	add(at(0, 4.4, -1.55), Vector3.new(1.6, 1.2, 0.3), TRIM, Enum.Material.Metal)
+	add(at(0.5, 4.45, -1.72), Vector3.new(0.4, 0.4, 0.06), PAL.Ink, Enum.Material.SmoothPlastic) -- parafuso / número
+	add(at(0, 8.2, 0), Vector3.new(4.6, 3.8, 3.8), BODY:Lerp(PAL.Concrete, 0.08), Enum.Material.Metal, Enum.PartType.Ball, true)
+	add(at(0, 8.2, -1.75), Vector3.new(3.4, 1.7, 0.45), DARK, Enum.Material.SmoothPlastic)
 	for side = -1, 1, 2 do
-		add(at(side * 0.75, 8.25, -2.02), Vector3.new(0.55, 0.7, 0.2), CYAN, Enum.Material.Neon, Enum.PartType.Ball)
+		-- Olhos: lâmpadas pequenas de sódio (luz de sinalização).
+		add(at(side * 0.75, 8.25, -2.02), Vector3.new(0.5, 0.5, 0.2), PAL.Sodium, Enum.Material.Neon, Enum.PartType.Ball)
 		-- Braços: um acenando para quem chega na praça.
 		local arm = side == 1 and at(2.6, 6.4, -0.3) * CFrame.Angles(0, 0, math.rad(-35))
 			or at(-2.4, 4.4, 0) * CFrame.Angles(0, 0, math.rad(15))
-		add(arm, Vector3.new(0.9, 2.6, 0.9), FROST:Lerp(METAL, 0.12), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+		add(arm, Vector3.new(0.9, 2.6, 0.9), TRIM, Enum.Material.Metal, Enum.PartType.Ball)
 	end
-	add(at(0, 10.6, 0) * VERTICAL, Vector3.new(1.4, 0.18, 0.18), METAL, Enum.Material.Metal, Enum.PartType.Cylinder)
-	local tip = add(at(0, 11.45, 0), Vector3.new(0.6, 0.6, 0.6), CYAN, Enum.Material.Neon, Enum.PartType.Ball)
+	add(at(0, 10.6, 0) * VERTICAL, Vector3.new(1.4, 0.18, 0.18), DARK, Enum.Material.Metal, Enum.PartType.Cylinder)
+	local tip = add(at(0, 11.45, 0), Vector3.new(0.5, 0.5, 0.5), PAL.Brick, Enum.Material.Neon, Enum.PartType.Ball)
 	local light = Instance.new("PointLight")
-	light.Color = CYAN
-	light.Range = 14
-	light.Brightness = 1
+	light.Color = PAL.Sodium
+	light.Range = 12
+	light.Brightness = 0.8
 	light.Parent = tip
-	table.insert(lanterns, tip)
 	local plaque = Instance.new("BillboardGui")
-	plaque.Size = UDim2.fromOffset(240, 46)
+	plaque.Size = UDim2.fromOffset(220, 58)
 	plaque.StudsOffset = Vector3.new(0, 3, 0)
 	plaque.MaxDistance = 70
-	plaque.LightInfluence = 0
+	plaque.LightInfluence = 0.6
 	plaque.Parent = tip
-	local name = Theme.title(plaque, "ORBI", 24, C.Cyan)
-	name.Size = UDim2.new(1, 0, 0, 26)
-	local role = Theme.title(plaque, "Guardião de Terra Nova", 14, C.Muted)
-	role.Position = UDim2.fromOffset(0, 24)
-	role.Size = UDim2.new(1, 0, 0, 18)
-	for _, part in ipairs(parts) do index(part) end -- a flora não nasce dentro da estátua
+	paintedPlate(plaque, "ORBI  RB-01", "Guardião de Terra Nova", PAL.Orange)
+	for _, part in ipairs(parts) do index(part) end -- a vegetação não nasce dentro da estátua
 end
 
 -- ---------- Agulhas de rocha na borda do mapa ----------
--- Grupos de pedras altas com cristal no topo emolduram o horizonte.
+-- Grupos de pedras altas emolduram o horizonte; algumas têm um veio de cristal.
 local function buildSpires(params)
 	local rng = Random.new(21)
-	local ROCK = Color3.fromHex("#241B3A")
 	for cluster = 0, 17 do
 		local angle = cluster * math.pi / 9 + rng:NextNumber(-0.12, 0.12)
 		local radius = rng:NextNumber(232, 240)
 		local hit = workspace:Raycast(Vector3.new(math.cos(angle) * radius, 120, math.sin(angle) * radius),
 			Vector3.new(0, -240, 0), params)
 		if hit and hit.Instance.Name == "Surface" and not blocked(hit.Position + Vector3.new(0, 1, 0)) then
-			local tint = GLOW[rng:NextInteger(1, #GLOW)]
+			local tint = CRYSTALS[rng:NextInteger(1, #CRYSTALS)]
 			local made = {}
 			for spire = 1, rng:NextInteger(2, 4) do
 				local height = rng:NextNumber(10, 26) * (spire == 1 and 1 or 0.6)
@@ -238,38 +316,23 @@ local function buildSpires(params)
 				local base = hit.Position + Vector3.new(rng:NextNumber(-5, 5), 0, rng:NextNumber(-5, 5))
 				local frame = CFrame.new(base) * CFrame.Angles(math.rad(rng:NextNumber(-8, 8)), rng:NextNumber(0, 6),
 					math.rad(rng:NextNumber(-8, 8)))
+				local shade = rng:NextNumber(-0.06, 0.06)
+				local rock = PAL.Rock:Lerp(shade > 0 and PAL.Bone or PAL.Ink, math.abs(shade))
 				local lower = piece(frame * CFrame.new(0, height * 0.3, 0), Vector3.new(width, height * 0.6, width),
-					ROCK:Lerp(tint, 0.06), Enum.Material.Rock)
+					rock, Enum.Material.Rock)
 				local upper = piece(frame * CFrame.new(0, height * 0.75, 0) * CFrame.Angles(0, math.rad(25), 0),
-					Vector3.new(width * 0.65, height * 0.5, width * 0.65), ROCK:Lerp(tint, 0.12), Enum.Material.Rock)
+					Vector3.new(width * 0.65, height * 0.5, width * 0.65), rock:Lerp(PAL.Concrete, 0.12), Enum.Material.Rock)
 				lower.CanCollide = true
 				upper.CanCollide = true
 				table.insert(made, lower)
-				-- Cristal no topo: vidro escuro com ponta brilhante pequena.
-				local crystal = piece(frame * CFrame.new(0, height + 0.8, 0) * CFrame.Angles(0, math.rad(45), 0),
-					Vector3.new(width * 0.35, 2.6, width * 0.35), tint:Lerp(ROCK, 0.3), Enum.Material.Glass, nil, 0.15)
-				crystal.Reflectance = 0.3
-				piece(frame * CFrame.new(0, height + 2.2, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45)),
-					Vector3.new(0.7, 0.7, 0.7), tint, Enum.Material.Neon)
+				if spire == 1 and rng:NextNumber() < 0.5 then
+					-- Veio de cristal fosco na lateral (sem brilho).
+					local crystal = piece(frame * CFrame.new(width * 0.45, height * 0.35, 0) * CFrame.Angles(0, 0, math.rad(-20)),
+						Vector3.new(width * 0.3, 2.4, width * 0.3), tint, Enum.Material.Glass, nil, 0.1)
+					crystal.Reflectance = 0.1
+				end
 			end
 			for _, part in ipairs(made) do index(part) end
-		end
-	end
-end
-
--- ---------- Aurora no horizonte ----------
--- Faixas verticais muito translúcidas formando uma cortina ondulada ao longe.
-local function buildAurora()
-	local colors = { Color3.fromHex("#3DFFC2"), Color3.fromHex("#4FC3FF"), Color3.fromHex("#9B6BFF") }
-	for band = 0, 1 do
-		local start = band * math.pi + 0.6
-		for step = 0, 23 do
-			local angle = start + step * 0.045
-			local radius = 620 + math.sin(step * 0.6) * 45
-			local position = Vector3.new(math.cos(angle) * radius, 250 + math.sin(step * 0.9) * 18, math.sin(angle) * radius)
-			local height = 90 + math.sin(step * 1.3) * 30
-			piece(CFrame.lookAt(position, Vector3.new(0, position.Y, 0)), Vector3.new(30, height, 1),
-				colors[(step // 3 + band) % #colors + 1], Enum.Material.Neon, nil, 0.9)
 		end
 	end
 end
@@ -283,7 +346,6 @@ local function growFlora()
 	statueParams.FilterDescendantsInstances = { world }
 	buildStatue(statueParams)
 	buildSpires(statueParams)
-	buildAurora()
 	local rng = Random.new(7)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
@@ -317,59 +379,24 @@ task.spawn(function()
 	task.wait(2) -- deixa o cenário terminar de carregar
 	growFlora()
 	applyQuality()
-	-- Vagalumes subindo de algumas lanternas.
-	for i, bulb in ipairs(lanterns) do
-		if i % 2 == 1 then
-			local motes = Instance.new("ParticleEmitter")
-			motes.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-			motes.Color = ColorSequence.new(bulb.Color, Color3.new(1, 1, 1))
-			motes.LightEmission = 1
-			motes.Rate = 1.5
-			motes.Lifetime = NumberRange.new(2.5, 4)
-			motes.Speed = NumberRange.new(0.4, 1)
-			motes.SpreadAngle = Vector2.new(60, 60)
-			motes.Acceleration = Vector3.new(0, 0.3, 0)
-			motes.Size = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0),
-				NumberSequenceKeypoint.new(0.4, 0.22),
-				NumberSequenceKeypoint.new(1, 0),
-			})
-			motes.Parent = bulb
-		end
-	end
-end)
-
--- Lanternas e cogumelos "respiram" devagar (só o brilho).
-local glowing = {}
-task.delay(4, function()
-	for _, part in ipairs(flora:GetDescendants()) do
-		if part:IsA("BasePart") and part.Material == Enum.Material.Neon then
-			table.insert(glowing, { part = part, base = part.Transparency, phase = math.random() * 6.28 })
-		end
-	end
-end)
-local pulseClock = 0
-RunService.Heartbeat:Connect(function(dt)
-	pulseClock += dt
-	if pulseClock < 1 / 10 or not flora.Parent or playerGui:GetAttribute("GalaxyReduceMotion") then return end
-	pulseClock = 0
-	local t = os.clock()
-	for _, entry in ipairs(glowing) do
-		entry.part.Transparency = math.clamp(entry.base + (math.sin(t * 1.3 + entry.phase) + 1) * 0.15, 0, 1)
-	end
 end)
 
 -- ---------- Títulos de zona ----------
+-- { nome, subtítulo, caminho, raio, cor da etiqueta, [planeta] }
 local zones = {
-	{ "Praça Central", "Ponto de chegada de Terra Nova", { "Arrival", "LandingPad" }, 20, C.Cyan },
+	{ "Praça Orion", "Ponto de chegada de Terra Nova", { "Arrival", "LandingPad" }, 20, PAL.Petrol },
 	-- A caverna vem antes da mina: fica dentro do raio da mina.
-	{ "Caverna Azul", "Um sinal estranho ecoa aqui", { "Cave", "BackWall" }, 14, C.Blue },
-	{ "Mina de Terra Nova", "Ferro, cobre e cristais", { "MiningAreas", "MiningPlatform" }, 38, C.Cyan },
-	{ "Loja Orion", "Ferramentas, mochilas e ovos", { "Shop", "Floor" }, 30, C.Gold },
-	{ "Estação de Venda", "Troque minérios por Créditos", { "SaleStation", "Counter" }, 22, C.Gold },
-	{ "Estação de Pets", "OVNI de resgate e ovos alienígenas", { "PetShop", "Terminal" }, 30, C.Pink },
-	{ "Hangar Orion", "A Orion Scout aguarda", { "Hangar", "LandingPad" }, 34, C.Violet },
+	{ "Caverna Azul", "Tem um sinal estranho aqui dentro", { "Cave", "BackWall" }, 14, PAL.Petrol },
+	{ "Mina de Terra Nova", "Ferro, cobre e cristal", { "MiningAreas", "MiningPlatform" }, 38, PAL.Orange },
+	{ "Loja Orion", "Ferramentas, mochilas e ovos", { "Shop", "Floor" }, 30, PAL.Mustard },
+	{ "Estação de Venda", "Minério vira Créditos", { "SaleStation", "Counter" }, 22, PAL.Moss },
+	{ "Estação de Pets", "OVNI de resgate e ovos", { "PetShop", "Terminal" }, 30, PAL.Plum },
+	{ "Hangar Orion", "A Orion Scout aguarda", { "Hangar", "LandingPad" }, 34, PAL.Brick },
 }
+-- Cor de etiqueta: tom do MiningConfig, mais fosco (tinta, não neon).
+local function paint(hex)
+	return Color3.fromHex(hex):Lerp(PAL.Graphite, 0.22)
+end
 -- Áreas desbloqueáveis: nome e cor vêm de MiningConfig.Zones.
 local zoneAnchors = { East = { "Expansion", "DeepMines", "PlatformEast" },
 	West = { "Expansion", "DeepMines", "PlatformWest" } }
@@ -381,12 +408,16 @@ for _, zone in ipairs(Config.Zones) do
 			local ore = Config.Ores[oreId]
 			table.insert(ores, ore and ore.Name or oreId)
 		end
-		table.insert(zones, { zone.Name, table.concat(ores, ", "), path, 26, Color3.fromHex(zone.Color) })
+		table.insert(zones, { zone.Name, table.concat(ores, ", "), path, 26, paint(zone.Color) })
 	end
+end
+-- Etiqueta numerada de cada área de Terra Nova (TN-01, TN-02…).
+for number, zone in ipairs(zones) do
+	zone.Code = string.format("TN-%02d", number)
 end
 
 -- ---------- Planetas (Workspace.Planets.<Id>) ----------
--- Instalações de cada planeta: nome, subtítulo, caminho, raio e intensidade do feixe.
+-- Instalações de cada planeta: nome, subtítulo, caminho, raio e cor.
 -- Os planetas podem ainda não existir: tudo é procurado com FindFirstChild.
 local planetById = {}
 for _, planet in ipairs(Config.Planets) do planetById[planet.Id] = planet end
@@ -396,10 +427,13 @@ local function planetModel(planetId)
 	return planets and planets:FindFirstChild(planetId)
 end
 
-local planetZones = {} -- [planetId] = lista de zonas do planeta
+local function planetCode(planet)
+	return string.upper(string.sub(planet.Id, 1, 2))
+end
+
 for _, planet in ipairs(Config.Planets) do
 	if planet.Id ~= "TerraNova" then
-		local color = Color3.fromHex(planet.Color)
+		local color = paint(planet.Color)
 		local ores = {}
 		for _, zone in ipairs(Config.Zones) do
 			if zone.Id == planet.Zone then
@@ -413,14 +447,14 @@ for _, planet in ipairs(Config.Planets) do
 			{ "Pouso de " .. planet.Name, "A nave leva de volta ao Hangar", { "ArrivalPad" }, 14, color },
 			{ "Mina de " .. planet.Name, #ores > 0 and table.concat(ores, ", ") or planet.Subtitle,
 				{ "MiningPlatform" }, 40, color },
-			{ "Venda de " .. planet.Name, "Troque minérios por Créditos", { "SaleStation", "Counter" }, 16, color },
+			{ "Venda de " .. planet.Name, "Minério vira Créditos", { "SaleStation", "Counter" }, 16, color },
 			{ "Loja de " .. planet.Name, "Ferramentas e mochilas", { "ShopTerminal" }, 16, color },
 		}
-		for _, zone in ipairs(list) do
+		for number, zone in ipairs(list) do
 			zone[6] = planet.Id -- raiz do caminho: Workspace.Planets.<Id>
+			zone.Code = string.format("%s-%02d", planetCode(planet), number)
 			table.insert(zones, zone)
 		end
-		planetZones[planet.Id] = list
 	end
 end
 
@@ -446,108 +480,126 @@ local function currentPlanet(position)
 	return "TerraNova"
 end
 
--- ---------- Feixes de luz sobre os prédios ----------
--- Colunas finas e translúcidas na cor de cada área, visíveis de longe.
-local function lightBeam(anchor, color, faint)
-	local base = anchor.Position + Vector3.new(0, 24, 0)
-	local extra = faint and 0.06 or 0
-	piece(CFrame.new(base + Vector3.new(0, 70, 0)) * VERTICAL, Vector3.new(140, 2.2, 2.2), color,
-		Enum.Material.Neon, Enum.PartType.Cylinder, 0.84 + extra)
-	piece(CFrame.new(base + Vector3.new(0, 70, 0)) * VERTICAL, Vector3.new(140, 5, 5), color,
-		Enum.Material.Neon, Enum.PartType.Cylinder, 0.95 + extra * 0.5)
-end
-
-task.spawn(function()
-	task.wait(3)
-	for _, zone in ipairs(zones) do
-		local anchor = not zone[6] and anchorOf(zone)
-		if anchor and anchor:IsA("BasePart") and zone[1] ~= "Praça Central" and zone[1] ~= "Caverna Azul" then
-			lightBeam(anchor, zone[5], false)
-		end
-	end
-	-- Planetas: reavalia a cada 5 s (o mapa pode chegar depois) até todas as
-	-- instalações terem o feixe na cor do planeta.
-	local lit = {}
-	while true do
-		local pending = false
-		for _, list in pairs(planetZones) do
-			for index, zone in ipairs(list) do
-				local anchor = anchorOf(zone)
-				if anchor and anchor:IsA("BasePart") then
-					if not lit[anchor] then
-						lit[anchor] = true
-						lightBeam(anchor, zone[5], index == 1) -- pouso: feixe mais discreto
-					end
-				else
-					pending = true
-				end
-			end
-		end
-		if not pending then break end
-		task.wait(5)
-	end
-end)
-
+-- ---------- Placa de zona (na tela) ----------
+-- Placa pintada: fundo osso, contorno escuro de 1 px, sombra sólida deslocada,
+-- etiqueta numerada na cor da área e título em Oswald (caixa normal).
 local gui = Instance.new("ScreenGui")
 gui.Name = "GalaxyZone"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 9
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
-local banner = Instance.new("Frame")
+
+local BANNER_Y = 0.17
+local banner = Instance.new("CanvasGroup")
 banner.AnchorPoint = Vector2.new(0.5, 0)
-banner.Position = UDim2.new(0.5, 0, 0.2, 0)
-banner.Size = UDim2.new(0.92, 0, 0, 80) -- largura relativa: cabe em celular em pé
-local bannerLimit = Instance.new("UISizeConstraint")
-bannerLimit.MaxSize = Vector2.new(520, 80)
-bannerLimit.Parent = banner
+banner.Position = UDim2.new(0.5, 0, BANNER_Y, 0)
+banner.Size = UDim2.new(0.86, 0, 0, 76) -- largura relativa: cabe em celular em pé
 banner.BackgroundTransparency = 1
 banner.Visible = false
 banner.Parent = gui
-local zoneTitle = Theme.title(banner, "", 40, C.White)
-zoneTitle.Font = Theme.Font.Hero
-zoneTitle.Size = UDim2.new(1, 0, 0, 48)
-Theme.fitText(zoneTitle, 40, 18)
-local zoneSubtitle = Theme.title(banner, "", 18, C.Muted)
-zoneSubtitle.Position = UDim2.fromOffset(0, 48)
-zoneSubtitle.Size = UDim2.new(1, 0, 0, 24)
-local line = Instance.new("Frame")
-line.AnchorPoint = Vector2.new(0.5, 0)
-line.Position = UDim2.new(0.5, 0, 0, 46)
-line.Size = UDim2.fromOffset(220, 3)
-line.BorderSizePixel = 0
-Theme.round(line, 2)
-line.Parent = banner
+local bannerLimit = Instance.new("UISizeConstraint")
+bannerLimit.MaxSize = Vector2.new(420, 76)
+bannerLimit.Parent = banner
+
+local bannerShadow = Instance.new("Frame")
+bannerShadow.Position = UDim2.fromOffset(4, 4)
+bannerShadow.Size = UDim2.new(1, -4, 1, -4)
+bannerShadow.BackgroundColor3 = PAL.Outline
+bannerShadow.BorderSizePixel = 0
+bannerShadow.Parent = banner
+local plate = Instance.new("Frame")
+plate.Size = UDim2.new(1, -4, 1, -4)
+plate.BackgroundColor3 = PAL.Bone
+plate.BorderSizePixel = 0
+plate.Parent = banner
+for _, frame in ipairs({ bannerShadow, plate }) do
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 5)
+	corner.Parent = frame
+end
+local plateStroke = Instance.new("UIStroke")
+plateStroke.Color = PAL.Outline
+plateStroke.Thickness = 1
+plateStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+plateStroke.Parent = plate
+
+-- Etiqueta numerada à esquerda (cor da área, texto tinta).
+local tag = Instance.new("Frame")
+tag.Size = UDim2.new(0, 64, 1, 0)
+tag.BorderSizePixel = 0
+tag.Parent = plate
+local tagCorner = Instance.new("UICorner")
+tagCorner.CornerRadius = UDim.new(0, 5)
+tagCorner.Parent = tag
+local tagEdge = Instance.new("Frame") -- deixa reto o lado que encosta no texto
+tagEdge.AnchorPoint = Vector2.new(1, 0)
+tagEdge.Position = UDim2.new(1, 0, 0, 0)
+tagEdge.Size = UDim2.new(0, 6, 1, 0)
+tagEdge.BorderSizePixel = 0
+tagEdge.Parent = tag
+local tagText = Instance.new("TextLabel")
+tagText.BackgroundTransparency = 1
+tagText.Size = UDim2.fromScale(1, 1)
+tagText.FontFace = CODE_FONT
+tagText.TextSize = 15
+tagText.TextColor3 = PAL.Ink
+tagText.Parent = tag
+
+local zoneTitle = Instance.new("TextLabel")
+zoneTitle.BackgroundTransparency = 1
+zoneTitle.Position = UDim2.new(0, 76, 0, 6)
+zoneTitle.Size = UDim2.new(1, -88, 0, 36)
+zoneTitle.FontFace = TITLE_FONT
+zoneTitle.TextSize = 30
+zoneTitle.TextScaled = true
+zoneTitle.TextColor3 = PAL.Ink
+zoneTitle.TextXAlignment = Enum.TextXAlignment.Left
+zoneTitle.Parent = plate
+local titleLimit = Instance.new("UITextSizeConstraint")
+titleLimit.MaxTextSize = 30
+titleLimit.MinTextSize = 16
+titleLimit.Parent = zoneTitle
+local zoneSubtitle = Instance.new("TextLabel")
+zoneSubtitle.BackgroundTransparency = 1
+zoneSubtitle.Position = UDim2.new(0, 76, 0, 42)
+zoneSubtitle.Size = UDim2.new(1, -88, 0, 20)
+zoneSubtitle.FontFace = BODY_FONT
+zoneSubtitle.TextSize = 16
+zoneSubtitle.TextColor3 = PAL.Graphite
+zoneSubtitle.TextXAlignment = Enum.TextXAlignment.Left
+zoneSubtitle.TextTruncate = Enum.TextTruncate.AtEnd
+zoneSubtitle.Parent = plate
 
 local currentZone
 local bannerToken = 0
 local function showZone(zone)
 	bannerToken += 1
 	local token = bannerToken
-	zoneTitle.Text = string.upper(zone[1])
-	zoneTitle.TextColor3 = zone[5]:Lerp(C.White, 0.35)
+	zoneTitle.Text = zone[1]
 	zoneSubtitle.Text = zone[2]
-	line.BackgroundColor3 = zone[5]
-	for _, label in ipairs({ zoneTitle, zoneSubtitle }) do
-		label.TextTransparency = 0
-		label.TextStrokeTransparency = 0
-	end
-	line.BackgroundTransparency = 0
+	tagText.Text = zone.Code or "--"
+	tag.BackgroundColor3 = zone[5]
+	tagEdge.BackgroundColor3 = zone[5]
+	-- Texto da etiqueta: tinta em cores claras, giz nas escuras.
+	local _, _, value = zone[5]:ToHSV()
+	tagText.TextColor3 = value > 0.62 and PAL.Ink or Color3.fromHex("#F2EDE3")
+	banner.GroupTransparency = 0
 	banner.Visible = true
-	if not Theme.reducedMotion(banner) then
-		line.Size = UDim2.fromOffset(0, 3)
-		TweenService:Create(line, TweenInfo.new(0.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
-			{ Size = UDim2.fromOffset(220, 3) }):Play()
-		Theme.pop(zoneTitle, 0.15)
+	if not reducedMotion() then
+		-- Desce 10 px e assenta (sem brilho nem pulsação).
+		banner.Position = UDim2.new(0.5, 0, BANNER_Y, -10)
+		banner.GroupTransparency = 1
+		TweenService:Create(banner, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Position = UDim2.new(0.5, 0, BANNER_Y, 0), GroupTransparency = 0 }):Play()
+	else
+		banner.Position = UDim2.new(0.5, 0, BANNER_Y, 0)
 	end
-	task.delay(2.6, function()
+	task.delay(2.8, function()
 		if token ~= bannerToken then return end
-		local fade = TweenInfo.new(0.8)
-		for _, label in ipairs({ zoneTitle, zoneSubtitle }) do
-			Theme.tween(label, fade, { TextTransparency = 1, TextStrokeTransparency = 1 })
-		end
-		Theme.tween(line, fade, { BackgroundTransparency = 1 })
-		task.delay(0.85, function()
+		local fade = TweenService:Create(banner, TweenInfo.new(reducedMotion() and 0.01 or 0.6), { GroupTransparency = 1 })
+		fade:Play()
+		fade.Completed:Once(function()
 			if token == bannerToken then banner.Visible = false end
 		end)
 	end)
@@ -579,7 +631,8 @@ RunService.Heartbeat:Connect(function(dt)
 	if arrived then
 		local planet = planetById[planetId]
 		if planet then
-			showZone({ planet.Name, planet.Subtitle, {}, 0, Color3.fromHex(planet.Color) })
+			local code = planet.Id == "TerraNova" and "TN-00" or planetCode(planet) .. "-00"
+			showZone({ planet.Name, planet.Subtitle, {}, 0, paint(planet.Color), Code = code })
 		end
 		currentZone = found -- não substitui o título do planeta pelo da zona de pouso
 		return

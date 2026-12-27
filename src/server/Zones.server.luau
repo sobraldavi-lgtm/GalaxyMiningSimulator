@@ -1,6 +1,6 @@
 -- Barreiras das áreas de mineração (Config.Zones).
---  • Cria paredes de campo de força ao redor de cada área bloqueável, com placas
---    que mostram nome e requisitos. Para quem já liberou a área, o cliente torna as
+--  • Cria paredes de campo de força invisíveis ao redor de cada área bloqueável;
+--    a cerca de obra e as placas com os requisitos são do cliente. Para quem já liberou a área, o cliente torna as
 --    paredes atravessáveis só localmente (Zones.client.luau).
 --  • O servidor não confia nisso: recusa minérios de áreas bloqueadas
 --    (Mining.server.luau) e devolve à entrada quem estiver dentro sem permissão.
@@ -24,36 +24,6 @@ local PLANET_MAX_HEIGHT = 1000
 local world = workspace:WaitForChild("TerraNova")
 local folder = Instance.new("Folder")
 folder.Name = "ZoneBarriers"
-
-local function format(value)
-	local text = tostring(math.floor(value))
-	while true do
-		local replaced, count = text:gsub("^(-?%d+)(%d%d%d)", "%1.%2")
-		text = replaced
-		if count == 0 then break end
-	end
-	return text
-end
-
-local function sign(parent, face, zone)
-	local surface = Instance.new("SurfaceGui")
-	surface.Face = face
-	surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	surface.PixelsPerStud = 20
-	surface.LightInfluence = 0
-	surface.Name = "ZoneSign"
-	surface.Parent = parent
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromScale(1, 0.45)
-	label.Position = UDim2.fromScale(0, 0.18)
-	label.Font = Enum.Font.FredokaOne
-	label.TextScaled = true
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextStrokeTransparency = 0.2
-	label.Text = "🔒 " .. string.upper(zone.Name) .. "\nNível " .. zone.Level .. " · " .. format(zone.Price) .. " Créditos"
-	label.Parent = surface
-end
 
 local zones = {}
 for _, zone in ipairs(Config.Zones) do
@@ -91,13 +61,10 @@ for _, zone in ipairs(Config.Zones) do
 		wall.CastShadow = false
 		wall.Material = Enum.Material.ForceField
 		wall.Color = color
-		wall.Transparency = 0.35
+		wall.Transparency = 1 -- quem mostra o limite é a cerca de obra (Zones.client)
 		wall.Position = spec[1]
 		wall.Size = spec[2]
 		wall:SetAttribute("ZoneId", zone.Id)
-		local long = spec[2].X > spec[2].Z
-		sign(wall, long and Enum.NormalId.Front or Enum.NormalId.Right, zone)
-		sign(wall, long and Enum.NormalId.Back or Enum.NormalId.Left, zone)
 		wall.Parent = model
 	end
 	-- Terminal de acesso na entrada (lado da ponte, voltado para o centro do mapa).
@@ -105,7 +72,7 @@ for _, zone in ipairs(Config.Zones) do
 	terminal.Name = "AccessTerminal"
 	terminal.Anchored = true
 	terminal.CanCollide = true
-	terminal.Material = Enum.Material.Neon
+	terminal.Material = Enum.Material.Metal
 	terminal.Color = color
 	terminal.Size = Vector3.new(2.4, 3.4, 2.4)
 	terminal.Position = Vector3.new(exitX, 2.4, exitZ + 6)

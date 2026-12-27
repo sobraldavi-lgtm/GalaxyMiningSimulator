@@ -3,6 +3,7 @@
 -- Funciona no planeta atual: venda/loja/mina do planeta; o que só existe em
 -- outro planeta aponta para a nave ("Volte pela nave" / "Viaje até ...").
 -- Só apresentação; o servidor continua validando cada ação no local certo.
+-- Visual de sinalização de mina: linha pintada laranja e placa osso com tinta.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -13,6 +14,59 @@ local remote = ClientState.Remote
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local C = Theme.Color
+-- Paleta "Companhia de Mineração Orion" (chaves novas do tema, com reserva).
+local P = {
+	Charcoal = C.Charcoal or Color3.fromHex("#1F2326"),
+	Graphite = C.Graphite or Color3.fromHex("#2C3236"),
+	Bone = C.Bone or Color3.fromHex("#E9E1CF"),
+	Ink = C.Ink,
+	Chalk = C.Chalk or Color3.fromHex("#F2EDE3"),
+	Dust = C.Dust or Color3.fromHex("#A39E92"),
+	Orange = C.Orange,
+	Mustard = C.Gold,
+	Moss = C.Moss or Color3.fromHex("#6BA34A"),
+	Teal = C.Teal or Color3.fromHex("#2F7F86"),
+	Brick = C.Brick or Color3.fromHex("#C2412D"),
+	Plum = C.Plum,
+	Shadow = C.Shadow or Color3.fromHex("#121416"),
+}
+local function pickFont(name: string, fallback: Enum.Font): Enum.Font
+	local ok, font = pcall(function()
+		return (Enum.Font :: any)[name]
+	end)
+	return ok and font or fallback
+end
+local MONO = Theme.Font.Mono or pickFont("RobotoMono", Enum.Font.Code)
+
+local function edge(object, color, thickness)
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color or P.Shadow
+	stroke.Thickness = thickness or 1
+	stroke.Parent = object
+	return stroke
+end
+
+-- Chapa opaca com cantos pouco arredondados e contorno fino escuro.
+local function plate(object, color, radius)
+	object.BackgroundColor3 = color or P.Graphite
+	object.BackgroundTransparency = 0
+	object.BorderSizePixel = 0
+	Theme.round(object, radius or 4)
+	return edge(object, P.Shadow, 1)
+end
+
+local function text(parent, value, size, color, font)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = font or Theme.Font.Label
+	label.Text = value
+	label.TextColor3 = color or P.Chalk
+	label.TextSize = size
+	label.TextWrapped = true
+	label.Parent = parent
+	return label
+end
 
 local ARRIVE_DISTANCE = 14
 
@@ -97,19 +151,16 @@ beam.Attachment0 = sourceAttachment
 beam.Attachment1 = targetAttachment
 beam.FaceCamera = true
 beam.Segments = 24
-beam.Width0 = 0.6
-beam.Width1 = 0.6
+beam.Width0 = 0.35
+beam.Width1 = 0.35
 beam.CurveSize0 = 6
 beam.CurveSize1 = -6
-beam.LightEmission = 0.4
-beam.LightInfluence = 0
-beam.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-beam.TextureMode = Enum.TextureMode.Static
-beam.TextureLength = 3
-beam.TextureSpeed = 1.5
-beam.Color = ColorSequence.new(C.Cyan, C.Gold)
+-- Linha de tinta, sem brilho próprio nem textura cintilante.
+beam.LightEmission = 0
+beam.LightInfluence = 0.3
+beam.Color = ColorSequence.new(P.Orange, P.Bone)
 beam.Transparency = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 0.85),
+	NumberSequenceKeypoint.new(0, 0.9),
 	NumberSequenceKeypoint.new(0.2, 0.35),
 	NumberSequenceKeypoint.new(0.85, 0.35),
 	NumberSequenceKeypoint.new(1, 0.9),
@@ -125,34 +176,41 @@ marker.LightInfluence = 0
 marker.ResetOnSpawn = false
 marker.Enabled = false
 marker.Parent = playerGui
+-- Placa de sinalização: chapa osso, faixa laranja e texto tinta.
 local card = Instance.new("Frame")
 card.Position = UDim2.fromOffset(30, 6)
 card.Size = UDim2.new(1, -34, 0, 46)
-Theme.panel(card, C.Gold, 23)
+local cardEdge = plate(card, P.Bone, 3)
+cardEdge.Color = P.Ink
+cardEdge.Thickness = 2
 card.Parent = marker
-local pin = Theme.badge(card, "pin", C.Gold, 52)
+local band = Instance.new("Frame")
+band.Size = UDim2.new(0, 6, 1, 0)
+band.BackgroundColor3 = P.Orange
+band.BorderSizePixel = 0
+band.Parent = card
+local pin = Theme.badge(card, "pin", P.Orange, 44)
 pin.AnchorPoint = Vector2.new(0, 0.5)
-pin.Position = UDim2.new(0, -26, 0.5, 0)
+pin.Position = UDim2.new(0, -22, 0.5, 0)
 pin.ZIndex = 3
-local label = Theme.title(card, "", 15, C.White)
+local label = text(card, "", 15, P.Ink)
 label.TextXAlignment = Enum.TextXAlignment.Left
-label.Position = UDim2.fromOffset(32, 3)
-label.Size = UDim2.new(1, -40, 0, 22)
+label.Position = UDim2.fromOffset(28, 3)
+label.Size = UDim2.new(1, -36, 0, 22)
 Theme.fitText(label, 15, 9)
-local distanceLabel = Theme.title(card, "", 12, C.Gold)
+local distanceLabel = text(card, "", 12, P.Graphite, MONO)
 distanceLabel.TextXAlignment = Enum.TextXAlignment.Left
-distanceLabel.Position = UDim2.fromOffset(32, 24)
-distanceLabel.Size = UDim2.new(1, -40, 0, 16)
--- Seta descendo até o alvo.
+distanceLabel.Position = UDim2.fromOffset(28, 25)
+distanceLabel.Size = UDim2.new(1, -36, 0, 16)
+-- Seta pintada descendo até o alvo.
 local arrow = Instance.new("Frame")
 arrow.AnchorPoint = Vector2.new(0.5, 0)
-arrow.Position = UDim2.new(0.5, 15, 0, 54)
-arrow.Size = UDim2.fromOffset(16, 16)
+arrow.Position = UDim2.new(0.5, 15, 0, 52)
+arrow.Size = UDim2.fromOffset(14, 14)
 arrow.Rotation = 45
-arrow.BackgroundColor3 = C.Gold
+arrow.BackgroundColor3 = P.Orange
 arrow.BorderSizePixel = 0
-Theme.round(arrow, 3)
-Theme.stroke(arrow, C.Ink, 2)
+edge(arrow, P.Shadow, 2)
 arrow.Parent = marker
 
 -- ---------- Estado ----------
@@ -194,7 +252,7 @@ local function resolve(origin)
 		else
 			counter = find("SaleStation", "Counter")
 		end
-		return counter, "Mochila cheia: venda aqui"
+		return counter, "Mochila cheia. Venda aqui."
 	end
 	local mission = Config.Missions[state.MissionIndex]
 	if not mission then
@@ -240,18 +298,16 @@ local function resolve(origin)
 end
 
 local elapsed = 0
-local bob = 0
 RunService.Heartbeat:Connect(function(dt)
 	elapsed += dt
-	bob += dt
 	if elapsed < 0.1 then return end
 	elapsed = 0
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local hidden = playerGui:GetAttribute("GalaxyHideGuide") or playerGui:GetAttribute("GalaxyMenuOpen")
-	local target, text
+	local target, goal
 	if root and not hidden then
-		target, text = resolve(root.Position)
+		target, goal = resolve(root.Position)
 	end
 	local distance = target and root and (target.Position - root.Position).Magnitude or 0
 	local show = target ~= nil and distance > ARRIVE_DISTANCE
@@ -266,9 +322,6 @@ RunService.Heartbeat:Connect(function(dt)
 		targetAttachment.Parent = target
 		marker.Adornee = target
 	end
-	label.Text = text
+	label.Text = goal
 	distanceLabel.Text = math.floor(distance) .. " m"
-	if not Theme.reducedMotion(marker) then
-		marker.StudsOffset = Vector3.new(0, 5 + math.sin(bob * 3) * 0.4, 0)
-	end
 end)

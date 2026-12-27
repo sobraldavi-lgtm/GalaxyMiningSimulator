@@ -137,7 +137,7 @@ return table.freeze({
 	}),
 	-- Espaços de pet equipados: 1 no início e mais por nível de explorador
 	-- (GDD: segundo espaço no nível 4). O passe "Espaços de Pet" soma PassBonus.
-	-- Os bônus de poder dos pets equipados são somados e limitados a BonusCap (+100%, GDD).
+	-- Os bônus de poder dos pets equipados são somados e limitados a BonusCap (+500%).
 	PetSlots = table.freeze({
 		Base = 1,
 		ByLevel = table.freeze({ { Level = 4, Slots = 2 }, { Level = 8, Slots = 3 } }),

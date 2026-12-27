@@ -77,6 +77,7 @@ exigem o planeta liberado. Números: [docs/BALANCEAMENTO.md](docs/BALANCEAMENTO.
 | src/server | ServerScriptService/Server | Regras e dados do jogo |
 | src/shared | ReplicatedStorage/Shared | Módulos e configurações compartilhados |
 | src/first/Loading.client.luau | ReplicatedFirst/GalaxyLoading | Tela de carregamento |
+| src/client/Cutscene.client.luau | Client/Cutscene | Cena de entrada (só apresentação, neste cliente) |
 | src/world/terra-nova.project.json | Workspace/TerraNova | Cenário estático inicial |
 | docs/GDD.md | Documentação | Design e balanceamento |
 | ROADMAP.md | Documentação | Entregas e progresso |
@@ -220,9 +221,20 @@ sh tools/run_clientstate_test.sh
 python3 tools/check_mining_sight.py   # linha de visão da mineração no mapa
 ```
 
-O visual espacial do mapa foi aplicado uma vez com `python3 tools/restyle_space.py`
-(recusa rodar de novo para não escurecer em dobro). O estilo da interface fica em
-`src/client/VisualTheme.luau` ("Holograma Orbital").
+O jogo inteiro também roda num Roblox simulado (não substitui o Studio), depois do
+`rojo build`. O primeiro cenário confere a cena de entrada do começo ao fim; o segundo,
+o botão "Pular" com movimento reduzido:
+
+```
+python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
+```
+
+O visual do mapa foi aplicado uma vez com `python3 tools/restyle_retro.py` (recusa rodar
+de novo). A fronteira (serra, poço, máquinas, nave) e a
+cor do terreno vêm de `python3 tools/build_frontier.py`, que pode rodar de novo à vontade.
+O estilo da interface fica em `src/client/VisualTheme.luau` e a direção de arte
+("Companhia de Mineração Orion") em `docs/DIRECAO-DE-ARTE.md`.
 
 Missões de ORBI aparecem no rastreador da HUD e no menu Missões (tecla M). O
 transmissor da missão 5 fica na Caverna Azul. Os placares ficam perto do ponto

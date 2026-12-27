@@ -12,6 +12,11 @@ agente de mundo como filho "Art" de Workspace.Planets.<Id>).
   orçamento de 350 peças por planeta for estourado ou se algum nome se repetir.
 - Opcional: --preview <pasta> grava uma vista de cima (PNG, requer Pillow).
 
+Estilo (docs/DIRECAO-DE-ARTE.md): materiais naturais e brilho contido — Neon só em
+lava, cristais e poucas luzes; formas irregulares (escalas e giros determinísticos);
+sinais da Companhia de Mineração Orion (contêineres, andaimes, sondas, cabos) fora
+das áreas reservadas.
+
 Uso (na raiz do projeto): python3 tools/build_planet_art.py [--preview /tmp/pasta]
 Só cores e materiais nativos; nenhum asset externo.
 """
@@ -336,6 +341,153 @@ def shade(c, k):
     return tuple(min(max(v * k, 0), 1) for v in c)
 
 
+def mixc(a, b, t):
+    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+
+
+def to_world(x, z, yaw, u, v):
+    """Ponto local (u, v) de um objeto em (x, z) girado yaw graus (Ry do Roblox) -> mundo (x, z)."""
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return x + u * c + v * s, z - u * s + v * c
+
+
+# ============================================================ Companhia de Mineração Orion
+# Sinais de presença humana (docs/DIRECAO-DE-ARTE.md): metal pintado, madeira de andaime,
+# cabos no chão, lâmpadas de sódio. Neon só nas lâmpadas pequenas.
+ORANGE = (0.949, 0.42, 0.114)
+BONE = (0.914, 0.882, 0.812)
+GRAPHITE = (0.173, 0.196, 0.212)
+INK = (0.102, 0.11, 0.118)
+SODIUM = (1.0, 0.702, 0.42)
+STEEL = (0.36, 0.38, 0.4)
+WOOD = (0.52, 0.4, 0.27)
+CABLE = (0.07, 0.07, 0.08)
+
+
+def stencil(text, face):
+    """Letreiro pintado com estêncil na lateral de um contêiner."""
+    return {"$className": "SurfaceGui",
+            "$properties": {"Face": face, "SizingMode": "PixelsPerStud", "PixelsPerStud": 20,
+                            "MaxDistance": 140, "LightInfluence": 1},
+            "Text": {"$className": "TextLabel", "$properties": {
+                "Size": {"UDim2": [[0.7, 0], [0.22, 0]]}, "Position": {"UDim2": [[0.15, 0], [0.38, 0]]},
+                "BackgroundTransparency": 1, "Text": text, "TextScaled": True, "Font": "Oswald",
+                "TextColor3": [round(c, 3) for c in INK], "TextTransparency": 0.15}}}
+
+
+def container(P, f, name, x, z, yaw, color, y0=GROUND_Y, serial="ORION"):
+    """Contêiner de carga 5,2×5,6×12 sobre dois calços. Colide."""
+    rng = P.rng
+    body = P.part(f, name, (x, y0 + 0.3 + 2.8, z), (5.2, 5.6, 12), shade(color, rng.uniform(0.9, 1.06)),
+                  "CorrodedMetal" if rng.random() < 0.45 else "Metal", orient=(0, yaw, 0), solid=True)
+    body["Stencil"] = stencil(serial, "Right")
+    body["StencilL"] = stencil(serial, "Left")
+    for v in (-4.6, 4.6):
+        px, pz = to_world(x, z, yaw, 0, v)
+        P.part(f, name + "Skid", (px, y0 + 0.15, pz), (5.6, 0.3, 0.9), GRAPHITE, "Metal", orient=(0, yaw, 0))
+
+
+def drums(P, f, name, x, z, n=3):
+    rng = P.rng
+    for k in range(n):
+        a = k * 2.2 + rng.uniform(-0.3, 0.3)
+        px, pz = x + math.cos(a) * 1.0, z + math.sin(a) * 1.0
+        col = ORANGE if k % 2 == 0 else GRAPHITE
+        tilt = rng.uniform(-3, 3)
+        P.part(f, name, (px, GROUND_Y + 1.3, pz), (2.6, 1.7, 1.7), shade(col, rng.uniform(0.88, 1.05)), "Metal",
+               shape="Cylinder", orient=(tilt, rng.uniform(0, 180), 90), solid=True)
+
+
+def work_lamp(P, f, name, x, z, yaw, h=8, glow=True):
+    """Poste de trabalho com refletor de sódio."""
+    rng = P.rng
+    P.part(f, name + "Pole", (x, GROUND_Y + h / 2, z), (0.45, h, 0.45), GRAPHITE, "Metal",
+           orient=(rng.uniform(-2, 2), 0, rng.uniform(-2, 2)), solid=True)
+    hx, hz = to_world(x, z, yaw, 0, -0.7)
+    P.part(f, name + "Lamp", (hx, GROUND_Y + h - 0.2, hz), (1.1, 0.5, 0.35), SODIUM, "Neon",
+           orient=(-25, yaw, 0), light=(SODIUM, 26, 1.2) if glow else None)
+
+
+def cable(P, f, name, pts, y=GROUND_Y + 0.15):
+    """Cabo grosso solto no chão (sem colisão). Trechos que encostam em área reservada são omitidos."""
+    for a, b in zip(pts, pts[1:]):
+        if min(clearance(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for t in (0, 0.25, 0.5, 0.75, 1)) < 1.5:
+            continue
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        P.part(f, name, ((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2), (math.hypot(dx, dz) + 0.3, 0.3, 0.3), CABLE,
+               "Rubber", shape="Cylinder", orient=(0, math.degrees(math.atan2(-dz, dx)), 0))
+
+
+def scaffold(P, f, name, x, z, yaw, w, d, h, levels, y0=GROUND_Y):
+    """Andaime: 4 tubos, pisos de tábua e duas diagonais."""
+    rng = P.rng
+    for su in (-1, 1):
+        for sv in (-1, 1):
+            px, pz = to_world(x, z, yaw, su * w / 2, sv * d / 2)
+            P.part(f, name + "Leg", (px, y0 + h / 2, pz), (0.35, h, 0.35), shade(STEEL, rng.uniform(0.9, 1.1)),
+                   "Metal", orient=(0, yaw, 0), solid=True)
+    for lv in range(levels):
+        yy = y0 + h * (lv + 1) / levels - 0.2
+        P.part(f, name + "Deck", (x, yy, z), (w + 0.5, 0.3, d + 0.4), shade(WOOD, rng.uniform(0.85, 1.1)),
+               "WoodPlanks", orient=(0, yaw + rng.uniform(-1.5, 1.5), 0), solid=True)
+    seg = h / levels
+    diag = math.hypot(w, seg)
+    for k, sv in enumerate((-1, 1)):
+        px, pz = to_world(x, z, yaw, 0, sv * d / 2)
+        ang = math.degrees(math.atan2(seg, w)) * (1 if k == 0 else -1)
+        P.part(f, name + "Brace", (px, y0 + seg / 2 + (seg if k else 0) * (levels > 1), pz), (diag, 0.2, 0.2),
+               STEEL, "Metal", orient=(0, yaw, ang))
+
+
+def probe(P, f, name, x, z, lamp=True):
+    """Sonda de levantamento: tripé, caixa de instrumentos laranja e mastro com lâmpada."""
+    rng = P.rng
+    base_yaw = rng.uniform(0, 120)
+    for k in range(3):
+        a = base_yaw + k * 120
+        dx, dz = math.sin(math.radians(a)), math.cos(math.radians(a))
+        P.part(f, name + "Leg", (x + dx * 0.75, GROUND_Y + 2.2, z + dz * 0.75), (0.22, 4.6, 0.22), STEEL, "Metal",
+               orient=(-17, a, 0))
+    P.part(f, name + "Box", (x, GROUND_Y + 4.5, z), (1.3, 0.9, 0.9), shade(ORANGE, rng.uniform(0.85, 1.0)), "Metal",
+           orient=(rng.uniform(-3, 3), base_yaw, rng.uniform(-3, 3)), solid=True)
+    P.part(f, name + "Mast", (x + 0.3, GROUND_Y + 6.6, z), (0.18, 3.4, 0.18), GRAPHITE, "Metal",
+           orient=(0, 0, rng.uniform(-3, 3)))
+    if lamp:
+        P.part(f, name + "Lamp", (x + 0.3, GROUND_Y + 8.4, z), (0.32, 0.32, 0.32), SODIUM, "Neon")
+
+
+def camp(P, f, name, x, z, yaw, colors=(ORANGE, GRAPHITE), stack=False, serial="ORION 07"):
+    """Depósito de campo: dois contêineres em L, tambores, poste de luz e cabo."""
+    rng = P.rng
+    ax, az = to_world(x, z, yaw, -5, 0)
+    container(P, f, name + "BoxA", ax, az, yaw + rng.uniform(-3, 3), colors[0], serial=serial + "-1")
+    if stack:
+        container(P, f, name + "BoxTop", ax + rng.uniform(-0.3, 0.3), az + rng.uniform(-0.3, 0.3),
+                  yaw + rng.uniform(-4, 4), BONE, y0=GROUND_Y + 6.2, serial=serial + "-3")
+    bx, bz = to_world(x, z, yaw, 4.5, -3.5)
+    container(P, f, name + "BoxB", bx, bz, yaw + 90 + rng.uniform(-4, 4), colors[1], serial=serial + "-2")
+    dx, dz = to_world(x, z, yaw, -0.5, 4.5)
+    drums(P, f, name + "Drum", dx, dz)
+    lx, lz = to_world(x, z, yaw, -9.5, 6.5)
+    work_lamp(P, f, name, lx, lz, yaw + 200)
+    cable(P, f, name + "Cable", [(lx, lz), to_world(x, z, yaw, -8.6, 2.5), to_world(x, z, yaw, -7.4, -1)])
+
+
+def drill_rig(P, f, name, x, z, yaw, h=11):
+    """Torre de perfuração: andaime 5×5, tubo que entra no chão, motor laranja no piso de cima."""
+    rng = P.rng
+    scaffold(P, f, name, x, z, yaw, 5, 5, h, 2)
+    P.part(f, name + "Pipe", (x, GROUND_Y + h / 2 + 0.5, z), (h + 3, 0.8, 0.8), STEEL, "Metal", shape="Cylinder",
+           orient=(0, yaw, 90), solid=True)
+    P.part(f, name + "Motor", (x, GROUND_Y + h + 0.75, z), (2.4, 1.6, 1.8), shade(ORANGE, rng.uniform(0.85, 1)),
+           "Metal", orient=(0, yaw + 4, 0), solid=True)
+    P.part(f, name + "Lamp", (x + 1.0, GROUND_Y + h + 1.75, z), (0.32, 0.32, 0.32), SODIUM, "Neon")
+
+
+def place(P, radius, rmin=40, rmax=140, angles=None):
+    return P.spot(radius, rmin, rmax, margin=3, angles=angles)
+
+
 # ============================================================ VULKAR
 def build_vulkar():
     P = Planet("Vulkar", 2400, 2401)
@@ -343,70 +495,74 @@ def build_vulkar():
     BASALT = (0.13, 0.11, 0.12)
     BASALT2 = (0.19, 0.15, 0.15)
     LAVA = (1.0, 0.42, 0.08)
-    LAVA_HOT = (1.0, 0.72, 0.2)
-    CRUST = (0.42, 0.13, 0.06)
-    EMBER = [(1.0, 0.35, 0.1), (1.0, 0.55, 0.12), (0.95, 0.18, 0.12)]
+    CRUST = (0.36, 0.13, 0.07)
+    EMBER = [(1.0, 0.38, 0.1), (1.0, 0.5, 0.14), (0.9, 0.24, 0.1)]
 
-    # --- marco: vulcão no fundo
+    # --- marco: vulcão no fundo (camadas fora de eixo, um só escorrido de lava)
     v = P.folder("Volcano")
     cx, cz = 0, -124
     P.spots.append((cx, cz, 27))
     layers = [(54, 10), (44, 12), (34, 12), (26, 10), (20, 4)]
     y = GROUND_Y
+    ox = oz = 0.0
     for i, (d, h) in enumerate(layers):
-        col = BASALT if i % 2 == 0 else BASALT2
-        P.part(v, f"Layer{i}", (cx, y + h / 2, cz), (h, d, d), col, "Basalt", shape="Cylinder", orient=(0, 0, 90), solid=True)
-        layers[i] = (d, h, y)
+        if i:
+            ox += rng.uniform(-1.8, 1.8)
+            oz += rng.uniform(-2.0, 0.6)  # deriva para o fundo: nunca avança sobre a mina
+            d *= rng.uniform(0.94, 1.04)
+        h *= rng.uniform(0.9, 1.1)
+        col = shade(BASALT if i % 2 == 0 else BASALT2, rng.uniform(0.9, 1.1))
+        P.part(v, f"Layer{i}", (cx + ox, y + h / 2, cz + oz), (h, d, d), col, "Basalt", shape="Cylinder",
+               orient=(0, rng.uniform(0, 180), 90), solid=True)
+        layers[i] = (d, h, y, cx + ox, cz + oz)
         y += h
     rim_top = y
-    P.part(v, "CraterLava", (cx, rim_top + 0.05, cz), (0.6, 16, 16), LAVA, "Neon", shape="Cylinder",
-           orient=(0, 0, 90), light=(LAVA, 40, 2))
-    P.part(v, "CraterGlow", (cx, rim_top + 1.5, cz), (12, 12, 12), LAVA_HOT, "Neon", shape="Ball", transparency=0.55)
-    # escorridos de lava nas paredes e nos degraus (de frente para a ilha)
-    for ang in (-62, -90 + 18, -118):
-        a = math.radians(ang)
-        for i, (d, h, y0) in enumerate(layers[:-1]):
-            r = d / 2
-            nd, _, _ = layers[i + 1]
-            ux, uz = math.cos(-a), math.sin(-a)  # direção para fora (z positivo = frente)
-            ux, uz = math.cos(math.radians(ang + 180)), -math.sin(math.radians(ang + 180))
-            ux, uz = -math.cos(a), -math.sin(a)
-            # parede vertical
-            P.part(v, "LavaDrip", (cx + ux * (r - 0.3), y0 + h / 2, cz + uz * (r - 0.3)), (1.0, h, 1.6), LAVA, "Neon",
-                   orient=(0, math.degrees(math.atan2(-uz, ux)), 0))
-            # faixa no topo do degrau
-            inner = nd / 2
-            mid = (r + inner) / 2
-            P.part(v, "LavaStep", (cx + ux * mid, y0 + h + 0.05, cz + uz * mid), (r - inner + 0.6, 0.25, 1.6), LAVA, "Neon",
-                   orient=(0, math.degrees(math.atan2(-uz, ux)), 0))
+    tx, tz = layers[-1][3], layers[-1][4]
+    P.part(v, "CraterLava", (tx, rim_top + 0.05, tz), (0.6, 14, 14), LAVA, "Neon", shape="Cylinder",
+           orient=(0, 0, 90), light=(LAVA, 40, 1.6))
+    ang = -76
+    a = math.radians(ang)
+    ux, uz = -math.cos(a), -math.sin(a)
+    yaw = math.degrees(math.atan2(-uz, ux))
+    for i, (d, h, y0, lx, lz) in enumerate(layers[:-1]):
+        r = d / 2
+        nd = layers[i + 1][0]
+        w = rng.uniform(1.2, 2.0)
+        P.part(v, "LavaDrip", (lx + ux * (r - 0.3), y0 + h / 2, lz + uz * (r - 0.3)), (1.0, h, w), LAVA, "Neon",
+               orient=(0, yaw + rng.uniform(-6, 6), 0))
+        mid = (r + nd / 2) / 2
+        P.part(v, "LavaStep", (lx + ux * mid, y0 + h + 0.05, lz + uz * mid), (r - nd / 2 + 0.6, 0.25, w), LAVA, "Neon",
+               orient=(0, yaw + rng.uniform(-6, 6), 0))
+        P.part(v, "Crust", (lx + ux * mid, y0 + h + 0.02, lz + uz * mid), (r - nd / 2 + 1.2, 0.2, w + 1.6), CRUST,
+               "CrackedLava", orient=(0, yaw + rng.uniform(-8, 8), 0))
     # fumaça translúcida subindo da cratera
-    sy, sx, sz = rim_top + 6, cx, cz
+    sy, sx, sz = rim_top + 6, tx, tz
     for i in range(7):
-        s = 10 + i * 4
-        P.part(v, "Smoke", (sx, sy, sz), (s, s, s), (0.24, 0.2, 0.22), "SmoothPlastic", shape="Ball",
-               transparency=0.55 + i * 0.05)
+        s = 10 + i * 4 * rng.uniform(0.8, 1.2)
+        P.part(v, "Smoke", (sx, sy, sz), (s, s * rng.uniform(0.8, 1), s), (0.24, 0.21, 0.21), "SmoothPlastic",
+               shape="Ball", transparency=0.6 + i * 0.05)
         sy += s * 0.55
         sx += rng.uniform(-2, 4)
         sz += rng.uniform(-6, -2)
 
-    # --- rios e fendas de lava (planos, sem colisão)
+    # --- rios de lava (planos, sem colisão): núcleo fino incandescente, crosta larga
     rivers = P.folder("LavaRivers")
     paths = [
         [(148, -42), (122, -30), (104, -8), (96, 16), (101, 42), (112, 66), (108, 92), (120, 112)],
         [(-150, 12), (-124, -4), (-100, -22), (-82, -46), (-72, -76), (-86, -104)],
         [(-30, -118), (-56, -110), (-80, -122), (-104, -112), (-128, -92)],
-        [(30, -120), (58, -108), (80, -128), (102, -122)],
         [(-24, 150), (-44, 128), (-78, 118), (-104, 126), (-122, 104)],
-        [(34, 148), (50, 124), (82, 118)],
     ]
     for pi_, pts in enumerate(paths):
-        pts = [(x + rng.uniform(-2, 2), z + rng.uniform(-2, 2)) for x, z in pts]
-        for a, b in zip(pts, pts[1:]):
-            w = rng.uniform(4.5, 6.5)
-            P.segment(rivers, f"Crust{pi_}_", a, b, GROUND_Y + 0.05, w, 0.12, CRUST, "CrackedLava")
-            P.segment(rivers, f"Lava{pi_}_", a, b, GROUND_Y + 0.1, w * 0.45, 0.12, LAVA, "Neon")
-        for j, p in enumerate(pts[1:-1]):
-            P.part(rivers, f"Pool{pi_}_", (p[0], GROUND_Y + 0.08, p[1]), (0.14, 6.5, 6.5), CRUST, "CrackedLava",
+        pts = [(x + rng.uniform(-3, 3), z + rng.uniform(-3, 3)) for x, z in pts]
+        for a_, b_ in zip(pts, pts[1:]):
+            w = rng.uniform(4.0, 7.0)
+            P.segment(rivers, f"Crust{pi_}_", a_, b_, GROUND_Y + 0.05, w, 0.12, shade(CRUST, rng.uniform(0.85, 1.1)),
+                      "CrackedLava")
+            P.segment(rivers, f"Lava{pi_}_", a_, b_, GROUND_Y + 0.1, w * rng.uniform(0.25, 0.4), 0.12, LAVA, "Neon")
+        for j, p in enumerate(pts[1:-1:2]):
+            s = rng.uniform(5.5, 8)
+            P.part(rivers, f"Pool{pi_}_", (p[0], GROUND_Y + 0.08, p[1]), (0.14, s, s), CRUST, "CrackedLava",
                    shape="Cylinder", orient=(0, 0, 90))
         P.spots.extend((x, z, 4) for x, z in pts)
 
@@ -418,45 +574,56 @@ def build_vulkar():
         for k in range(n):
             h = rng.uniform(7, 18) if k == 0 else rng.uniform(4, 10)
             w = rng.uniform(2.5, 4.5)
-            ox, oz = rng.uniform(-3, 3), rng.uniform(-3, 3)
-            P.part(rocks, f"Spike{i}_", (x + ox, GROUND_Y + h / 2 - 1, z + oz), (w, h, w * rng.uniform(0.7, 1.1)),
-                   shade(BASALT2, rng.uniform(0.8, 1.3)), "Basalt",
-                   orient=(rng.uniform(-14, 14), rng.uniform(0, 90), rng.uniform(-14, 14)), solid=True)
-        if i % 3 == 0:
-            P.part(rocks, f"Vein{i}", (x, GROUND_Y + 1.2, z), (0.4, 3.0, 0.4), LAVA, "Neon",
-                   orient=(rng.uniform(-20, 20), rng.uniform(0, 90), 0))
+            ox_, oz_ = rng.uniform(-3, 3), rng.uniform(-3, 3)
+            P.part(rocks, f"Spike{i}_", (x + ox_, GROUND_Y + h / 2 - 1, z + oz_), (w, h, w * rng.uniform(0.6, 1.1)),
+                   shade(BASALT2, rng.uniform(0.75, 1.25)), "Basalt",
+                   orient=(rng.uniform(-16, 16), rng.uniform(0, 90), rng.uniform(-16, 16)), solid=True)
 
-    # --- gêiseres de vapor
+    # --- gêiseres de vapor (boca de crosta, sem Neon)
     gey = P.folder("Geysers")
-    for i in range(6):
+    for i in range(5):
         x, z = P.spot(5, 30, 145)
-        P.part(gey, f"Cone{i}", (x, GROUND_Y + 0.6, z), (1.2, 7, 7), BASALT2, "Basalt", shape="Cylinder",
-               orient=(0, 0, 90), solid=True)
-        P.part(gey, f"Vent{i}", (x, GROUND_Y + 1.25, z), (0.15, 3.2, 3.2), LAVA_HOT, "Neon", shape="Cylinder",
-               orient=(0, 0, 90))
+        P.part(gey, f"Cone{i}", (x, GROUND_Y + 0.6, z), (1.2, 7 * rng.uniform(0.8, 1.1), 7), BASALT2, "Basalt",
+               shape="Cylinder", orient=(0, rng.uniform(0, 180), 90), solid=True)
+        P.part(gey, f"Vent{i}", (x, GROUND_Y + 1.25, z), (0.15, 3.2, 3.2), (0.55, 0.2, 0.08), "CrackedLava",
+               shape="Cylinder", orient=(0, 0, 90))
         hy = GROUND_Y + 4
         for k in range(4):
             s = 2.6 + k * 1.6
-            P.part(gey, f"Steam{i}_", (x + rng.uniform(-0.6, 0.6), hy, z + rng.uniform(-0.6, 0.6)), (s, s, s),
-                   (0.86, 0.84, 0.86), "SmoothPlastic", shape="Ball", transparency=0.62 + k * 0.08)
+            P.part(gey, f"Steam{i}_", (x + rng.uniform(-0.8, 0.8), hy, z + rng.uniform(-0.8, 0.8)), (s, s, s),
+                   (0.8, 0.78, 0.78), "SmoothPlastic", shape="Ball", transparency=0.66 + k * 0.08)
             hy += s * 0.9
 
-    # --- cristais de brasa
+    # --- cristais de brasa (só alguns com núcleo incandescente)
     cry = P.folder("EmberCrystals")
     for i in range(7):
         x, z = P.spot(4, 30, 146)
-        P.part(cry, f"Base{i}", (x, GROUND_Y + 0.4, z), (5, 1.6, 4.5), BASALT, "Basalt",
-               orient=(0, rng.uniform(0, 90), 0), solid=True)
-        for k in range(rng.randint(3, 4)):
+        P.part(cry, f"Base{i}", (x, GROUND_Y + 0.4, z), (5 * rng.uniform(0.8, 1.2), 1.6, 4.5), BASALT, "Basalt",
+               orient=(rng.uniform(-4, 4), rng.uniform(0, 90), rng.uniform(-4, 4)), solid=True)
+        for k in range(rng.randint(2, 4)):
             h = rng.uniform(3, 7.5)
             col = rng.choice(EMBER)
+            glow = k == 0 and i % 2 == 0
             P.part(cry, f"Shard{i}_", (x + rng.uniform(-1.4, 1.4), GROUND_Y + h / 2, z + rng.uniform(-1.4, 1.4)),
-                   (0.9, h, 0.9), col, "Neon" if k == 0 else "Glass",
-                   orient=(rng.uniform(-25, 25), rng.uniform(0, 90), rng.uniform(-25, 25)),
-                   transparency=None if k == 0 else 0.15)
-        if i < 3:
+                   (0.9 * rng.uniform(0.8, 1.3), h, 0.9), col if glow else shade(col, 0.6), "Neon" if glow else "Glass",
+                   orient=(rng.uniform(-28, 28), rng.uniform(0, 90), rng.uniform(-28, 28)),
+                   transparency=None if glow else 0.2)
+        if i < 2:
             P.part(cry, f"Glow{i}", (x, GROUND_Y + 3, z), (0.2, 0.2, 0.2), LAVA, "SmoothPlastic",
-                   transparency=1, light=(LAVA, 14, 1.2))
+                   transparency=1, light=(LAVA, 14, 1.0))
+
+    # --- Companhia Orion: posto de sondagem térmica
+    co = P.folder("OrionOutpost")
+    x, z = place(P, 14, 50, 135, angles=(100, 170))
+    camp(P, co, "Camp", x, z, rng.uniform(0, 360), stack=True, serial="ORION VK-07")
+    x, z = place(P, 6, 45, 140)
+    drill_rig(P, co, "Drill", x, z, rng.uniform(0, 90))
+    x2, z2 = place(P, 9, 45, 140, angles=(-30, 60))
+    container(P, co, "Depot", x2, z2, rng.uniform(0, 180), GRAPHITE, serial="ORION VK-12")
+    drums(P, co, "DepotDrum", *to_world(x2, z2, 0, 4.5, 6.5))
+    for i in range(3):
+        px, pz = place(P, 2.5, 40, 145)
+        probe(P, co, f"Probe{i}", px, pz, lamp=i != 1)
 
     # --- horizonte (sem colisão): vulcões distantes e rochedos
     hor = P.folder("Horizon")
@@ -464,22 +631,26 @@ def build_vulkar():
         x, z = P.horizon_spot(240, 330, (190, 350))
         base = rng.uniform(50, 80)
         y = -6
-        for k, f in enumerate((1.0, 0.68, 0.42)):
-            h = base * 0.45
-            P.part(hor, f"Volcano{i}_", (x, y + h / 2, z), (h, base * f, base * f), shade(BASALT, 1 + k * 0.15),
-                   "Basalt", shape="Cylinder", orient=(0, 0, 90))
+        ox = oz = 0.0
+        for k, fct in enumerate((1.0, 0.66 * rng.uniform(0.9, 1.1), 0.4 * rng.uniform(0.8, 1.2))):
+            h = base * 0.45 * rng.uniform(0.85, 1.15)
+            P.part(hor, f"Volcano{i}_", (x + ox, y + h / 2, z + oz), (h, base * fct, base * fct),
+                   shade(BASALT, 1 + k * 0.15), "Basalt", shape="Cylinder", orient=(0, 0, 90))
             y += h
-        P.part(hor, f"Crater{i}", (x, y + 0.2, z), (0.5, base * 0.3, base * 0.3), LAVA, "Neon", shape="Cylinder",
+            ox += rng.uniform(-4, 4)
+            oz += rng.uniform(-4, 4)
+        P.part(hor, f"Crater{i}", (x + ox, y + 0.2, z + oz), (0.5, base * 0.25, base * 0.25),
+               LAVA if i % 3 == 0 else CRUST, "Neon" if i % 3 == 0 else "CrackedLava", shape="Cylinder",
                orient=(0, 0, 90))
         if i % 3 == 0:
-            P.part(hor, f"Plume{i}", (x, y + 14, z), (24, 24, 24), (0.22, 0.18, 0.2), "SmoothPlastic",
-                   shape="Ball", transparency=0.7)
+            P.part(hor, f"Plume{i}", (x + ox, y + 14, z + oz), (24, 20, 24), (0.22, 0.19, 0.19), "SmoothPlastic",
+                   shape="Ball", transparency=0.72)
     for i in range(16):
         x, z = P.horizon_spot(185, 260)
         h = rng.uniform(18, 46)
         P.part(hor, f"Crag{i}", (x, h / 2 - 4, z), (rng.uniform(8, 16), h, rng.uniform(8, 16)),
                shade(BASALT2, rng.uniform(0.7, 1.1)), "Basalt",
-               orient=(rng.uniform(-10, 10), rng.uniform(0, 90), rng.uniform(-10, 10)))
+               orient=(rng.uniform(-12, 12), rng.uniform(0, 90), rng.uniform(-12, 12)))
     return P
 
 
@@ -487,95 +658,115 @@ def build_vulkar():
 def build_cryon():
     P = Planet("Cryon", 4800, 4801)
     rng = P.rng
-    GLACIER = (0.62, 0.82, 0.95)
-    ICE = (0.5, 0.78, 1.0)
-    DEEP_ICE = (0.2, 0.42, 0.66)
-    SNOW = (0.93, 0.96, 1.0)
-    PINE = [(0.07, 0.27, 0.32), (0.1, 0.22, 0.36), (0.12, 0.3, 0.38)]
-    TRUNK = (0.2, 0.16, 0.22)
-    AURORA = [(0.3, 1.0, 0.62), (0.3, 0.9, 1.0), (0.45, 1.0, 0.8)]
-    CYAN = (0.4, 0.95, 1.0)
+    GLACIER = (0.66, 0.79, 0.88)
+    ICE = (0.55, 0.74, 0.9)
+    DEEP_ICE = (0.22, 0.38, 0.55)
+    SNOW = (0.93, 0.95, 0.97)
+    PINE = [(0.1, 0.24, 0.27), (0.12, 0.21, 0.26), (0.14, 0.26, 0.28)]
+    TRUNK = (0.24, 0.19, 0.17)
+    AURORA = [(0.42, 0.85, 0.72), (0.46, 0.8, 0.82)]
 
     def peak(folder, name, x, z, base, tiers, tier_h, solid, y0=GROUND_Y, snow_from=None, col=GLACIER):
+        """Pico em degraus, cada degrau fora de eixo e girado ao acaso (sem simetria)."""
         y = y0
+        ox = oz = 0.0
+        yaw = rng.uniform(0, 90)
         for k in range(tiers):
-            f = 1 - k / tiers
-            s = base * f
+            fct = (1 - k / tiers) * rng.uniform(0.92, 1.06)
+            s = base * fct
+            th = tier_h * rng.uniform(0.85, 1.15)
             mat = "Snow" if snow_from is not None and k >= snow_from else "Glacier"
-            c = SNOW if mat == "Snow" else shade(col, 0.85 + 0.06 * k)
-            P.part(folder, name, (x, y + tier_h / 2, z), (s, tier_h, s), c, mat,
-                   orient=(0, 45 + k * 9, 0), solid=solid)
-            y += tier_h
-        P.part(folder, name + "Tip", (x, y + tier_h * 0.4, z), (base / tiers * 0.7, tier_h * 1.2, base / tiers * 0.7),
-               SNOW, "Snow", orient=(0, 45 + tiers * 9, 0), solid=False)
-        return y
+            c = SNOW if mat == "Snow" else shade(col, 0.85 + 0.05 * k + rng.uniform(-0.04, 0.04))
+            yaw += rng.uniform(12, 40)
+            P.part(folder, name, (x + ox, y + th / 2, z + oz), (s, th, s * rng.uniform(0.8, 1.0)), c, mat,
+                   orient=(rng.uniform(-2, 2), yaw, rng.uniform(-2, 2)), solid=solid)
+            y += th
+            if k < tiers - 1:
+                ox += rng.uniform(-1, 1) * base * 0.04
+                oz += rng.uniform(-1, 0.3) * base * 0.04
+        P.part(folder, name + "Tip", (x + ox, y + tier_h * 0.4, z + oz),
+               (base / tiers * 0.7, tier_h * 1.2, base / tiers * 0.55), SNOW, "Snow",
+               orient=(rng.uniform(-6, 6), yaw + 30, rng.uniform(-6, 6)), solid=False)
+        return y, x + ox, z + oz
 
-    # --- marco: Pico Glacial ao fundo
+    # --- marco: Pico Glacial ao fundo, com baliza da Companhia no topo
     gl = P.folder("GlacialPeak")
     P.spots.append((0, -128, 31))
-    top = peak(gl, "Tier", 0, -128, 43, 7, 8, True, snow_from=5)
-    P.part(gl, "Beacon", (0, top + 6, -128), (2.5, 2.5, 2.5), CYAN, "Neon", shape="Ball", light=(CYAN, 30, 1.5))
-    for side, (x, z, b) in enumerate([(-58, -118, 26), (60, -116, 24)]):
+    top, px, pz = peak(gl, "Tier", 0, -128, 43, 7, 8, True, snow_from=5)
+    P.part(gl, "BeaconMast", (px, top + 5, pz), (0.5, 9, 0.5), GRAPHITE, "Metal", orient=(0, 0, 3))
+    P.part(gl, "Beacon", (px + 0.25, top + 9.8, pz), (0.9, 0.9, 0.9), SODIUM, "Neon", light=(SODIUM, 30, 1.3))
+    for side, (x, z, b) in enumerate([(-58, -118, 26), (60, -116, 22)]):
         P.spots.append((x, z, b * 0.72))
-        peak(gl, f"Side{side}_", x, z, b, 5, 6.5, True, snow_from=4)
-    # geleira descendo à frente do pico (rampa translúcida, sem colisão)
-    for k, (x, z) in enumerate([(-20, -104), (22, -106)]):
-        P.part(gl, "IceFall", (x, GROUND_Y + 3, z), (10, 0.6, 18), ICE, "Ice", orient=(-20, rng.uniform(-15, 15), 0),
-               transparency=0.25)
+        peak(gl, f"Side{side}_", x, z, b, 5 - side, 6.5, True, snow_from=3)
+    for k, (x, z) in enumerate([(-20, -104), (24, -107)]):
+        P.part(gl, "IceFall", (x, GROUND_Y + 3, z), (10 * rng.uniform(0.8, 1.2), 0.6, 18), ICE, "Ice",
+               orient=(-20, rng.uniform(-18, 18), rng.uniform(-4, 4)), transparency=0.25)
 
-    # --- lago congelado
+    # --- lago congelado (rachaduras escuras, sem Neon)
     lake = P.folder("FrozenLake")
     lx, lz = 112, -32
     P.spots.append((lx, lz, 28))
     P.part(lake, "Ice", (lx, GROUND_Y + 0.12, lz), (0.2, 48, 48), ICE, "Ice", shape="Cylinder", orient=(0, 0, 90),
-           transparency=0.3, reflect=0.2)
+           transparency=0.3, reflect=0.15)
     P.part(lake, "Depth", (lx, GROUND_Y + 0.04, lz), (0.12, 40, 40), DEEP_ICE, "Glass", shape="Cylinder",
            orient=(0, 0, 90))
     for k in range(5):
-        a = rng.uniform(0, 180)
         r = rng.uniform(4, 14)
         P.part(lake, "Crack", (lx + rng.uniform(-8, 8), GROUND_Y + 0.25, lz + rng.uniform(-8, 8)), (r, 0.06, 0.3),
-               CYAN, "Neon", orient=(0, a, 0), transparency=0.3)
+               shade(DEEP_ICE, 0.8), "Ice", orient=(0, rng.uniform(0, 180), 0))
     for k in range(12):
-        a = math.radians(k * 30 + rng.uniform(-8, 8))
-        s = rng.uniform(5, 9)
-        P.part(lake, "Bank", (lx + 25 * math.cos(a), GROUND_Y - s * 0.32, lz + 25 * math.sin(a)), (s, s, s), SNOW, "Snow",
-               shape="Ball")
+        a = math.radians(k * 30 + rng.uniform(-10, 10))
+        s = rng.uniform(4.5, 10)
+        rr = 25 + rng.uniform(-1.5, 1.5)
+        P.part(lake, "Bank", (lx + rr * math.cos(a), GROUND_Y - s * 0.32, lz + rr * math.sin(a)),
+               (s, s * rng.uniform(0.8, 1), s), SNOW, "Snow", shape="Ball")
+    # furo de pesca de amostras da Companhia na margem
+    hx, hz = lx - 9, lz + 7
+    P.part(lake, "Borehole", (hx, GROUND_Y + 0.2, hz), (0.1, 2.4, 2.4), (0.05, 0.08, 0.12), "Glass", shape="Cylinder",
+           orient=(0, 0, 90))
 
     # --- arcos de gelo
     arches = P.folder("IceArches")
     for i, (x, z, yaw, r) in enumerate([(-108, -40, 70, 11), (100, 90, 20, 9), (-96, 112, -35, 10)]):
         P.spots.append((x, z, r + 2))
-        P.arc(arches, f"Arch{i}_", (x, GROUND_Y - 1, z), r, yaw, 2.6, 3.2, GLACIER, "Glacier", count=9,
-              transparency=0.1, solid_below=6)
-        P.part(arches, f"Frost{i}", (x, GROUND_Y + r - 0.2, z), (5, 0.8, 3.6), SNOW, "Snow", orient=(0, yaw, 0))
+        P.arc(arches, f"Arch{i}_", (x, GROUND_Y - 1, z), r, yaw, 2.6, 3.2, shade(GLACIER, rng.uniform(0.9, 1.05)),
+              "Glacier", count=9, transparency=0.1, solid_below=6)
+        P.part(arches, f"Frost{i}", (x, GROUND_Y + r - 0.2, z), (5, 0.8, 3.6), SNOW, "Snow",
+               orient=(rng.uniform(-4, 4), yaw, rng.uniform(-4, 4)))
 
-    # --- pinheiros alienígenas
+    # --- pinheiros alienígenas (inclinados, camadas irregulares, sem bolas de luz)
     pines = P.folder("Pines")
     for i in range(16):
         x, z = P.spot(5, 30, 146)
-        s = rng.uniform(0.8, 1.3)
+        s = rng.uniform(0.75, 1.35)
         th = 5 * s
+        lean = (rng.uniform(-4, 4), 0, rng.uniform(-4, 4))
         P.part(pines, f"Trunk{i}", (x, GROUND_Y + th / 2, z), (th, 1.3 * s, 1.3 * s), TRUNK, "Wood",
-               shape="Cylinder", orient=(0, 0, 90), solid=True)
+               shape="Cylinder", orient=(lean[0], rng.uniform(0, 180), 90), solid=True)
         col = rng.choice(PINE)
         y = GROUND_Y + th * 0.6
         yaw = rng.uniform(0, 90)
-        for k, f in enumerate((1.0, 0.72, 0.46)):
-            w = 9 * s * f
-            P.part(pines, f"Tier{i}_", (x, y + 1.5 * s, z), (w, 3 * s, w), shade(col, 1 + 0.12 * k), "Grass",
-                   orient=(0, yaw + 45 * k, 0))
-            P.part(pines, f"Snow{i}_", (x, y + 3 * s + 0.1, z), (w * 0.8, 0.4, w * 0.8), SNOW, "Snow",
-                   orient=(0, yaw + 45 * k, 0))
+        dx = dz = 0.0
+        for k, fct in enumerate((1.0, 0.7, 0.44)):
+            w = 9 * s * fct * rng.uniform(0.85, 1.12)
+            yaw += rng.uniform(20, 70)
+            o = (lean[0] + rng.uniform(-3, 3), yaw, lean[2] + rng.uniform(-3, 3))
+            P.part(pines, f"Tier{i}_", (x + dx, y + 1.5 * s, z + dz), (w, 3 * s, w * rng.uniform(0.8, 1)),
+                   shade(col, 1 + 0.1 * k), "Grass", orient=o)
+            if rng.random() < 0.7:
+                P.part(pines, f"Snow{i}_", (x + dx, y + 3 * s + 0.1, z + dz), (w * 0.75, 0.4, w * 0.6), SNOW, "Snow",
+                       orient=o)
             y += 2.6 * s
-        P.part(pines, f"Glow{i}", (x, y + 0.9 * s, z), (1.1 * s, 1.1 * s, 1.1 * s), CYAN, "Neon", shape="Ball")
+            dx += lean[2] * -0.04 * s
+            dz += lean[0] * 0.04 * s
 
     # --- montes de neve
     mounds = P.folder("SnowMounds")
-    for i in range(22):
+    for i in range(18):
         x, z = P.spot(5, 20, 150, margin=1, spacing=False)
         s = rng.uniform(6, 12)
-        P.part(mounds, f"Mound{i}", (x, GROUND_Y - s * 0.34, z), (s, s, s), SNOW, "Snow", shape="Ball")
+        P.part(mounds, f"Mound{i}", (x, GROUND_Y - s * 0.34, z), (s, s * rng.uniform(0.75, 1), s * rng.uniform(0.8, 1.1)),
+               SNOW, "Snow", shape="Ball")
 
     # --- estilhaços de gelo
     shards = P.folder("IceShards")
@@ -584,22 +775,40 @@ def build_cryon():
         for k in range(rng.randint(2, 3)):
             h = rng.uniform(5, 12) if k == 0 else rng.uniform(3, 6)
             P.part(shards, f"Shard{i}_", (x + rng.uniform(-1.5, 1.5), GROUND_Y + h / 2 - 0.6, z + rng.uniform(-1.5, 1.5)),
-                   (rng.uniform(1.6, 2.8), h, rng.uniform(1.4, 2.4)), ICE, "Ice",
-                   orient=(rng.uniform(-18, 18), rng.uniform(0, 90), rng.uniform(-18, 18)),
+                   (rng.uniform(1.6, 2.8), h, rng.uniform(1.4, 2.4)), shade(ICE, rng.uniform(0.9, 1.05)), "Ice",
+                   orient=(rng.uniform(-22, 22), rng.uniform(0, 90), rng.uniform(-22, 22)),
                    transparency=0.2, solid=(k == 0))
 
-    # --- horizonte: picos de gelo e pilares de aurora
+    # --- Companhia Orion: estação meteorológica e depósito meio enterrado
+    co = P.folder("OrionOutpost")
+    x, z = place(P, 14, 55, 135, angles=(120, 200))
+    cyaw = rng.uniform(0, 360)
+    camp(P, co, "Camp", x, z, cyaw, colors=(ORANGE, BONE), serial="ORION CR-03")
+    dx_, dz_ = to_world(x, z, cyaw, -5, 0.8)
+    P.part(co, "CampDrift", (dx_, GROUND_Y + 6.5, dz_), (4.8, 0.7, 8.5), SNOW, "Snow",
+           orient=(rng.uniform(-3, 3), cyaw + rng.uniform(-6, 6), rng.uniform(-3, 3)))
+    x, z = place(P, 6, 50, 140, angles=(-60, 40))
+    scaffold(P, co, "Mast", x, z, rng.uniform(0, 90), 3, 3, 14, 3)
+    P.part(co, "MastVane", (x, GROUND_Y + 15.2, z), (2.6, 0.2, 0.2), ORANGE, "Metal", orient=(0, rng.uniform(0, 180), 0))
+    P.part(co, "MastLamp", (x, GROUND_Y + 14.6, z + 0.6), (0.32, 0.32, 0.32), SODIUM, "Neon")
+    x, z = place(P, 6, 45, 140)
+    drill_rig(P, co, "Drill", x, z, rng.uniform(0, 90), h=9)
+    for i in range(3):
+        px, pz = place(P, 2.5, 40, 145)
+        probe(P, co, f"Probe{i}", px, pz, lamp=i == 0)
+
+    # --- horizonte: picos de gelo e véus de aurora discretos
     hor = P.folder("Horizon")
     for i in range(10):
         x, z = P.horizon_spot(215, 320)
         peak(hor, f"Peak{i}_", x, z, rng.uniform(40, 70), 3, rng.uniform(14, 22), False, y0=-6, snow_from=2,
              col=shade(GLACIER, 0.8))
-    for i in range(14):
+    for i in range(7):
         x, z = P.horizon_spot(260, 340, (150, 390))
         h = rng.uniform(80, 130)
         a = math.degrees(math.atan2(-z, x))
         P.part(hor, f"Aurora{i}", (x, 30 + h / 2, z), (2, h, rng.uniform(12, 22)), rng.choice(AURORA), "Neon",
-               orient=(0, a, 0), transparency=rng.uniform(0.62, 0.78))
+               orient=(rng.uniform(-6, 6), a, 0), transparency=rng.uniform(0.8, 0.88))
     for i in range(10):
         x, z = P.horizon_spot(185, 240)
         P.boulder(hor, f"Floe{i}", x, z, rng.uniform(8, 16), shade(GLACIER, 0.85), "Glacier", solid=False)
@@ -610,54 +819,67 @@ def build_cryon():
 def build_nebulon():
     P = Planet("Nebulon", 7200, 7201)
     rng = P.rng
-    SLATE = (0.12, 0.1, 0.17)
-    SLATE2 = (0.18, 0.15, 0.25)
-    PRISMS = [(1.0, 0.36, 0.76), (0.62, 0.36, 1.0), (0.3, 0.9, 1.0)]
-    GLYPH = [(0.75, 0.45, 1.0), (0.3, 0.9, 1.0), (1.0, 0.4, 0.8)]
-    VOID = (0.04, 0.02, 0.09)
+    SLATE = (0.13, 0.11, 0.16)
+    SLATE2 = (0.19, 0.17, 0.23)
+    CARVED = (0.09, 0.08, 0.11)
+    PRISMS = [(0.62, 0.42, 0.88), (0.7, 0.52, 0.92), (0.54, 0.38, 0.78)]  # violeta dominante
+    GLOW = (0.72, 0.46, 1.0)
+    VOID = (0.04, 0.03, 0.07)
 
-    # --- marco: portal em ruína ao fundo
+    # --- marco: portal em ruína ao fundo, com andaime de escavação da Companhia
     pt = P.folder("RuinedPortal")
     cx, cz, cy = 0, -130, 19.5
     P.spots.append((cx, cz, 26))
-    P.part(pt, "Dais", (cx, GROUND_Y + 0.8, cz), (46, 1.6, 18), SLATE, "Slate", solid=True)
-    P.part(pt, "DaisTop", (cx, GROUND_Y + 2.2, cz), (36, 1.2, 12), SLATE2, "Slate", solid=True)
-    P.part(pt, "Step", (cx, GROUND_Y + 0.5, cz + 10.5), (26, 1, 4), SLATE2, "Slate", solid=True)
+    P.part(pt, "Dais", (cx, GROUND_Y + 0.8, cz), (46, 1.6, 18), SLATE, "Slate", orient=(0, 1.5, 0), solid=True)
+    P.part(pt, "DaisTop", (cx + 1, GROUND_Y + 2.2, cz - 0.5), (36, 1.2, 12), SLATE2, "Slate", orient=(0, -2, 0.6),
+           solid=True)
+    P.part(pt, "Step", (cx - 2, GROUND_Y + 0.5, cz + 10.5), (24, 1, 4), SLATE2, "Slate", orient=(0, 3, 0), solid=True)
     for side, h in ((-1, 36), (1, 24)):
         x = cx + side * 17
-        P.part(pt, "Pillar", (x, 2.8 + h / 2, cz), (5.5, h, 5.5), SLATE, "Slate", solid=True)
-        P.part(pt, "Capital", (x, 2.8 + h + 0.8, cz), (7, 1.6, 7), SLATE2, "Slate", solid=True)
-        for g in range(4):
-            P.part(pt, "Glyph", (x, 6 + g * 5, cz + 2.8), (2.2 if g % 2 else 1.2, 0.5, 0.15), rng.choice(GLYPH), "Neon")
-    P.part(pt, "Lintel", (cx - 7, 2.8 + 36 + 2.4, cz), (24, 3.2, 6), SLATE2, "Slate", orient=(0, 0, -4))
+        P.part(pt, "Pillar", (x, 2.8 + h / 2, cz), (5.5, h, 5.5), SLATE, "Slate",
+               orient=(0, rng.uniform(-4, 4), side * 1.5), solid=True)
+        P.part(pt, "Capital", (x, 2.8 + h + 0.8, cz), (7, 1.6, 7), SLATE2, "Slate",
+               orient=(rng.uniform(-3, 3), rng.uniform(5, 15), rng.uniform(-3, 3)), solid=True)
+        for g in range(2):
+            P.part(pt, "Glyph", (x, 7 + g * 7, cz + 2.8), (2.2 if g % 2 else 1.4, 0.5, 0.15), CARVED, "Slate")
+    P.part(pt, "Lintel", (cx - 7, 2.8 + 36 + 2.4, cz), (24, 3.2, 6), SLATE2, "Slate", orient=(0, 2, -4))
     P.part(pt, "FallenLintel", (cx + 22, GROUND_Y + 2, cz + 6), (12, 3.2, 6), SLATE2, "Slate",
            orient=(0, 32, 12), solid=True)
     P.part(pt, "Rubble", (cx + 14, GROUND_Y + 1, cz + 12), (3, 2.2, 2.6), SLATE, "Slate", orient=(10, 25, 8), solid=True)
-    P.arc(pt, "Ring", (cx, cy, cz), 12.5, 90, 1.6, 2, GLYPH[0], "Neon", start=0, stop=360, count=18, skip=(3, 4, 11))
-    P.arc(pt, "Frame", (cx, cy, cz), 14.2, 90, 1.4, 2.6, SLATE2, "Slate", start=0, stop=360, count=14, skip=(2, 9, 10))
+    # anel de cristal (sem Neon) e moldura de pedra quebrada, no plano do portal (de frente para a ilha)
+    P.arc(pt, "Ring", (cx, cy, cz), 12.5, 0, 1.6, 2, PRISMS[0], "Glass", start=0, stop=360, count=18,
+          skip=(3, 4, 11), transparency=0.25)
+    P.arc(pt, "Frame", (cx, cy, cz), 14.2, 0, 1.4, 2.6, SLATE2, "Slate", start=0, stop=360, count=14,
+          skip=(2, 9, 10))
     P.part(pt, "Void", (cx, cy, cz), (0.4, 23, 23), VOID, "Glass", shape="Cylinder", orient=(0, 90, 0),
-           transparency=0.15, reflect=0.3)
-    P.part(pt, "Rift", (cx, cy, cz), (0.6, 9, 9), PRISMS[1], "Neon", shape="Cylinder", orient=(0, 90, 0),
-           transparency=0.35, light=(PRISMS[1], 36, 2))
+           transparency=0.15, reflect=0.2)
+    P.part(pt, "Rift", (cx, cy, cz), (0.6, 8, 8), GLOW, "Neon", shape="Cylinder", orient=(0, 90, 0),
+           transparency=0.45, light=(GLOW, 32, 1.4))
+    co = P.folder("OrionOutpost")
+    scaffold(P, co, "Dig", -17, -124.6, 0, 6, 3, 24, 4, y0=GROUND_Y + 2.8)
+    work_lamp(P, co, "DigLamp", 30, -106, 235)
+    P.spots.append((30, -106, 2))
+    cable(P, co, "DigCable", [(30, -106), (24, -112), (-6, -117), (-14, -122)])
 
-    # --- monólitos com glifos
+    # --- monólitos com glifos entalhados (só alguns ainda acesos)
     mono = P.folder("Monoliths")
     for i in range(9):
         x, z = P.spot(4, 40, 146)
         h = rng.uniform(12, 22)
-        yaw = math.degrees(math.atan2(-(0 - z), 0 - x)) + 90 + rng.uniform(-20, 20)  # vira para o centro
-        tilt = rng.uniform(-6, 6)
-        P.part(mono, f"Stone{i}", (x, GROUND_Y + h / 2 - 1, z), (4.5, h, 2.2), SLATE, "Slate",
-               orient=(tilt, yaw, 0), solid=True)
-        col = rng.choice(GLYPH)
+        yaw = math.degrees(math.atan2(-(0 - z), 0 - x)) + 90 + rng.uniform(-25, 25)
+        tilt = rng.uniform(-8, 8)
+        w = rng.uniform(3.6, 5.2)
+        P.part(mono, f"Stone{i}", (x, GROUND_Y + h / 2 - 1, z), (w, h, 2.2), shade(SLATE, rng.uniform(0.9, 1.15)),
+               "Slate", orient=(tilt, yaw, rng.uniform(-3, 3)), solid=True)
         R = rot_matrix((tilt, yaw, 0))
-        for g, (gy, gw) in enumerate([(0.25, 2.6), (0.05, 1.2), (-0.15, 2.0)]):
+        for g, (gy, gw) in enumerate([(0.25, 2.4), (-0.1, 1.4)]):
+            lit = g == 0 and i % 4 == 0
             off = (0, gy * h, 1.15)
             wx = sum(R[0][k] * off[k] for k in range(3))
             wy = sum(R[1][k] * off[k] for k in range(3))
             wz = sum(R[2][k] * off[k] for k in range(3))
-            P.part(mono, f"Glyph{i}_", (x + wx, GROUND_Y + h / 2 - 1 + wy, z + wz), (gw, 0.45, 0.12), col, "Neon",
-                   orient=(tilt, yaw, 0))
+            P.part(mono, f"Glyph{i}_", (x + wx, GROUND_Y + h / 2 - 1 + wy, z + wz), (gw, 0.45, 0.12),
+                   GLOW if lit else CARVED, "Neon" if lit else "Slate", orient=(tilt, yaw, 0))
 
     # --- ruínas antigas
     ruins = P.folder("Ruins")
@@ -667,18 +889,18 @@ def build_nebulon():
         ux, uz = math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))
         for k in range(3):
             h = rng.uniform(4, 13)
-            px, pz = x + ux * (k - 1) * 6, z + uz * (k - 1) * 6
-            P.part(ruins, f"Column{i}_", (px, GROUND_Y + h / 2, pz), (h, 3.2, 3.2), SLATE2, "Slate", shape="Cylinder",
-                   orient=(0, 0, 90), solid=True)
+            px, pz = x + ux * (k - 1) * 6 + rng.uniform(-0.6, 0.6), z + uz * (k - 1) * 6 + rng.uniform(-0.6, 0.6)
+            P.part(ruins, f"Column{i}_", (px, GROUND_Y + h / 2, pz), (h, 3.2, 3.2), shade(SLATE2, rng.uniform(0.9, 1.1)),
+                   "Slate", shape="Cylinder", orient=(0, rng.uniform(0, 180), 90), solid=True)
             if h > 9:
-                P.part(ruins, f"Cap{i}_", (px, GROUND_Y + h + 0.5, pz), (4.4, 1, 4.4), SLATE, "Slate", solid=True)
+                P.part(ruins, f"Cap{i}_", (px, GROUND_Y + h + 0.5, pz), (4.4, 1, 4.4), SLATE, "Slate",
+                       orient=(rng.uniform(-4, 4), rng.uniform(0, 90), rng.uniform(-4, 4)), solid=True)
         P.part(ruins, f"Fallen{i}", (x - uz * 5, GROUND_Y + 1.5, z + ux * 5), (9, 3, 3), SLATE2, "Slate",
                shape="Cylinder", orient=(0, yaw + rng.uniform(-30, 30), 0), solid=True)
         P.part(ruins, f"Floor{i}", (x, GROUND_Y + 0.1, z), (16, 0.2, 9), SLATE, "Slate", orient=(0, yaw, 0))
-        P.part(ruins, f"Rune{i}", (x, GROUND_Y + 0.22, z), (10, 0.06, 0.4), rng.choice(GLYPH), "Neon",
-               orient=(0, yaw, 0), transparency=0.2)
+        P.part(ruins, f"Rune{i}", (x, GROUND_Y + 0.22, z), (10, 0.06, 0.4), CARVED, "Slate", orient=(0, yaw, 0))
 
-    # --- cristais prismáticos gigantes
+    # --- cristais prismáticos gigantes (núcleo aceso só em alguns)
     cry = P.folder("Prisms")
     for i in range(7):
         x, z = P.spot(7, 35, 146)
@@ -688,10 +910,12 @@ def build_nebulon():
             w = rng.uniform(3.5, 5.5) if k == 0 else rng.uniform(1.8, 3)
             col = main if k < 2 else rng.choice(PRISMS)
             P.part(cry, f"Crystal{i}_", (x + rng.uniform(-2.5, 2.5), GROUND_Y + h / 2 - 1, z + rng.uniform(-2.5, 2.5)),
-                   (w, h, w), col, "Glass", orient=(rng.uniform(-16, 16), rng.uniform(0, 90), rng.uniform(-16, 16)),
-                   transparency=0.2, reflect=0.15, solid=(k == 0))
-        P.part(cry, f"Core{i}", (x, GROUND_Y + 5, z), (1.2, 7, 1.2), main, "Neon", orient=(0, 45, 0),
-               light=(main, 18, 1.2) if i < 3 else None)
+                   (w, h, w * rng.uniform(0.7, 1)), col, "Glass",
+                   orient=(rng.uniform(-20, 20), rng.uniform(0, 90), rng.uniform(-20, 20)),
+                   transparency=0.2, reflect=0.1, solid=(k == 0))
+        if i < 4:
+            P.part(cry, f"Core{i}", (x, GROUND_Y + 5, z), (1.2, 7, 1.2), GLOW, "Neon", orient=(0, 45, rng.uniform(-6, 6)),
+                   light=(GLOW, 18, 1.0) if i < 2 else None)
 
     # --- ilhas flutuantes (sem colisão)
     isl = P.folder("FloatingIslands")
@@ -699,38 +923,49 @@ def build_nebulon():
         x, z = P.spot(8, 60, 145, margin=2)
         y = rng.uniform(24, 42)
         s = rng.uniform(9, 14)
-        P.part(isl, f"Top{i}", (x, y, z), (2, s, s), SLATE2, "Slate", shape="Cylinder", orient=(0, 0, 90))
-        P.part(isl, f"Under{i}", (x, y - s * 0.3, z), (s * 0.8, s * 0.8, s * 0.8), SLATE, "Slate", shape="Ball")
+        P.part(isl, f"Top{i}", (x, y, z), (2, s, s), SLATE2, "Slate", shape="Cylinder",
+               orient=(rng.uniform(-5, 5), 0, 90 + rng.uniform(-5, 5)))
+        P.part(isl, f"Under{i}", (x, y - s * 0.3, z), (s * 0.8, s * rng.uniform(0.6, 0.9), s * 0.8), SLATE, "Slate",
+               shape="Ball")
         P.part(isl, f"Crystal{i}", (x + 1, y + 3, z), (1.4, 5, 1.4), rng.choice(PRISMS), "Glass",
-               orient=(0, 30, 12), transparency=0.15)
-        P.part(isl, f"Drip{i}", (x, y - s * 0.75, z), (0.5, 2.5, 0.5), rng.choice(GLYPH), "Neon")
+               orient=(0, rng.uniform(0, 90), rng.uniform(5, 20)), transparency=0.15)
+        P.part(isl, f"Drip{i}", (x, y - s * 0.75, z), (0.5, 2.5, 0.5), shade(rng.choice(PRISMS), 0.7), "Glass",
+               orient=(rng.uniform(-8, 8), 0, rng.uniform(-8, 8)))
 
-    # --- anéis/arcos flutuantes
+    # --- anéis de pedra flutuantes (quebrados)
     rings = P.folder("FloatingRings")
-    for i, (x, z, y, r, yaw) in enumerate([(-104, -14, 22, 9, 60), (104, 6, 26, 8, -40), (-70, 128, 30, 7, 10)]):
+    for i, (x, z, y, r, yaw) in enumerate([(-104, -14, 22, 9, 60), (104, 6, 26, 8, -40)]):
         P.spots.append((x, z, r))
-        P.arc(rings, f"Ring{i}_", (x, y, z), r, yaw, 0.9, 1.2, PRISMS[i], "Neon", start=0, stop=360, count=12,
-              transparency=0.1)
+        P.arc(rings, f"Ring{i}_", (x, y, z), r, yaw, 1.1, 1.4, SLATE2, "Slate", start=0, stop=360, count=10,
+              skip=(2 + i, 7))
+
+    # --- Companhia Orion: depósito de campo e sondas
+    x, z = place(P, 14, 55, 135, angles=(60, 160))
+    camp(P, co, "Camp", x, z, rng.uniform(0, 360), colors=(ORANGE, GRAPHITE), stack=True, serial="ORION NB-21")
+    for i in range(3):
+        px, pz = place(P, 2.5, 40, 145)
+        probe(P, co, f"Probe{i}", px, pz, lamp=i != 2)
 
     # --- horizonte: espigões de cristal, rochas flutuantes, monólitos gigantes
     hor = P.folder("Horizon")
     for i in range(12):
         x, z = P.horizon_spot(220, 330)
         h = rng.uniform(60, 120)
-        P.part(hor, f"Spire{i}", (x, h / 2 - 10, z), (rng.uniform(8, 14), h, rng.uniform(8, 14)), rng.choice(PRISMS),
-               "Glass", orient=(rng.uniform(-10, 10), rng.uniform(0, 90), rng.uniform(-10, 10)), transparency=0.3)
+        P.part(hor, f"Spire{i}", (x, h / 2 - 10, z), (rng.uniform(8, 14), h, rng.uniform(8, 14)),
+               shade(rng.choice(PRISMS), 0.8), "Glass",
+               orient=(rng.uniform(-12, 12), rng.uniform(0, 90), rng.uniform(-12, 12)), transparency=0.35)
     for i in range(12):
         x, z = P.horizon_spot(190, 300)
         s = rng.uniform(8, 22)
-        P.part(hor, f"Rock{i}", (x, rng.uniform(30, 90), z), (s, s * 0.6, s), SLATE,
+        P.part(hor, f"Rock{i}", (x, rng.uniform(30, 90), z), (s, s * 0.6, s * rng.uniform(0.7, 1.1)), SLATE,
                "Slate", orient=(rng.uniform(-30, 30), rng.uniform(0, 90), rng.uniform(-30, 30)))
     for i in range(5):
         x, z = P.horizon_spot(230, 300, (200, 340))
         h = rng.uniform(50, 80)
-        P.part(hor, f"Obelisk{i}", (x, h / 2 - 4, z), (10, h, 5), SLATE, "Slate",
-               orient=(0, math.degrees(math.atan2(z, -x)) + 90, 0))
-        P.part(hor, f"ObeliskGlyph{i}", (x, h * 0.65, z), (11, 1.2, 1.2), rng.choice(GLYPH), "Neon",
-               orient=(0, math.degrees(math.atan2(z, -x)) + 90, 0))
+        o = (rng.uniform(-4, 4), math.degrees(math.atan2(z, -x)) + 90, rng.uniform(-4, 4))
+        P.part(hor, f"Obelisk{i}", (x, h / 2 - 4, z), (10, h, 5), SLATE, "Slate", orient=o)
+        if i < 2:
+            P.part(hor, f"ObeliskGlyph{i}", (x, h * 0.65, z), (11, 1.2, 1.2), GLOW, "Neon", orient=o)
     return P
 
 

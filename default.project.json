@@ -44,11 +44,11 @@
           "Neutral": true,
           "Duration": 0,
           "Color": [
-            0.15,
-            0.85,
-            0.95
+            0.42,
+            0.44,
+            0.45
           ],
-          "Material": "Metal"
+          "Material": "DiamondPlate"
         }
       }
     },
@@ -56,65 +56,65 @@
       "$className": "Lighting",
       "$ignoreUnknownInstances": true,
       "$properties": {
-        "ClockTime": 0,
+        "ClockTime": 3.3,
         "GeographicLatitude": 23,
-        "Brightness": 2,
-        "ExposureCompensation": 0.2,
+        "Brightness": 3,
+        "ExposureCompensation": 0.12,
         "Ambient": [
-          0.3,
-          0.28,
-          0.46
+          0.25,
+          0.25,
+          0.31
         ],
         "OutdoorAmbient": [
-          0.46,
-          0.45,
-          0.68
+          0.44,
+          0.44,
+          0.53
         ],
-        "EnvironmentDiffuseScale": 0.45,
-        "EnvironmentSpecularScale": 0.85,
+        "EnvironmentDiffuseScale": 0.4,
+        "EnvironmentSpecularScale": 0.5,
         "ColorShift_Top": [
-          0.7,
-          0.86,
-          1.0
+          0.95,
+          0.9,
+          0.82
         ],
         "ColorShift_Bottom": [
-          0.22,
-          0.16,
-          0.42
+          0.3,
+          0.24,
+          0.22
         ]
       },
       "TerraNovaAtmosphere": {
         "$className": "Atmosphere",
         "$properties": {
-          "Density": 0.28,
-          "Haze": 1.2,
-          "Offset": 0.05,
+          "Density": 0.27,
+          "Haze": 1.5,
+          "Offset": 0.15,
           "Glare": 0,
           "Color": [
-            0.12,
-            0.12,
-            0.32
+            0.5,
+            0.4,
+            0.38
           ],
           "Decay": [
-            0.32,
-            0.22,
-            0.6
+            0.4,
+            0.29,
+            0.27
           ]
         }
       },
       "TerraNovaBloom": {
         "$className": "BloomEffect",
         "$properties": {
-          "Intensity": 0.6,
-          "Size": 24,
-          "Threshold": 1.5
+          "Intensity": 0.4,
+          "Size": 20,
+          "Threshold": 1.9
         }
       },
       "TerraNovaSunRays": {
         "$className": "SunRaysEffect",
         "$properties": {
-          "Intensity": 0.04,
-          "Spread": 0.6
+          "Intensity": 0.015,
+          "Spread": 0.5
         }
       },
       "TerraNovaDepth": {
@@ -129,7 +129,7 @@
       "TerraNovaSky": {
         "$className": "Sky",
         "$properties": {
-          "StarCount": 5000,
+          "StarCount": 3000,
           "SunAngularSize": 0,
           "MoonAngularSize": 0,
           "CelestialBodiesShown": false
@@ -138,13 +138,13 @@
       "TerraNovaColor": {
         "$className": "ColorCorrectionEffect",
         "$properties": {
-          "Contrast": 0.18,
-          "Saturation": 0.1,
+          "Contrast": 0.1,
+          "Saturation": 0.08,
           "Brightness": 0.02,
           "TintColor": [
-            0.92,
-            0.95,
-            1.0
+            1,
+            0.985,
+            0.965
           ]
         }
       }

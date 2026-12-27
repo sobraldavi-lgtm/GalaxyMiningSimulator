@@ -1,6 +1,8 @@
 -- Progressão na tela: barra de XP e nível, Fragmentos, rastreador de missão,
 -- falas de ORBI, celebrações de nível/missão, aviso de modo de teste e a
--- janela do Hangar (Orion Scout, mapa galáctico e viagens). Só apresentação.
+-- janela do Hangar (Orion Scout, carta de rotas e viagens). Só apresentação.
+-- Identidade "Companhia de Mineração Orion": chapas opacas, etiquetas,
+-- números em fonte de instrumento e nada de brilho permanente.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -16,6 +18,73 @@ local remote = ClientState.Remote
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local C = Theme.Color
+-- Paleta "Companhia de Mineração Orion" (chaves novas do tema, com reserva).
+local P = {
+	Charcoal = C.Charcoal or Color3.fromHex("#1F2326"),
+	Graphite = C.Graphite or Color3.fromHex("#2C3236"),
+	Bone = C.Bone or Color3.fromHex("#E9E1CF"),
+	Ink = C.Ink,
+	Chalk = C.Chalk or Color3.fromHex("#F2EDE3"),
+	Dust = C.Dust or Color3.fromHex("#A39E92"),
+	Orange = C.Orange,
+	Mustard = C.Gold,
+	Moss = C.Moss or Color3.fromHex("#6BA34A"),
+	Teal = C.Teal or Color3.fromHex("#2F7F86"),
+	Brick = C.Brick or Color3.fromHex("#C2412D"),
+	Plum = C.Plum,
+	Shadow = C.Shadow or Color3.fromHex("#121416"),
+}
+local function pickFont(name: string, fallback: Enum.Font): Enum.Font
+	local ok, font = pcall(function()
+		return (Enum.Font :: any)[name]
+	end)
+	return ok and font or fallback
+end
+local MONO = Theme.Font.Mono or pickFont("RobotoMono", Enum.Font.Code)
+
+local function edge(object, color, thickness)
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color or P.Shadow
+	stroke.Thickness = thickness or 1
+	stroke.Parent = object
+	return stroke
+end
+
+-- Chapa opaca com cantos pouco arredondados e contorno fino escuro.
+local function plate(object, color, radius)
+	object.BackgroundColor3 = color or P.Graphite
+	object.BackgroundTransparency = 0
+	object.BorderSizePixel = 0
+	Theme.round(object, radius or 4)
+	return edge(object, P.Shadow, 1)
+end
+
+local function text(parent, value, size, color, font)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = font or Theme.Font.Label
+	label.Text = value
+	label.TextColor3 = color or P.Chalk
+	label.TextSize = size
+	label.TextWrapped = true
+	label.Parent = parent
+	return label
+end
+
+-- Etiqueta curta ou carimbo: fundo chapado (ou vazado) e contorno.
+local function tag(parent, value, size, background, color, font)
+	local label = text(parent, value, size, color or P.Ink, font or MONO)
+	label.TextWrapped = false
+	if background then
+		label.BackgroundTransparency = 0
+		label.BackgroundColor3 = background
+	end
+	label.BorderSizePixel = 0
+	Theme.round(label, 2)
+	edge(label, background and P.Shadow or (color or P.Ink), background and 1 or 2)
+	return label
+end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "GalaxyProgress"
@@ -42,31 +111,40 @@ syncVisibility()
 local xpBar = Instance.new("Frame")
 xpBar.Name = "Experience"
 xpBar.AnchorPoint = Vector2.new(0.5, 0)
-Theme.panel(xpBar, C.Violet, 15)
+plate(xpBar, P.Graphite, 4)
 xpBar.Parent = gui
 local xpLimit = Instance.new("UISizeConstraint")
 xpLimit.MaxSize = Vector2.new(440, 30)
 xpLimit.Parent = xpBar
-local levelBadge = Theme.badge(xpBar, "star", C.Gold, 42)
+-- Plaqueta de nível: chapa laranja com número de instrumento.
+local levelBadge = Instance.new("Frame")
+levelBadge.Name = "LevelPlate"
 levelBadge.AnchorPoint = Vector2.new(0, 0.5)
-levelBadge.Position = UDim2.new(0, -16, 0.5, 0)
+levelBadge.Position = UDim2.new(0, -12, 0.5, 0)
+levelBadge.Size = UDim2.fromOffset(40, 30)
+levelBadge.Rotation = -2
 levelBadge.ZIndex = 4
-local levelNumber = Theme.title(levelBadge, "1", 18, C.White)
+plate(levelBadge, P.Orange, 3)
+levelBadge.Parent = xpBar
+local levelNumber = text(levelBadge, "1", 18, P.Ink, MONO)
 levelNumber.Size = UDim2.fromScale(1, 1)
 levelNumber.ZIndex = 5
+Theme.fitText(levelNumber, 18, 9)
 local xpTrack = Instance.new("Frame")
 xpTrack.Position = UDim2.fromOffset(32, 6)
 xpTrack.Size = UDim2.new(1, -112, 1, -12)
 xpTrack.Parent = xpBar
 local xpFill = Instance.new("Frame")
-xpFill.BackgroundColor3 = C.Violet
+xpFill.BackgroundColor3 = P.Teal
 xpFill.Size = UDim2.fromScale(0, 1)
 xpFill.Parent = xpTrack
 Theme.meter(xpTrack, xpFill)
-local xpText = Theme.title(xpTrack, "", 11, C.White)
+local xpText = text(xpTrack, "", 11, P.Chalk, MONO)
 xpText.Size = UDim2.fromScale(1, 1)
 xpText.ZIndex = 3
-local fragments = Theme.title(xpBar, "◆ 0", 14, C.Cyan)
+xpText.TextStrokeColor3 = P.Shadow
+xpText.TextStrokeTransparency = 0.4
+local fragments = text(xpBar, "0 frag.", 13, P.Chalk, MONO)
 fragments.AnchorPoint = Vector2.new(1, 0.5)
 fragments.Position = UDim2.new(1, -10, 0.5, 0)
 fragments.Size = UDim2.fromOffset(70, 20)
@@ -78,30 +156,32 @@ local tracker = Instance.new("TextButton")
 tracker.Name = "MissionTracker"
 tracker.Text = ""
 tracker.AutoButtonColor = false
-Theme.panel(tracker, C.Cyan, 18)
+plate(tracker, P.Graphite, 4)
 tracker.Visible = false
 tracker.Parent = gui
 local trackerBadgeHolder = Instance.new("Frame")
 trackerBadgeHolder.BackgroundTransparency = 1
 trackerBadgeHolder.Size = UDim2.fromOffset(48, 48)
 trackerBadgeHolder.Parent = tracker
-local trackerHeader = Theme.title(tracker, "", 11, C.Cyan)
+local trackerHeader = text(tracker, "", 11, P.Dust, MONO)
 trackerHeader.TextXAlignment = Enum.TextXAlignment.Left
-local trackerTitle = Theme.title(tracker, "", 16, C.White)
+local trackerTitle = text(tracker, "", 16, P.Chalk)
 trackerTitle.TextXAlignment = Enum.TextXAlignment.Left
 Theme.fitText(trackerTitle, 16, 9)
-local trackerGoal = Theme.label(tracker, "", 11, C.Muted)
+local trackerGoal = text(tracker, "", 11, P.Dust)
 trackerGoal.Font = Theme.Font.Body
 trackerGoal.TextXAlignment = Enum.TextXAlignment.Left
 Theme.fitText(trackerGoal, 11, 7)
 local trackerTrack = Instance.new("Frame")
 trackerTrack.Parent = tracker
 local trackerFill = Instance.new("Frame")
-trackerFill.BackgroundColor3 = C.Cyan
+trackerFill.BackgroundColor3 = P.Teal
 trackerFill.Size = UDim2.fromScale(0, 1)
 trackerFill.Parent = trackerTrack
 Theme.meter(trackerTrack, trackerFill)
-local trackerCount = Theme.title(trackerTrack, "", 11, C.White)
+local trackerCount = text(trackerTrack, "", 11, P.Chalk, MONO)
+trackerCount.TextStrokeColor3 = P.Shadow
+trackerCount.TextStrokeTransparency = 0.4
 trackerCount.Size = UDim2.fromScale(1, 1)
 trackerCount.ZIndex = 3
 local trackerBadgeKey
@@ -111,15 +191,12 @@ tracker.Activated:Connect(function()
 end)
 
 -- ---------- Aviso de modo de teste (sem DataStore) ----------
-local testChip = Theme.title(gui, "MODO DE TESTE · progresso não será salvo", 11, C.Ink)
-testChip.TextStrokeTransparency = 1
-testChip.BackgroundColor3 = C.Amber
+local testChip = tag(gui, "Modo de teste. Progresso não é salvo.", 11, P.Mustard, P.Ink, Theme.Font.Label)
 testChip.AnchorPoint = Vector2.new(1, 1)
 testChip.Position = UDim2.new(1, -10, 1, -10)
-testChip.Size = UDim2.fromOffset(250, 22)
+testChip.Size = UDim2.fromOffset(240, 22)
 testChip.Visible = false
-Theme.round(testChip, 11)
-Theme.stroke(testChip, C.Ink, 2)
+testChip:SetAttribute("ClickThrough", true) -- não bloqueia o golpe no mundo
 
 -- ---------- Falas de ORBI ----------
 local dialog = Instance.new("TextButton")
@@ -128,24 +205,33 @@ dialog.Text = ""
 dialog.AutoButtonColor = false
 dialog.AnchorPoint = Vector2.new(0, 1)
 dialog.Visible = false
-Theme.panel(dialog, C.Cyan, 20)
+-- Rádio/caderneta: folha osso com faixa de rádio grafite e texto tinta.
+plate(dialog, P.Bone, 4)
 dialog.Parent = gui
 local dialogScale = Instance.new("UIScale")
 dialogScale.Parent = dialog
-local orbiBadge = Theme.badge(dialog, "robot", C.Cyan, 64)
+local dialogBand = Instance.new("Frame")
+dialogBand.Name = "RadioBand"
+dialogBand.Size = UDim2.new(1, 0, 0, 20)
+dialogBand.BackgroundColor3 = P.Graphite
+dialogBand.BorderSizePixel = 0
+dialogBand.ZIndex = 2
+Theme.round(dialogBand, 4)
+dialogBand.Parent = dialog
+local orbiBadge = Theme.badge(dialog, "robot", P.Teal, 52)
 orbiBadge.AnchorPoint = Vector2.new(0, 0.5)
-orbiBadge.Position = UDim2.new(0, -14, 0.5, 0)
+orbiBadge.Position = UDim2.new(0, -10, 0.5, 4)
 orbiBadge.ZIndex = 4
-local dialogName = Theme.title(dialog, "ORBI", 14, C.Cyan)
+local dialogName = text(dialog, "ORBI  rádio 3", 12, P.Chalk, MONO)
 dialogName.TextXAlignment = Enum.TextXAlignment.Left
-dialogName.Position = UDim2.fromOffset(60, 6)
-dialogName.Size = UDim2.new(1, -70, 0, 18)
-local dialogText = Theme.label(dialog, "", 14, C.Frost)
-dialogText.Font = Theme.Font.Label
+dialogName.Position = UDim2.fromOffset(52, 1)
+dialogName.Size = UDim2.new(1, -62, 0, 18)
+dialogName.ZIndex = 3
+local dialogText = text(dialog, "", 14, P.Ink, Theme.Font.Body)
 dialogText.TextXAlignment = Enum.TextXAlignment.Left
 dialogText.TextYAlignment = Enum.TextYAlignment.Top
-dialogText.Position = UDim2.fromOffset(60, 26)
-dialogText.Size = UDim2.new(1, -72, 1, -32)
+dialogText.Position = UDim2.fromOffset(52, 26)
+dialogText.Size = UDim2.new(1, -62, 1, -32)
 Theme.fitText(dialogText, 14, 9)
 local dialogToken = 0
 
@@ -198,7 +284,7 @@ local function showNext()
 	showing = true
 	local item = table.remove(queue, 1)
 	Sound.play("reward", item.Pitch or 1.2)
-	Theme.confetti(stage, item.Confetti or 40)
+	if item.Confetti then Theme.confetti(stage, item.Confetti) end
 	local holder = Instance.new("Frame")
 	holder.AnchorPoint = Vector2.new(0.5, 0.5)
 	holder.Position = UDim2.fromScale(0.5, 0.38)
@@ -207,30 +293,47 @@ local function showNext()
 	holder.Parent = stage
 	local scale = Instance.new("UIScale")
 	scale.Parent = holder
-	Theme.rays(holder, { Color = item.Color, Alt = C.Gold, Length = 300, Width = 26, Count = 10,
-		Position = UDim2.fromScale(0.5, 0.32), Transparency = 0.5 })
-	local badge = Theme.badge(holder, item.Icon, item.Color, 110)
-	badge.AnchorPoint = Vector2.new(0.5, 0.5)
-	badge.Position = UDim2.fromScale(0.5, 0.32)
-	badge.ZIndex = 3
+	-- Ficha carimbada: ícone/plaqueta em cima e folha osso com o registro.
 	if item.BadgeText then
-		local number = Theme.title(badge, item.BadgeText, 44, C.White)
+		local levelPlate = Instance.new("Frame")
+		levelPlate.AnchorPoint = Vector2.new(0.5, 0.5)
+		levelPlate.Position = UDim2.fromScale(0.5, 0.3)
+		levelPlate.Size = UDim2.fromOffset(96, 72)
+		levelPlate.Rotation = -3
+		levelPlate.ZIndex = 3
+		plate(levelPlate, item.Color, 4)
+		levelPlate.Parent = holder
+		local number = text(levelPlate, item.BadgeText, 44, P.Ink, MONO)
 		number.Size = UDim2.fromScale(1, 1)
-		number.ZIndex = 6
+		number.ZIndex = 4
+		Theme.fitText(number, 44, 16)
+	else
+		local badge = Theme.badge(holder, item.Icon, item.Color, 84)
+		badge.AnchorPoint = Vector2.new(0.5, 0.5)
+		badge.Position = UDim2.fromScale(0.5, 0.3)
+		badge.ZIndex = 3
 	end
-	local headline = Theme.title(holder, item.Title, 40, C.Gold)
-	headline.AnchorPoint = Vector2.new(0.5, 0)
-	headline.Position = UDim2.new(0.5, 0, 0.32, 62)
-	headline.Size = UDim2.new(1.2, 0, 0, 46)
-	headline.ZIndex = 4
-	local detail = Theme.title(holder, item.Detail, 19, C.White)
-	detail.AnchorPoint = Vector2.new(0.5, 0)
-	detail.Position = UDim2.new(0.5, 0, 0.32, 108)
-	detail.Size = UDim2.new(1.2, 0, 0, 24)
-	detail.ZIndex = 4
+	local sheet = Instance.new("Frame")
+	sheet.AnchorPoint = Vector2.new(0.5, 0)
+	sheet.Position = UDim2.new(0.5, 0, 0.3, 46)
+	sheet.Size = UDim2.fromOffset(380, 84)
+	sheet.Rotation = 1.5
+	sheet.ZIndex = 4
+	plate(sheet, P.Bone, 4)
+	sheet.Parent = holder
+	local headline = text(sheet, item.Title, 32, P.Ink)
+	headline.Position = UDim2.fromOffset(12, 6)
+	headline.Size = UDim2.new(1, -24, 0, 40)
+	headline.ZIndex = 5
+	Theme.fitText(headline, 32, 14)
+	local detail = text(sheet, item.Detail, 16, P.Graphite, MONO)
+	detail.Position = UDim2.fromOffset(12, 48)
+	detail.Size = UDim2.new(1, -24, 0, 26)
+	detail.ZIndex = 5
+	Theme.fitText(detail, 16, 9)
 	if not Theme.reducedMotion(holder) then
-		scale.Scale = 0.2
-		TweenService:Create(scale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		scale.Scale = 0.7
+		TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	end
 	task.delay(2.6, function()
 		local function finish()
@@ -303,8 +406,8 @@ ClientState.Subscribe(function(s)
 	local ratio = math.clamp((s.Xp - s.LevelFloorXp) / span, 0, 1)
 	Theme.tween(xpFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
 	levelNumber.Text = tostring(s.Level)
-	xpText.Text = string.format("NÍVEL %d  ·  %s / %s XP", s.Level, Theme.format(s.Xp - s.LevelFloorXp), Theme.format(span))
-	fragments.Text = "◆ " .. Theme.format(s.Fragments)
+	xpText.Text = string.format("Nível %d   %s/%s XP", s.Level, Theme.format(s.Xp - s.LevelFloorXp), Theme.format(span))
+	fragments.Text = Theme.format(s.Fragments) .. " frag."
 	testChip.Visible = s.SaveMode == "memory"
 
 	-- Rastreador de missão (some com a mochila cheia em telas estreitas)
@@ -321,12 +424,12 @@ ClientState.Subscribe(function(s)
 	end
 	tracker.Visible = (mission ~= nil or contract ~= nil) and (wideLayout or not cargoFull)
 	if contract then
-		local text, icon, color = ArtStyle.contract(contract)
-		trackerHeader.Text = "CONTRATO · ORION"
-		trackerTitle.Text = text
-		trackerGoal.Text = (contract.Credits > 0 and ("+" .. Theme.compact(contract.Credits) .. " ✦  ") or "")
-			.. "+" .. contract.Fragments .. " ◆"
-		trackerCount.Text = Theme.compact(contract.Progress) .. " / " .. Theme.compact(contract.Count)
+		local label, icon, color = ArtStyle.contract(contract)
+		trackerHeader.Text = "CONTRATO ORION"
+		trackerTitle.Text = label
+		trackerGoal.Text = (contract.Credits > 0 and ("+" .. Theme.compact(contract.Credits) .. " Cr   ") or "")
+			.. "+" .. contract.Fragments .. " frag."
+		trackerCount.Text = Theme.compact(contract.Progress) .. "/" .. Theme.compact(contract.Count)
 		Theme.tween(trackerFill, Theme.Motion.Enter, { Size = UDim2.fromScale(math.clamp(contract.Progress / contract.Count, 0, 1), 1) })
 		local key = "contract" .. contract.Kind .. tostring(contract.Target) .. contract.Count
 		if trackerBadgeKey ~= key then
@@ -337,21 +440,21 @@ ClientState.Subscribe(function(s)
 		end
 	end
 	if mission then
-		trackerHeader.Text = string.format("MISSÃO %d/%d · ORBI", s.MissionIndex, #Config.Missions)
+		trackerHeader.Text = string.format("MISSÃO %d/%d", s.MissionIndex, #Config.Missions)
 		trackerTitle.Text = mission.Title
 		trackerGoal.Text = mission.Goal
 		local current, goal = s.MissionProgress, mission.Count
 		if mission.Kind == "Transmitter" and s.Level < Config.Progression.CaveLevel then
 			current, goal = s.Level, Config.Progression.CaveLevel
-			trackerCount.Text = "Nível " .. s.Level .. " / " .. goal
+			trackerCount.Text = "Nível " .. s.Level .. "/" .. goal
 		else
-			trackerCount.Text = math.min(current, goal) .. " / " .. goal
+			trackerCount.Text = math.min(current, goal) .. "/" .. goal
 		end
 		Theme.tween(trackerFill, Theme.Motion.Enter, { Size = UDim2.fromScale(math.clamp(current / goal, 0, 1), 1) })
 		if trackerBadgeKey ~= mission.Id then
 			trackerBadgeKey = mission.Id
 			trackerBadgeHolder:ClearAllChildren()
-			Theme.badge(trackerBadgeHolder, ArtStyle.missionIcon(mission.Kind), C.Cyan, 48)
+			Theme.badge(trackerBadgeHolder, ArtStyle.missionIcon(mission.Kind), P.Teal, 48)
 			Theme.pop(tracker, 0.08)
 		end
 	end
@@ -360,18 +463,18 @@ ClientState.Subscribe(function(s)
 	if s.CompletedMissions then
 		for _, done in ipairs(s.CompletedMissions) do
 			celebrate({
-				Title = done.Contract and "CONTRATO CONCLUÍDO!" or "MISSÃO CONCLUÍDA!",
-				Detail = (done.Contract and "Orion Mining Corporation" or done.Title) .. "  ·  +" .. Theme.compact(done.Credits)
-					.. " ✦  +" .. done.Fragments .. " ◆",
-				Icon = done.Contract and "coin" or "star", Color = done.Contract and C.Gold or C.Mint, Confetti = 50,
+				Title = done.Contract and "Contrato cumprido" or "Missão cumprida",
+				Detail = (done.Contract and "Companhia Orion" or done.Title) .. "   +" .. Theme.compact(done.Credits)
+					.. " Cr   +" .. done.Fragments .. " frag.",
+				Icon = done.Contract and "coin" or "star", Color = done.Contract and P.Mustard or P.Moss,
 			})
 		end
 	end
 	if s.LevelUp then
 		local reward = Config.Progression.LevelRewards[s.LevelUp]
 		celebrate({
-			Title = "NÍVEL " .. s.LevelUp .. "!", Detail = reward or "Você está ficando mais forte!",
-			Icon = "star", Color = C.Violet, BadgeText = tostring(s.LevelUp), Confetti = 70, Pitch = 1.4,
+			Title = "Nível " .. s.LevelUp, Detail = reward or "Promoção registrada na ficha.",
+			Icon = "star", Color = P.Orange, BadgeText = tostring(s.LevelUp), Confetti = 24, Pitch = 1.4,
 		})
 		Theme.pop(xpBar, 0.15)
 	end
@@ -381,9 +484,14 @@ ClientState.Subscribe(function(s)
 		local first = lastMission == nil
 		lastMission = s.MissionIndex
 		local text = mission and mission.Orbi
-			or (not first and "Campanha concluída! Você é oficialmente um explorador de Terra Nova. Continue minerando!")
+			or (not first and "Campanha encerrada. Bom trabalho, minerador. Os contratos seguem abertos.")
 		if text then
-			task.delay(first and 4 or 2.8, function() say(text) end)
+			task.delay(first and 4 or 2.8, function()
+				while playerGui:GetAttribute("GalaxyCutscene") or playerGui:GetAttribute("GalaxyTutorialOpen") do
+					task.wait(0.25)
+				end
+				say(text)
+			end)
 		end
 	end
 end)
@@ -391,7 +499,7 @@ end)
 -- ---------- Hangar: Orion Scout, mapa galáctico e viagens ----------
 -- Só apresentação: o servidor valida licença, vida, intervalo e destino da
 -- viagem ("Travel") e o desbloqueio do planeta ("UnlockZone"). Os requisitos
--- mostrados aqui (✔/✖) são apenas uma prévia para o jogador.
+-- mostrados aqui ("ok"/"falta") são apenas uma prévia para o jogador.
 local zoneById = {}
 for _, zone in ipairs(Config.Zones) do zoneById[zone.Id] = zone end
 
@@ -427,12 +535,12 @@ end
 
 local function blockReason(info, s)
 	local zone = info.zone
-	if not info.previousOk and info.previous then return "LIBERE " .. string.upper(info.previous.Name) end
-	if not info.levelOk then return "NÍVEL " .. zone.Level end
+	if not info.previousOk and info.previous then return "Libere " .. info.previous.Name end
+	if not info.levelOk then return "Nível " .. zone.Level end
 	if not info.creditsOk then
-		return "FALTAM ✦ " .. Theme.compact(zone.Price - (s and s.Credits or 0))
+		return "Faltam " .. Theme.compact(zone.Price - (s and s.Credits or 0)) .. " Cr"
 	end
-	return "BLOQUEADO"
+	return "Bloqueado"
 end
 
 local hangarGui = Instance.new("ScreenGui")
@@ -441,22 +549,40 @@ hangarGui.ResetOnSpawn = false
 hangarGui.DisplayOrder = 20
 hangarGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 hangarGui.Parent = playerGui
-local hangar = Theme.window(hangarGui, "HANGAR ORION", { MaxSize = Vector2.new(860, 500), Accent = C.Cyan, Icon = "rocket" })
+local hangar = Theme.window(hangarGui, "HG-02  Hangar Orion", { MaxSize = Vector2.new(860, 500), Accent = P.Teal, Icon = "rocket" })
 local hangarBody = hangar.Body
 
 -- Mapa (esquerda ou topo) e lista de destinos (direita ou embaixo).
+-- Carta de rotas: folha osso quadriculada, rotas pontilhadas e carimbos.
 local map = Instance.new("Frame")
 map.Name = "GalaxyMap"
-Theme.well(map, 18)
+plate(map, P.Bone, 4)
 map.ClipsDescendants = true
 map.Parent = hangarBody
-Theme.nebula(map, C.Violet)
-Theme.starfield(map, 50)
-local mapTitle = Theme.title(map, "MAPA DA GALÁXIA DE ASTERION", 16, C.Gold)
-mapTitle.Position = UDim2.fromOffset(12, 8)
+for step = 1, 9 do
+	for _, vertical in ipairs({ true, false }) do
+		local line = Instance.new("Frame")
+		line.BorderSizePixel = 0
+		line.BackgroundColor3 = P.Dust
+		line.BackgroundTransparency = step == 5 and 0.35 or 0.7
+		line.Position = vertical and UDim2.fromScale(step / 10, 0) or UDim2.fromScale(0, step / 10)
+		line.Size = vertical and UDim2.new(0, 1, 1, 0) or UDim2.new(1, 0, 0, 1)
+		line.ZIndex = 1
+		line.Parent = map
+	end
+end
+local mapTitle = text(map, "Carta de rotas, setor Asterion", 16, P.Ink)
+mapTitle.TextXAlignment = Enum.TextXAlignment.Left
+mapTitle.Position = UDim2.fromOffset(12, 6)
 mapTitle.Size = UDim2.new(1, -24, 0, 22)
 mapTitle.ZIndex = 5
 Theme.fitText(mapTitle, 16, 9)
+local mapSheet = text(map, "FOLHA 01", 11, P.Graphite, MONO)
+mapSheet.AnchorPoint = Vector2.new(1, 1)
+mapSheet.Position = UDim2.new(1, -10, 1, -6)
+mapSheet.Size = UDim2.fromOffset(80, 14)
+mapSheet.TextXAlignment = Enum.TextXAlignment.Right
+mapSheet.ZIndex = 5
 
 local list = Instance.new("ScrollingFrame")
 list.Name = "Destinations"
@@ -465,7 +591,7 @@ list.BorderSizePixel = 0
 list.CanvasSize = UDim2.new()
 list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 list.ScrollBarThickness = 6
-list.ScrollBarImageColor3 = C.Frost
+list.ScrollBarImageColor3 = P.Dust
 list.Parent = hangarBody
 local listPadding = Instance.new("UIPadding")
 listPadding.PaddingTop = UDim.new(0, 4)
@@ -483,35 +609,38 @@ local shipCard = Instance.new("Frame")
 shipCard.Name = "Ship"
 shipCard.LayoutOrder = 0
 shipCard.Size = UDim2.new(1, 0, 0, 66)
-Theme.panel(shipCard, C.Cyan, 16)
+plate(shipCard, P.Charcoal, 4)
 shipCard.Parent = list
-local shipBadge = Theme.badge(shipCard, "rocket", C.Cyan, 48)
+local shipBadge = Theme.badge(shipCard, "rocket", P.Orange, 48)
 shipBadge.AnchorPoint = Vector2.new(0, 0.5)
 shipBadge.Position = UDim2.new(0, 10, 0.5, 0)
-local shipName = Theme.title(shipCard, "ORION SCOUT", 18, C.White)
+local shipName = text(shipCard, "Orion Scout", 18, P.Chalk)
 shipName.TextXAlignment = Enum.TextXAlignment.Left
 shipName.Position = UDim2.fromOffset(68, 8)
-shipName.Size = UDim2.new(1, -78, 0, 22)
+shipName.Size = UDim2.new(1, -140, 0, 22)
 Theme.fitText(shipName, 18, 10)
-local shipLine = Theme.label(shipCard, "", 12, C.Muted)
-shipLine.Font = Theme.Font.Body
+local shipCode = tag(shipCard, "NV-01", 11, P.Bone)
+shipCode.AnchorPoint = Vector2.new(1, 0)
+shipCode.Position = UDim2.new(1, -10, 0, 10)
+shipCode.Size = UDim2.fromOffset(50, 16)
+local shipLine = text(shipCard, "", 12, P.Dust, Theme.Font.Body)
 shipLine.TextXAlignment = Enum.TextXAlignment.Left
 shipLine.Position = UDim2.fromOffset(68, 32)
 shipLine.Size = UDim2.new(1, -78, 0, 28)
 Theme.fitText(shipLine, 12, 8)
-local SHIP_HINT = "Nave da Orion Mining Corporation. Escolha um planeta liberado e toque em VIAJAR."
+local SHIP_HINT = "Nave da Companhia Orion. Escolha um destino liberado e toque em Viajar."
 shipLine.Text = SHIP_HINT
 local flashToken = 0
 local function flash(text, color)
 	flashToken += 1
 	local token = flashToken
 	shipLine.Text = text
-	shipLine.TextColor3 = color or C.Amber
+	shipLine.TextColor3 = color or P.Orange
 	Theme.pop(shipCard, 0.05)
 	task.delay(3.5, function()
 		if token == flashToken then
 			shipLine.Text = SHIP_HINT
-			shipLine.TextColor3 = C.Muted
+			shipLine.TextColor3 = P.Dust
 		end
 	end)
 end
@@ -530,12 +659,44 @@ for index = 1, planetCount - 1 do
 	local path = Instance.new("Frame")
 	path.Name = "Route" .. index
 	path.AnchorPoint = Vector2.new(0.5, 0.5)
-	path.BackgroundColor3 = C.White
-	path.BackgroundTransparency = 0.7
+	path.BackgroundTransparency = 1
 	path.BorderSizePixel = 0
 	path.ZIndex = 2
+	path:SetAttribute("RouteColor", P.Dust)
+	path:SetAttribute("RouteTransparency", 0.2)
 	path.Parent = map
 	paths[index] = path
+end
+-- Rota pontilhada: traços de 6 px a cada 11 px, na cor guardada no atributo.
+local function paintRoute(path)
+	local color = path:GetAttribute("RouteColor") or P.Dust
+	local transparency = path:GetAttribute("RouteTransparency") or 0
+	for _, dash in ipairs(path:GetChildren()) do
+		if dash:IsA("Frame") then
+			dash.BackgroundColor3 = color
+			dash.BackgroundTransparency = transparency
+		end
+	end
+end
+local function drawRoute(path, length)
+	local count = math.max(1, math.floor(length / 11))
+	local dashes = {}
+	for _, child in ipairs(path:GetChildren()) do
+		if child:IsA("Frame") then table.insert(dashes, child) end
+	end
+	for index = #dashes + 1, count do
+		local dash = Instance.new("Frame")
+		dash.BorderSizePixel = 0
+		dash.ZIndex = 2
+		dash.Parent = path
+		dashes[index] = dash
+	end
+	for index, dash in ipairs(dashes) do
+		dash.Visible = index <= count
+		dash.Position = UDim2.fromOffset((index - 1) * 11, 0)
+		dash.Size = UDim2.new(0, 6, 1, 0)
+	end
+	paintRoute(path)
 end
 local function placePaths()
 	local sizePx = map.AbsoluteSize
@@ -545,8 +706,9 @@ local function placePaths()
 		ax, ay, bx, by = ax * sizePx.X, ay * sizePx.Y, bx * sizePx.X, by * sizePx.Y
 		local length = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
 		path.Position = UDim2.fromOffset((ax + bx) / 2, (ay + by) / 2)
-		path.Size = UDim2.fromOffset(length, 3)
+		path.Size = UDim2.fromOffset(length, 2)
 		path.Rotation = math.deg(math.atan2(by - ay, bx - ax))
+		drawRoute(path, length)
 	end
 end
 
@@ -569,31 +731,44 @@ for index, planet in ipairs(Config.Planets) do
 	node.Parent = map
 	local nodeScale = Instance.new("UIScale")
 	nodeScale.Parent = node
-	local rays = Theme.rays(node, { Color = color, Alt = C.Gold, Length = 150, Width = 12, Transparency = 0.6 })
-	rays.ZIndex = 1
+	-- Anel de lápis laranja marca o planeta atual (no lugar do brilho).
+	local rays = Instance.new("Frame")
+	rays.Name = "HereRing"
+	rays.AnchorPoint = Vector2.new(0.5, 0.5)
+	rays.Position = UDim2.fromScale(0.5, 0.5)
+	rays.Size = UDim2.new(1, 14, 1, 14)
+	rays.BackgroundTransparency = 1
+	rays.ZIndex = 2
 	rays.Visible = false
+	Theme.round(rays, 999)
+	edge(rays, P.Orange, 3)
+	rays.Parent = node
 	local badge = Theme.badge(node, ArtStyle.planetIcon(planet.Id), color, 76)
 	badge.ZIndex = 3
 	local lock = Theme.badge(node, "lock", C.Gray, 32)
 	lock.AnchorPoint = Vector2.new(0.5, 0.5)
 	lock.Position = UDim2.fromScale(0.86, 0.86)
 	lock.ZIndex = 5
-	local name = Theme.title(node, planet.Name, 16, C.White)
+	local name = text(node, planet.Name, 16, P.Ink)
 	name.AnchorPoint = Vector2.new(0.5, 0)
 	name.Position = UDim2.new(0.5, 0, 1, 2)
 	name.Size = UDim2.fromOffset(120, 20)
 	name.ZIndex = 4
-	local sub = Theme.title(node, "", 12, C.Muted)
+	-- Carimbo de situação (vazado, levemente torto).
+	local sub = tag(node, "", 11, nil, P.Dust, Theme.Font.Label)
 	sub.AnchorPoint = Vector2.new(0.5, 0)
-	sub.Position = UDim2.new(0.5, 0, 1, 22)
-	sub.Size = UDim2.fromOffset(120, 15)
+	sub.Position = UDim2.new(0.5, 0, 1, 24)
+	sub.Size = UDim2.fromOffset(84, 17)
+	sub.Rotation = -4
 	sub.ZIndex = 4
-	Theme.fitText(sub, 12, 7)
+	Theme.fitText(sub, 11, 7)
+	local subStroke = sub:FindFirstChildOfClass("UIStroke")
 	node.Activated:Connect(function()
 		Sound.play("click", 1.1)
 		if selectPlanet then selectPlanet(planet.Id) end
 	end)
-	nodes[planet.Id] = { node = node, scale = nodeScale, rays = rays, badge = badge, lock = lock, sub = sub, color = color }
+	nodes[planet.Id] = { node = node, scale = nodeScale, rays = rays, badge = badge, lock = lock, sub = sub,
+		subStroke = subStroke, color = color }
 end
 
 local function layoutMap()
@@ -617,26 +792,33 @@ for index, planet in ipairs(Config.Planets) do
 	row.Name = planet.Id
 	row.LayoutOrder = index
 	row.Size = UDim2.new(1, 0, 0, 104)
-	Theme.panel(row, color, 16)
-	local panelStroke = row:FindFirstChildOfClass("UIStroke")
+	local panelStroke = plate(row, P.Graphite, 4)
 	row.Parent = list
-	local badge = Theme.badge(row, ArtStyle.planetIcon(planet.Id), color, 56)
-	badge.Position = UDim2.fromOffset(10, 10)
-	local name = Theme.title(row, string.upper(planet.Name), 18, color:Lerp(C.White, 0.3))
+	-- Faixa lateral na cor do planeta (tinta, não luz).
+	local stripe = Instance.new("Frame")
+	stripe.Size = UDim2.new(0, 5, 1, 0)
+	stripe.BackgroundColor3 = color:Lerp(P.Graphite, 0.25)
+	stripe.BorderSizePixel = 0
+	stripe.Parent = row
+	local badge = Theme.badge(row, ArtStyle.planetIcon(planet.Id), color, 52)
+	badge.Position = UDim2.fromOffset(14, 12)
+	local code = tag(row, string.format("RT-%02d", index), 10, P.Bone)
+	code.Position = UDim2.fromOffset(14, 70)
+	code.Size = UDim2.fromOffset(52, 15)
+	local name = text(row, planet.Name, 18, P.Chalk)
 	name.TextXAlignment = Enum.TextXAlignment.Left
 	name.Position = UDim2.fromOffset(76, 8)
 	Theme.fitText(name, 18, 10)
-	local status = Theme.title(row, "", 12, C.Muted)
+	local status = text(row, "", 12, P.Dust)
 	status.TextXAlignment = Enum.TextXAlignment.Left
 	status.Position = UDim2.fromOffset(76, 30)
 	Theme.fitText(status, 12, 8)
-	local detail = Theme.label(row, "", 12, C.Frost)
-	detail.Font = Theme.Font.Body
+	local detail = text(row, "", 12, P.Chalk, Theme.Font.Body)
 	detail.TextXAlignment = Enum.TextXAlignment.Left
 	detail.TextYAlignment = Enum.TextYAlignment.Top
 	detail.Position = UDim2.fromOffset(76, 50)
 	Theme.fitText(detail, 12, 8)
-	local button = Theme.action(row, "", color, { Size = UDim2.fromOffset(158, 46), TextSize = 15 })
+	local button = Theme.action(row, "", P.Orange, { Size = UDim2.fromOffset(158, 46), TextSize = 15, Radius = 6 })
 	button.Name = "Action"
 
 	-- Largo: texto à esquerda e botão à direita. Estreito: botão embaixo, largura toda.
@@ -667,11 +849,11 @@ for index, planet in ipairs(Config.Planets) do
 		if not s then return end
 		local info = planetStatus(planet, s)
 		if info.current then
-			flash("Você já está em " .. planet.Name .. ".", C.Mint)
+			flash("Você já está em " .. planet.Name .. ".", P.Moss)
 		elseif info.unlocked then
 			travelTo(planet)
 		elseif not info.ready then
-			flash(planet.Name .. " bloqueado: " .. string.lower(blockReason(info, s)) .. ".", C.Amber)
+			flash(planet.Name .. " bloqueado. " .. blockReason(info, s) .. ".", P.Orange)
 			Theme.pop(row, 0.04)
 		else
 			-- Confirmação em dois toques: evita gastar Créditos sem querer.
@@ -679,10 +861,10 @@ for index, planet in ipairs(Config.Planets) do
 			if confirmAt[planet.Id] and now - confirmAt[planet.Id] < 4 then
 				confirmAt[planet.Id] = nil
 				remote:FireServer("UnlockZone", info.zone.Id)
-				flash("Pedido de licença enviado…", C.Cyan)
+				flash("Licença solicitada.", P.Chalk)
 			else
 				confirmAt[planet.Id] = now
-				flash("Toque de novo para confirmar a licença de " .. planet.Name .. ".", C.Amber)
+				flash("Toque de novo para pagar a licença de " .. planet.Name .. ".", P.Orange)
 				task.delay(4, function()
 					if confirmAt[planet.Id] == now then
 						confirmAt[planet.Id] = nil
@@ -710,7 +892,7 @@ local function terraNovaText()
 	for _, zone in ipairs(Config.Zones) do
 		if not zone.Planet then table.insert(names, zone.Name) end
 	end
-	return table.concat(names, " · ") .. ". OVNI de pets e Loja Orion."
+	return table.concat(names, ", ") .. ". OVNI de resgate e Loja Orion."
 end
 
 refreshHangar = function()
@@ -722,36 +904,41 @@ refreshHangar = function()
 		node.rays.Visible = info.current
 		node.lock.Visible = not info.unlocked
 		node.badge.BackgroundTransparency = info.unlocked and 0 or 0.4
+		-- Carimbos da carta: AQUI (laranja), LIBERADO (musgo), BLOQUEADO (tijolo).
+		local stamp, stampColor
 		if info.current then
-			node.sub.Text, node.sub.TextColor3 = "VOCÊ ESTÁ AQUI", C.Mint
+			stamp, stampColor = "AQUI", P.Orange
 		elseif info.unlocked then
-			node.sub.Text, node.sub.TextColor3 = "Liberado", C.Cyan
+			stamp, stampColor = "LIBERADO", P.Moss
 		else
-			node.sub.Text, node.sub.TextColor3 = "Bloqueado", C.Muted
+			stamp, stampColor = "BLOQUEADO", P.Brick
 		end
-		-- Rota acesa até o planeta liberado.
+		node.sub.Text, node.sub.TextColor3 = stamp, stampColor
+		if node.subStroke then node.subStroke.Color = stampColor end
+		-- Rota em tinta cheia até o planeta liberado; a lápis até os bloqueados.
 		local path = paths[index - 1]
 		if path then
-			path.BackgroundColor3 = info.unlocked and node.color or C.White
-			path.BackgroundTransparency = info.unlocked and 0.25 or 0.75
+			path:SetAttribute("RouteColor", info.unlocked and P.Ink or P.Dust)
+			path:SetAttribute("RouteTransparency", info.unlocked and 0 or 0.2)
+			paintRoute(path)
 		end
 
-		local text, tint
-		entry.detail.TextColor3 = C.Frost
+		local label, tint
+		entry.detail.TextColor3 = P.Chalk
 		if info.current then
-			entry.status.Text, entry.status.TextColor3 = planet.Subtitle .. "  ·  ✔ VOCÊ ESTÁ AQUI", C.Mint
-			text, tint = "VOCÊ ESTÁ AQUI", C.Gray
+			entry.status.Text, entry.status.TextColor3 = planet.Subtitle .. ". Você está aqui.", P.Moss
+			label, tint = "Você está aqui", C.Gray
 		elseif info.unlocked then
-			entry.status.Text, entry.status.TextColor3 = planet.Subtitle .. "  ·  ✔ LIBERADO", C.Cyan
-			text, tint = "VIAJAR", entry.color
+			entry.status.Text, entry.status.TextColor3 = planet.Subtitle .. ". Rota liberada.", P.Dust
+			label, tint = "Viajar", P.Orange
 		else
-			entry.status.Text, entry.status.TextColor3 = planet.Subtitle .. "  ·  BLOQUEADO", C.Muted
+			entry.status.Text, entry.status.TextColor3 = planet.Subtitle .. ". Rota bloqueada.", P.Dust
 			if info.ready and confirmAt[planet.Id] then
-				text, tint = "CONFIRMAR? ✦ " .. Theme.compact(info.zone.Price), C.Amber
+				label, tint = "Confirmar " .. Theme.compact(info.zone.Price) .. " Cr", P.Mustard
 			elseif info.ready then
-				text, tint = "LIBERAR · ✦ " .. Theme.compact(info.zone.Price), C.Mint
+				label, tint = "Liberar " .. Theme.compact(info.zone.Price) .. " Cr", P.Orange
 			else
-				text, tint = blockReason(info, s), C.Gray
+				label, tint = blockReason(info, s), C.Gray
 			end
 		end
 		if info.unlocked then
@@ -759,17 +946,18 @@ refreshHangar = function()
 		else
 			local zone = info.zone
 			local parts = {
-				"Nível " .. zone.Level .. (info.levelOk and " ✔" or " ✖"),
-				"✦ " .. Theme.compact(zone.Price) .. (info.creditsOk and " ✔" or " ✖"),
+				"nível " .. zone.Level .. (info.levelOk and " (ok)" or " (falta)"),
+				Theme.compact(zone.Price) .. " Cr" .. (info.creditsOk and " (ok)" or " (falta)"),
 			}
 			if info.previous then
-				table.insert(parts, info.previous.Name .. (info.previousOk and " ✔" or " ✖"))
+				table.insert(parts, info.previous.Name .. (info.previousOk and " (ok)" or " (falta)"))
 			end
-			entry.detail.Text = "Requisitos: " .. table.concat(parts, "  ·  ")
-			entry.detail.TextColor3 = info.ready and C.Mint or C.Muted
+			entry.detail.Text = "Exige " .. table.concat(parts, ", ") .. "."
+			entry.detail.TextColor3 = info.ready and P.Moss or P.Dust
 		end
-		entry.stroke.Color = info.current and C.Mint or entry.color
-		Theme.setText(entry.button, text)
+		entry.stroke.Color = info.current and P.Moss or P.Shadow
+		entry.stroke.Thickness = info.current and 2 or 1
+		Theme.setText(entry.button, label)
 		Theme.setTint(entry.button, tint)
 	end
 end
@@ -800,7 +988,7 @@ local function openHangar()
 	if hangar.Overlay.Visible or playerGui:GetAttribute("GalaxyMenuOpen") then return end
 	playerGui:SetAttribute("GalaxyMenuOpen", true)
 	playerGui:SetAttribute("GalaxyHangarOpen", true) -- bloqueia atalhos da HUD enquanto aberto
-	shipLine.Text, shipLine.TextColor3 = SHIP_HINT, C.Muted
+	shipLine.Text, shipLine.TextColor3 = SHIP_HINT, P.Dust
 	refreshHangar()
 	Theme.openWindow(hangar)
 	task.defer(function()
@@ -841,7 +1029,8 @@ playerGui:GetAttributeChangedSignal("GalaxyHangarRequest"):Connect(function()
 	end)
 end)
 
--- ---------- Transição de viagem (hiperespaço, ~1 s) ----------
+-- ---------- Transição de viagem (salto, ~1 s) ----------
+-- Tela escura com riscos claros e sóbrios (sem neon) e o destino em letreiro.
 local warpGui = Instance.new("ScreenGui")
 warpGui.Name = "GalaxyWarp"
 warpGui.ResetOnSpawn = false
@@ -852,7 +1041,7 @@ warpGui.Enabled = false
 warpGui.Parent = playerGui
 local warpCover = Instance.new("Frame")
 warpCover.Size = UDim2.fromScale(1, 1)
-warpCover.BackgroundColor3 = C.Ink
+warpCover.BackgroundColor3 = P.Charcoal
 warpCover.BackgroundTransparency = 1
 warpCover.BorderSizePixel = 0
 warpCover.Active = true -- bloqueia cliques durante o salto
@@ -867,7 +1056,7 @@ local streaks = {}
 for _ = 1, 42 do
 	local streak = Instance.new("Frame")
 	streak.AnchorPoint = Vector2.new(0.5, 0.5)
-	streak.BackgroundColor3 = ({ C.White, C.Cyan, C.Frost, C.Violet })[math.random(1, 4)]
+	streak.BackgroundColor3 = ({ P.Chalk, P.Dust, P.Bone })[math.random(1, 3)]
 	streak.BorderSizePixel = 0
 	streak.Visible = false
 	streak.ZIndex = 2
@@ -875,7 +1064,7 @@ for _ = 1, 42 do
 	streak.Parent = streakHolder
 	table.insert(streaks, streak)
 end
-local warpLabel = Theme.title(warpGui, "", 22, C.Cyan)
+local warpLabel = text(warpGui, "", 22, P.Chalk)
 warpLabel.AnchorPoint = Vector2.new(0.5, 0.5)
 warpLabel.Position = UDim2.fromScale(0.5, 0.5)
 warpLabel.Size = UDim2.new(0.9, 0, 0, 30)
@@ -893,14 +1082,14 @@ local function launchStreaks()
 		streak.Rotation = math.deg(angle)
 		streak.Position = UDim2.new(0.5, dx * start, 0.5, dy * start)
 		streak.Size = UDim2.fromOffset(4, 2)
-		streak.BackgroundTransparency = 0.1
+		streak.BackgroundTransparency = 0.35
 		streak.Visible = true
 		local lag = math.random() * 0.25
 		task.delay(lag, function()
 			TweenService:Create(streak, TweenInfo.new(WARP_TIME - lag, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 				Position = UDim2.new(0.5, dx * reach, 0.5, dy * reach),
 				Size = UDim2.fromOffset(math.random(60, 170), 2),
-				BackgroundTransparency = 0.5,
+				BackgroundTransparency = 0.6,
 			}):Play()
 		end)
 	end
@@ -913,8 +1102,8 @@ travelTo = function(planet)
 	local reduced = playerGui:GetAttribute("GalaxyReduceMotion") == true
 	local started = os.clock()
 	closeHangar()
-	warpLabel.Text = "SALTANDO PARA " .. string.upper(planet.Name) .. "…"
-	warpLabel.TextColor3 = Color3.fromHex(planet.Color):Lerp(C.White, 0.35)
+	warpLabel.Text = "Rumo a " .. planet.Name
+	warpLabel.TextColor3 = Color3.fromHex(planet.Color):Lerp(P.Chalk, 0.6)
 	warpGui.Enabled = true
 	for _, streak in ipairs(streaks) do streak.Visible = false end
 	if reduced then
@@ -948,7 +1137,7 @@ travelTo = function(planet)
 		local out = TweenService:Create(warpCover, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 			{ BackgroundTransparency = 1 })
 		for _, streak in ipairs(streaks) do streak.Visible = false end
-		warpLabel.Text = arrived and string.upper(planet.Name) or ""
+		warpLabel.Text = arrived and planet.Name or ""
 		out.Completed:Once(finish)
 		out:Play()
 	end
@@ -958,8 +1147,8 @@ end
 ClientState.Subscribe(function(s)
 	refreshHangar()
 	if hangar.Overlay.Visible and s.Message and s.Tone ~= "pickup" and s.Tone ~= "power" then
-		local colors = { success = C.Mint, error = C.Red, warning = C.Amber }
-		flash(s.Message, colors[s.Tone] or C.Cyan)
+		local colors = { success = P.Moss, error = P.Brick:Lerp(P.Chalk, 0.25), warning = P.Orange }
+		flash(s.Message, colors[s.Tone] or P.Chalk)
 		if s.Tone == "success" then Sound.play("reward", 1.2) end
 	end
 end)

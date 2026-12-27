@@ -23,11 +23,11 @@
             0
           ],
           "Color": [
-            0.182,
-            0.205,
-            0.285
+            0.575,
+            0.558,
+            0.526
           ],
-          "Material": "DiamondPlate",
+          "Material": "Concrete",
           "Orientation": [
             0,
             0,
@@ -55,9 +55,9 @@
             0
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.498,
+            0.519,
+            0.539
           ],
           "Material": "DiamondPlate",
           "Orientation": [
@@ -87,11 +87,11 @@
             0
           ],
           "Color": [
-            0.19,
-            0.213,
-            0.296
+            0.623,
+            0.604,
+            0.567
           ],
-          "Material": "DiamondPlate",
+          "Material": "Concrete",
           "Orientation": [
             0,
             0,
@@ -119,11 +119,11 @@
             0
           ],
           "Color": [
-            0.182,
-            0.205,
-            0.285
+            1.0,
+            0.448,
+            0.122
           ],
-          "Material": "DiamondPlate",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             0,
@@ -151,11 +151,11 @@
             0
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.862,
+            0.668,
+            0.163
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -90,
@@ -182,11 +182,11 @@
             5.931593201658892
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.952,
+            0.739,
+            0.181
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -112.5,
@@ -213,11 +213,11 @@
             10.960155108391486
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.982,
+            0.762,
+            0.186
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -135,
@@ -244,11 +244,11 @@
             14.320132753924945
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.839,
+            0.651,
+            0.159
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -157.5,
@@ -275,11 +275,11 @@
             15.5
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.864,
+            0.671,
+            0.164
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -180,
@@ -306,11 +306,11 @@
             14.320132753924945
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.837,
+            0.649,
+            0.159
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -202.5,
@@ -337,11 +337,11 @@
             10.960155108391488
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.841,
+            0.652,
+            0.159
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -225,
@@ -368,11 +368,11 @@
             5.9315932016588935
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.85,
+            0.659,
+            0.161
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -247.5,
@@ -399,11 +399,11 @@
             1.8982025386783976e-15
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.955,
+            0.741,
+            0.181
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -270,
@@ -430,11 +430,11 @@
             -5.93159320165889
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.841,
+            0.652,
+            0.159
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -292.5,
@@ -461,11 +461,11 @@
             -10.960155108391486
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.964,
+            0.748,
+            0.183
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -315,
@@ -492,11 +492,11 @@
             -14.320132753924941
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.85,
+            0.66,
+            0.161
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -337.5,
@@ -523,11 +523,11 @@
             -15.5
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.973,
+            0.755,
+            0.184
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -360,
@@ -554,11 +554,11 @@
             -14.320132753924943
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.96,
+            0.745,
+            0.182
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -382.5,
@@ -585,11 +585,11 @@
             -10.96015510839149
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.952,
+            0.739,
+            0.181
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -405,
@@ -616,11 +616,11 @@
             -5.9315932016589015
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.975,
+            0.757,
+            0.185
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             -427.5,
@@ -647,11 +647,11 @@
             -8
           ],
           "Color": [
-            0.182,
-            0.205,
-            0.285
+            0.401,
+            0.387,
+            0.361
           ],
-          "Material": "DiamondPlate"
+          "Material": "Concrete"
         }
       },
       "GatePylon-1": {
@@ -673,11 +673,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.987,
+            0.436,
+            0.118
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -704,11 +704,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.842,
+            0.813,
+            0.748
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             0,
@@ -735,11 +735,11 @@
             -8
           ],
           "Color": [
-            0.182,
-            0.205,
-            0.285
+            0.455,
+            0.438,
+            0.409
           ],
-          "Material": "DiamondPlate"
+          "Material": "Concrete"
         }
       },
       "GatePylon1": {
@@ -761,11 +761,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.998,
+            0.441,
+            0.12
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -792,11 +792,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.978,
+            0.945,
+            0.869
           ],
-          "Material": "Neon",
+          "Material": "SmoothPlastic",
           "Orientation": [
             0,
             0,
@@ -823,11 +823,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.182,
+            0.207,
+            0.224
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -854,11 +854,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            1.0,
+            0.445,
+            0.121
           ],
-          "Material": "Neon",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -885,11 +885,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.159,
+            0.181,
+            0.195
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -916,11 +916,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            1.0,
+            0.448,
+            0.121
           ],
-          "Material": "Neon",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -947,11 +947,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.163,
+            0.185,
+            0.2
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -978,11 +978,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.88,
+            0.389,
+            0.105
           ],
-          "Material": "Neon",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1009,11 +1009,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.186,
+            0.212,
+            0.228
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1040,11 +1040,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            1.0,
+            0.442,
+            0.12
           ],
-          "Material": "Neon",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1071,11 +1071,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.163,
+            0.185,
+            0.2
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1102,11 +1102,11 @@
             -8
           ],
           "Color": [
-            1,
-            0.792,
-            0.227
+            0.903,
+            0.399,
+            0.108
           ],
-          "Material": "Neon",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1133,11 +1133,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.16,
+            0.182,
+            0.197
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1164,11 +1164,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.889,
+            0.393,
+            0.107
           ],
-          "Material": "Neon",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1195,11 +1195,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.162,
+            0.184,
+            0.199
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1226,11 +1226,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.994,
+            0.44,
+            0.119
           ],
-          "Material": "Neon",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1257,11 +1257,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.165,
+            0.188,
+            0.203
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1288,11 +1288,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.995,
+            0.44,
+            0.119
           ],
-          "Material": "Neon",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1319,11 +1319,11 @@
             -8
           ],
           "Color": [
-            0.204,
-            0.229,
-            0.319
+            0.183,
+            0.208,
+            0.224
           ],
-          "Material": "DiamondPlate",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,
@@ -1350,11 +1350,11 @@
             -8
           ],
           "Color": [
-            0,
-            0.847,
-            1
+            0.909,
+            0.402,
+            0.109
           ],
-          "Material": "Neon",
+          "Material": "Metal",
           "Orientation": [
             0,
             0,

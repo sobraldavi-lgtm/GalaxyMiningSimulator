@@ -18,7 +18,7 @@ return table.freeze({
 		}),
 		table.freeze({
 			Key = "PetSlots", Id = 0, Name = "Espaços de Pet +2", Icon = "pet", Color = "#FF6FB5",
-			Benefit = "+2 espaços para equipar pets ao mesmo tempo (o limite de bônus de +100% continua valendo).",
+			Benefit = "+2 espaços para equipar pets ao mesmo tempo (o limite de bônus de +500% continua valendo).",
 			ExtraSlots = 2,
 		}),
 		table.freeze({

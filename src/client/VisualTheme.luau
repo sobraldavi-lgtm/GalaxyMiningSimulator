@@ -1,8 +1,40 @@
--- Design System 7.0 do Galaxy Mining Simulator — "Holograma Orbital".
--- Interface de nave: vidro escuro translúcido, bordas finas em neon, cantoneiras
--- de mira, tipografia futurista e brilho só onde há ação, progresso ou recompensa.
--- Paleta: azul profundo e roxo no fundo; ciano para interface; ouro, rosa e
--- verde para recompensas e estados. Só apresentação: nenhuma regra de jogo aqui.
+-- Design System 8.0 do Galaxy Mining Simulator — "Companhia de Mineração Orion".
+-- Equipamento industrial retrô: painéis pintados e opacos, cantos pouco
+-- arredondados (4–6 px), contorno fino escuro, sombra sólida deslocada (sem
+-- desfoque), faixas de segurança e etiquetas numeradas. Nada de vidro, neon,
+-- degradê decorativo ou cantoneiras de mira. Só apresentação: nenhuma regra de
+-- jogo aqui. Direção completa em docs/DIRECAO-DE-ARTE.md.
+--
+-- QUAL COR USAR (Theme.Color). As chaves antigas continuam existindo, mas agora
+-- apontam para a paleta Orion; prefira as chaves novas em código novo.
+--   Superfícies : Charcoal (= Night, fundo de painel), Graphite (= Navy, painel
+--                 elevado e botão secundário), Surface (grafite claro), Track
+--                 (= Void/Deep, poço rebaixado), Bone (cartão/etiqueta clara).
+--   Linhas      : Edge (= Deep, contorno de 1 px), Shadow (sombra sólida).
+--   Texto       : Chalk (= Frost/Text, sobre escuro), Ink (sobre claro), Dust
+--                 (= Muted, secundário). White é um giz mais claro, não #FFFFFF.
+--   Ação        : Orange (Laranja Orion) — uma cor de ação por tela.
+--   Créditos    : Gold (= Mostarda) só para moeda e recompensa; Amber é o tom escuro.
+--   Estados     : Moss (= Green, positivo), Mint (musgo claro), Brick (= Red,
+--                 perigo/bloqueado), Gray (= SteelGray, indisponível — setTint(C.Gray)
+--                 desativa o botão).
+--   Navegação   : Teal (Petróleo), Cyan (petróleo claro, legível sobre carvão),
+--                 Blue (azul aço), Royal (petróleo escuro).
+--   Raro/premium: Plum (= Violet, Ameixa), Pink (ameixa rosada).
+--   Atenção: Plum deixou de ser um azul quase preto; para escurecer uma cor use
+--   cor:Lerp(C.Charcoal, t) ou cor:Lerp(C.Ink, t).
+--
+-- FUNÇÕES NOVAS (8.0), além de toda a API antiga:
+--   Theme.shadow(object, offset?, color?)        sombra sólida deslocada (filhos "Shadow").
+--   Theme.hazardStripe(parent, options?)         faixa de segurança diagonal (Frame "Hazard").
+--   Theme.tag(parent, text, color?, textColor?)  etiqueta numerada/adesivo (TextLabel "Tag").
+--   Theme.readout(parent, text, size, color?)    número em fonte mono (TextLabel).
+--   Theme.card(object, accent?)                  superfície clara cor de osso (texto Ink).
+--   Theme.contrastText(color)                    Ink ou Chalk, o que ler melhor sobre `color`.
+--   Theme.Font.Mono                              RobotoMono (reserva Code) para números.
+--   Theme.meter(track, fill, options?)           options.Segments (padrão 10).
+--   Theme.window(..., { Tag = "LJ-01" })          etiqueta do cabeçalho; também aceita o
+--                                                título "LJ-01  Loja Orion" (separa sozinho).
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
@@ -11,41 +43,51 @@ local Sound = require(script.Parent:WaitForChild("Sound"))
 local Theme = {}
 
 Theme.Color = table.freeze({
-	-- Base escura (espaço profundo)
-	Ink = Color3.fromHex("#03050F"),
-	Deep = Color3.fromHex("#03050F"),
-	Void = Color3.fromHex("#060A1C"),
-	Night = Color3.fromHex("#0A1030"),
-	Navy = Color3.fromHex("#0F1842"),
-	Plum = Color3.fromHex("#18205A"),
-	Surface = Color3.fromHex("#1E2C78"),
-	Royal = Color3.fromHex("#2A3DA6"),
-	Track = Color3.fromHex("#070C24"),
-	-- Bordas de holograma
-	Edge = Color3.fromHex("#5B7CFF"),
-	-- Acentos
-	Blue = Color3.fromHex("#3D8BFF"),
-	Cyan = Color3.fromHex("#38E6FF"),
-	Violet = Color3.fromHex("#9D6BFF"),
-	Pink = Color3.fromHex("#FF5FC8"),
-	Mint = Color3.fromHex("#3CF0B0"),
-	Green = Color3.fromHex("#3EDC8C"),
-	Gold = Color3.fromHex("#FFC94A"),
-	Amber = Color3.fromHex("#FFB547"),
-	Orange = Color3.fromHex("#FF8A2A"),
-	Red = Color3.fromHex("#FF4766"),
-	Gray = Color3.fromHex("#4E5882"),
-	-- Texto
-	Frost = Color3.fromHex("#EAF4FF"),
-	Text = Color3.fromHex("#EAF4FF"),
-	Muted = Color3.fromHex("#A3B2E6"),
-	White = Color3.new(1, 1, 1),
+	-- Linhas e sombras
+	Shadow = Color3.fromHex("#0B0C0D"),
+	Edge = Color3.fromHex("#121416"),
+	Deep = Color3.fromHex("#121416"),
+	Ink = Color3.fromHex("#1A1C1E"),
+	-- Superfícies (carvão e grafite)
+	Track = Color3.fromHex("#16191B"),
+	Void = Color3.fromHex("#181B1E"),
+	Night = Color3.fromHex("#1F2326"),
+	Charcoal = Color3.fromHex("#1F2326"),
+	Navy = Color3.fromHex("#2C3236"),
+	Graphite = Color3.fromHex("#2C3236"),
+	Surface = Color3.fromHex("#3A4146"),
+	Royal = Color3.fromHex("#24646A"),
+	Gray = Color3.fromHex("#5C6166"),
+	SteelGray = Color3.fromHex("#5C6166"),
+	-- Claros e texto
+	Bone = Color3.fromHex("#E9E1CF"),
+	Frost = Color3.fromHex("#F2EDE3"),
+	Text = Color3.fromHex("#F2EDE3"),
+	Chalk = Color3.fromHex("#F2EDE3"),
+	White = Color3.fromHex("#F7F3EA"),
+	Muted = Color3.fromHex("#A39E92"),
+	Dust = Color3.fromHex("#A39E92"),
+	-- Sinalização
+	Orange = Color3.fromHex("#F26B1D"),
+	Gold = Color3.fromHex("#E8B42C"),
+	Amber = Color3.fromHex("#D9962A"),
+	Green = Color3.fromHex("#6BA34A"),
+	Moss = Color3.fromHex("#6BA34A"),
+	Mint = Color3.fromHex("#7DB35A"),
+	Teal = Color3.fromHex("#2F7F86"),
+	Cyan = Color3.fromHex("#3A939A"),
+	Blue = Color3.fromHex("#3F6F8C"),
+	Red = Color3.fromHex("#C2412D"),
+	Brick = Color3.fromHex("#C2412D"),
+	Violet = Color3.fromHex("#7A4E9A"),
+	Plum = Color3.fromHex("#7A4E9A"),
+	Pink = Color3.fromHex("#A85C8A"),
 })
 local C = Theme.Color
 
--- Fontes: Michroma (futurista, larga) só em títulos grandes (Hero); textos de
--- destaque em GothamBlack, que continua legível pequeno no celular. Se a Michroma
--- não existir nesta versão do Roblox, cai para GothamBlack sem quebrar nada.
+-- Fontes: Oswald (condensada, industrial) em títulos e rótulos, Nunito no texto
+-- corrido e RobotoMono em números, preços e medidores. Cada uma tem reserva
+-- segura caso não exista nesta versão do Roblox.
 local function pickFont(name: string, fallback: Enum.Font): Enum.Font
 	local ok, font = pcall(function()
 		return (Enum.Font :: any)[name]
@@ -54,17 +96,19 @@ local function pickFont(name: string, fallback: Enum.Font): Enum.Font
 end
 
 Theme.Font = table.freeze({
-	Hero = pickFont("Michroma", Enum.Font.GothamBlack),
-	Display = Enum.Font.GothamBlack,
-	Label = Enum.Font.GothamBold,
-	Body = Enum.Font.GothamMedium,
+	Hero = pickFont("Oswald", Enum.Font.GothamBold),
+	Display = pickFont("Oswald", Enum.Font.GothamBold),
+	Label = pickFont("Oswald", Enum.Font.GothamBold),
+	Body = pickFont("Nunito", Enum.Font.GothamMedium),
+	Mono = pickFont("RobotoMono", Enum.Font.Code),
 })
 
+-- Movimento seco, de máquina: sem quique elástico.
 Theme.Motion = table.freeze({
-	Interaction = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-	Enter = TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
-	Exit = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-	Pop = TweenInfo.new(0.34, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+	Interaction = TweenInfo.new(0.06, Enum.EasingStyle.Linear),
+	Enter = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+	Exit = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+	Pop = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	Count = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	Float = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 })
@@ -74,6 +118,11 @@ Theme.Motion = table.freeze({
 function Theme.reducedMotion(object: Instance): boolean
 	local playerGui = object:FindFirstAncestorWhichIsA("PlayerGui")
 	return playerGui ~= nil and playerGui:GetAttribute("GalaxyReduceMotion") == true
+end
+
+local function lowGraphics(object: Instance): boolean
+	local playerGui = object:FindFirstAncestorWhichIsA("PlayerGui")
+	return playerGui ~= nil and playerGui:GetAttribute("GalaxyLowGraphics") == true
 end
 
 function Theme.tween(object: Instance, info: TweenInfo, properties)
@@ -119,6 +168,22 @@ function Theme.compact(value): string
 	return text .. " mi"
 end
 
+-- Luminância relativa (WCAG) para escolher texto legível.
+local function luminance(color: Color3): number
+	local function channel(value)
+		return value <= 0.03928 and value / 12.92 or ((value + 0.055) / 1.055) ^ 2.4
+	end
+	return 0.2126 * channel(color.R) + 0.7152 * channel(color.G) + 0.0722 * channel(color.B)
+end
+
+-- Tinta ou giz: o que tiver mais contraste sobre `color`.
+function Theme.contrastText(color: Color3): Color3
+	local base = luminance(color)
+	local onInk = (base + 0.05) / (luminance(C.Ink) + 0.05)
+	local onChalk = (luminance(C.Chalk) + 0.05) / (base + 0.05)
+	return onInk >= onChalk and C.Ink or C.Chalk
+end
+
 function Theme.round(object: GuiObject, radius: number)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, radius)
@@ -126,12 +191,16 @@ function Theme.round(object: GuiObject, radius: number)
 	return corner
 end
 
+-- Raio padrão da interface: 4–6 px, mesmo quando a tela pede um valor antigo maior.
+local function plateRadius(radius: number?): number
+	return math.clamp(math.floor((radius or 12) * 0.4), 4, 6)
+end
+
 function Theme.stroke(object: GuiObject, color: Color3, thickness: number, transparency: number?)
-	-- Estilo holograma: o antigo contorno preto grosso de desenho vira uma borda
-	-- fina e luminosa. Vale para todas as telas, que usam esta função.
+	-- O antigo contorno preto grosso de desenho vira o contorno fino e escuro
+	-- das peças pintadas. Vale para todas as telas, que usam esta função.
 	if color == C.Ink and thickness >= 2 then
 		color = C.Edge
-		transparency = math.max(transparency or 0, 0.55)
 		thickness = math.clamp(thickness * 0.5, 1, 2)
 	end
 	local stroke = Instance.new("UIStroke")
@@ -144,10 +213,18 @@ function Theme.stroke(object: GuiObject, color: Color3, thickness: number, trans
 	return stroke
 end
 
+-- Compatibilidade: em vez de um degradê suave, pinta em dois tons chapados —
+-- a cor de cima e uma "barra de chute" mais escura nos 20% de baixo, como
+-- chapa pintada. Mantém a mesma assinatura e devolve o UIGradient.
 function Theme.gradient(object: GuiObject, top: Color3, bottom: Color3, rotation: number?)
 	local gradient = Instance.new("UIGradient")
 	gradient.Rotation = rotation or 90
-	gradient.Color = ColorSequence.new(top, bottom)
+	gradient.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, top),
+		ColorSequenceKeypoint.new(0.79, top),
+		ColorSequenceKeypoint.new(0.8, top:Lerp(bottom, 0.6)),
+		ColorSequenceKeypoint.new(1, top:Lerp(bottom, 0.6)),
+	})
 	gradient.Parent = object
 	return gradient
 end
@@ -180,10 +257,11 @@ local function scaleOf(object: GuiObject): UIScale
 	return scale
 end
 
+-- "Carimbo": um tranco curto de escala, sem quique.
 function Theme.pop(object: GuiObject, strength: number?)
 	if Theme.reducedMotion(object) then return end
 	local scale = scaleOf(object)
-	scale.Scale = 1 + (strength or 0.12)
+	scale.Scale = 1 + (strength or 0.12) * 0.5
 	TweenService:Create(scale, Theme.Motion.Pop, { Scale = 1 }):Play()
 end
 
@@ -196,198 +274,284 @@ function Theme.label(parent, text, size, color)
 	label.TextSize = size
 	label.TextWrapped = true
 	label.TextStrokeColor3 = C.Ink
-	label.TextStrokeTransparency = (color == C.Navy or color == C.Ink) and 1 or 0.55
+	-- Contorno de texto quase invisível: os painéis são opacos; só ajuda a ler
+	-- quando o rótulo fica direto sobre o cenário.
+	label.TextStrokeTransparency = (color == C.Navy or color == C.Ink) and 1 or 0.8
 	label.Parent = parent
 	return label
 end
 
--- Título em fonte futurista, com contorno escuro leve para ler sobre o cenário.
+-- Título em Oswald (caixa normal; maiúsculas só em etiquetas curtas).
 function Theme.title(parent, text, size, color)
 	local label = Theme.label(parent, text, size, color)
 	label.Font = Theme.Font.Display
-	label.TextStrokeTransparency = 0.35
+	label.TextStrokeTransparency = (color == C.Navy or color == C.Ink) and 1 or 0.7
 	return label
 end
 
--- Cantoneiras de mira nos cantos (marca visual do HUD de nave).
+-- Número de instrumento (preço, saldo, medidor) em fonte mono.
+function Theme.readout(parent, text, size, color)
+	local label = Theme.label(parent, text, size, color or C.Chalk)
+	label.Font = Theme.Font.Mono
+	label.TextWrapped = false
+	return label
+end
+
+-- Antigas cantoneiras de mira: agora são quatro parafusos nos cantos da chapa.
+-- Mesma assinatura; `accent` pinta a cabeça do parafuso (padrão grafite claro).
 function Theme.corners(object: GuiObject, accent: Color3?, length: number?, inset: number?)
-	local color = accent or C.Cyan
-	local size = length or 12
-	local gap = inset or 3
+	local size = math.clamp(math.floor((length or 12) / 2.5), 4, 7)
+	local gap = math.max(inset or 3, 4)
 	local holder = Instance.new("Frame")
 	holder.Name = "Corners"
 	holder.BackgroundTransparency = 1
 	holder.Size = UDim2.fromScale(1, 1)
 	holder.ZIndex = object.ZIndex + 1
 	holder.Parent = object
-	for _, corner in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
-		for _, horizontal in ipairs({ true, false }) do
-			local line = Instance.new("Frame")
-			line.BorderSizePixel = 0
-			line.BackgroundColor3 = color
-			line.BackgroundTransparency = 0.15
-			line.ZIndex = holder.ZIndex
-			line.AnchorPoint = Vector2.new(corner[1], corner[2])
-			line.Position = UDim2.new(corner[1], corner[1] == 0 and gap or -gap, corner[2], corner[2] == 0 and gap or -gap)
-			line.Size = horizontal and UDim2.fromOffset(size, 2) or UDim2.fromOffset(2, size)
-			line.Parent = holder
-		end
+	for index, corner in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
+		local screw = Instance.new("Frame")
+		screw.Name = "Screw"
+		screw.BorderSizePixel = 0
+		screw.BackgroundColor3 = accent or C.Surface
+		screw.ZIndex = holder.ZIndex
+		screw.AnchorPoint = Vector2.new(corner[1], corner[2])
+		screw.Position = UDim2.new(corner[1], corner[1] == 0 and gap or -gap, corner[2], corner[2] == 0 and gap or -gap)
+		screw.Size = UDim2.fromOffset(size, size)
+		Theme.round(screw, size)
+		Theme.stroke(screw, C.Edge, 1)
+		screw.Parent = holder
+		-- Fenda em ângulo diferente em cada parafuso (aperto feito à mão).
+		local slot = Instance.new("Frame")
+		slot.BorderSizePixel = 0
+		slot.BackgroundColor3 = C.Edge
+		slot.AnchorPoint = Vector2.new(0.5, 0.5)
+		slot.Position = UDim2.fromScale(0.5, 0.5)
+		slot.Size = UDim2.new(1, -1, 0, 1)
+		slot.Rotation = ({ 20, -35, 70, 5 })[index]
+		slot.ZIndex = holder.ZIndex
+		slot.Parent = screw
 	end
 	return holder
 end
 
 -- ---------- Superfícies ----------
 
--- Vidro escuro translúcido, borda neon fina na cor da área, linha de luz no
--- topo e cantoneiras de mira.
+-- Sombra sólida deslocada para baixo e para a direita (sem desfoque). Como os
+-- filhos sempre ficam por cima do pai, a sombra é feita de duas tiras fora da
+-- borda (embaixo e à direita), dentro de um Frame "Shadow".
+function Theme.shadow(object: GuiObject, offset: number?, color: Color3?)
+	local depth = offset or 3
+	local holder = object:FindFirstChild("Shadow")
+	if holder then holder:Destroy() end
+	holder = Instance.new("Frame")
+	holder.Name = "Shadow"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.ZIndex = object.ZIndex
+	holder.Parent = object
+	local bottom = Instance.new("Frame")
+	bottom.Name = "Bottom"
+	bottom.BorderSizePixel = 0
+	bottom.BackgroundColor3 = color or C.Shadow
+	bottom.Position = UDim2.new(0, depth, 1, 0)
+	bottom.Size = UDim2.new(1, 0, 0, depth)
+	bottom.ZIndex = holder.ZIndex
+	bottom.Parent = holder
+	local right = Instance.new("Frame")
+	right.Name = "Right"
+	right.BorderSizePixel = 0
+	right.BackgroundColor3 = color or C.Shadow
+	right.Position = UDim2.new(1, 0, 0, depth)
+	right.Size = UDim2.new(0, depth, 1, -depth)
+	right.ZIndex = holder.ZIndex
+	right.Parent = holder
+	return holder
+end
+
+-- Faixa de segurança diagonal (laranja/carvão). options: Size, Position,
+-- Color, Back, Width (largura da listra), Spacing, Angle.
+function Theme.hazardStripe(parent: Instance, options)
+	options = options or {}
+	local stripe = Instance.new("Frame")
+	stripe.Name = "Hazard"
+	stripe.BorderSizePixel = 0
+	stripe.BackgroundColor3 = options.Back or C.Charcoal
+	stripe.Size = options.Size or UDim2.new(1, 0, 0, 6)
+	stripe.Position = options.Position or UDim2.new()
+	stripe.ClipsDescendants = true
+	stripe.Parent = parent
+	local width = options.Width or 6
+	local spacing = options.Spacing or 14
+	local count = options.Count or 64
+	for index = 0, count - 1 do
+		local bar = Instance.new("Frame")
+		bar.BorderSizePixel = 0
+		bar.BackgroundColor3 = options.Color or C.Orange
+		bar.AnchorPoint = Vector2.new(0.5, 0.5)
+		bar.Position = UDim2.new(0, index * spacing - spacing, 0.5, 0)
+		bar.Size = UDim2.new(0, width, 4, 0)
+		bar.Rotation = options.Angle or 40
+		bar.ZIndex = stripe.ZIndex
+		bar.Parent = stripe
+	end
+	return stripe
+end
+
+-- Etiqueta (adesivo) com código curto em mono: "LJ-01", "VENDA", "A-03".
+function Theme.tag(parent: Instance, text: string, color: Color3?, textColor: Color3?)
+	local back = color or C.Bone
+	local tag = Instance.new("TextLabel")
+	tag.Name = "Tag"
+	tag.BackgroundColor3 = back
+	tag.BorderSizePixel = 0
+	tag.Font = Theme.Font.Mono
+	tag.Text = text
+	tag.TextColor3 = textColor or Theme.contrastText(back)
+	tag.TextSize = 13
+	tag.TextWrapped = false
+	tag.Size = UDim2.fromOffset(#text * 8 + 14, 22)
+	Theme.round(tag, 2)
+	Theme.stroke(tag, C.Edge, 1)
+	tag.Parent = parent
+	return tag
+end
+
+-- Painel de chapa pintada: carvão opaco, cantos de 4–6 px, contorno fino
+-- escuro, sombra sólida e uma faixa de cor no topo indicando a área (accent).
 function Theme.panel(object: GuiObject, accent: Color3?, radius: number?)
-	local tint = accent or C.Cyan
-	local corner = math.clamp(math.floor((radius or 14) * 0.55), 4, 12)
-	object.BackgroundColor3 = Color3.new(1, 1, 1)
-	object.BackgroundTransparency = 0.08
+	local corner = plateRadius(radius)
+	object.BackgroundColor3 = C.Charcoal
+	object.BackgroundTransparency = 0
 	object.BorderSizePixel = 0
 	Theme.round(object, corner)
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Color = tint
-	edge.Thickness = 1.5
-	edge.Transparency = 0.35
-	edge.Parent = object
-	local gradient = Instance.new("UIGradient")
-	gradient.Rotation = 90
-	gradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, C.Navy:Lerp(tint, 0.14)),
-		ColorSequenceKeypoint.new(0.55, C.Night),
-		ColorSequenceKeypoint.new(1, C.Void),
-	})
-	gradient.Parent = object
-	-- Linha de luz no topo, mais forte no centro.
-	local glow = Instance.new("Frame")
-	glow.Name = "NeonEdge"
-	glow.AnchorPoint = Vector2.new(0.5, 0)
-	glow.Position = UDim2.new(0.5, 0, 0, 1)
-	glow.Size = UDim2.new(1, -corner * 2, 0, 2)
-	glow.BackgroundColor3 = tint:Lerp(C.White, 0.3)
-	glow.BorderSizePixel = 0
-	local fade = Instance.new("UIGradient")
-	fade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.5, 0.2),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	fade.Parent = glow
-	glow.Parent = object
-	Theme.corners(object, tint, 10, 3)
+	Theme.stroke(object, C.Edge, 1)
+	local band = Instance.new("Frame")
+	band.Name = "Band"
+	band.BorderSizePixel = 0
+	band.BackgroundColor3 = accent or C.Teal
+	band.Position = UDim2.fromOffset(corner, 0)
+	band.Size = UDim2.new(1, -corner * 2, 0, 3)
+	band.ZIndex = object.ZIndex
+	band.Parent = object
+	Theme.shadow(object, 3)
 end
 
--- Cartão rebaixado (fundo mais escuro e translúcido).
-function Theme.well(object: GuiObject, radius: number?)
-	object.BackgroundColor3 = C.Track
-	object.BackgroundTransparency = 0.3
+-- Cartão claro cor de osso (etiqueta grande, ficha técnica). Texto em Ink.
+function Theme.card(object: GuiObject, accent: Color3?)
+	local corner = 4
+	object.BackgroundColor3 = C.Bone
+	object.BackgroundTransparency = 0
 	object.BorderSizePixel = 0
-	Theme.round(object, math.clamp(math.floor((radius or 14) * 0.55), 4, 12))
-	Theme.stroke(object, C.Edge, 1, 0.7)
+	Theme.round(object, corner)
+	Theme.stroke(object, C.Edge, 1)
+	if accent then
+		local band = Instance.new("Frame")
+		band.Name = "Band"
+		band.BorderSizePixel = 0
+		band.BackgroundColor3 = accent
+		band.Position = UDim2.fromOffset(0, corner)
+		band.Size = UDim2.new(0, 4, 1, -corner * 2)
+		band.ZIndex = object.ZIndex
+		band.Parent = object
+	end
+	Theme.shadow(object, 3)
 end
 
-function Theme.meter(track: Frame, fill: Frame)
+-- Poço rebaixado: mais escuro que o painel, com uma sombra interna no topo.
+function Theme.well(object: GuiObject, radius: number?)
+	local corner = plateRadius(radius)
+	object.BackgroundColor3 = C.Track
+	object.BackgroundTransparency = 0
+	object.BorderSizePixel = 0
+	Theme.round(object, corner)
+	Theme.stroke(object, C.Edge, 1)
+	local lip = Instance.new("Frame")
+	lip.Name = "Lip"
+	lip.BorderSizePixel = 0
+	lip.BackgroundColor3 = C.Shadow
+	lip.Position = UDim2.fromOffset(corner, 0)
+	lip.Size = UDim2.new(1, -corner * 2, 0, 2)
+	lip.ZIndex = object.ZIndex
+	lip.Parent = object
+end
+
+-- Medidor de instrumento: trilho escuro, preenchimento chapado (a cor vem do
+-- BackgroundColor3 do `fill`) e divisões que segmentam a barra. Os números
+-- ficam com a tela, de preferência em Theme.readout / Theme.Font.Mono.
+function Theme.meter(track: Frame, fill: Frame, options)
+	options = options or {}
+	local segments = options.Segments or 10
 	track.BackgroundColor3 = C.Track
-	track.BackgroundTransparency = 0.1
+	track.BackgroundTransparency = 0
 	track.BorderSizePixel = 0
 	fill.BorderSizePixel = 0
+	fill.BackgroundTransparency = 0
 	track.ClipsDescendants = true
-	Theme.round(track, 4)
-	Theme.round(fill, 4)
-	Theme.stroke(track, C.Edge, 1, 0.5)
-	-- Preenchimento neon: claro no topo, cor cheia embaixo.
-	local gradient = Instance.new("UIGradient")
-	gradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-		ColorSequenceKeypoint.new(0.45, Color3.fromHex("#E4ECFF")),
-		ColorSequenceKeypoint.new(1, Color3.fromHex("#8C9BD8")),
-	})
-	gradient.Rotation = 90
-	gradient.Parent = fill
-	local shine = Instance.new("Frame")
-	shine.Name = "Shine"
-	shine.Position = UDim2.new(0, 2, 0, 2)
-	shine.Size = UDim2.new(1, -4, 0, 2)
-	shine.BackgroundColor3 = Color3.new(1, 1, 1)
-	shine.BackgroundTransparency = 0.45
-	shine.BorderSizePixel = 0
-	shine.Parent = fill
-	-- Divisões finas a cada 10%: leitura de "barra de energia".
+	Theme.round(track, 2)
+	Theme.round(fill, 1)
+	Theme.stroke(track, C.Edge, 1)
 	local ticks = Instance.new("Frame")
 	ticks.Name = "Ticks"
 	ticks.BackgroundTransparency = 1
 	ticks.Size = UDim2.fromScale(1, 1)
 	ticks.ZIndex = fill.ZIndex + 1
 	ticks.Parent = track
-	for index = 1, 9 do
+	for index = 1, segments - 1 do
 		local tick = Instance.new("Frame")
 		tick.BorderSizePixel = 0
-		tick.BackgroundColor3 = C.Ink
-		tick.BackgroundTransparency = 0.6
-		tick.Position = UDim2.new(index / 10, 0, 0, 0)
-		tick.Size = UDim2.new(0, 1, 1, 0)
+		tick.BackgroundColor3 = C.Track
+		tick.AnchorPoint = Vector2.new(0.5, 0)
+		tick.Position = UDim2.new(index / segments, 0, 0, 0)
+		tick.Size = UDim2.new(0, 2, 1, 0)
 		tick.ZIndex = ticks.ZIndex
 		tick.Parent = ticks
+		-- Marca maior no meio, como régua de instrumento.
+		if index * 2 == segments then
+			local mark = Instance.new("Frame")
+			mark.BorderSizePixel = 0
+			mark.BackgroundColor3 = C.Dust
+			mark.BackgroundTransparency = 0.4
+			mark.AnchorPoint = Vector2.new(0.5, 0)
+			mark.Position = UDim2.fromScale(0.5, 0)
+			mark.Size = UDim2.new(0, 1, 0.35, 0)
+			mark.ZIndex = ticks.ZIndex
+			mark.Parent = tick
+		end
 	end
 end
 
--- Compatibilidade com a folha clara antiga.
+-- Compatibilidade com a folha clara antiga: vira cartão cor de osso.
 function Theme.sheet(object: Frame)
-	Theme.panel(object, C.Violet, 18)
+	Theme.card(object, C.Orange)
 end
 
--- ---------- Efeitos animados compartilhados (um único loop) ----------
+-- ---------- Efeitos compartilhados (um único loop) ----------
+-- Só os raios de prêmio giram (recompensa rara pode ter destaque). Estrelas são
+-- estáticas e o antigo brilho deslizante (shimmer) não existe mais.
 
-local effects = { rays = {}, shimmers = {}, stars = {} }
+local effects = { rays = {} }
 local clock0 = os.clock()
-local frame = 0
 
 RunService.RenderStepped:Connect(function()
 	local t = os.clock() - clock0
-	frame += 1
 	for index = #effects.rays, 1, -1 do
 		local entry = effects.rays[index]
 		if not entry.holder.Parent then
 			table.remove(effects.rays, index)
-		elseif not Theme.reducedMotion(entry.holder) then
+		elseif not Theme.reducedMotion(entry.holder) and not lowGraphics(entry.holder) then
 			local angle = t * entry.speed
 			for rayIndex, ray in ipairs(entry.list) do
 				ray.Rotation = entry.base[rayIndex] + angle
 			end
 		end
 	end
-	for index = #effects.shimmers, 1, -1 do
-		local entry = effects.shimmers[index]
-		if not entry.gradient.Parent or not entry.gradient.Parent.Parent then
-			table.remove(effects.shimmers, index)
-		elseif Theme.reducedMotion(entry.gradient.Parent) then
-			entry.gradient.Offset = Vector2.new(-2, 0)
-		else
-			entry.gradient.Offset = Vector2.new(((t * 0.6 + entry.phase) % 2.8) - 1.4, 0)
-		end
-	end
-	if frame % 3 == 0 then
-		for index = #effects.stars, 1, -1 do
-			local entry = effects.stars[index]
-			if not entry.holder.Parent then
-				table.remove(effects.stars, index)
-			elseif not Theme.reducedMotion(entry.holder) then
-				for _, dot in ipairs(entry.dots) do
-					local wave = 0.5 + 0.5 * math.sin(t * dot.speed + dot.phase)
-					dot.frame.BackgroundTransparency = 0.15 + 0.75 * wave
-				end
-			end
-		end
-	end
 end)
 
--- Raios giratórios atrás de prêmios e destaques.
+-- Raios atrás de prêmios: listras chapadas tipo "selo de oferta", girando devagar.
 function Theme.rays(parent: GuiObject, options)
 	options = options or {}
 	local count = options.Count or 8
+	if lowGraphics(parent) then count = math.max(4, count // 2) end
 	local length = options.Length or 200
 	local holder = Instance.new("Frame")
 	holder.Name = "Rays"
@@ -396,17 +560,16 @@ function Theme.rays(parent: GuiObject, options)
 	holder.Size = UDim2.fromOffset(length, length)
 	holder.BackgroundTransparency = 1
 	holder.Parent = parent
-	local entry = { holder = holder, list = {}, base = {}, speed = options.Speed or 25 }
+	local entry = { holder = holder, list = {}, base = {}, speed = (options.Speed or 25) * 0.4 }
 	for index = 0, count - 1 do
 		local ray = Instance.new("Frame")
 		ray.AnchorPoint = Vector2.new(0.5, 0.5)
 		ray.Position = UDim2.fromScale(0.5, 0.5)
 		ray.Size = UDim2.new(0, options.Width or 22, 1, 0)
-		ray.BackgroundColor3 = index % 2 == 0 and (options.Color or C.Gold) or (options.Alt or C.White)
-		ray.BackgroundTransparency = options.Transparency or 0.6
+		ray.BackgroundColor3 = index % 2 == 0 and (options.Color or C.Gold) or (options.Alt or C.Bone)
+		ray.BackgroundTransparency = math.max(options.Transparency or 0.6, 0.72)
 		ray.BorderSizePixel = 0
 		ray.Rotation = index * (180 / count)
-		Theme.round(ray, 99)
 		ray.Parent = holder
 		table.insert(entry.list, ray)
 		table.insert(entry.base, ray.Rotation)
@@ -415,32 +578,21 @@ function Theme.rays(parent: GuiObject, options)
 	return holder
 end
 
--- Faixa de brilho que atravessa o elemento continuamente.
+-- Compatibilidade: o brilho deslizante foi aposentado. Devolve uma camada
+-- vazia e invisível com o mesmo nome, para as telas continuarem funcionando.
 function Theme.shimmer(target: GuiObject, radius: number?)
 	local overlay = Instance.new("Frame")
 	overlay.Name = "Shimmer"
 	overlay.Size = UDim2.fromScale(1, 1)
-	overlay.BackgroundColor3 = Color3.new(1, 1, 1)
+	overlay.BackgroundTransparency = 1
 	overlay.BorderSizePixel = 0
 	overlay.ZIndex = 4
-	Theme.round(overlay, radius or 12)
-	local gradient = Instance.new("UIGradient")
-	gradient.Rotation = 20
-	gradient.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.42, 1),
-		NumberSequenceKeypoint.new(0.5, 0.55),
-		NumberSequenceKeypoint.new(0.58, 1),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	gradient.Offset = Vector2.new(-2, 0)
-	gradient.Parent = overlay
+	Theme.round(overlay, plateRadius(radius))
 	overlay.Parent = target
-	table.insert(effects.shimmers, { gradient = gradient, phase = math.random() * 2.8 })
 	return overlay
 end
 
--- Nuvens de nebulosa: elipses translúcidas sobrepostas formam um brilho suave.
+-- Antiga nebulosa: agora é uma grade fina de carta de navegação (mapa de campo).
 function Theme.nebula(parent: GuiObject, accent: Color3?)
 	local holder = Instance.new("Frame")
 	holder.Name = "Nebula"
@@ -448,25 +600,23 @@ function Theme.nebula(parent: GuiObject, accent: Color3?)
 	holder.BackgroundTransparency = 1
 	holder.ClipsDescendants = true
 	holder.Parent = parent
-	local colors = { accent or C.Violet, C.Pink, C.Cyan }
-	for index, spot in ipairs({ { 0.18, 0.25, 0.75 }, { 0.82, 0.7, 0.85 }, { 0.55, 0.05, 0.55 } }) do
-		for layer = 1, 3 do
-			local blob = Instance.new("Frame")
-			blob.AnchorPoint = Vector2.new(0.5, 0.5)
-			blob.Position = UDim2.fromScale(spot[1], spot[2])
-			local size = spot[3] * (1 - (layer - 1) * 0.28)
-			blob.Size = UDim2.fromScale(size, size * 0.8)
-			blob.BackgroundColor3 = colors[index]
-			blob.BackgroundTransparency = 0.965
-			blob.BorderSizePixel = 0
-			Theme.round(blob, 999)
-			blob.Parent = holder
+	local color = accent or C.Teal
+	for index = 1, 9 do
+		for _, vertical in ipairs({ true, false }) do
+			local line = Instance.new("Frame")
+			line.BorderSizePixel = 0
+			line.BackgroundColor3 = color
+			line.BackgroundTransparency = index == 5 and 0.82 or 0.92
+			line.Position = vertical and UDim2.fromScale(index / 10, 0) or UDim2.fromScale(0, index / 10)
+			line.Size = vertical and UDim2.new(0, 1, 1, 0) or UDim2.new(1, 0, 0, 1)
+			line.ZIndex = holder.ZIndex
+			line.Parent = holder
 		end
 	end
 	return holder
 end
 
--- Céu estrelado cintilante ao fundo de janelas.
+-- Céu de fundo: pontos estáticos e discretos (sem cintilar).
 function Theme.starfield(parent: GuiObject, count: number?)
 	local holder = Instance.new("Frame")
 	holder.Name = "Stars"
@@ -474,39 +624,37 @@ function Theme.starfield(parent: GuiObject, count: number?)
 	holder.BackgroundTransparency = 1
 	holder.ClipsDescendants = true
 	holder.Parent = parent
-	local entry = { holder = holder, dots = {} }
-	for _ = 1, count or 36 do
-		local size = math.random(2, 4)
+	local random = Random.new(7)
+	for _ = 1, math.floor((count or 36) * 0.6) do
+		local size = random:NextInteger(1, 2)
 		local dot = Instance.new("Frame")
 		dot.AnchorPoint = Vector2.new(0.5, 0.5)
-		dot.Position = UDim2.fromScale(math.random(), math.random())
+		dot.Position = UDim2.fromScale(random:NextNumber(), random:NextNumber())
 		dot.Size = UDim2.fromOffset(size, size)
-		dot.BackgroundColor3 = ({ C.White, C.Cyan, C.Pink, C.Gold })[math.random(1, 4)]
-		dot.BackgroundTransparency = 0.4
+		dot.BackgroundColor3 = random:NextNumber() < 0.15 and C.Gold or C.Chalk
+		dot.BackgroundTransparency = 0.35 + random:NextNumber() * 0.45
 		dot.BorderSizePixel = 0
-		Theme.round(dot, 99)
 		dot.Parent = holder
-		table.insert(entry.dots, { frame = dot, speed = 1 + math.random() * 2.5, phase = math.random() * 6.28 })
 	end
-	table.insert(effects.stars, entry)
 	return holder
 end
 
--- Confete caindo do topo da tela (celebrações).
+-- Papel picado caindo do topo da tela (celebrações).
 function Theme.confetti(screen: GuiObject | ScreenGui, amount: number?)
 	if Theme.reducedMotion(screen) then return end
-	local palette = { C.Gold, C.Pink, C.Cyan, C.Mint, C.Violet, C.Orange }
-	for _ = 1, amount or 40 do
+	local palette = { C.Gold, C.Orange, C.Bone, C.Teal, C.Moss, C.Plum }
+	local total = amount or 40
+	if lowGraphics(screen) then total = total // 2 end
+	for _ = 1, total do
 		local piece = Instance.new("Frame")
 		piece.AnchorPoint = Vector2.new(0.5, 0.5)
 		local x = math.random()
 		piece.Position = UDim2.new(x, 0, 0, -20 - math.random(0, 120))
-		piece.Size = UDim2.fromOffset(math.random(8, 14), math.random(5, 9))
+		piece.Size = UDim2.fromOffset(math.random(6, 12), math.random(4, 7))
 		piece.BackgroundColor3 = palette[math.random(1, #palette)]
 		piece.BorderSizePixel = 0
 		piece.Rotation = math.random(0, 360)
 		piece.ZIndex = 50
-		Theme.round(piece, 2)
 		piece.Parent = screen
 		local duration = 1.6 + math.random() * 1.2
 		TweenService:Create(piece, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
@@ -518,541 +666,651 @@ function Theme.confetti(screen: GuiObject | ScreenGui, amount: number?)
 end
 
 -- ---------- Ícones vetoriais (feitos de Frames, sem imagens externas) ----------
--- Todo ícone é desenhado numa caixa de 32×32, com o desenho centrado em (16, 16)
--- e dentro de 1..31 px, para ficar alinhado em qualquer tamanho (24 a 110 px).
--- A rotação de um Frame gira em torno do próprio centro.
+-- Estilo carimbo/adesivo: formas chapadas de 2–3 cores com contorno de tinta.
+-- Todo ícone é desenhado numa caixa de 32×32, centrado em (16, 16) e dentro de
+-- 1..31 px (contorno incluído). A rotação de um Frame gira em torno do centro.
+--
+-- Cada desenho usa uma "caneta" (pen) com camadas. Em cada camada, primeiro
+-- saem os contornos de todas as peças `fill` (a mesma forma, 1,25 px maior, em
+-- tinta), depois os preenchimentos e por fim os detalhes `mark` (sem contorno).
+-- Assim peças da mesma camada formam uma silhueta única, e uma camada nova
+-- (`p:layer()`) desenha por cima com o próprio contorno.
 
-local function iconPart(parent, x, y, width, height, color, radius, angle)
+local OUTLINE = 1.25
+local WOOD = Color3.fromHex("#8A5A35")
+
+local function iconRect(parent, x, y, width, height, color, radius, angle)
 	local piece = Instance.new("Frame")
 	piece.Position = UDim2.fromOffset(x, y)
 	piece.Size = UDim2.fromOffset(width, height)
 	piece.BackgroundColor3 = color
 	piece.BorderSizePixel = 0
 	piece.Rotation = angle or 0
-	Theme.round(piece, radius)
+	if radius and radius > 0 then
+		Theme.round(piece, radius)
+	end
 	piece.Parent = parent
-	return piece
-end
-
--- Volume com degradê: a cor de fundo fica branca e o UIGradient pinta por cima.
-local function iconShade(piece, top, bottom, rotation)
-	piece.BackgroundColor3 = Color3.new(1, 1, 1)
-	Theme.gradient(piece, top, bottom, rotation)
 	return piece
 end
 
 -- Anel vazado. O UIStroke cresce para fora da moldura, então ela encolhe pela
 -- espessura e o anel ocupa exatamente (x, y, width, height).
-local function iconRing(parent, x, y, width, height, color, thickness, angle)
-	local ring = iconPart(parent, x + thickness, y + thickness, width - thickness * 2, height - thickness * 2, color, 999, angle)
+local function iconRingFrame(parent, x, y, width, height, color, thickness, angle)
+	local ring = iconRect(parent, x + thickness, y + thickness, width - thickness * 2, height - thickness * 2, color, 999, angle)
 	ring.BackgroundTransparency = 1
-	Theme.stroke(ring, color, thickness)
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color
+	stroke.Thickness = thickness
+	stroke.Parent = ring
 	return ring
 end
 
--- Rostinho padrão dos pets: dois olhos com brilho e boca; simétrico em x = 16.
-local function iconFace(icon, eyeY, ink, light, spread, mouth)
-	spread = spread or 4.5
-	for side = -1, 1, 2 do
-		local x = 16 + side * spread - 2.5
-		iconPart(icon, x, eyeY, 5, 7, ink, 3)
-		iconPart(icon, x + 1, eyeY + 1, 2, 2, light, 1)
+local Pen = {}
+Pen.__index = Pen
+
+function Pen.new(icon, ink)
+	local self = setmetatable({ icon = icon, ink = ink, layers = {}, current = nil }, Pen)
+	self:layer()
+	return self
+end
+
+function Pen:layer()
+	local layer = { fills = {}, marks = {} }
+	table.insert(self.layers, layer)
+	self.current = layer
+	return self
+end
+
+-- Peça com contorno (entra na silhueta da camada).
+function Pen:fill(x, y, width, height, color, radius, angle)
+	table.insert(self.current.fills, { false, x, y, width, height, color, radius or 0, angle or 0 })
+	return self
+end
+
+-- Anel com contorno dos dois lados.
+function Pen:ring(x, y, width, height, color, thickness, angle)
+	table.insert(self.current.fills, { true, x, y, width, height, color, thickness, angle or 0 })
+	return self
+end
+
+-- Detalhe chapado, sem contorno (desenhado por cima da camada).
+function Pen:mark(x, y, width, height, color, radius, angle)
+	table.insert(self.current.marks, { false, x, y, width, height, color, radius or 0, angle or 0 })
+	return self
+end
+
+function Pen:markRing(x, y, width, height, color, thickness, angle)
+	table.insert(self.current.marks, { true, x, y, width, height, color, thickness, angle or 0 })
+	return self
+end
+
+local function drawShape(icon, shape)
+	if shape[1] then
+		iconRingFrame(icon, shape[2], shape[3], shape[4], shape[5], shape[6], shape[7], shape[8])
+	else
+		iconRect(icon, shape[2], shape[3], shape[4], shape[5], shape[6], shape[7], shape[8])
 	end
+end
+
+function Pen:render()
+	local o = OUTLINE
+	for _, layer in ipairs(self.layers) do
+		for _, shape in ipairs(layer.fills) do
+			local x, y, width, height = shape[2] - o, shape[3] - o, shape[4] + o * 2, shape[5] + o * 2
+			if shape[1] then
+				iconRingFrame(self.icon, x, y, width, height, self.ink, shape[7] + o * 2, shape[8])
+			else
+				iconRect(self.icon, x, y, width, height, self.ink, shape[7] > 0 and shape[7] + o or 0, shape[8])
+			end
+		end
+		for _, shape in ipairs(layer.fills) do drawShape(self.icon, shape) end
+		for _, shape in ipairs(layer.marks) do drawShape(self.icon, shape) end
+	end
+end
+
+-- Rostinho dos pets: olhos simples de tinta e boca curta, levemente torta.
+local function petFace(p, eyeY, spread, mouth)
+	spread = spread or 4.5
+	p:mark(16 - spread - 1.5, eyeY, 3, 4, C.Ink, 1.5)
+	p:mark(16 + spread - 1.5, eyeY + 0.5, 3, 3.5, C.Ink, 1.5)
 	if mouth ~= false then
-		iconPart(icon, 13, eyeY + 9, 6, 2, ink, 1)
+		p:mark(14, eyeY + 7, 4.5, 1.5, C.Ink, 0.75, -6)
 	end
 end
 
 -- Hexágono regular: três retângulos girados 0°, 60° e 120° (raio = distância ao vértice).
-local function iconHexagon(icon, cx, cy, radius, color, angle)
+local function hexagon(p, cx, cy, radius, color, angle, asMark)
 	local width, height = radius, radius * math.sqrt(3)
 	for step = 0, 2 do
-		iconPart(icon, cx - width / 2, cy - height / 2, width, height, color, 1, (angle or 0) + step * 60)
+		if asMark then
+			p:mark(cx - width / 2, cy - height / 2, width, height, color, 0, (angle or 0) + step * 60)
+		else
+			p:fill(cx - width / 2, cy - height / 2, width, height, color, 0, (angle or 0) + step * 60)
+		end
 	end
 end
 
--- Corpo-base dos pets antigos (acessório desenhado antes, rosto por cima).
-local function iconPetBody(icon, accent, ink, light, radius, top)
-	top = top or 9
-	iconPart(icon, 5, top, 22, 20, accent, radius)
-	iconFace(icon, top + 5, ink, light)
+local function shade(color: Color3, amount: number): Color3
+	return color:Lerp(C.Ink, amount)
+end
+
+local function tint(color: Color3, amount: number): Color3
+	return color:Lerp(C.Bone, amount)
 end
 
 local iconDrawers = {}
 
 -- Interface e navegação
-iconDrawers.shop = function(icon, accent, ink, light)
-	iconPart(icon, 6, 12, 20, 14, light, 4)
-	iconPart(icon, 3, 6, 26, 9, accent, 3)
-	for x = 7, 23, 8 do iconPart(icon, x - 1, 6, 4, 9, light, 2) end
-	iconPart(icon, 13, 17, 6, 9, ink, 2)
+iconDrawers.shop = function(p, accent, ink, light)
+	p:fill(5, 13, 22, 15, light, 1)
+	p:mark(7.5, 17, 4, 4, accent:Lerp(light, 0.4), 0)
+	p:mark(13.5, 18, 6, 10, ink, 1)
+	p:layer()
+	p:fill(3.5, 6, 25, 8, accent, 1, -2)
+	p:mark(8.5, 6.2, 5, 7.6, light, 0, -2)
+	p:mark(18.5, 5.8, 5, 7.6, light, 0, -2)
 end
-iconDrawers.pack = function(icon, accent, ink, light)
-	iconPart(icon, 11, 3, 10, 9, accent, 4)
-	iconPart(icon, 5, 8, 22, 19, light, 6)
-	iconPart(icon, 8, 16, 16, 7, accent, 3)
-	iconPart(icon, 14, 14, 4, 4, ink, 1)
+iconDrawers.pack = function(p, accent, ink, light)
+	p:ring(10.5, 2.5, 11, 10, shade(accent, 0.35), 2.5)
+	p:layer()
+	p:fill(6, 8, 20, 20, accent, 4)
+	p:mark(8, 11, 2, 7, shade(accent, 0.3), 0)
+	p:layer()
+	p:fill(9.5, 17, 13, 8, shade(accent, 0.25), 2)
+	p:mark(14.5, 15.5, 3, 3.5, light, 1)
 end
-iconDrawers.mission = function(icon, accent, ink, light)
-	iconPart(icon, 7, 4, 18, 24, light, 4, 8)
-	iconPart(icon, 11, 3, 10, 5, accent, 2, 8)
-	for y = 11, 21, 5 do iconPart(icon, 11, y, 10, 2, ink, 1, 8) end
+iconDrawers.mission = function(p, accent, ink, light)
+	p:fill(7, 5, 18, 24, light, 2, -4)
+	p:layer()
+	p:fill(11, 2.5, 10, 5, accent, 1, -4)
+	p:mark(10.5, 12, 11, 2, ink, 0, -4)
+	p:mark(11, 17, 11, 2, ink, 0, -4)
+	p:mark(11.5, 22, 7, 2, ink, 0, -4)
 end
-iconDrawers.settings = function(icon, accent, ink, light)
-	for y = 7, 23, 8 do
-		iconPart(icon, 4, y, 24, 3, light, 2)
-		iconPart(icon, y == 15 and 19 or 9, y - 2, 6, 7, accent, 3)
+iconDrawers.settings = function(p, accent, ink, light)
+	for _, y in ipairs({ 7, 15, 23 }) do
+		p:fill(4, y, 24, 3, light, 1)
 	end
+	p:layer()
+	p:fill(8, 5, 6, 7, accent, 1)
+	p:fill(19, 13, 6, 7, accent, 1)
+	p:fill(12, 21, 6, 7, accent, 1)
 end
-iconDrawers.drill = function(icon, accent, ink, light)
-	iconPart(icon, 7, 16, 7, 10, accent, 2, 12)
-	iconPart(icon, 2, 7, 16, 12, light, 4)
-	iconPart(icon, 4, 9, 3, 8, accent, 1)
-	iconPart(icon, 17, 8, 6, 10, accent, 2)
-	iconPart(icon, 22, 10, 5, 6, accent, 2)
-	iconPart(icon, 26, 11.5, 4, 3, light, 1)
-	iconPart(icon, 19, 8, 2, 10, ink, 1)
+iconDrawers.drill = function(p, accent, ink, light)
+	p:fill(7, 16, 7, 11, accent, 1, 12)
+	p:fill(3, 8, 15, 11, light, 2)
+	p:fill(17, 9.5, 6, 8, accent, 1)
+	p:fill(22.5, 11, 5, 5, C.SteelGray, 0)
+	p:fill(27, 12, 3, 3, C.SteelGray, 0)
+	p:mark(5.5, 10.5, 2, 6, ink, 0)
+	p:mark(9, 10.5, 2, 6, ink, 0)
+	p:mark(19.5, 9.5, 1.5, 8, shade(accent, 0.35), 0)
 end
-iconDrawers.coin = function(icon, accent, ink, light)
-	iconPart(icon, 4, 4, 24, 24, accent:Lerp(ink, 0.3), 12)
-	iconPart(icon, 6, 5, 20, 20, accent, 10)
-	iconPart(icon, 10, 9, 12, 12, accent:Lerp(light, 0.45), 6)
-	iconPart(icon, 14, 11, 4, 8, accent:Lerp(ink, 0.3), 2)
+iconDrawers.coin = function(p, accent, ink, light)
+	p:fill(4, 4, 24, 24, accent, 12)
+	p:markRing(8, 8, 16, 16, shade(accent, 0.35), 1.5)
+	p:mark(14.5, 11, 3, 10, shade(accent, 0.35), 1)
 end
-iconDrawers.bolt = function(icon, accent, ink, light)
-	-- Raio em zigue-zague: segmento alto à direita, degrau, segmento baixo à esquerda.
-	iconPart(icon, 13, 0.5, 8, 17, accent, 2, 35)
-	iconPart(icon, 10, 13, 13, 5, accent, 2)
-	iconPart(icon, 13, 14.5, 6, 16, accent, 2, 35)
-	iconPart(icon, 17, 3, 2, 8, light, 1, 35)
+iconDrawers.bolt = function(p, accent, ink, light)
+	p:fill(14, 2, 7, 15, accent, 1, 28)
+	p:fill(10, 13, 13, 5, accent, 1)
+	p:fill(12, 15, 7, 15, accent, 1, 28)
+	p:mark(16.5, 5, 2, 7, tint(accent, 0.55), 0, 28)
 end
-iconDrawers.gem = function(icon, accent, ink, light)
-	iconPart(icon, 7, 7, 18, 18, accent:Lerp(ink, 0.25), 3, 45)
-	iconPart(icon, 9, 8, 14, 14, accent, 3, 45)
-	iconPart(icon, 12, 10, 5, 5, light, 2, 45)
+iconDrawers.gem = function(p, accent, ink, light)
+	p:fill(8, 8, 16, 16, accent, 2, 45)
+	p:mark(11, 11, 10, 10, tint(accent, 0.4), 1, 45)
+	p:mark(14, 14, 4, 4, accent, 0, 45)
 end
-iconDrawers.star = function(icon, accent, ink, light)
-	iconPart(icon, 7, 7, 18, 18, accent, 2)
-	iconPart(icon, 7, 7, 18, 18, accent, 2, 45)
-	iconPart(icon, 11, 11, 10, 10, accent:Lerp(light, 0.45), 5)
-	iconPart(icon, 13, 13, 4, 4, light, 2)
+iconDrawers.star = function(p, accent, ink, light)
+	p:fill(7, 7, 18, 18, accent, 1)
+	p:fill(7, 7, 18, 18, accent, 1, 45)
+	p:mark(11, 11, 10, 10, tint(accent, 0.45), 5)
+	p:mark(14, 14, 4, 4, shade(accent, 0.3), 2)
 end
-iconDrawers.lock = function(icon, accent, ink, light)
-	iconRing(icon, 9, 3, 14, 18, light, 3)
-	iconPart(icon, 7, 13, 18, 15, light, 4)
-	iconPart(icon, 14, 17, 4, 7, ink, 2)
+iconDrawers.lock = function(p, accent, ink, light)
+	p:ring(9.5, 3, 13, 17, C.SteelGray, 3)
+	p:layer()
+	p:fill(6, 13, 20, 15, accent, 2)
+	p:mark(14, 17, 4, 4, ink, 2)
+	p:mark(15, 19, 2, 5, ink, 0)
 end
-iconDrawers.robot = function(icon, accent, ink, light)
-	iconPart(icon, 15, 3, 2, 6, light, 1)
-	iconPart(icon, 13, 2, 6, 4, accent, 2)
-	iconPart(icon, 5, 8, 22, 18, light, 7)
-	iconPart(icon, 8, 12, 16, 8, ink, 4)
-	iconPart(icon, 11, 14, 3, 4, accent, 2)
-	iconPart(icon, 18, 14, 3, 4, accent, 2)
-	iconPart(icon, 2, 14, 3, 6, accent, 1)
-	iconPart(icon, 27, 14, 3, 6, accent, 1)
+iconDrawers.robot = function(p, accent, ink, light)
+	p:fill(15, 3, 2, 6, C.SteelGray, 0)
+	p:fill(13, 2, 6, 3.5, accent, 1)
+	p:fill(2, 13, 4, 7, accent, 1)
+	p:fill(26, 13, 4, 7, accent, 1)
+	p:fill(5, 8, 22, 19, light, 3)
+	p:mark(8, 12, 16, 8, ink, 2)
+	p:mark(10.5, 14, 4, 4, accent, 1)
+	p:mark(18, 14.5, 3.5, 3.5, accent, 1)
+	p:mark(12, 22.5, 8, 2, shade(light, 0.4), 0)
 end
-iconDrawers.pin = function(icon, accent, ink, light)
-	iconPart(icon, 11.5, 16, 9, 9, accent, 1, 45)
-	iconPart(icon, 8, 4, 16, 16, accent, 8)
-	iconPart(icon, 13, 9, 6, 6, ink, 3)
-	iconPart(icon, 11, 27, 10, 2, accent:Lerp(ink, 0.4), 1)
+iconDrawers.pin = function(p, accent, ink, light)
+	p:mark(11, 27.5, 10, 2.5, shade(light, 0.35), 1)
+	p:fill(11.5, 15, 9, 9, accent, 1, 45)
+	p:fill(8, 3, 16, 16, accent, 8)
+	p:mark(13, 8, 6, 6, light, 3)
 end
-iconDrawers.target = function(icon, accent, ink, light)
-	iconPart(icon, 4, 4, 24, 24, accent, 12)
-	iconPart(icon, 8, 8, 16, 16, light, 8)
-	iconPart(icon, 12, 12, 8, 8, accent, 4)
+iconDrawers.target = function(p, accent, ink, light)
+	p:fill(4, 4, 24, 24, light, 12)
+	p:mark(8, 8, 16, 16, accent, 8)
+	p:mark(12, 12, 8, 8, light, 4)
+	p:mark(14.5, 14.5, 3, 3, ink, 1.5)
 end
-iconDrawers.sound = function(icon, accent, ink, light)
-	iconPart(icon, 4, 12, 8, 9, light, 2)
-	iconPart(icon, 8, 8, 8, 17, light, 3)
-	iconPart(icon, 19, 10, 3, 13, accent, 2)
-	iconPart(icon, 24, 7, 3, 19, accent, 2)
+iconDrawers.sound = function(p, accent, ink, light)
+	p:fill(4, 12, 7, 9, light, 1)
+	p:fill(8, 8, 7, 17, light, 1)
+	p:layer()
+	p:fill(19, 10, 3, 13, accent, 1)
+	p:fill(24.5, 6.5, 3, 20, accent, 1)
 end
-iconDrawers.motion = function(icon, accent, ink, light)
-	iconPart(icon, 3, 10, 14, 3, light, 2)
-	iconPart(icon, 6, 16, 18, 3, accent, 2)
-	iconPart(icon, 3, 22, 11, 3, light, 2)
-	iconPart(icon, 19, 7, 10, 10, accent, 5)
+iconDrawers.motion = function(p, accent, ink, light)
+	p:fill(3, 9, 13, 3, light, 1)
+	p:fill(5, 15, 15, 3, accent, 1)
+	p:fill(3, 21, 10, 3, light, 1)
+	p:layer()
+	p:fill(18, 9, 11, 11, accent, 5.5)
+	p:mark(18, 13.8, 11, 1.5, shade(accent, 0.35), 0, -20)
 end
-iconDrawers.sparkle = function(icon, accent, ink, light)
-	iconPart(icon, 14, 3, 4, 26, accent, 2)
-	iconPart(icon, 3, 14, 26, 4, accent, 2)
-	iconPart(icon, 12, 12, 8, 8, light, 2, 45)
+iconDrawers.sparkle = function(p, accent, ink, light)
+	p:fill(14, 3, 4, 26, accent, 1)
+	p:fill(3, 14, 26, 4, accent, 1)
+	p:fill(11.5, 11.5, 9, 9, accent, 1, 45)
+	p:mark(14.5, 14.5, 3, 3, light, 0, 45)
 end
-iconDrawers.rebirth = function(icon, accent, ink, light)
-	-- Seta circular: anel com ponta de seta no alto, à direita.
-	iconRing(icon, 4, 4, 24, 24, light, 3.5)
-	iconPart(icon, 19, 9, 10, 4, light, 2)
-	iconPart(icon, 25, 3, 4, 10, light, 2)
-	iconPart(icon, 12, 12, 8, 8, accent, 4)
+iconDrawers.rebirth = function(p, accent, ink, light)
+	p:ring(4, 5, 23, 23, accent, 4)
+	p:fill(19, 6, 10, 4, accent, 1)
+	p:fill(25, 2, 4, 10, accent, 1)
+	p:mark(13, 14, 5, 5, ink, 2.5)
 end
-iconDrawers.gift = function(icon, accent, ink, light)
-	iconPart(icon, 4, 13, 24, 16, accent, 3)
-	iconPart(icon, 2, 9, 28, 6, accent:Lerp(light, 0.25), 2)
-	iconPart(icon, 14, 9, 4, 20, light, 1)
-	iconPart(icon, 8, 3, 8, 7, light, 4, -25)
-	iconPart(icon, 16, 3, 8, 7, light, 4, 25)
+iconDrawers.gift = function(p, accent, ink, light)
+	p:fill(8, 3, 8, 7, light, 3, -25)
+	p:fill(16, 3, 8, 7, light, 3, 25)
+	p:layer()
+	p:fill(4, 13, 24, 16, accent, 1)
+	p:fill(2, 9, 28, 6, tint(accent, 0.25), 1)
+	p:mark(14, 9, 4, 20, light, 0)
+	p:mark(2, 14.5, 28, 1, shade(accent, 0.4), 0)
 end
-iconDrawers.egg = function(icon, accent, ink, light)
-	iconPart(icon, 8, 3, 16, 26, accent, 9)
-	iconPart(icon, 10, 5, 6, 8, accent:Lerp(light, 0.5), 4)
-	iconPart(icon, 15, 16, 5, 5, accent:Lerp(ink, 0.3), 3)
-	iconPart(icon, 11, 21, 4, 4, accent:Lerp(ink, 0.3), 2)
-	iconPart(icon, 19, 10, 3, 3, light, 2)
+iconDrawers.egg = function(p, accent, ink, light)
+	p:fill(7.5, 3, 17, 26, accent, 8.5)
+	p:mark(7.5, 15, 17, 3, light, 0)
+	p:mark(11, 8, 4, 4, shade(accent, 0.3), 2)
+	p:mark(18, 21, 4, 4, shade(accent, 0.3), 2)
+	p:mark(12, 22, 3, 3, shade(accent, 0.3), 1.5)
 end
-iconDrawers.rocket = function(icon, accent, ink, light)
-	iconPart(icon, 12, 2, 8, 22, light, 4)
-	iconPart(icon, 13, 8, 6, 6, accent, 3)
-	iconPart(icon, 7, 16, 5, 9, accent, 2, -15)
-	iconPart(icon, 20, 16, 5, 9, accent, 2, 15)
-	iconPart(icon, 13, 23, 6, 7, C.Orange, 3)
-	iconPart(icon, 14.5, 24, 3, 4, C.Gold, 1)
+iconDrawers.rocket = function(p, accent, ink, light)
+	p:fill(13, 24, 6, 6, C.Orange, 2)
+	p:fill(7, 16, 5, 9, accent, 1, -15)
+	p:fill(20, 16, 5, 9, accent, 1, 15)
+	p:layer()
+	p:fill(12, 2, 8, 23, light, 4)
+	p:mark(13.5, 8, 5, 5, accent, 2.5)
+	p:mark(12, 18, 8, 2, shade(light, 0.4), 0)
 end
-iconDrawers.trophy = function(icon, accent, ink, light)
-	iconPart(icon, 4, 6, 6, 8, accent:Lerp(ink, 0.2), 3)
-	iconPart(icon, 22, 6, 6, 8, accent:Lerp(ink, 0.2), 3)
-	iconPart(icon, 8, 4, 16, 13, accent, 6)
-	iconPart(icon, 14, 16, 4, 7, accent, 1)
-	iconPart(icon, 9, 22, 14, 6, accent:Lerp(ink, 0.25), 2)
-	iconPart(icon, 12, 7, 3, 6, light, 1)
-end
-
--- Ferramentas por família
-iconDrawers.pickaxe = function(icon, accent, ink, light)
-	iconPart(icon, 14, 7, 4, 24, C.Gray:Lerp(light, 0.4), 2, 35)
-	iconPart(icon, 4, 5, 24, 6, accent, 3, -12)
-	iconPart(icon, 3, 7, 5, 7, accent:Lerp(light, 0.4), 2, -40)
-	iconPart(icon, 24, 3, 5, 7, accent:Lerp(light, 0.4), 2, 15)
-end
-iconDrawers.hammer = function(icon, accent, ink, light)
-	iconPart(icon, 15, 12, 4, 19, C.Gray:Lerp(light, 0.4), 2, 30)
-	iconPart(icon, 7, 4, 18, 11, accent, 3, 30)
-	iconPart(icon, 10, 6, 12, 3, accent:Lerp(light, 0.5), 1, 30)
-end
-iconDrawers.blade = function(icon, accent, ink, light)
-	iconPart(icon, 10, 19, 4, 11, C.Gray:Lerp(light, 0.4), 2, 40)
-	iconPart(icon, 6, 19, 12, 4, accent:Lerp(ink, 0.2), 2, 40)
-	iconPart(icon, 15, 2, 6, 21, accent, 3, 40)
-	iconPart(icon, 17, 4, 2, 14, light, 1, 40)
-end
-iconDrawers.laser = function(icon, accent, ink, light)
-	iconPart(icon, 3, 8, 20, 10, light, 4)
-	iconPart(icon, 6, 15, 6, 11, light, 2, -10)
-	iconPart(icon, 21, 10, 7, 6, accent, 3)
-	iconPart(icon, 7, 10, 12, 3, accent, 1)
-	iconPart(icon, 26, 11, 4, 4, accent:Lerp(light, 0.6), 2)
+iconDrawers.trophy = function(p, accent, ink, light)
+	p:fill(4, 6, 6, 8, shade(accent, 0.2), 3)
+	p:fill(22, 6, 6, 8, shade(accent, 0.2), 3)
+	p:fill(8, 4, 16, 13, accent, 5)
+	p:fill(14, 16, 4, 6, accent, 0)
+	p:fill(9, 22, 14, 6, shade(accent, 0.25), 1)
+	p:mark(8, 9.5, 16, 2, shade(accent, 0.3), 0)
+	p:mark(12, 24, 8, 2, light, 0)
 end
 
--- Minérios de Terra Nova
-iconDrawers.nugget = function(icon, accent, ink, light)
-	iconPart(icon, 4, 13, 15, 14, accent:Lerp(ink, 0.2), 6)
-	iconPart(icon, 13, 6, 15, 15, accent, 7)
-	iconPart(icon, 9, 17, 10, 9, accent, 4)
-	iconPart(icon, 17, 9, 5, 4, light, 2)
+-- Ferramentas por família (cabo de madeira com fita, cabeça pintada)
+iconDrawers.pickaxe = function(p, accent, ink, light)
+	p:fill(14, 7, 4, 24, WOOD, 1, 35)
+	p:mark(10.1, 22.4, 5, 3, C.Orange, 0, 35)
+	p:layer()
+	p:fill(4, 5, 24, 6, accent, 2, -12)
+	p:fill(3, 7, 5, 7, tint(accent, 0.3), 1, -40)
+	p:fill(24, 3, 5, 7, tint(accent, 0.3), 1, 15)
+	p:mark(14, 6, 4, 4, shade(accent, 0.35), 1, -12)
 end
-iconDrawers.shard = function(icon, accent, ink, light)
-	iconPart(icon, 7, 8, 7, 20, accent:Lerp(ink, 0.3), 2, -18)
-	iconPart(icon, 13, 3, 8, 26, accent, 2, 8)
-	iconPart(icon, 20, 10, 6, 17, accent:Lerp(ink, 0.15), 2, 28)
-	iconPart(icon, 15, 6, 2, 12, accent:Lerp(light, 0.6), 1, 8)
+iconDrawers.hammer = function(p, accent, ink, light)
+	p:fill(15, 12, 4, 19, WOOD, 1, 30)
+	p:mark(12.5, 24, 5, 3, C.Orange, 0, 30)
+	p:layer()
+	p:fill(7, 4, 18, 11, accent, 2, 30)
+	p:mark(9, 8.5, 14, 2, shade(accent, 0.3), 0, 30)
 end
-iconDrawers.diamond = function(icon, accent, ink, light)
-	iconPart(icon, 9, 10, 14, 14, accent, 2, 45)
-	iconPart(icon, 5, 8, 22, 7, accent:Lerp(light, 0.35), 2)
-	iconPart(icon, 7, 8, 18, 5, accent:Lerp(light, 0.55), 2)
-	iconPart(icon, 12, 9, 4, 3, light, 1)
-	iconPart(icon, 15, 16, 2, 7, accent:Lerp(light, 0.5), 1)
+iconDrawers.blade = function(p, accent, ink, light)
+	p:fill(15, 2, 6, 21, accent, 2, 40)
+	p:mark(17, 4, 2, 14, tint(accent, 0.55), 1, 40)
+	p:layer()
+	p:fill(10, 19, 4, 11, WOOD, 1, 40)
+	p:fill(6, 19, 12, 4, C.SteelGray, 1, 40)
+end
+iconDrawers.laser = function(p, accent, ink, light)
+	p:fill(6, 15, 6, 11, C.SteelGray, 1, -10)
+	p:fill(3, 8, 20, 10, light, 2)
+	p:fill(21, 10, 7, 6, accent, 1)
+	p:mark(6, 10.5, 12, 3, accent, 0)
+	p:mark(25, 11.5, 2, 3, tint(accent, 0.6), 0)
+end
+
+-- Minérios de Terra Nova: rocha com veio e cristal
+iconDrawers.nugget = function(p, accent, ink, light)
+	p:fill(4, 13, 15, 14, shade(accent, 0.2), 6)
+	p:fill(13, 6, 15, 15, accent, 7)
+	p:fill(9, 17, 10, 9, accent, 4)
+	p:mark(17, 9, 5, 3, tint(accent, 0.55), 1.5, -15)
+	p:mark(8, 20, 3, 2, shade(accent, 0.4), 1)
+end
+iconDrawers.shard = function(p, accent, ink, light)
+	p:fill(7, 8, 7, 20, shade(accent, 0.3), 1, -18)
+	p:fill(20, 10, 6, 17, shade(accent, 0.15), 1, 28)
+	p:layer()
+	p:fill(13, 3, 8, 26, accent, 1, 8)
+	p:mark(15, 6, 2, 12, tint(accent, 0.6), 0, 8)
+end
+iconDrawers.diamond = function(p, accent, ink, light)
+	p:fill(9, 10, 14, 14, accent, 1, 45)
+	p:fill(5, 8, 22, 7, tint(accent, 0.35), 1)
+	p:mark(7, 8, 18, 2.5, tint(accent, 0.6), 0)
+	p:mark(15, 16, 2, 7, tint(accent, 0.45), 0)
+	p:mark(5, 14.2, 22, 1, shade(accent, 0.3), 0)
 end
 
 -- Minérios de Vulkar: basalto escuro com veios de lava.
-iconDrawers.ember = function(icon, accent, ink, light)
-	local basalt = C.Gray:Lerp(C.Void, 0.45)
-	iconPart(icon, 3, 11, 20, 17, basalt, 6, -8)
-	iconPart(icon, 12, 5, 17, 18, basalt:Lerp(light, 0.12), 6, 10)
-	iconPart(icon, 7, 14, 9, 3, C.Orange, 1, 35)
-	iconPart(icon, 13, 15, 9, 3, C.Orange, 1, -35)
-	iconPart(icon, 19, 10, 8, 3, C.Orange, 1, 40)
-	iconPart(icon, 14, 15, 4, 4, C.Gold, 2)
-	iconPart(icon, 9, 21, 4, 3, accent, 1)
-	iconPart(icon, 16, 8, 5, 2, light, 1, 10)
+iconDrawers.ember = function(p, accent, ink, light)
+	local basalt = C.SteelGray:Lerp(C.Ink, 0.45)
+	p:fill(3, 11, 20, 17, basalt, 5, -8)
+	p:fill(12, 5, 17, 18, basalt:Lerp(light, 0.1), 5, 10)
+	p:mark(7, 14, 9, 2.5, C.Orange, 0, 35)
+	p:mark(13, 15, 9, 2.5, C.Orange, 0, -35)
+	p:mark(19, 10, 8, 2.5, C.Orange, 0, 40)
+	p:mark(14, 15, 4, 4, C.Gold, 2)
+	p:mark(9, 21, 4, 3, accent, 1)
 end
-iconDrawers.magma = function(icon, accent, ink, light)
-	iconPart(icon, 3, 23, 26, 7, accent:Lerp(ink, 0.35), 3)
-	iconPart(icon, 6, 24, 20, 4, accent, 2)
-	iconPart(icon, 8, 11, 16, 16, accent, 8)
-	iconPart(icon, 11, 6, 10, 10, accent, 2, 45)
-	iconPart(icon, 11, 15, 10, 10, C.Orange, 5)
-	iconPart(icon, 14, 19, 5, 5, C.Gold, 3)
-	iconPart(icon, 11, 13, 3, 5, light, 2, 20)
+iconDrawers.magma = function(p, accent, ink, light)
+	p:fill(3, 23, 26, 7, shade(accent, 0.35), 3)
+	p:layer()
+	p:fill(8, 11, 16, 16, accent, 8)
+	p:fill(11, 6, 10, 10, accent, 1, 45)
+	p:mark(11, 15, 10, 10, C.Orange, 5)
+	p:mark(14, 19, 5, 5, C.Gold, 2.5)
 end
-iconDrawers.flame = function(icon, accent, ink, light)
-	iconPart(icon, 6, 12, 20, 18, C.Orange, 9)
-	iconPart(icon, 9, 5, 14, 14, C.Orange, 2, 45)
-	iconPart(icon, 5, 9, 5, 9, C.Orange, 2, -25)
-	iconPart(icon, 22, 11, 5, 8, C.Orange, 2, 25)
-	iconPart(icon, 10, 17, 12, 12, accent, 6)
-	iconPart(icon, 12, 12, 8, 8, accent, 2, 45)
-	iconPart(icon, 13, 21, 6, 7, light, 3)
+iconDrawers.flame = function(p, accent, ink, light)
+	p:fill(6, 12, 20, 18, C.Orange, 9)
+	p:fill(9, 5, 14, 14, C.Orange, 2, 45)
+	p:fill(5, 9, 5, 9, C.Orange, 2, -25)
+	p:fill(22, 11, 5, 8, C.Orange, 2, 25)
+	p:mark(10, 17, 12, 12, accent, 6)
+	p:mark(12, 12, 8, 8, accent, 1, 45)
+	p:mark(13, 21, 6, 7, tint(accent, 0.6), 3)
 end
 
 -- Minérios de Cryon: gelo e aurora.
-iconDrawers.frost = function(icon, accent, ink, light)
-	local edge = accent:Lerp(light, 0.35)
+iconDrawers.frost = function(p, accent, ink, light)
+	local edge = tint(accent, 0.35)
 	for step = 0, 2 do
-		iconPart(icon, 14.5, 3, 3, 26, edge, 1, step * 60)
+		p:fill(14.75, 3.5, 2.5, 25, edge, 0, step * 60)
 	end
 	for step = 0, 5 do
 		local angle = step * 60
 		local rad = math.rad(angle)
-		local px, py = 16 + math.sin(rad) * 9, 16 - math.cos(rad) * 9
-		iconPart(icon, px - 1, py - 3.5, 2, 7, accent, 1, angle + 50)
-		iconPart(icon, px - 1, py - 3.5, 2, 7, accent, 1, angle - 50)
+		local px, py = 16 + math.sin(rad) * 8.5, 16 - math.cos(rad) * 8.5
+		p:fill(px - 1, py - 3, 2, 6, edge, 0, angle + 50)
+		p:fill(px - 1, py - 3, 2, 6, edge, 0, angle - 50)
 	end
-	iconHexagon(icon, 16, 16, 5, accent, 30)
-	iconPart(icon, 14, 14, 4, 4, light, 2)
+	hexagon(p, 16, 16, 5, accent, 30, true)
+	p:mark(14.5, 14.5, 3, 3, light, 0, 45)
 end
-iconDrawers.icicle = function(icon, accent, ink, light)
-	local deep = accent:Lerp(ink, 0.25)
-	iconPart(icon, 5, 9, 6, 10, deep, 2)
-	iconPart(icon, 6.5, 18, 3, 6, deep, 1)
-	iconPart(icon, 21, 9, 6, 12, deep, 2)
-	iconPart(icon, 22.5, 20, 3, 6, deep, 1)
-	iconPart(icon, 12, 9, 8, 12, accent, 3)
-	iconPart(icon, 13.5, 20, 5, 6, accent, 2)
-	iconPart(icon, 15, 25, 2, 5, accent, 1)
-	iconPart(icon, 14, 11, 2, 9, light, 1)
-	iconPart(icon, 3, 4, 26, 7, accent:Lerp(light, 0.65), 3)
-	iconPart(icon, 6, 5, 9, 2, light, 1)
+iconDrawers.icicle = function(p, accent, ink, light)
+	local deep = shade(accent, 0.25)
+	p:fill(4.5, 9, 6, 10, deep, 1)
+	p:fill(6, 18, 3, 6, deep, 1)
+	p:layer()
+	p:fill(21.5, 9, 6, 12, deep, 1)
+	p:fill(23, 20, 3, 6, deep, 1)
+	p:layer()
+	p:fill(12, 9, 8, 12, accent, 2)
+	p:fill(13.5, 20, 5, 6, accent, 1)
+	p:fill(15, 25, 2, 4.5, accent, 0)
+	p:mark(14, 11, 2, 9, tint(accent, 0.6), 0)
+	p:layer()
+	p:fill(3, 4, 26, 7, tint(accent, 0.6), 2, -2)
+	p:mark(6, 5.5, 9, 2, light, 0, -2)
 end
-iconDrawers.aurora = function(icon, accent, ink, light)
-	local deep = accent:Lerp(ink, 0.3)
-	iconPart(icon, 4, 12, 7, 15, deep, 2, -22)
-	iconPart(icon, 21, 12, 7, 15, deep, 2, 22)
-	iconPart(icon, 11, 8, 10, 18, accent, 2)
-	iconPart(icon, 12.5, 3.5, 7, 7, accent, 1, 45)
-	iconPart(icon, 12.5, 22.5, 7, 7, accent, 1, 45)
-	iconPart(icon, 11, 11, 10, 3, C.Cyan, 1)
-	iconPart(icon, 11, 16, 10, 3, C.Green, 1)
-	iconPart(icon, 11, 21, 10, 2, C.Cyan:Lerp(light, 0.4), 1)
-	iconPart(icon, 13, 7, 2, 4, light, 1)
+iconDrawers.aurora = function(p, accent, ink, light)
+	local deep = shade(accent, 0.3)
+	p:fill(4, 12, 7, 15, deep, 1, -22)
+	p:fill(21, 12, 7, 15, deep, 1, 22)
+	p:layer()
+	p:fill(11, 8, 10, 17, accent, 1)
+	p:fill(12.5, 4, 7, 7, accent, 0, 45)
+	p:fill(12.5, 21.5, 7, 7, accent, 0, 45)
+	p:mark(11, 11, 10, 3, C.Teal, 0)
+	p:mark(11, 16, 10, 3, C.Moss, 0)
+	p:mark(13, 7, 2, 4, light, 0)
 end
 
 -- Minérios de Nebulon: prismas, vazio e estrelas.
-iconDrawers.prism = function(icon, accent, ink, light)
-	iconHexagon(icon, 16, 16, 13, accent:Lerp(ink, 0.35), 0)
-	iconHexagon(icon, 16, 16, 10.5, accent, 0)
-	iconHexagon(icon, 16, 16, 5.5, accent:Lerp(light, 0.45), 0)
-	iconPart(icon, 9, 9, 6, 2, light, 1, -30)
-	iconPart(icon, 22, 20, 4, 4, C.Cyan, 2)
-	iconPart(icon, 7, 20, 3, 3, C.Gold, 2)
+iconDrawers.prism = function(p, accent, ink, light)
+	hexagon(p, 16, 16, 12, accent, 0)
+	hexagon(p, 16, 16, 6.5, tint(accent, 0.45), 0, true)
+	p:mark(9, 9, 6, 2, light, 0, -30)
+	p:mark(21, 20, 3.5, 3.5, C.Gold, 0, 45)
 end
-iconDrawers.void = function(icon, accent, ink, light)
-	local orb = iconPart(icon, 7, 7, 18, 18, Color3.new(1, 1, 1), 9)
-	iconShade(orb, C.Night:Lerp(accent, 0.25), C.Ink, 60)
-	Theme.stroke(orb, accent, 1.5, 0.15)
-	iconPart(icon, 12, 12, 8, 8, accent:Lerp(ink, 0.5), 4)
-	iconPart(icon, 14, 14, 4, 4, accent, 2)
-	iconRing(icon, 1, 12, 30, 8, accent:Lerp(light, 0.25), 2, -20)
-	iconPart(icon, 10, 9, 4, 2, accent:Lerp(light, 0.5), 1, -35)
+iconDrawers.void = function(p, accent, ink, light)
+	p:ring(1.5, 12, 29, 8, tint(accent, 0.25), 2, -20)
+	p:layer()
+	p:fill(7, 7, 18, 18, C.Charcoal:Lerp(accent, 0.3), 9)
+	p:mark(11, 11, 10, 10, shade(accent, 0.5), 5)
+	p:mark(14, 14, 4, 4, accent, 2)
 end
-iconDrawers.starOre = function(icon, accent, ink, light)
-	iconPart(icon, 15, 1, 2, 30, accent:Lerp(light, 0.5), 1)
-	iconPart(icon, 1, 15, 30, 2, accent:Lerp(light, 0.5), 1)
-	iconPart(icon, 7, 7, 18, 18, accent, 1)
-	iconPart(icon, 7, 7, 18, 18, accent, 1, 45)
-	iconPart(icon, 10.5, 10.5, 11, 11, accent:Lerp(light, 0.5), 1, 22.5)
-	iconPart(icon, 13.5, 13.5, 5, 5, light, 2)
-	iconPart(icon, 24, 4, 3, 3, light, 1, 45)
+iconDrawers.starOre = function(p, accent, ink, light)
+	p:fill(15, 2, 2, 28, tint(accent, 0.5), 0)
+	p:fill(2, 15, 28, 2, tint(accent, 0.5), 0)
+	p:layer()
+	p:fill(7, 7, 18, 18, accent, 1)
+	p:fill(7, 7, 18, 18, accent, 1, 45)
+	p:mark(10.5, 10.5, 11, 11, tint(accent, 0.5), 1, 22.5)
+	p:mark(13.5, 13.5, 5, 5, light, 2.5)
 end
 
--- Variações de pet (rosto + acessório) de Terra Nova
-iconDrawers.pet = function(icon, accent, ink, light)
-	iconPart(icon, 8, 3, 4, 9, accent, 2, -22)
-	iconPart(icon, 20, 3, 4, 9, accent, 2, 22)
-	iconPart(icon, 4, 8, 24, 21, accent, 11)
-	iconFace(icon, 14, ink, light)
+-- Pets de Terra Nova: corpo chapado, acessório e rosto simples
+iconDrawers.pet = function(p, accent, ink, light)
+	p:fill(8, 3, 4, 9, accent, 2, -22)
+	p:fill(20, 4, 4, 8, accent, 2, 34)
+	p:fill(4, 8, 24, 21, accent, 10)
+	p:mark(9, 5, 2, 5, shade(accent, 0.3), 1, -22)
+	p:mark(10, 22, 12, 6, tint(accent, 0.45), 3)
+	petFace(p, 14, 4.5)
 end
-iconDrawers.petRock = function(icon, accent, ink, light)
-	iconPart(icon, 8, 3, 5, 8, C.Orange, 1, -15)
-	iconPart(icon, 14, 2, 5, 9, C.Gold, 1, 0)
-	iconPart(icon, 20, 4, 4, 7, C.Orange, 1, 15)
-	iconPetBody(icon, accent, ink, light, 5)
+iconDrawers.petRock = function(p, accent, ink, light)
+	p:fill(8, 3, 5, 8, C.Orange, 1, -15)
+	p:fill(14, 2, 5, 9, C.Gold, 1)
+	p:fill(20, 4, 4, 7, C.Orange, 1, 15)
+	p:layer()
+	p:fill(5, 9, 22, 20, accent, 4, -2)
+	p:mark(8, 24, 4, 2, shade(accent, 0.3), 1)
+	p:mark(21, 12, 3, 2, shade(accent, 0.3), 1)
+	petFace(p, 14, 4.5)
 end
-iconDrawers.petCloud = function(icon, accent, ink, light)
-	iconPart(icon, 1, 11, 12, 11, accent:Lerp(light, 0.3), 6)
-	iconPart(icon, 19, 11, 12, 11, accent:Lerp(light, 0.3), 6)
-	iconPetBody(icon, accent, ink, light, 10, 6)
+iconDrawers.petCloud = function(p, accent, ink, light)
+	p:fill(1.5, 11, 12, 11, tint(accent, 0.3), 5.5)
+	p:fill(18.5, 12, 12, 10, tint(accent, 0.3), 5)
+	p:fill(5, 6, 22, 20, accent, 10)
+	petFace(p, 11, 4.5)
 end
-iconDrawers.petBolt = function(icon, accent, ink, light)
-	iconPart(icon, 6, 2, 5, 10, C.Gold, 1, -25)
-	iconPart(icon, 21, 2, 5, 10, C.Gold, 1, 25)
-	iconPetBody(icon, accent, ink, light, 10)
+iconDrawers.petBolt = function(p, accent, ink, light)
+	p:fill(6, 2, 5, 10, C.Gold, 1, -25)
+	p:fill(21, 3, 5, 9, C.Gold, 1, 30)
+	p:layer()
+	p:fill(5, 9, 22, 20, accent, 10)
+	p:mark(14, 22, 4, 4, C.Gold, 0, 45)
+	petFace(p, 14, 4.5)
 end
-iconDrawers.petIce = function(icon, accent, ink, light)
-	iconPart(icon, 14, 2, 4, 9, light, 1)
-	iconPart(icon, 8, 4, 4, 7, light, 1, -20)
-	iconPart(icon, 20, 4, 4, 7, light, 1, 20)
-	iconPetBody(icon, accent, ink, light, 5)
+iconDrawers.petIce = function(p, accent, ink, light)
+	p:fill(14, 2, 4, 9, light, 1)
+	p:fill(8, 4, 4, 7, light, 1, -20)
+	p:fill(20, 4, 4, 7, light, 1, 20)
+	p:layer()
+	p:fill(5, 9, 22, 20, accent, 4)
+	p:mark(5, 23, 22, 2, tint(accent, 0.5), 0)
+	petFace(p, 14, 4.5)
 end
-iconDrawers.petSun = function(icon, accent, ink, light)
+iconDrawers.petSun = function(p, accent, ink, light)
 	for angle = 0, 315, 45 do
 		local rad = math.rad(angle)
-		iconPart(icon, 13.5 + math.cos(rad) * 12, 13.5 + math.sin(rad) * 12, 5, 5, C.Gold, 2, angle)
+		p:fill(14 + math.cos(rad) * 11, 14 + math.sin(rad) * 11, 4, 4, C.Gold, 0, angle)
 	end
-	iconPetBody(icon, accent, ink, light, 10, 6)
+	p:layer()
+	p:fill(6, 6, 20, 20, accent, 10)
+	petFace(p, 12, 4)
 end
 
 -- Pets de Vulkar
-iconDrawers.petSalamander = function(icon, accent, ink, light)
-	iconPart(icon, 21, 21, 10, 5, accent:Lerp(ink, 0.2), 2, -35)
-	for x = 9, 19, 5 do iconPart(icon, x, 6, 5, 5, C.Gold, 1, 45) end
-	iconPart(icon, 3, 8, 24, 20, accent, 9)
-	iconPart(icon, 6, 22, 5, 3, accent:Lerp(ink, 0.3), 1)
-	iconPart(icon, 20, 22, 5, 3, accent:Lerp(ink, 0.3), 1)
-	iconPart(icon, 7, 11, 4, 3, accent:Lerp(C.Gold, 0.5), 2)
-	iconPart(icon, 20, 10, 3, 3, accent:Lerp(C.Gold, 0.5), 2)
-	iconFace(icon, 13, ink, light, 5)
+iconDrawers.petSalamander = function(p, accent, ink, light)
+	p:fill(21, 21, 10, 5, shade(accent, 0.2), 2, -35)
+	for _, x in ipairs({ 9, 14, 19 }) do p:fill(x, 6, 5, 5, C.Gold, 0, 45) end
+	p:layer()
+	p:fill(3, 8, 24, 20, accent, 9)
+	p:mark(6, 22, 5, 3, shade(accent, 0.3), 1)
+	p:mark(20, 22, 5, 3, shade(accent, 0.3), 1)
+	p:mark(7, 11, 4, 3, accent:Lerp(C.Gold, 0.5), 1.5)
+	p:mark(20, 10, 3, 3, accent:Lerp(C.Gold, 0.5), 1.5)
+	petFace(p, 13, 5)
 end
-iconDrawers.petGolem = function(icon, accent, ink, light)
-	local rock = accent:Lerp(ink, 0.35)
-	iconPart(icon, 1, 12, 8, 11, rock, 3, -8)
-	iconPart(icon, 23, 12, 8, 11, rock, 3, 8)
-	iconPart(icon, 6, 5, 20, 24, accent, 5)
-	iconPart(icon, 9, 7, 6, 3, C.Orange, 1, 20)
-	iconPart(icon, 16, 7, 6, 3, C.Orange, 1, -25)
-	iconPart(icon, 8, 22, 16, 4, rock, 2)
-	iconPart(icon, 14, 22, 4, 4, C.Gold, 1)
-	iconFace(icon, 11, ink, light, 4.5, false)
+iconDrawers.petGolem = function(p, accent, ink, light)
+	local rock = shade(accent, 0.35)
+	p:fill(1.5, 12, 7, 11, rock, 2, -8)
+	p:fill(23.5, 12, 7, 11, rock, 2, 8)
+	p:layer()
+	p:fill(6, 5, 20, 24, accent, 4)
+	p:mark(9, 7, 6, 2.5, C.Orange, 0, 20)
+	p:mark(16, 7, 6, 2.5, C.Orange, 0, -25)
+	p:mark(8, 22, 16, 4, rock, 1)
+	p:mark(14, 22, 4, 4, C.Gold, 0, 45)
+	petFace(p, 12, 4.5, false)
 end
-iconDrawers.petPhoenix = function(icon, accent, ink, light)
-	iconPart(icon, 1, 13, 10, 7, C.Orange, 3, -30)
-	iconPart(icon, 21, 13, 10, 7, C.Orange, 3, 30)
-	iconPart(icon, 3, 17, 8, 6, C.Red, 3, -20)
-	iconPart(icon, 21, 17, 8, 6, C.Red, 3, 20)
-	iconPart(icon, 11, 2, 4, 9, C.Red, 2, -20)
-	iconPart(icon, 14, 1, 4, 10, C.Orange, 2)
-	iconPart(icon, 17, 2, 4, 9, C.Gold, 2, 20)
-	iconPart(icon, 7, 8, 18, 20, accent, 9)
-	iconPart(icon, 11, 19, 10, 8, accent:Lerp(light, 0.4), 4)
-	iconPart(icon, 14, 19, 4, 4, C.Orange, 1, 45)
-	iconFace(icon, 12, ink, light, 4, false)
+iconDrawers.petPhoenix = function(p, accent, ink, light)
+	p:fill(1.5, 13, 10, 7, C.Orange, 3, -30)
+	p:fill(20.5, 13, 10, 7, C.Orange, 3, 30)
+	p:fill(3, 17, 8, 6, C.Brick, 3, -20)
+	p:fill(21, 17, 8, 6, C.Brick, 3, 20)
+	p:fill(11, 2, 4, 9, C.Brick, 2, -20)
+	p:fill(14, 1.5, 4, 10, C.Orange, 2)
+	p:fill(17, 2, 4, 9, C.Gold, 2, 20)
+	p:layer()
+	p:fill(7, 8, 18, 20, accent, 9)
+	p:mark(11, 19, 10, 8, tint(accent, 0.4), 4)
+	p:mark(14, 19, 4, 4, C.Orange, 0, 45)
+	petFace(p, 12, 4, false)
 end
 
 -- Pets de Cryon
-iconDrawers.petPenguin = function(icon, accent, ink, light)
-	local coat = accent:Lerp(ink, 0.55)
-	iconPart(icon, 3, 14, 6, 11, coat, 3, 20)
-	iconPart(icon, 23, 14, 6, 11, coat, 3, -20)
-	iconPart(icon, 6, 3, 20, 25, coat, 10)
-	iconPart(icon, 9, 9, 14, 18, light, 7)
-	iconPart(icon, 9, 27, 6, 3, C.Orange, 1)
-	iconPart(icon, 17, 27, 6, 3, C.Orange, 1)
-	iconFace(icon, 11, ink, light, 3.5, false)
-	iconPart(icon, 14, 18, 4, 4, C.Orange, 1, 45)
-	iconPart(icon, 11, 4, 4, 2, accent, 1)
+iconDrawers.petPenguin = function(p, accent, ink, light)
+	local coat = shade(accent, 0.55)
+	p:fill(3, 14, 6, 11, coat, 3, 20)
+	p:fill(23, 14, 6, 11, coat, 3, -20)
+	p:fill(9, 26.5, 6, 3, C.Orange, 1)
+	p:fill(17, 26.5, 6, 3, C.Orange, 1)
+	p:layer()
+	p:fill(6, 3, 20, 25, coat, 10)
+	p:mark(9, 9, 14, 18, light, 7)
+	p:mark(11, 4, 4, 2, accent, 1)
+	petFace(p, 11, 3.5, false)
+	p:mark(14, 17, 4, 4, C.Orange, 0, 45)
 end
-iconDrawers.petYeti = function(icon, accent, ink, light)
-	local fur = accent:Lerp(light, 0.5)
-	for x = 6, 22, 8 do iconPart(icon, x, 3, 8, 8, fur, 4) end
-	iconPart(icon, 2, 12, 7, 12, fur, 3, 15)
-	iconPart(icon, 23, 12, 7, 12, fur, 3, -15)
-	iconPart(icon, 5, 6, 22, 23, fur, 9)
-	iconPart(icon, 9, 11, 14, 14, accent:Lerp(C.Blue, 0.35), 6)
-	iconFace(icon, 13, ink, light, 3.5, false)
-	iconPart(icon, 12, 21, 8, 3, ink, 1)
-	iconPart(icon, 13, 21, 2, 2, light, 1)
-	iconPart(icon, 17, 21, 2, 2, light, 1)
+iconDrawers.petYeti = function(p, accent, ink, light)
+	local fur = tint(accent, 0.5)
+	for _, x in ipairs({ 6, 13, 20 }) do p:fill(x, 3, 7, 7, fur, 3.5) end
+	p:fill(2, 12, 7, 12, fur, 3, 15)
+	p:fill(23, 12, 7, 12, fur, 3, -15)
+	p:fill(5, 6, 22, 23, fur, 9)
+	p:mark(9, 11, 14, 14, accent:Lerp(C.Teal, 0.35), 6)
+	petFace(p, 13, 3.5, false)
+	p:mark(12, 21, 8, 3, ink, 1)
+	p:mark(13, 21, 2, 1.5, light, 0)
+	p:mark(17, 21, 2, 1.5, light, 0)
 end
-iconDrawers.petFox = function(icon, accent, ink, light)
-	iconPart(icon, 5, 4, 9, 9, accent, 2, 45)
-	iconPart(icon, 18, 4, 9, 9, accent, 2, 45)
-	iconPart(icon, 7.5, 7, 4, 4, light, 1, 45)
-	iconPart(icon, 20.5, 7, 4, 4, light, 1, 45)
-	iconPart(icon, 2, 17, 8, 8, accent, 2, 45)
-	iconPart(icon, 22, 17, 8, 8, accent, 2, 45)
-	iconPart(icon, 4, 9, 24, 18, accent, 9)
-	iconPart(icon, 10, 19, 12, 9, light, 4)
-	iconFace(icon, 13, ink, light, 5, false)
-	iconPart(icon, 14, 20, 4, 3, ink, 1)
+iconDrawers.petFox = function(p, accent, ink, light)
+	p:fill(5, 4, 9, 9, accent, 1, 45)
+	p:fill(18, 4, 9, 9, accent, 1, 45)
+	p:fill(2, 17, 8, 8, accent, 1, 45)
+	p:fill(22, 17, 8, 8, accent, 1, 45)
+	p:fill(4, 9, 24, 18, accent, 9)
+	p:mark(7.5, 7, 4, 4, light, 0, 45)
+	p:mark(20.5, 7, 4, 4, light, 0, 45)
+	p:mark(10, 19, 12, 9, light, 4)
+	petFace(p, 13, 5, false)
+	p:mark(14, 20, 4, 3, ink, 1)
 end
 
 -- Pets de Nebulon
-iconDrawers.petPrism = function(icon, accent, ink, light)
-	iconPart(icon, 2, 6, 5, 5, C.Cyan, 1, 45)
-	iconPart(icon, 25, 21, 5, 5, C.Gold, 1, 45)
-	iconPart(icon, 6, 6, 20, 20, accent:Lerp(ink, 0.25), 4, 45)
-	iconPart(icon, 8, 8, 16, 16, accent, 3, 45)
-	iconPart(icon, 10, 8, 6, 3, accent:Lerp(light, 0.55), 1, -45)
-	iconFace(icon, 13, ink, light, 4)
+iconDrawers.petPrism = function(p, accent, ink, light)
+	p:fill(2.5, 6, 5, 5, C.Teal, 0, 45)
+	p:fill(24.5, 21, 5, 5, C.Gold, 0, 45)
+	p:layer()
+	p:fill(6, 6, 20, 20, accent, 3, 45)
+	p:mark(10, 8, 6, 3, tint(accent, 0.55), 1, -45)
+	petFace(p, 13, 4)
 end
-iconDrawers.petWisp = function(icon, accent, ink, light)
-	local glow = iconPart(icon, 4, 6, 24, 24, accent, 12)
-	glow.BackgroundTransparency = 0.6
-	iconPart(icon, 17, 1, 7, 7, accent, 2, 30)
-	iconPart(icon, 12, 4, 10, 10, accent, 2, 40)
-	iconPart(icon, 7, 9, 18, 18, accent, 9)
-	iconPart(icon, 8, 24, 5, 5, accent, 3)
-	iconPart(icon, 14, 25, 5, 5, accent, 3)
-	iconPart(icon, 20, 24, 5, 5, accent, 3)
-	iconPart(icon, 10, 11, 4, 3, accent:Lerp(light, 0.6), 2, -30)
-	iconFace(icon, 14, ink, light, 4, false)
-	iconPart(icon, 14, 22, 4, 2, ink, 1)
+iconDrawers.petWisp = function(p, accent, ink, light)
+	p:fill(17, 2, 7, 7, accent, 2, 30)
+	p:fill(12, 4, 10, 10, accent, 2, 40)
+	p:fill(8, 24, 5, 5, accent, 2.5)
+	p:fill(14, 25, 5, 5, accent, 2.5)
+	p:fill(20, 24, 5, 5, accent, 2.5)
+	p:fill(7, 9, 18, 18, accent, 9)
+	p:mark(10, 11, 4, 3, tint(accent, 0.6), 1.5, -30)
+	petFace(p, 14, 4, false)
+	p:mark(14, 22, 4, 2, ink, 1)
 end
-iconDrawers.petWhale = function(icon, accent, ink, light)
-	iconPart(icon, 22, 10, 9, 5, accent:Lerp(ink, 0.2), 2, -35)
-	iconPart(icon, 23, 15, 8, 5, accent:Lerp(ink, 0.2), 2, 25)
-	iconPart(icon, 1, 9, 26, 18, accent, 9)
-	iconPart(icon, 4, 20, 20, 6, accent:Lerp(light, 0.55), 3)
-	for x = 7, 19, 4 do iconPart(icon, x, 21, 2, 4, accent:Lerp(light, 0.2), 1) end
-	iconPart(icon, 7, 3, 3, 5, C.Cyan, 2, -20)
-	iconPart(icon, 12, 2, 3, 6, C.Cyan, 2, 15)
-	iconFace(icon, 12, ink, light, 4.5, false)
-	iconPart(icon, 17, 6, 2, 2, light, 1)
-	local cx = 14
-	iconPart(icon, cx - 3, 20, 6, 2, ink, 1)
+iconDrawers.petWhale = function(p, accent, ink, light)
+	p:fill(7, 3, 3, 5, C.Teal, 1.5, -20)
+	p:fill(12, 2, 3, 6, C.Teal, 1.5, 15)
+	p:fill(22, 10, 9, 5, shade(accent, 0.2), 2, -35)
+	p:fill(23, 15, 8, 5, shade(accent, 0.2), 2, 25)
+	p:layer()
+	p:fill(1.5, 9, 25.5, 18, accent, 9)
+	p:mark(4, 20, 20, 6, tint(accent, 0.55), 3)
+	for _, x in ipairs({ 7, 11, 15, 19 }) do p:mark(x, 21, 1.5, 4, tint(accent, 0.2), 0) end
+	petFace(p, 12, 4.5, false)
+	p:mark(11, 19, 6, 1.5, ink, 0)
 end
 
--- Planetas: esfera com degradê + detalhe próprio.
-iconDrawers.planetTerra = function(icon, accent, ink, light)
-	local globe = iconPart(icon, 6, 6, 20, 20, Color3.new(1, 1, 1), 10)
-	iconShade(globe, C.Cyan:Lerp(light, 0.2), C.Blue:Lerp(ink, 0.3), 45)
-	iconPart(icon, 9, 10, 8, 6, C.Green, 3, -15)
-	iconPart(icon, 15, 17, 7, 6, C.Mint, 3, 20)
-	iconPart(icon, 18, 9, 4, 3, C.Green, 1)
-	iconRing(icon, 1, 13, 30, 7, C.Mint:Lerp(light, 0.35), 2, -18)
-	iconPart(icon, 10, 8, 4, 2, light, 1, -30)
+-- Planetas: discos chapados com faixas e anel, sem degradê nem reflexo.
+iconDrawers.planetTerra = function(p, accent, ink, light)
+	p:fill(6, 6, 20, 20, C.Teal, 10)
+	p:mark(9, 10, 8, 6, C.Moss, 3, -15)
+	p:mark(15, 17, 7, 6, C.Moss, 3, 20)
+	p:mark(18, 9, 4, 3, C.Moss, 1)
+	p:layer()
+	p:ring(2.5, 13, 27, 7, C.Bone, 2, -18)
 end
-iconDrawers.planetVulkar = function(icon, accent, ink, light)
-	local globe = iconPart(icon, 4, 4, 24, 24, Color3.new(1, 1, 1), 12)
-	iconShade(globe, C.Red:Lerp(C.Orange, 0.25), C.Red:Lerp(ink, 0.55), 45)
-	local basalt = C.Gray:Lerp(C.Void, 0.4)
-	iconPart(icon, 8, 15, 9, 7, basalt, 3, 15)
-	iconPart(icon, 16, 7, 7, 6, basalt, 3, -10)
-	iconPart(icon, 7, 12, 11, 2, C.Orange, 1, 30)
-	iconPart(icon, 15, 16, 10, 2, C.Gold, 1, -40)
-	iconPart(icon, 14, 22, 8, 2, C.Orange, 1, 10)
-	iconPart(icon, 18, 15, 3, 3, C.Gold, 2)
-	iconPart(icon, 9, 7, 4, 2, light, 1, -30)
+iconDrawers.planetVulkar = function(p, accent, ink, light)
+	local basalt = C.SteelGray:Lerp(C.Ink, 0.4)
+	p:fill(4, 4, 24, 24, C.Brick, 12)
+	p:mark(8, 15, 9, 7, basalt, 3, 15)
+	p:mark(16, 7, 7, 6, basalt, 3, -10)
+	p:mark(7, 12, 11, 2, C.Orange, 0, 30)
+	p:mark(15, 16, 10, 2, C.Gold, 0, -40)
+	p:mark(14, 22, 8, 2, C.Orange, 0, 10)
 end
-iconDrawers.planetCryon = function(icon, accent, ink, light)
-	local globe = iconPart(icon, 4, 4, 24, 24, Color3.new(1, 1, 1), 12)
-	iconShade(globe, C.Cyan:Lerp(light, 0.45), C.Blue:Lerp(ink, 0.25), 45)
-	iconPart(icon, 9, 5, 14, 6, light, 3)
-	iconPart(icon, 7, 7, 18, 4, light, 2)
-	iconPart(icon, 11, 24, 10, 3, light:Lerp(C.Cyan, 0.3), 1)
-	iconPart(icon, 6, 15, 20, 2, C.Mint:Lerp(light, 0.3), 1)
-	iconPart(icon, 8, 19, 16, 2, C.Cyan:Lerp(light, 0.5), 1)
+iconDrawers.planetCryon = function(p, accent, ink, light)
+	p:fill(4, 4, 24, 24, tint(C.Cyan, 0.45), 12)
+	p:mark(9, 5, 14, 5, light, 2.5)
+	p:mark(6, 15, 20, 2, C.Teal, 0)
+	p:mark(8, 19, 16, 2, tint(C.Teal, 0.4), 0)
+	p:mark(11, 24, 10, 3, light, 1.5)
 end
-iconDrawers.planetNebulon = function(icon, accent, ink, light)
-	iconRing(icon, 2, 12, 28, 8, C.Cyan, 1.5, 22)
-	local globe = iconPart(icon, 7, 7, 18, 18, Color3.new(1, 1, 1), 9)
-	iconShade(globe, C.Pink:Lerp(light, 0.15), C.Violet:Lerp(ink, 0.35), 45)
-	iconPart(icon, 10, 11, 12, 2, C.Pink:Lerp(light, 0.4), 1, -8)
-	iconPart(icon, 9, 17, 14, 2, C.Violet:Lerp(light, 0.3), 1, -8)
-	iconRing(icon, 1, 12, 30, 8, C.Pink, 2, -20)
-	iconPart(icon, 25, 3, 4, 4, light, 1, 45)
-	iconPart(icon, 4, 25, 3, 3, C.Gold, 1, 45)
+iconDrawers.planetNebulon = function(p, accent, ink, light)
+	p:fill(25, 3, 4, 4, light, 0, 45)
+	p:fill(4, 25, 3, 3, C.Gold, 0, 45)
+	p:layer()
+	p:fill(7, 7, 18, 18, C.Plum, 9)
+	p:mark(9.5, 11, 13, 2, C.Pink, 0, -8)
+	p:mark(9, 17, 14, 2, tint(C.Plum, 0.35), 0, -8)
+	p:layer()
+	p:ring(2.5, 12, 27, 8, C.Pink, 2, -20)
 end
 
 -- Desenha o ícone `kind` (32×32). Um nome desconhecido devolve a moldura vazia,
@@ -1065,7 +1323,9 @@ function Theme.illustration(parent, kind, accent)
 	icon.Parent = parent
 	local draw = kind and iconDrawers[kind]
 	if draw then
-		draw(icon, accent or C.Cyan, C.Navy, C.Frost)
+		local pen = Pen.new(icon, C.Ink)
+		draw(pen, accent or C.Cyan, C.Ink, C.Bone)
+		pen:render()
 	end
 	return icon
 end
@@ -1078,40 +1338,43 @@ function Theme.illustrationKinds()
 	return kinds
 end
 
--- Ícone dentro de um orbe de vidro com anel neon.
+-- Inclinação de adesivo colado à mão: -2° a 2°, estável por ícone.
+local function stickerTilt(kind): number
+	local text = tostring(kind or "")
+	local sum = 0
+	for index = 1, #text do sum += string.byte(text, index) * index end
+	return (sum % 5) - 2
+end
+
+-- Selo/adesivo: placa cor de osso, contorno de tinta, filete de cor (accent)
+-- embaixo e o ícone por cima. Mesma assinatura e retorno (badge, icon).
 function Theme.badge(parent, kind, accent, size)
 	accent = accent or C.Cyan
+	local corner = math.clamp(size // 10, 3, 6)
 	local badge = Instance.new("Frame")
 	badge.Name = "Badge"
 	badge.Size = UDim2.fromOffset(size, size)
-	badge.BackgroundColor3 = Color3.new(1, 1, 1)
+	badge.BackgroundColor3 = C.Bone
 	badge.BorderSizePixel = 0
-	Theme.round(badge, size // 2)
-	Theme.stroke(badge, C.Ink, size >= 56 and 4 or 3)
-	Theme.gradient(badge, accent:Lerp(C.Navy, 0.55), accent:Lerp(C.Ink, 0.85))
+	badge.Rotation = stickerTilt(kind)
+	Theme.round(badge, corner)
+	local edge = Instance.new("UIStroke")
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Color = C.Edge
+	edge.Thickness = size >= 56 and 2 or 1.5
+	edge.Parent = badge
 	badge.Parent = parent
-	local ring = Instance.new("Frame")
-	ring.Name = "NeonEdge"
-	ring.Position = UDim2.fromOffset(2, 2)
-	ring.Size = UDim2.new(1, -4, 1, -4)
-	ring.BackgroundTransparency = 1
-	Theme.round(ring, 999)
-	Theme.stroke(ring, accent, 1.5, 0.25)
-	ring.Parent = badge
-	local gloss = Instance.new("Frame")
-	gloss.Name = "Gloss"
-	gloss.AnchorPoint = Vector2.new(0.5, 0)
-	gloss.Position = UDim2.new(0.5, 0, 0.08, 0)
-	gloss.Size = UDim2.fromScale(0.62, 0.3)
-	gloss.BackgroundColor3 = Color3.new(1, 1, 1)
-	gloss.BackgroundTransparency = 0.9
-	gloss.BorderSizePixel = 0
-	Theme.round(gloss, 99)
-	gloss.Parent = badge
+	local band = Instance.new("Frame")
+	band.Name = "Band"
+	band.BorderSizePixel = 0
+	band.BackgroundColor3 = accent
+	band.Position = UDim2.new(0, corner, 0.88, 0)
+	band.Size = UDim2.new(1, -corner * 2, 0.07, 0)
+	band.Parent = badge
 	local icon = Theme.illustration(badge, kind, accent)
 	icon.ZIndex = 2
 	icon.AnchorPoint = Vector2.new(0.5, 0.5)
-	-- Ícones agora são 32×32 centrados: o centro do badge é o centro do desenho.
+	-- Ícones são 32×32 centrados: o centro do badge é o centro do desenho.
 	icon.Position = UDim2.fromScale(0.5, 0.5)
 	local scale = Instance.new("UIScale")
 	scale.Scale = (size * 0.72) / 32
@@ -1125,30 +1388,32 @@ function Theme.keyHint(parent, key)
 	hint.AnchorPoint = Vector2.new(1, 0)
 	hint.Position = UDim2.new(1, 5, 0, -5)
 	hint.Size = UDim2.fromOffset(20, 20)
-	hint.BackgroundColor3 = C.Void
-	hint.TextColor3 = C.Cyan
-	hint.Font = Enum.Font.GothamBlack
+	hint.BackgroundColor3 = C.Bone
+	hint.TextColor3 = C.Ink
+	hint.Font = Theme.Font.Mono
 	hint.TextSize = 12
 	hint.Text = key
 	hint.ZIndex = 10
-	Theme.round(hint, 4)
-	Theme.stroke(hint, C.Cyan, 1, 0.3)
+	Theme.round(hint, 2)
+	Theme.stroke(hint, C.Edge, 1)
 	hint.Parent = parent
 	return hint
 end
 
--- ---------- Botão holográfico ----------
--- O TextButton é transparente; dentro dele há a Base (halo de brilho atrás) e a
--- Face (vidro tingido com borda neon), que afunda 2 px ao pressionar.
--- Estados: normal, foco/hover (borda e halo mais fortes), pressionado (mais
--- claro e afundado) e indisponível (cinza, definido com Theme.setTint(C.Gray)).
+-- ---------- Botão de painel ----------
+-- O TextButton é transparente; dentro dele há a Base (sombra sólida, deslocada
+-- para baixo) e a Face (chapa na cor do botão, contorno escuro). Ao pressionar,
+-- a Face afunda até cobrir a sombra.
+-- Estados: normal; foco/hover (chapa um pouco mais clara; com controle, contorno
+-- mostarda); pressionado (afundado, sem sombra); indisponível (Theme.setTint(C.Gray)).
+-- Texto em Tinta ou Giz, o que ler melhor sobre a cor (primário laranja → Tinta).
 -- Use Theme.setText/setTint para alterar.
 
 function Theme.action(parent, text, tint, options)
 	options = options or {}
-	local depth = math.min(options.Depth or 3, 3)
-	local radius = math.clamp(math.floor((options.Radius or 12) * 0.6), 4, 10)
-	local color = tint or C.Blue
+	local depth = math.clamp(options.Depth or 3, 2, 3)
+	local radius = plateRadius(options.Radius)
+	local color = tint or C.Orange
 	local button = Instance.new("TextButton")
 	button.Name = options.Name or "Button"
 	button.Text = ""
@@ -1161,9 +1426,10 @@ function Theme.action(parent, text, tint, options)
 	local base = Instance.new("Frame")
 	base.Name = "Base"
 	base.ZIndex = 1
-	base.Size = UDim2.fromScale(1, 1)
+	base.Position = UDim2.fromOffset(0, depth)
+	base.Size = UDim2.new(1, 0, 1, -depth)
 	base.BorderSizePixel = 0
-	base.BackgroundTransparency = 0.55
+	base.BackgroundColor3 = C.Shadow
 	Theme.round(base, radius)
 	base.Parent = button
 
@@ -1175,21 +1441,10 @@ function Theme.action(parent, text, tint, options)
 	Theme.round(face, radius)
 	local faceEdge = Instance.new("UIStroke")
 	faceEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	faceEdge.Thickness = 1.5
+	faceEdge.Thickness = 1
+	faceEdge.Color = C.Edge
 	faceEdge.Parent = face
-	-- Vidro: mais claro em cima, a cor cheia embaixo.
-	Theme.gradient(face, Color3.fromHex("#F2F6FF"), Color3.fromHex("#7F8CC4"))
 	face.Parent = button
-
-	local gloss = Instance.new("Frame")
-	gloss.Name = "Gloss"
-	gloss.Position = UDim2.new(0, 6, 0, 2)
-	gloss.Size = UDim2.new(1, -12, 0, 2)
-	gloss.BackgroundColor3 = Color3.new(1, 1, 1)
-	gloss.BackgroundTransparency = 0.55
-	gloss.BorderSizePixel = 0
-	Theme.round(gloss, math.max(radius - 4, 3))
-	gloss.Parent = face
 
 	local label = Instance.new("TextLabel")
 	label.Name = "Label"
@@ -1199,9 +1454,8 @@ function Theme.action(parent, text, tint, options)
 	label.Size = UDim2.new(1, -16, 1, 0)
 	label.Font = Theme.Font.Display
 	label.Text = text
-	label.TextColor3 = C.White
-	label.TextStrokeColor3 = C.Ink
-	label.TextStrokeTransparency = 0.45
+	label.TextColor3 = Theme.contrastText(color)
+	label.TextStrokeTransparency = 1
 	label.TextWrapped = true
 	label.Parent = face
 	Theme.fitText(label, options.TextSize or 18, 8)
@@ -1216,32 +1470,32 @@ function Theme.action(parent, text, tint, options)
 
 	local scale = Instance.new("UIScale")
 	scale.Parent = button
-	local tweens = {}
+	local tween: Tween? = nil
 	local hovered, focused, pressed = false, false, false
+	-- Cor de texto automática; se a tela trocar a cor do rótulo, ela é respeitada.
+	local autoText = label.TextColor3
 	local function paint()
 		local current = button:GetAttribute("BaseColor") or color
-		local active = hovered or focused
 		local disabled = current == C.Gray
-		-- Vidro escuro tingido; a borda e o halo carregam a cor do botão.
-		base.BackgroundColor3 = current
-		base.BackgroundTransparency = disabled and 1 or (pressed or active) and 0.45 or 0.7
-		face.BackgroundColor3 = pressed and current:Lerp(C.White, 0.05)
-			or active and current:Lerp(C.Navy, 0.25) or current:Lerp(C.Navy, 0.42)
-		faceEdge.Color = disabled and C.Gray or current:Lerp(C.White, active and 0.45 or 0.2)
-		faceEdge.Transparency = disabled and 0.4 or active and 0 or 0.15
-		label.TextTransparency = disabled and 0.25 or 0
-		for _, tween in ipairs(tweens) do tween:Cancel() end
-		table.clear(tweens)
-		local facePosition = UDim2.fromOffset(0, pressed and depth - 1 or 0)
-		local size = pressed and 0.97 or active and 1.04 or 1
+		face.BackgroundColor3 = disabled and C.Gray
+			or (hovered or focused) and not pressed and current:Lerp(C.White, 0.1)
+			or current
+		faceEdge.Color = focused and not disabled and C.Gold or C.Edge
+		faceEdge.Thickness = focused and not disabled and 2 or 1
+		if label.TextColor3 == autoText then
+			autoText = disabled and C.Dust:Lerp(C.Chalk, 0.4) or Theme.contrastText(current)
+			label.TextColor3 = autoText
+		end
+		label.TextTransparency = disabled and 0.15 or 0
+		if tween then tween:Cancel() end
+		local facePosition = UDim2.fromOffset(0, pressed and not disabled and depth or 0)
+		scale.Scale = 1
 		if Theme.reducedMotion(button) then
 			face.Position = facePosition
-			scale.Scale = 1
 			return
 		end
-		table.insert(tweens, TweenService:Create(face, Theme.Motion.Interaction, { Position = facePosition }))
-		table.insert(tweens, TweenService:Create(scale, Theme.Motion.Interaction, { Scale = size }))
-		for _, tween in ipairs(tweens) do tween:Play() end
+		tween = TweenService:Create(face, Theme.Motion.Interaction, { Position = facePosition })
+		tween:Play()
 	end
 	button:GetAttributeChangedSignal("BaseColor"):Connect(paint)
 	button.MouseEnter:Connect(function() hovered = true; paint() end)
@@ -1273,11 +1527,20 @@ function Theme.getLabel(button: TextButton): TextLabel?
 	return face and face:FindFirstChild("Label") :: TextLabel?
 end
 
--- Botão quadrado de navegação: ícone grande e legenda.
+-- Botão quadrado de navegação: chapa grafite, filete com a cor da seção no
+-- topo, ícone grande e legenda curta.
 function Theme.navigationAction(parent, text, kind, accent, hotkey)
-	local button = Theme.action(parent, "", accent:Lerp(C.Plum, 0.35), { Radius = 16, Depth = 6, Name = text })
+	local button = Theme.action(parent, "", C.Graphite, { Radius = 12, Depth = 3, Name = text })
 	local face = button:FindFirstChild("Face")
-	local icon = Theme.illustration(face, kind, accent:Lerp(C.White, 0.2))
+	local band = Instance.new("Frame")
+	band.Name = "Band"
+	band.BorderSizePixel = 0
+	band.BackgroundColor3 = accent
+	band.Position = UDim2.fromOffset(4, 0)
+	band.Size = UDim2.new(1, -8, 0, 3)
+	band.ZIndex = 2
+	band.Parent = face
+	local icon = Theme.illustration(face, kind, accent)
 	icon.AnchorPoint = Vector2.new(0.5, 0.5)
 	icon.Position = UDim2.new(0.5, 0, 0.42, 0)
 	local iconScale = Instance.new("UIScale")
@@ -1296,28 +1559,29 @@ function Theme.navigationAction(parent, text, kind, accent, hotkey)
 	return button
 end
 
--- Interruptor liga/desliga em linha inteira (bom para toque e controle).
+-- Interruptor liga/desliga em linha inteira (bom para toque e controle):
+-- chave de painel retangular, verde-musgo quando ligada.
 function Theme.toggle(parent, text, detail, value, onChange, kind)
 	local row = Instance.new("TextButton")
 	row.Name = text
 	row.Text = ""
 	row.AutoButtonColor = false
 	row.Size = UDim2.new(1, 0, 0, 70)
-	Theme.panel(row, C.Mint)
+	Theme.panel(row, C.Moss)
 	row.Parent = parent
 	local left = 14
 	if kind then
-		local badge = Theme.badge(row, kind, C.Mint, 44)
+		local badge = Theme.badge(row, kind, C.Moss, 44)
 		badge.AnchorPoint = Vector2.new(0, 0.5)
 		badge.Position = UDim2.new(0, 12, 0.5, 0)
 		left = 66
 	end
-	local title = Theme.title(row, text, 18, C.White)
+	local title = Theme.title(row, text, 18, C.Chalk)
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.Position = UDim2.fromOffset(left, 9)
 	title.Size = UDim2.new(1, -(left + 96), 0, 24)
 	Theme.fitText(title, 18, 10)
-	local hint = Theme.label(row, detail, 12, C.Muted)
+	local hint = Theme.label(row, detail, 12, C.Dust)
 	hint.Font = Theme.Font.Body
 	hint.TextXAlignment = Enum.TextXAlignment.Left
 	hint.Position = UDim2.fromOffset(left, 34)
@@ -1326,28 +1590,40 @@ function Theme.toggle(parent, text, detail, value, onChange, kind)
 	local track = Instance.new("Frame")
 	track.AnchorPoint = Vector2.new(1, 0.5)
 	track.Position = UDim2.new(1, -14, 0.5, 0)
-	track.Size = UDim2.fromOffset(70, 34)
+	track.Size = UDim2.fromOffset(70, 32)
 	track.BorderSizePixel = 0
-	Theme.round(track, 17)
-	Theme.stroke(track, C.Ink, 3)
+	Theme.round(track, 4)
+	Theme.stroke(track, C.Edge, 1)
 	track.Parent = row
-	local state = Theme.title(track, "", 11, C.White)
+	local state = Theme.readout(track, "", 11, C.Ink)
 	state.Size = UDim2.fromScale(1, 1)
 	local knob = Instance.new("Frame")
 	knob.AnchorPoint = Vector2.new(0, 0.5)
 	knob.Size = UDim2.fromOffset(26, 26)
-	knob.BackgroundColor3 = C.White
+	knob.BackgroundColor3 = C.Bone
 	knob.ZIndex = 2
 	knob.BorderSizePixel = 0
-	Theme.round(knob, 13)
-	Theme.stroke(knob, C.Ink, 3)
+	Theme.round(knob, 3)
+	Theme.stroke(knob, C.Edge, 1)
 	knob.Parent = track
+	-- Ranhuras de pegada na alavanca.
+	for index = -1, 1 do
+		local grip = Instance.new("Frame")
+		grip.BorderSizePixel = 0
+		grip.BackgroundColor3 = C.Dust
+		grip.AnchorPoint = Vector2.new(0.5, 0.5)
+		grip.Position = UDim2.new(0.5, index * 5, 0.5, 0)
+		grip.Size = UDim2.new(0, 2, 0.5, 0)
+		grip.ZIndex = 3
+		grip.Parent = knob
+	end
 	local function render(animate)
-		local target = { Position = value and UDim2.new(1, -30, 0.5, 0) or UDim2.new(0, 4, 0.5, 0) }
-		track.BackgroundColor3 = value and C.Mint or C.Gray
-		state.Text = value and "ON  " or "  OFF"
+		local target = { Position = value and UDim2.new(1, -29, 0.5, 0) or UDim2.new(0, 3, 0.5, 0) }
+		track.BackgroundColor3 = value and C.Moss or C.Gray
+		state.Text = value and "LIG  " or "  DESL"
+		state.TextColor3 = value and C.Ink or C.Chalk
 		state.TextXAlignment = value and Enum.TextXAlignment.Left or Enum.TextXAlignment.Right
-		state.Position = UDim2.fromOffset(value and 10 or -10, 0)
+		state.Position = UDim2.fromOffset(value and 8 or -6, 0)
 		if animate then
 			Theme.tween(knob, Theme.Motion.Interaction, target)
 		else
@@ -1365,18 +1641,42 @@ function Theme.toggle(parent, text, detail, value, onChange, kind)
 end
 
 -- ---------- Janela modal padrão (loja e menus) ----------
+
+-- Código de etiqueta estável a partir do título: "Mochila" → "MC-04".
+local function windowCode(titleText: string): string
+	local letters = {}
+	local word = string.match(titleText, "%a+") or "OR"
+	for letter in string.gmatch(string.upper(word), "%a") do
+		if #letters == 0 or not string.find("AEIOU", letter, 1, true) then
+			table.insert(letters, letter)
+		end
+		if #letters == 2 then break end
+	end
+	while #letters < 2 do table.insert(letters, "X") end
+	local sum = 0
+	for index = 1, #titleText do sum += string.byte(titleText, index) end
+	return string.format("%s-%02d", table.concat(letters), sum % 9 + 1)
+end
+
+-- Cabeçalho em faixa sólida: selo do ícone, etiqueta numerada ("LJ-01"),
+-- título em caixa normal, botão fechar e faixa de segurança embaixo.
+-- options: Accent, MaxSize, ZIndex, Icon, Tag (código da etiqueta).
+-- Se o título já vier como "LJ-01  Loja Orion", o código vira a etiqueta.
 function Theme.window(parent: Instance, titleText: string, options)
 	options = options or {}
-	local accent = options.Accent or C.Gold
+	local accent = options.Accent or C.Orange
 	local maxSize = options.MaxSize or Vector2.new(780, 480)
+	local code, rest = string.match(titleText, "^(%u%u?%u?%-%d+)%s+(.+)$")
+	local tagText = options.Tag or code or windowCode(titleText)
+	local shownTitle = rest or titleText
 
 	local overlay = Instance.new("TextButton")
 	overlay.Name = "Overlay"
 	overlay.Text = ""
 	overlay.AutoButtonColor = false
 	overlay.Selectable = false
-	overlay.BackgroundColor3 = C.Ink
-	overlay.BackgroundTransparency = 0.3
+	overlay.BackgroundColor3 = C.Shadow
+	overlay.BackgroundTransparency = 0.35
 	overlay.BorderSizePixel = 0
 	overlay.Size = UDim2.fromScale(1, 1)
 	overlay.Visible = false
@@ -1397,100 +1697,82 @@ function Theme.window(parent: Instance, titleText: string, options)
 	local scale = Instance.new("UIScale")
 	scale.Parent = holder
 
+	-- Sombra sólida deslocada (peça física sobre a mesa).
 	local shadow = Instance.new("Frame")
 	shadow.Name = "Shadow"
-	shadow.Position = UDim2.fromOffset(0, 10)
+	shadow.Position = UDim2.fromOffset(6, 6)
 	shadow.Size = UDim2.fromScale(1, 1)
-	shadow.BackgroundColor3 = C.Ink
-	shadow.BackgroundTransparency = 0.5
+	shadow.BackgroundColor3 = C.Shadow
+	shadow.BackgroundTransparency = 0
 	shadow.BorderSizePixel = 0
 	shadow.ZIndex = 1
-	Theme.round(shadow, 12)
+	Theme.round(shadow, 6)
 	shadow.Parent = holder
 
 	local window = Instance.new("Frame")
 	window.Name = "Window"
 	window.Size = UDim2.fromScale(1, 1)
-	window.BackgroundColor3 = Color3.new(1, 1, 1)
+	window.BackgroundColor3 = C.Charcoal
+	window.BackgroundTransparency = 0
 	window.BorderSizePixel = 0
 	window.Active = true
 	window.ZIndex = 2
-	window.BackgroundTransparency = 0.04
-	Theme.round(window, 12)
-	local frameEdge = Instance.new("UIStroke")
-	frameEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	frameEdge.Color = accent
-	frameEdge.Thickness = 2
-	frameEdge.Transparency = 0.25
-	frameEdge.Parent = window
-	local fill = Instance.new("UIGradient")
-	fill.Rotation = 90
-	fill.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, C.Navy:Lerp(accent, 0.12)),
-		ColorSequenceKeypoint.new(0.35, C.Night),
-		ColorSequenceKeypoint.new(1, C.Void),
-	})
-	fill.Parent = window
+	Theme.round(window, 6)
+	Theme.stroke(window, C.Edge, 1)
 	window.Parent = holder
-	Theme.nebula(window, accent)
-	Theme.starfield(window, 45)
-	Theme.corners(window, accent, 18, 6)
-
-	-- Borda interna fina: moldura dupla de painel de nave.
-	local inset = Instance.new("Frame")
-	inset.Name = "Inset"
-	inset.Position = UDim2.fromOffset(5, 5)
-	inset.Size = UDim2.new(1, -10, 1, -10)
-	inset.BackgroundTransparency = 1
-	Theme.round(inset, 9)
-	Theme.stroke(inset, C.White, 1, 0.92)
-	inset.Parent = window
+	-- Parafusos só nos cantos de baixo (os de cima ficam sob o cabeçalho).
+	local screws = Theme.corners(window, C.Surface, 12, 6)
+	for _, screw in ipairs(screws:GetChildren()) do
+		if screw:IsA("GuiObject") and screw.AnchorPoint.Y == 0 then screw.Visible = false end
+	end
 
 	local header = Instance.new("Frame")
 	header.Name = "Header"
 	header.ZIndex = 3
-	header.Position = UDim2.fromOffset(10, 10)
-	header.Size = UDim2.new(1, -20, 0, 54)
-	header.BackgroundColor3 = Color3.new(1, 1, 1)
-	header.BackgroundTransparency = 0.2
+	header.Position = UDim2.fromOffset(0, 0)
+	header.Size = UDim2.new(1, 0, 0, 56)
+	header.BackgroundColor3 = C.Graphite
 	header.BorderSizePixel = 0
-	Theme.round(header, 8)
-	-- Faixa de título: cor da área à esquerda, sumindo para a direita.
-	local headerFill = Instance.new("UIGradient")
-	headerFill.Color = ColorSequence.new(accent:Lerp(C.Ink, 0.55), C.Void)
-	headerFill.Transparency = NumberSequence.new(0, 0.6)
-	headerFill.Parent = header
-	local headerEdge = Instance.new("Frame")
-	headerEdge.Name = "NeonEdge"
-	headerEdge.AnchorPoint = Vector2.new(0, 1)
-	headerEdge.Position = UDim2.new(0, 0, 1, 0)
-	headerEdge.Size = UDim2.new(1, 0, 0, 2)
-	headerEdge.BackgroundColor3 = accent
-	headerEdge.BorderSizePixel = 0
-	local underline = Instance.new("UIGradient")
-	underline.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0),
-		NumberSequenceKeypoint.new(0.7, 0.5),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	underline.Parent = headerEdge
-	headerEdge.Parent = header
+	Theme.round(header, 6)
 	header.Parent = window
+	-- Base reta do cabeçalho (o UICorner arredonda só a parte de cima visível).
+	local headerBase = Instance.new("Frame")
+	headerBase.Name = "HeaderBase"
+	headerBase.BorderSizePixel = 0
+	headerBase.BackgroundColor3 = C.Graphite
+	headerBase.Position = UDim2.new(0, 0, 1, -6)
+	headerBase.Size = UDim2.new(1, 0, 0, 6)
+	headerBase.Parent = header
+	local hazard = Theme.hazardStripe(header, {
+		Position = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0, 6),
+		Color = accent == C.Orange and C.Orange or accent,
+	})
+	hazard.ZIndex = 2
 
-	local badge = Theme.badge(header, options.Icon or "star", accent, 62)
+	local badge = Theme.badge(header, options.Icon or "star", accent, 40)
 	badge.ZIndex = 2
 	badge.AnchorPoint = Vector2.new(0, 0.5)
-	badge.Position = UDim2.new(0, -14, 0.5, 0)
-	local title = Theme.title(header, string.upper(titleText), 26, C.White)
+	badge.Position = UDim2.new(0, 10, 0.5, 0)
+
+	local tag = Theme.tag(header, tagText, accent)
+	tag.ZIndex = 2
+	tag.AnchorPoint = Vector2.new(0, 0.5)
+	tag.Position = UDim2.new(0, 60, 0.5, 0)
+	local titleLeft = 60 + tag.Size.X.Offset + 10
+
+	local title = Theme.title(header, shownTitle, 26, C.Chalk)
 	title.Font = Theme.Font.Hero
 	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.Position = UDim2.fromOffset(58, 2)
-	title.Size = UDim2.new(1, -120, 1, -4)
+	title.Position = UDim2.fromOffset(titleLeft, 2)
+	title.Size = UDim2.new(1, -(titleLeft + 62), 1, -4)
 	Theme.fitText(title, 26, 12)
 
-	local close = Theme.action(header, "X", C.Red, { Size = UDim2.fromOffset(46, 46), Radius = 14, TextSize = 26, Name = "Close" })
+	local close = Theme.action(header, "X", C.Brick, { Size = UDim2.fromOffset(42, 42), Radius = 12, TextSize = 22, Name = "Close" })
 	close.AnchorPoint = Vector2.new(1, 0.5)
-	close.Position = UDim2.new(1, -4, 0.5, 0)
+	close.Position = UDim2.new(1, -8, 0.5, 0)
+	local closeLabel = Theme.getLabel(close)
+	if closeLabel then closeLabel.Font = Theme.Font.Mono end
 
 	local body = Instance.new("Frame")
 	body.Name = "Body"
@@ -1506,6 +1788,8 @@ function Theme.window(parent: Instance, titleText: string, options)
 		Window = window,
 		Header = header,
 		Badge = badge,
+		Tag = tag,
+		Hazard = hazard,
 		Title = title,
 		Close = close,
 		Body = body,
@@ -1514,19 +1798,20 @@ function Theme.window(parent: Instance, titleText: string, options)
 	}
 end
 
+-- Abrir: a janela "encaixa" (leve redução de escala) e o fundo escurece.
 function Theme.openWindow(parts)
 	parts.Closing = false
 	parts.Overlay.Visible = true
 	Sound.play("open")
 	if Theme.reducedMotion(parts.Overlay) then
 		parts.Scale.Scale = 1
-		parts.Overlay.BackgroundTransparency = 0.22
+		parts.Overlay.BackgroundTransparency = 0.35
 		return
 	end
-	parts.Scale.Scale = 0.8
+	parts.Scale.Scale = 1.04
 	parts.Overlay.BackgroundTransparency = 1
-	TweenService:Create(parts.Scale, Theme.Motion.Pop, { Scale = 1 }):Play()
-	TweenService:Create(parts.Overlay, Theme.Motion.Enter, { BackgroundTransparency = 0.22 }):Play()
+	TweenService:Create(parts.Scale, Theme.Motion.Enter, { Scale = 1 }):Play()
+	TweenService:Create(parts.Overlay, Theme.Motion.Enter, { BackgroundTransparency = 0.35 }):Play()
 end
 
 function Theme.closeWindow(parts, onClosed)
@@ -1541,7 +1826,7 @@ function Theme.closeWindow(parts, onClosed)
 		finish()
 		return
 	end
-	local tween = TweenService:Create(parts.Scale, Theme.Motion.Exit, { Scale = 0.88 })
+	local tween = TweenService:Create(parts.Scale, Theme.Motion.Exit, { Scale = 0.96 })
 	TweenService:Create(parts.Overlay, Theme.Motion.Exit, { BackgroundTransparency = 1 }):Play()
 	tween.Completed:Once(finish)
 	tween:Play()

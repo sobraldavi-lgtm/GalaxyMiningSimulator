@@ -14,7 +14,7 @@ Os preços **não** ficam no código: a Loja Premium consulta o preço real no
 | Chave (`Key`) | Nome no jogo | Benefício exato | Onde é aplicado |
 | --- | --- | --- | --- |
 | `VIP` | VIP Orion | +10% de Créditos em todas as vendas; etiqueta "★ VIP" dourada sobre o personagem | `InventoryModel:GetSaleMultiplier`, `Premium.server.luau` |
-| `PetSlots` | Espaços de Pet +2 | +2 espaços para equipar pets. O teto de bônus de pets (+100%) continua valendo | `InventoryModel:GetPetSlots` |
+| `PetSlots` | Espaços de Pet +2 | +2 espaços para equipar pets. O teto de bônus de pets (+500%) continua valendo | `InventoryModel:GetPetSlots` |
 | `BigBackpack` | Mochila Dimensional | +50% de capacidade em qualquer mochila | `InventoryModel:CapacityFactor` |
 | `NebulaTrail` | Rastro Nebuloso | Só cosmético: rastro de nebulosa no personagem; pode ser desligado em Ajustes | `Premium.server.luau` |
 

@@ -207,7 +207,7 @@ function Service.Train(player)
 	if not inventory then return end
 	local progressed, gained = inventory:TrainMining()
 	if progressed then
-		publish(player, gained and "Treino • +1 de poder" or nil, "power")
+		publish(player, gained and "Treino: +1 de poder" or nil, "power")
 	end
 end
 
@@ -610,7 +610,7 @@ local function setupPlanet(model)
 	task.spawn(function()
 		local ship = model:WaitForChild("ShipTerminal", PLANET_PART_TIMEOUT)
 		if ship and ship:IsA("BasePart") then
-			createPrompt(ship, "OpenHangar", "Ver nave e destinos", "Hangar • " .. planet.Name, 12)
+			createPrompt(ship, "OpenHangar", "Ver nave e destinos", "Hangar " .. planet.Name, 12)
 		else
 			warn("[Planetas] " .. planet.Id .. ": ShipTerminal ausente; prompt do Hangar não criado.")
 		end
@@ -619,7 +619,7 @@ local function setupPlanet(model)
 		local station = model:WaitForChild("SaleStation", PLANET_PART_TIMEOUT)
 		local counter = station and station:WaitForChild("Counter", PLANET_PART_TIMEOUT)
 		if counter and counter:IsA("BasePart") then
-			createSalePrompt(counter, "Venda • " .. planet.Name)
+			createSalePrompt(counter, "Venda " .. planet.Name)
 		else
 			warn("[Planetas] " .. planet.Id .. ": SaleStation.Counter ausente; venda não criada.")
 		end
@@ -629,7 +629,7 @@ local function setupPlanet(model)
 		if terminal and terminal:IsA("BasePart") then
 			planetShops[terminal] = true
 			terminal.Destroying:Connect(function() planetShops[terminal] = nil end)
-			createPrompt(terminal, "OpenShop", "Abrir loja", "Loja • " .. planet.Name, 14)
+			createPrompt(terminal, "OpenShop", "Abrir loja", "Loja " .. planet.Name, 14)
 		else
 			warn("[Planetas] " .. planet.Id .. ": ShopTerminal ausente; loja não criada.")
 		end
@@ -693,11 +693,11 @@ function Service.Init()
 				if not root or (root.Position - transmitter.Position).Magnitude > 14 then return end
 				if inventory:CanUseTransmitter() then
 					local missions = inventory:Progress("Transmitter")
-					publish(player, "Transmissor reativado! Um sinal ecoa pela galáxia…", "success", { Missions = missions })
+					publish(player, "Transmissor reativado! Um sinal ecoa pela galáxia.", "success", { Missions = missions })
 				elseif inventory:CurrentMission() and inventory:CurrentMission().Kind == "Transmitter" then
 					publish(player, "O transmissor exige nível " .. Config.Progression.CaveLevel .. " de explorador.", "warning")
 				else
-					publish(player, "O transmissor está em silêncio… por enquanto.", "info")
+					publish(player, "O transmissor está em silêncio por enquanto.", "info")
 				end
 			end)
 		end

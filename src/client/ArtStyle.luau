@@ -32,14 +32,14 @@ function ArtStyle.tool(id: string?)
 	local upgrade = id and Config.Upgrades[id]
 	if not upgrade then
 		return { Id = "Basic", Name = "Extrator Básico", Family = "pickaxe", Tier = 0,
-			Color = Color3.fromHex("#9AA3B5") }
+			Color = Color3.fromHex("#8E9296") }
 	end
 	return {
 		Id = id,
 		Name = upgrade.Name,
 		Family = ArtStyle.toolFamily(upgrade.Name),
 		Tier = toolTier[id] or 1,
-		Color = Color3.fromHex(upgrade.Color or "#22E1FF"),
+		Color = Color3.fromHex(upgrade.Color or "#2F7F86"),
 		Planet = upgrade.Planet, -- nil em Terra Nova; "Vulkar"/"Cryon"/"Nebulon" dá o tema visual
 	}
 end
@@ -52,7 +52,7 @@ ArtStyle.ToolIcon = table.freeze({
 -- Estilo de cada minério: kit de formas 3D e ícone.
 ArtStyle.Ore = table.freeze({
 	Iron = { Kit = "nugget", Icon = "nugget", Material = Enum.Material.Metal },
-	Copper = { Kit = "nugget", Icon = "nugget", Material = Enum.Material.Metal, Patina = Color3.fromHex("#3DD6B0") },
+	Copper = { Kit = "nugget", Icon = "nugget", Material = Enum.Material.Metal, Patina = Color3.fromHex("#5E9C86") },
 	Silver = { Kit = "shard", Icon = "gem", Material = Enum.Material.Metal },
 	Gold = { Kit = "nugget", Icon = "nugget", Material = Enum.Material.Metal, Sparkle = true },
 	Crystal = { Kit = "crystal", Icon = "gem", Material = Enum.Material.Glass },
@@ -63,7 +63,7 @@ ArtStyle.Ore = table.freeze({
 	-- Vulkar: rocha vulcânica com veios incandescentes.
 	Emberite = { Kit = "ember", Icon = "ember", Material = Enum.Material.Basalt },
 	Magmite = { Kit = "magma", Icon = "magma", Material = Enum.Material.CrackedLava },
-	Pyronium = { Kit = "flame", Icon = "flame", Material = Enum.Material.Neon, Sparkle = true },
+	Pyronium = { Kit = "flame", Icon = "flame", Material = Enum.Material.CrackedLava, Sparkle = true },
 	-- Cryon: gelo e cristais frios.
 	Frostite = { Kit = "frost", Icon = "frost", Material = Enum.Material.Ice },
 	Cryolite = { Kit = "icicle", Icon = "icicle", Material = Enum.Material.Glacier },
@@ -71,7 +71,7 @@ ArtStyle.Ore = table.freeze({
 	-- Nebulon: prismas, vazio e estrelas.
 	Prismite = { Kit = "prism", Icon = "prism", Material = Enum.Material.Glass, Sparkle = true },
 	Voidstone = { Kit = "void", Icon = "void", Material = Enum.Material.Slate },
-	Asterite = { Kit = "star", Icon = "starOre", Material = Enum.Material.Neon, Sparkle = true },
+	Asterite = { Kit = "star", Icon = "starOre", Material = Enum.Material.Glass, Sparkle = true },
 })
 
 -- Planetas: cor e ícone (ícones desenhados em VisualTheme.illustration).
@@ -122,11 +122,11 @@ function ArtStyle.contract(contract)
 	if contract.Kind == "Mine" then
 		local ore = Config.Ores[contract.Target]
 		return "Minerar " .. contract.Count .. " " .. (ore and ore.Name or "minérios"), "pickaxe",
-			ore and Color3.fromHex(ore.Color) or Color3.fromHex("#22E1FF")
+			ore and Color3.fromHex(ore.Color) or Color3.fromHex("#2F7F86")
 	elseif contract.Kind == "Earn" then
-		return "Ganhar ✦ " .. thousands(contract.Count) .. " em vendas", "coin", Color3.fromHex("#FFC531")
+		return "Ganhar " .. thousands(contract.Count) .. " Cr em vendas", "coin", Color3.fromHex("#E8B42C")
 	end
-	return "Abrir " .. contract.Count .. " ovos de pet", "egg", Color3.fromHex("#FF5FB8")
+	return "Abrir " .. contract.Count .. " ovos de pet", "egg", Color3.fromHex("#7A4E9A")
 end
 
 -- Ícone de cada tipo de missão de ORBI.

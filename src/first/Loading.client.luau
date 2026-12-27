@@ -1,22 +1,40 @@
 -- Tela de carregamento do Galaxy Mining Simulator (ReplicatedFirst).
--- Roda antes dos outros scripts; por isso é autocontida (não usa VisualTheme).
+-- Roda antes dos outros scripts; por isso é autocontida (não usa VisualTheme),
+-- mas segue a mesma direção "Companhia de Mineração Orion": chapa opaca,
+-- contorno escuro, sombra sólida, faixa de segurança e barra segmentada.
 -- Só apresentação: some sozinha quando o jogo terminar de carregar.
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local RunService = game:GetService("RunService")
 local ContentProvider = game:GetService("ContentProvider")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+-- A cena de entrada (Cutscene.client) vem logo depois desta tela: tutorial e avisos
+-- esperam este atributo voltar a false. O limite evita espera eterna se ela falhar.
+playerGui:SetAttribute("GalaxyCutscene", true)
 
-local INK = Color3.fromHex("#05030F")
-local ROYAL = Color3.fromHex("#4B2BD6")
-local VIOLET = Color3.fromHex("#8B4DFF")
-local GOLD = Color3.fromHex("#FFC94A")
-local CYAN = Color3.fromHex("#38E6FF")
-local PINK = Color3.fromHex("#FF5FB8")
-local WHITE = Color3.new(1, 1, 1)
+local SHADOW = Color3.fromHex("#0B0C0D")
+local EDGE = Color3.fromHex("#121416")
+local INK = Color3.fromHex("#1A1C1E")
+local TRACK = Color3.fromHex("#16191B")
+local CHARCOAL = Color3.fromHex("#1F2326")
+local GRAPHITE = Color3.fromHex("#2C3236")
+local BONE = Color3.fromHex("#E9E1CF")
+local CHALK = Color3.fromHex("#F2EDE3")
+local DUST = Color3.fromHex("#A39E92")
+local ORANGE = Color3.fromHex("#F26B1D")
+local MUSTARD = Color3.fromHex("#E8B42C")
+
+local function pickFont(name: string, fallback: Enum.Font): Enum.Font
+	local ok, font = pcall(function()
+		return (Enum.Font :: any)[name]
+	end)
+	return ok and font or fallback
+end
+local DISPLAY = pickFont("Oswald", Enum.Font.GothamBold)
+local BODY = pickFont("Nunito", Enum.Font.GothamMedium)
+local MONO = pickFont("RobotoMono", Enum.Font.Code)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "GalaxyLoading"
@@ -32,224 +50,288 @@ local function corner(object, radius)
 	value.CornerRadius = UDim.new(0, radius)
 	value.Parent = object
 end
--- Estilo holograma (igual ao HUD): bordas finas e luminosas, não contorno preto.
-local EDGE = Color3.fromHex("#5B7CFF")
+
 local function stroke(object, thickness)
 	local value = Instance.new("UIStroke")
 	value.Color = EDGE
-	value.Transparency = 0.35
-	value.Thickness = math.clamp(thickness * 0.5, 1, 2)
+	value.Thickness = thickness or 1
 	value.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	value.Parent = object
+end
+
+local function text(parent, value, size, color, font)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = font
+	label.Text = value
+	label.TextColor3 = color
+	label.TextScaled = true
+	label.TextWrapped = true
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = size
+	limit.MinTextSize = math.min(10, size)
+	limit.Parent = label
+	label.Parent = parent
+	return label
+end
+
+-- Faixa de segurança diagonal (laranja/carvão).
+local function hazard(parent, position, height)
+	local stripe = Instance.new("Frame")
+	stripe.BackgroundColor3 = CHARCOAL
+	stripe.BorderSizePixel = 0
+	stripe.ClipsDescendants = true
+	stripe.Position = position
+	stripe.Size = UDim2.new(1, 0, 0, height)
+	stripe.Parent = parent
+	for index = 0, 160 do
+		local bar = Instance.new("Frame")
+		bar.BorderSizePixel = 0
+		bar.BackgroundColor3 = ORANGE
+		bar.AnchorPoint = Vector2.new(0.5, 0.5)
+		bar.Position = UDim2.new(0, index * 22 - 22, 0.5, 0)
+		bar.Size = UDim2.new(0, 10, 4, 0)
+		bar.Rotation = 40
+		bar.Parent = stripe
+	end
+	return stripe
 end
 
 -- CanvasGroup permite esmaecer tudo de uma vez no final.
 local root = Instance.new("CanvasGroup")
 root.Size = UDim2.fromScale(1, 1)
-root.BackgroundColor3 = WHITE
+root.BackgroundColor3 = CHARCOAL
 root.BorderSizePixel = 0
 root.Parent = gui
-local sky = Instance.new("UIGradient")
-sky.Rotation = 90
-sky.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromHex("#16206A")),
-	ColorSequenceKeypoint.new(0.55, Color3.fromHex("#0A1030")),
-	ColorSequenceKeypoint.new(1, Color3.fromHex("#03050F")),
-})
-sky.Parent = root
 
--- Nebulosas suaves (elipses translúcidas sobrepostas).
-for _, spot in ipairs({ { 0.2, 0.3, 0.7, PINK }, { 0.82, 0.55, 0.8, CYAN }, { 0.5, 0.9, 0.9, ROYAL } }) do
-	for layer = 1, 4 do
-		local blob = Instance.new("Frame")
-		blob.AnchorPoint = Vector2.new(0.5, 0.5)
-		blob.Position = UDim2.fromScale(spot[1], spot[2])
-		local size = spot[3] * (1 - (layer - 1) * 0.22)
-		blob.Size = UDim2.fromScale(size, size * 0.7)
-		blob.BackgroundColor3 = spot[4]
-		blob.BackgroundTransparency = 0.94
-		blob.BorderSizePixel = 0
-		corner(blob, 999)
-		blob.Parent = root
-	end
-end
-
-local stars = {}
-for _ = 1, 90 do
-	local size = math.random(2, 4)
+-- Céu: poucos pontos estáticos e discretos.
+local random = Random.new(11)
+for _ = 1, 40 do
 	local dot = Instance.new("Frame")
-	dot.AnchorPoint = Vector2.new(0.5, 0.5)
-	dot.Position = UDim2.fromScale(math.random(), math.random())
+	local size = random:NextInteger(1, 2)
+	dot.Position = UDim2.fromScale(random:NextNumber(), random:NextNumber() * 0.6)
 	dot.Size = UDim2.fromOffset(size, size)
-	dot.BackgroundColor3 = ({ WHITE, CYAN, PINK, GOLD })[math.random(1, 4)]
+	dot.BackgroundColor3 = CHALK
+	dot.BackgroundTransparency = 0.4 + random:NextNumber() * 0.45
 	dot.BorderSizePixel = 0
-	corner(dot, 99)
 	dot.Parent = root
-	table.insert(stars, { frame = dot, speed = 1 + math.random() * 3, phase = math.random() * 6.28 })
 end
 
--- Planeta com anel e lua orbitando.
-local planetHolder = Instance.new("Frame")
-planetHolder.AnchorPoint = Vector2.new(0.5, 0.5)
-planetHolder.Position = UDim2.fromScale(0.5, 0.36)
-planetHolder.Size = UDim2.fromOffset(170, 170)
-planetHolder.BackgroundTransparency = 1
-planetHolder.Parent = root
-local ring = Instance.new("Frame")
-ring.AnchorPoint = Vector2.new(0.5, 0.5)
-ring.Position = UDim2.fromScale(0.5, 0.5)
-ring.Size = UDim2.fromOffset(280, 34)
-ring.Rotation = -14
-ring.BackgroundTransparency = 1
-corner(ring, 99)
-local ringStroke = Instance.new("UIStroke")
-ringStroke.Color = GOLD
-ringStroke.Thickness = 7
-ringStroke.Parent = ring
-ring.Parent = planetHolder
-local planet = Instance.new("Frame")
-planet.AnchorPoint = Vector2.new(0.5, 0.5)
-planet.Position = UDim2.fromScale(0.5, 0.5)
-planet.Size = UDim2.fromOffset(150, 150)
-planet.BackgroundColor3 = WHITE
-planet.BorderSizePixel = 0
-corner(planet, 75)
-stroke(planet, 5)
-local planetFill = Instance.new("UIGradient")
-planetFill.Rotation = 45
-planetFill.Color = ColorSequence.new(PINK, VIOLET:Lerp(INK, 0.35))
-planetFill.Parent = planet
-planet.Parent = planetHolder
-for _, spot in ipairs({ { 0.3, 0.32, 34 }, { 0.62, 0.6, 22 }, { 0.42, 0.72, 14 } }) do
-	local crater = Instance.new("Frame")
-	crater.AnchorPoint = Vector2.new(0.5, 0.5)
-	crater.Position = UDim2.fromScale(spot[1], spot[2])
-	crater.Size = UDim2.fromOffset(spot[3], spot[3])
-	crater.BackgroundColor3 = WHITE
-	crater.BackgroundTransparency = 0.7
-	crater.BorderSizePixel = 0
-	corner(crater, 99)
-	crater.Parent = planet
-end
--- Metade da frente do anel, por cima do planeta.
-local ringFront = Instance.new("Frame")
-ringFront.AnchorPoint = Vector2.new(0.5, 0)
-ringFront.Position = UDim2.new(0.5, 0, 0.5, 2)
-ringFront.Size = UDim2.fromOffset(250, 7)
-ringFront.Rotation = -14
-ringFront.BackgroundColor3 = GOLD
-ringFront.BorderSizePixel = 0
-corner(ringFront, 4)
-ringFront.Parent = planetHolder
+-- Horizonte de Terra Nova: um arco grande de planeta, chapado.
+local horizon = Instance.new("Frame")
+horizon.AnchorPoint = Vector2.new(0.5, 0)
+horizon.Position = UDim2.new(0.5, 0, 0.74, 0)
+horizon.Size = UDim2.new(2.2, 0, 2.2, 0)
+horizon.BackgroundColor3 = GRAPHITE
+horizon.BorderSizePixel = 0
+corner(horizon, 4000)
+stroke(horizon, 2)
+horizon.Parent = root
+
+hazard(root, UDim2.new(0, 0, 0, 0), 10)
+hazard(root, UDim2.new(0, 0, 1, -10), 10)
+
+-- Placa central cor de osso, com sombra sólida.
+local plateHolder = Instance.new("Frame")
+plateHolder.AnchorPoint = Vector2.new(0.5, 0.5)
+plateHolder.Position = UDim2.fromScale(0.5, 0.42)
+plateHolder.Size = UDim2.new(0.86, 0, 0, 190)
+plateHolder.BackgroundTransparency = 1
+plateHolder.Parent = root
+local plateLimit = Instance.new("UISizeConstraint")
+plateLimit.MaxSize = Vector2.new(560, 190)
+plateLimit.Parent = plateHolder
+
+local plateShadow = Instance.new("Frame")
+plateShadow.Position = UDim2.fromOffset(6, 6)
+plateShadow.Size = UDim2.fromScale(1, 1)
+plateShadow.BackgroundColor3 = SHADOW
+plateShadow.BorderSizePixel = 0
+corner(plateShadow, 6)
+plateShadow.Parent = plateHolder
+
+local plate = Instance.new("Frame")
+plate.Size = UDim2.fromScale(1, 1)
+plate.BackgroundColor3 = BONE
+plate.BorderSizePixel = 0
+corner(plate, 6)
+stroke(plate, 2)
+plate.Parent = plateHolder
+
+-- Emblema da Orion: quadrado laranja com um "O" de órbita e um planeta.
+local emblem = Instance.new("Frame")
+emblem.Position = UDim2.fromOffset(18, 18)
+emblem.Size = UDim2.fromOffset(56, 56)
+emblem.BackgroundColor3 = ORANGE
+emblem.BorderSizePixel = 0
+emblem.Rotation = -3
+corner(emblem, 4)
+stroke(emblem, 2)
+emblem.Parent = plate
+local orbit = Instance.new("Frame")
+orbit.AnchorPoint = Vector2.new(0.5, 0.5)
+orbit.Position = UDim2.fromScale(0.5, 0.5)
+orbit.Size = UDim2.fromOffset(30, 30)
+orbit.BackgroundTransparency = 1
+corner(orbit, 99)
+local orbitLine = Instance.new("UIStroke")
+orbitLine.Color = INK
+orbitLine.Thickness = 5
+orbitLine.Parent = orbit
+orbit.Parent = emblem
 local moon = Instance.new("Frame")
 moon.AnchorPoint = Vector2.new(0.5, 0.5)
-moon.Size = UDim2.fromOffset(30, 30)
-moon.BackgroundColor3 = CYAN
+moon.Position = UDim2.new(0.5, 13, 0.5, -13)
+moon.Size = UDim2.fromOffset(10, 10)
+moon.BackgroundColor3 = BONE
 moon.BorderSizePixel = 0
-corner(moon, 15)
-stroke(moon, 3)
-moon.Parent = planetHolder
+corner(moon, 5)
+stroke(moon, 1.5)
+moon.Parent = emblem
 
--- Michroma (futurista) se existir nesta versão do Roblox; senão GothamBlack.
-local HERO_FONT = Enum.Font.GothamBlack
-pcall(function() HERO_FONT = (Enum.Font :: any).Michroma end)
-HERO_FONT = HERO_FONT or Enum.Font.GothamBlack
+local company = text(plate, "COMPANHIA DE MINERAÇÃO ORION", 15, INK, MONO)
+company.TextXAlignment = Enum.TextXAlignment.Left
+company.Position = UDim2.fromOffset(88, 18)
+company.Size = UDim2.new(1, -170, 0, 18)
 
-local function title(text, size, color, y)
-	local label = Instance.new("TextLabel")
-	label.AnchorPoint = Vector2.new(0.5, 0)
-	label.Position = UDim2.new(0.5, 0, y, 0)
-	label.Size = UDim2.new(1, -40, 0, size + 10)
-	label.BackgroundTransparency = 1
-	label.Font = HERO_FONT
-	label.Text = text
-	label.TextColor3 = color
-	label.TextScaled = true
-	label.TextStrokeColor3 = INK
-	label.TextStrokeTransparency = 0.4
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = size
-	limit.Parent = label
-	label.Parent = root
-	return label
-end
-title("GALAXY MINING", 64, GOLD, 0.56)
-title("SIMULATOR", 34, CYAN, 0.56 + 0.1)
+local code = Instance.new("TextLabel")
+code.AnchorPoint = Vector2.new(1, 0)
+code.Position = UDim2.new(1, -16, 0, 16)
+code.Size = UDim2.fromOffset(62, 22)
+code.BackgroundColor3 = INK
+code.BorderSizePixel = 0
+code.Font = MONO
+code.Text = "TN-01"
+code.TextColor3 = BONE
+code.TextSize = 13
+corner(code, 2)
+code.Parent = plate
 
+local name = text(plate, "Galaxy Mining Simulator", 46, INK, DISPLAY)
+name.TextXAlignment = Enum.TextXAlignment.Left
+name.Position = UDim2.fromOffset(88, 36)
+name.Size = UDim2.new(1, -104, 0, 50)
+
+local rule = Instance.new("Frame")
+rule.Position = UDim2.fromOffset(18, 96)
+rule.Size = UDim2.new(1, -36, 0, 4)
+rule.BackgroundColor3 = ORANGE
+rule.BorderSizePixel = 0
+rule.Parent = plate
+
+-- Barra segmentada de instrumento, com o número em mono ao lado.
+local SEGMENTS = 20
 local track = Instance.new("Frame")
-track.AnchorPoint = Vector2.new(0.5, 0)
-track.Position = UDim2.new(0.5, 0, 0.8, 0)
-track.Size = UDim2.new(0.6, 0, 0, 22)
-track.BackgroundColor3 = INK
+track.Position = UDim2.fromOffset(18, 114)
+track.Size = UDim2.new(1, -110, 0, 24)
+track.BackgroundColor3 = TRACK
 track.BorderSizePixel = 0
-track.ClipsDescendants = true
-corner(track, 11)
-stroke(track, 3)
-track.Parent = root
-local trackLimit = Instance.new("UISizeConstraint")
-trackLimit.MaxSize = Vector2.new(460, 22)
-trackLimit.Parent = track
-local fill = Instance.new("Frame")
-fill.Size = UDim2.fromScale(0, 1)
-fill.BackgroundColor3 = WHITE
-fill.BorderSizePixel = 0
-corner(fill, 11)
-local fillColor = Instance.new("UIGradient")
-fillColor.Color = ColorSequence.new(CYAN, PINK)
-fillColor.Parent = fill
-fill.Parent = track
-local status = title("Carregando Terra Nova… 0%", 18, WHITE, 0.8)
-status.Font = Enum.Font.GothamBold
-status.Position = UDim2.new(0.5, 0, 0.8, 28)
+corner(track, 2)
+stroke(track, 1)
+track.Parent = plate
+local segmentLayout = Instance.new("UIListLayout")
+segmentLayout.FillDirection = Enum.FillDirection.Horizontal
+segmentLayout.Padding = UDim.new(0, 2)
+segmentLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+segmentLayout.Parent = track
+local segmentPadding = Instance.new("UIPadding")
+segmentPadding.PaddingLeft = UDim.new(0, 3)
+segmentPadding.PaddingRight = UDim.new(0, 3)
+segmentPadding.Parent = track
+local segments = {}
+for index = 1, SEGMENTS do
+	local segment = Instance.new("Frame")
+	segment.LayoutOrder = index
+	segment.Size = UDim2.new(1 / SEGMENTS, -2, 1, -6)
+	segment.BackgroundColor3 = GRAPHITE
+	segment.BorderSizePixel = 0
+	segment.Parent = track
+	segments[index] = segment
+end
 
+local percent = text(plate, "000%", 22, INK, MONO)
+percent.TextXAlignment = Enum.TextXAlignment.Right
+percent.AnchorPoint = Vector2.new(1, 0)
+percent.Position = UDim2.new(1, -18, 0, 112)
+percent.Size = UDim2.fromOffset(80, 28)
+
+local status = text(plate, "Carregando Terra Nova", 14, INK:Lerp(DUST, 0.5), BODY)
+status.TextXAlignment = Enum.TextXAlignment.Left
+status.Position = UDim2.fromOffset(18, 150)
+status.Size = UDim2.new(1, -36, 0, 22)
+
+-- Dica curta, com voz de mineiro da Orion, numa etiqueta abaixo da placa.
 local tips = {
-	"Dica: cada golpe no cenário também treina seu poder.",
-	"Dica: a mochila tem limite de peso; venda na Estação de Venda.",
-	"Dica: pets como Lumini aumentam o poder de mineração.",
-	"Dica: a Loja Orion mostra a sua próxima meta em destaque.",
-	"Dica: aperte B para abrir a mochila e L para a loja.",
+	"Mochila cheia? Venda na Estação.",
+	"Cada golpe também treina sua força.",
+	"Pet bom quebra rocha mais rápido.",
+	"B abre a mochila. L abre a loja.",
+	"A Loja Orion marca sua próxima meta.",
+	"Rocha dura, picareta melhor.",
 }
-local tip = title(tips[math.random(1, #tips)], 16, Color3.fromHex("#B9B0EE"), 0.92)
-tip.Font = Enum.Font.GothamBold
+local tipRow = Instance.new("Frame")
+tipRow.AnchorPoint = Vector2.new(0.5, 0)
+tipRow.Position = UDim2.new(0.5, 0, 0.42, 120)
+tipRow.Size = UDim2.new(0.86, 0, 0, 30)
+tipRow.BackgroundTransparency = 1
+tipRow.Parent = root
+local tipLimit = Instance.new("UISizeConstraint")
+tipLimit.MaxSize = Vector2.new(560, 30)
+tipLimit.Parent = tipRow
+local tipTag = Instance.new("TextLabel")
+tipTag.Size = UDim2.fromOffset(54, 24)
+tipTag.Position = UDim2.fromOffset(0, 3)
+tipTag.BackgroundColor3 = MUSTARD
+tipTag.BorderSizePixel = 0
+tipTag.Font = MONO
+tipTag.Text = "DICA"
+tipTag.TextColor3 = INK
+tipTag.TextSize = 13
+corner(tipTag, 2)
+stroke(tipTag, 1)
+tipTag.Parent = tipRow
+local tip = text(tipRow, tips[math.random(1, #tips)], 17, CHALK, BODY)
+tip.TextXAlignment = Enum.TextXAlignment.Left
+tip.Position = UDim2.fromOffset(66, 0)
+tip.Size = UDim2.new(1, -66, 1, 0)
 
--- Animação: estrelas cintilam, lua orbita, planeta flutua.
-local started = os.clock()
-local animation = RunService.RenderStepped:Connect(function()
-	local t = os.clock() - started
-	for _, star in ipairs(stars) do
-		star.frame.BackgroundTransparency = 0.1 + 0.8 * (0.5 + 0.5 * math.sin(t * star.speed + star.phase))
+local function paintProgress(value: number)
+	local lit = math.floor(math.clamp(value, 0, 1) * SEGMENTS + 0.0001)
+	for index, segment in ipairs(segments) do
+		segment.BackgroundColor3 = index <= lit and ORANGE or GRAPHITE
 	end
-	local angle = t * 1.4
-	moon.Position = UDim2.new(0.5, math.cos(angle) * 130, 0.5, math.sin(angle) * 22 - math.cos(angle) * 30)
-	moon.ZIndex = math.sin(angle) > 0 and 3 or 0
-	planetHolder.Position = UDim2.new(0.5, 0, 0.36, math.sin(t * 1.3) * 8)
-end)
+	percent.Text = string.format("%03d%%", math.floor(math.clamp(value, 0, 1) * 100))
+end
 
--- Progresso: avança suavemente até 90% enquanto carrega e completa no fim.
+-- Progresso: avança até 90% enquanto carrega e completa no fim. Sem brilho
+-- pulsante: só os segmentos acendem, como num painel de máquina.
+local started = os.clock()
 local progress = 0
 local tipClock = os.clock()
 while not game:IsLoaded() or os.clock() - started < 2.5 do
 	local target = game:IsLoaded() and 1 or 0.9 - 0.5 / (1 + (os.clock() - started))
 	progress += (target - progress) * 0.08
-	fill.Size = UDim2.fromScale(math.clamp(progress, 0, 1), 1)
+	paintProgress(progress)
 	local queue = ContentProvider.RequestQueueSize
-	status.Text = string.format("Carregando Terra Nova… %d%%%s", math.floor(progress * 100),
-		queue > 0 and string.format("  ·  %d recursos", queue) or "")
-	if os.clock() - tipClock > 3 then
+	status.Text = queue > 0 and string.format("Carregando Terra Nova. %d recursos na fila", queue)
+		or "Carregando Terra Nova"
+	if os.clock() - tipClock > 3.5 then
 		tipClock = os.clock()
 		tip.Text = tips[math.random(1, #tips)]
 	end
 	task.wait()
 end
-fill.Size = UDim2.fromScale(1, 1)
-status.Text = "Pronto! Boa mineração."
+paintProgress(1)
+status.Text = "Pronto. Preparando a descida."
 task.wait(0.4)
+playerGui:SetAttribute("GalaxyLoaded", true) -- a cena de entrada começa a contar
+task.delay(45, function() playerGui:SetAttribute("GalaxyCutscene", false) end)
 
-local fade = TweenService:Create(root, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+local reduceMotion = playerGui:GetAttribute("GalaxyReduceMotion") == true
+local fade = TweenService:Create(root, TweenInfo.new(reduceMotion and 0.15 or 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 	GroupTransparency = 1,
 })
 fade.Completed:Once(function()
-	animation:Disconnect()
 	gui:Destroy()
 end)
 fade:Play()

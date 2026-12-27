@@ -1,13 +1,16 @@
 -- Arte dos depósitos de minério (só neste cliente).
--- Cada tipo ganha um conjunto próprio ("kit") com silhueta distinta, sobre uma base
--- de rocha com a tonalidade do planeta, anel de brilho no chão e pedregulhos.
+-- Direção de arte 8.0: cada depósito é um bloco de rocha do planeta com o minério
+-- crescendo dele (veios, pepitas, cristais). O brilho (Neon) fica só em pequenos
+-- pontos do cristal/veio — nunca na rocha inteira — e só os minérios mais valiosos
+-- de cada planeta ganham um emissor fraco e uma luz fraca. Formas irregulares e
+-- determinísticas (semente = caminho do depósito): rotações, escalas e alturas
+-- variadas, nada perfeitamente alinhado.
 -- Terra Nova: nugget (pepitas), shard (lâminas), crystal (cristais), spike
--- (espinhos de obsidiana) e diamond (diamante girando). Planetas: ember, magma,
+-- (espinhos de obsidiana) e diamond (gema cravada). Planetas: ember, magma,
 -- flame (Vulkar), frost, icicle, aurora (Cryon), prism, void, star (Nebulon).
--- Quanto mais valioso o minério, mais brilho (Neon), animação e complexidade.
 -- As peças decorativas não colidem e não recebem cliques (CanQuery = false):
 -- o alvo da mineração continua sendo a Base/Sample validada pelo servidor.
--- Orçamento: até ~25 peças por depósito (11 de rocha + anel + até 13 do kit).
+-- Orçamento: até ~40 peças por depósito (11 de rocha, até 16 do coração, até 13 do kit).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -24,45 +27,50 @@ local folder = Instance.new("Folder")
 folder.Name = "GalaxyOreArt"
 folder.Parent = workspace
 
-local ROCK = Color3.fromHex("#241B3A")
 local WHITE = Color3.new(1, 1, 1)
 local NEON = Enum.Material.Neon
 local GLASS = Enum.Material.Glass
+local METAL = Enum.Material.Metal
+local SMOOTH = Enum.Material.SmoothPlastic
 local BALL = Enum.PartType.Ball
 local CYLINDER = Enum.PartType.Cylinder
 
--- Rocha da base, pedregulhos e veios por planeta (Terra Nova = rocha violeta escura).
-local DEFAULT_ROCK = { Color = ROCK, Material = Enum.Material.Rock, Pebble = Enum.Material.Rock }
+-- Rocha da base, pedregulhos e veios por planeta. Terra Nova = rocha poeirenta
+-- cinza-parda (antes violeta). Só Vulkar tem veios acesos (lava).
+local DEFAULT_ROCK = { Color = Color3.fromHex("#6A5040"), Material = Enum.Material.Rock, Pebble = Enum.Material.Rock }
 local PLANET_ROCK = {
-	-- Vulkar: basalto quase preto, veios de lava acesos.
-	Vulkar = { Color = Color3.fromHex("#1E1613"), Material = Enum.Material.Basalt, Pebble = Enum.Material.Basalt,
-		NeonVeins = true },
-	-- Cryon: gelo azulado com neve no chão.
-	Cryon = { Color = Color3.fromHex("#7FA3C4"), Material = Enum.Material.Glacier, Pebble = Enum.Material.Snow,
-		PebbleColor = Color3.fromHex("#E6F3FF") },
-	-- Nebulon: ardósia violeta escura.
-	Nebulon = { Color = Color3.fromHex("#231A3B"), Material = Enum.Material.Slate, Pebble = Enum.Material.Slate },
+	-- Vulkar: basalto quase preto; dois veios de lava acesos por depósito.
+	Vulkar = { Color = Color3.fromHex("#231A16"), Material = Enum.Material.Basalt, Pebble = Enum.Material.Basalt,
+		LavaVeins = true, Lava = Color3.fromHex("#E8742A") },
+	-- Cryon: gelo acinzentado com neve no chão.
+	Cryon = { Color = Color3.fromHex("#8EA3B4"), Material = Enum.Material.Glacier, Pebble = Enum.Material.Snow,
+		PebbleColor = Color3.fromHex("#E4ECF0") },
+	-- Nebulon: ardósia escura levemente arroxeada.
+	Nebulon = { Color = Color3.fromHex("#2E2838"), Material = Enum.Material.Slate, Pebble = Enum.Material.Slate },
 }
 -- Kit de reserva quando o estilo do minério não existe ou o kit é desconhecido.
 local FALLBACK_STYLE = { Kit = "crystal", Material = GLASS }
 
+-- Os mais valiosos de cada planeta: os únicos com emissor (fraco) e luz (fraca).
+local SHOWPIECE = { Diamond = true, Pyronium = true, Aurorium = true, Asterite = true }
+
 -- Ajustes por minério de Terra Nova para que kits iguais não fiquem idênticos:
--- Ferro = blocos foscos cinza-aço; Cobre = pepitas redondas com pátina;
--- Ouro = mais pepitas, bem polidas e com pontos de brilho; Cristal = colunas
--- médias; Esmeralda = corte retangular de topo chato; Rubi = leque alto e fino.
+-- Ferro = blocos foscos cinza-aço com ferrugem; Cobre = pepitas com pátina;
+-- Ouro = pepitas polidas cravadas e um único ponto de brilho; Cristal = colunas
+-- de alturas bem diferentes; Esmeralda = corte de topo chato e um veio aceso;
+-- Rubi = leque alto e fino com duas pontas acesas.
 local DETAIL = {
-	Iron = { Blocky = true, Count = 6, Tint = Color3.fromHex("#5C6878"), TintAmount = 0.45, Reflect = 0.08 },
-	Copper = { Count = 6, Reflect = 0.3 },
-	Gold = { Count = 8, Reflect = 0.5, Glint = true },
-	Crystal = { Count = 6, Height = { 1.8, 3.2 }, Width = { 0.65, 0.9 } },
-	Emerald = { Count = 5, Height = { 1.2, 2.2 }, Width = { 0.9, 1.2 }, Cut = true },
-	Ruby = { Count = 6, Height = { 2.4, 3.8 }, Width = { 0.5, 0.75 }, NeonTip = true },
+	Iron = { Blocky = true, Count = 6, Tint = Color3.fromHex("#6E7276"), TintAmount = 0.6, Reflect = 0.05,
+		Rust = Color3.fromHex("#8A4B2A") },
+	Copper = { Count = 6, Reflect = 0.2, Tint = Color3.fromHex("#8A4F2C"), TintAmount = 0.25 },
+	Gold = { Count = 7, Reflect = 0.35, Glint = 1, Small = true },
+	Crystal = { Count = 6, Height = { 1.2, 3.4 }, Width = { 0.45, 0.95 }, Glow = 1 },
+	Emerald = { Count = 5, Height = { 1.0, 2.4 }, Width = { 0.7, 1.2 }, Cut = true, Seam = true },
+	Ruby = { Count = 6, Height = { 1.4, 3.9 }, Width = { 0.4, 0.75 }, Glow = 2 },
 }
 local NO_DETAIL = {}
 
 local decor = {}
-local rings = {}
-local spinners = {}
 local pulsers = {}
 
 local function reduced()
@@ -72,10 +80,15 @@ end
 -- Modo de desempenho: a decoração dos depósitos sai da cena (a base continua mineral).
 local function applyQuality()
 	-- (não usar "cond and nil or x": nil faz a expressão cair sempre em x)
-	if playerGui:GetAttribute("GalaxyLowGraphics") then
+	local low = playerGui:GetAttribute("GalaxyLowGraphics") == true
+	if low then
 		folder.Parent = nil
 	else
 		folder.Parent = workspace
+	end
+	-- Sem a decoração, a amostra original volta a aparecer.
+	for _, entry in pairs(decor) do
+		if entry.sample then entry.sample.LocalTransparencyModifier = low and 0 or 1 end
 	end
 end
 playerGui:GetAttributeChangedSignal("GalaxyLowGraphics"):Connect(applyQuality)
@@ -91,7 +104,7 @@ local function piece(cframe, size, color, material, shape, transparency)
 	part.Size = size
 	part.CFrame = cframe
 	part.Color = color
-	part.Material = material or Enum.Material.SmoothPlastic
+	part.Material = material or SMOOTH
 	part.Transparency = transparency or 0
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
@@ -108,13 +121,13 @@ local function seedOf(text)
 end
 
 -- Ponto na superfície de cima da base, em volta da amostra central (que ocupa
--- ~1,3 stud de raio). Com index/count os ângulos ficam espalhados por igual
--- (com variação), para as peças não se amontoarem nem se atravessarem.
+-- ~1,3 stud de raio). Com index/count os ângulos ficam espalhados (com bastante
+-- variação), para as peças não se amontoarem nem formarem um círculo perfeito.
 -- O raio em Z é achatado porque a base é 7 × 6 (mais estreita em Z).
 local function spot(top, rng, minRadius, maxRadius, index, count)
 	local angle
 	if index and count then
-		angle = (index - 1) / count * math.pi * 2 + rng:NextNumber(-0.35, 0.35)
+		angle = (index - 1) / count * math.pi * 2 + rng:NextNumber(-0.45, 0.45)
 	else
 		angle = rng:NextNumber(0, math.pi * 2)
 	end
@@ -128,360 +141,443 @@ local function tiltOut(base, angle, degrees)
 	return base * CFrame.Angles(0, -angle, 0) * CFrame.Angles(0, 0, -math.rad(degrees))
 end
 
+-- Pequena inclinação irregular (graus) em X e Z: nada fica a 0°/90° exatos.
+local function wobble(rng, degrees)
+	return CFrame.Angles(math.rad(rng:NextNumber(-degrees, degrees)), 0, math.rad(rng:NextNumber(-degrees, degrees)))
+end
+
 -- Orientação de um cubo apoiado num vértice (diagonal principal na vertical).
 local ON_VERTEX = CFrame.Angles(math.rad(-35.26), 0, math.rad(45))
 
 -- Cada kit recebe ctx: top (CFrame do topo da base), half (metade do tamanho da
 -- base), rng, color, style, detail, add(cframe, size, color, material, shape,
--- transparency), spin(part, pivot, speed) e pulse(part, base, amount, speed, phase).
+-- transparency) e pulse(part, base, amount, speed, phase). O kit pode marcar
+-- ctx.focus (peça que recebe o emissor/luz dos minérios mais valiosos).
 -- Regras: nada flutua (toda peça encosta/afunda um pouco na base) e nada fica no
 -- miolo r < ~1,6, onde está a amostra do servidor.
 local kits = {}
 
--- Ferro, Cobre, Ouro: pepitas (bolas) ou blocos brutos.
+-- Ferro, Cobre, Ouro: pepitas ou blocos brutos meio enterrados na rocha.
 function kits.nugget(ctx)
 	local detail, rng, add, style = ctx.detail, ctx.rng, ctx.add, ctx.style
-	local count = detail.Count or 7
+	local count = detail.Count or 6
 	local tone = detail.Tint and ctx.color:Lerp(detail.Tint, detail.TintAmount or 0.4) or ctx.color
 	for index = 1, count do
 		local at = spot(ctx.top, rng, 1.7, 2.5, index, count)
-		local size = rng:NextNumber(0.8, 1.4)
-		local shade = tone:Lerp(WHITE, rng:NextNumber(0, 0.2))
+		local size = rng:NextNumber(0.6, 1.4) * (detail.Small and 0.75 or 1)
+		local shade = tone:Lerp(WHITE, rng:NextNumber(0, 0.12)):Lerp(Color3.new(0, 0, 0), rng:NextNumber(0, 0.15))
 		local part
-		if detail.Blocky then
-			-- Blocos angulosos e foscos, apoiados pela face de baixo.
-			part = add(at * CFrame.new(0, size * 0.28, 0) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, 3),
-				rng:NextNumber(-0.3, 0.3)), Vector3.new(size * 1.1, size * 0.6, size * 0.8), shade, style.Material)
+		if detail.Blocky or index % 3 == 0 then
+			-- Blocos angulosos, cada um com proporção e giro próprios.
+			local box = Vector3.new(size * rng:NextNumber(0.9, 1.35), size * rng:NextNumber(0.45, 0.8),
+				size * rng:NextNumber(0.65, 1.0))
+			part = add(at * CFrame.new(0, box.Y * 0.3, 0) * CFrame.Angles(0, rng:NextNumber(0, 3.1), 0) * wobble(rng, 18),
+				box, shade, style.Material)
 		else
-			-- Bola de diâmetro único (Ball força dimensões iguais), meio afundada.
-			part = add(at * CFrame.new(0, size * 0.3, 0), Vector3.new(size, size, size), shade, style.Material, BALL)
+			-- Bola (Ball força dimensões iguais) bem afundada: só a calota aparece.
+			part = add(at * CFrame.new(0, size * rng:NextNumber(0.05, 0.25), 0), Vector3.new(size, size, size), shade,
+				style.Material, BALL)
 		end
-		part.Reflectance = detail.Reflect or 0.25
+		part.Reflectance = detail.Reflect or 0.2
+	end
+	if detail.Rust then
+		-- Manchas de ferrugem achatadas sobre dois blocos.
+		for index = 1, 2 do
+			local at = spot(ctx.top, rng, 1.8, 2.3, index * 2, 4)
+			add(at * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, rng:NextNumber(0, 3), 0),
+				Vector3.new(rng:NextNumber(0.5, 0.8), 0.12, rng:NextNumber(0.35, 0.55)), detail.Rust, Enum.Material.CorrodedMetal)
+		end
 	end
 	if style.Patina then
-		for index = 1, 3 do
-			local at = spot(ctx.top, rng, 1.7, 2.4, index, 3)
-			add(at * CFrame.new(0, 0.12, 0), Vector3.new(0.6, 0.6, 0.6), style.Patina, Enum.Material.SmoothPlastic, BALL)
+		for index = 1, 2 do
+			local at = spot(ctx.top, rng, 1.7, 2.4, index, 2)
+			local size = rng:NextNumber(0.4, 0.65)
+			add(at * CFrame.new(0, 0.06, 0), Vector3.new(size, size, size), style.Patina, Enum.Material.Slate, BALL)
 		end
 	end
-	if detail.Glint then
-		-- Pontos de brilho dourado cravados entre as pepitas.
-		for index = 1, 2 do
-			local at = spot(ctx.top, rng, 1.8, 2.3, index, 2)
-			add(at * CFrame.new(0, 0.1, 0) * ON_VERTEX, Vector3.new(0.4, 0.4, 0.4), ctx.color:Lerp(WHITE, 0.5), NEON)
-		end
+	for index = 1, detail.Glint or 0 do
+		-- Um único ponto de brilho dourado cravado entre as pepitas.
+		local at = spot(ctx.top, rng, 1.8, 2.3, index, 1)
+		ctx.focus = add(at * CFrame.new(0, 0.08, 0) * ON_VERTEX, Vector3.new(0.3, 0.3, 0.3), ctx.color:Lerp(WHITE, 0.35), NEON)
 	end
 end
 
--- Cristal azul, Esmeralda, Rubi: cristais abrindo para fora com ponta.
+-- Cristal azul, Esmeralda, Rubi: um cristal dominante e outros menores, tortos.
+-- Só "Glow" pontas são acesas (as do cristal mais alto primeiro).
 function kits.crystal(ctx)
 	local detail, rng, add, color = ctx.detail, ctx.rng, ctx.add, ctx.color
 	local count = detail.Count or 6
-	local heights = detail.Height or { 1.6, 3.2 }
-	local widths = detail.Width or { 0.6, 0.95 }
+	local heights = detail.Height or { 1.2, 3.2 }
+	local widths = detail.Width or { 0.5, 0.95 }
+	local glow = detail.Glow or 0
 	for index = 1, count do
-		local at, angle = spot(ctx.top, rng, 1.9, 2.4, index, count)
-		local height = rng:NextNumber(heights[1], heights[2])
-		local width = rng:NextNumber(widths[1], widths[2])
-		local depth = detail.Cut and width * 0.75 or width
-		local frame = tiltOut(at, angle, rng:NextNumber(12, 28)) * CFrame.new(0, height / 2 - 0.15, 0)
-			* CFrame.Angles(0, math.rad(detail.Cut and 0 or 45), 0)
-		local glass = index % 2 == 0
-		local part = add(frame, Vector3.new(width, height, depth), glass and color or color:Lerp(WHITE, 0.05),
-			glass and GLASS or Enum.Material.SmoothPlastic, nil, glass and 0.2 or 0)
-		part.Reflectance = glass and 0.3 or 0.15
+		local at, angle = spot(ctx.top, rng, 1.9, 2.45, index, count)
+		-- O primeiro é o maior; os demais variam bastante (cristais de tamanhos diferentes).
+		local share = index == 1 and 1 or rng:NextNumber(0.1, 0.75)
+		local height = heights[1] + (heights[2] - heights[1]) * share
+		local width = rng:NextNumber(widths[1], widths[2]) * (index == 1 and 1.15 or 1)
+		local depth = width * (detail.Cut and 0.7 or rng:NextNumber(0.8, 1))
+		local frame = tiltOut(at, angle, rng:NextNumber(8, 34)) * CFrame.new(0, height / 2 - 0.2, 0)
+			* CFrame.Angles(0, math.rad(detail.Cut and rng:NextNumber(-12, 12) or rng:NextNumber(30, 60)), 0)
+		local glass = index % 2 == 1
+		local body = add(frame, Vector3.new(width, height, depth), glass and color or color:Lerp(Color3.new(0, 0, 0), 0.2),
+			glass and GLASS or SMOOTH, nil, glass and 0.2 or 0)
+		body.Reflectance = glass and 0.25 or 0.1
 		if detail.Cut then
-			-- Esmeralda: mesa chata e clara no topo (corte retangular).
-			add(frame * CFrame.new(0, height / 2, 0), Vector3.new(width * 0.8, 0.14, depth * 0.8),
-				color:Lerp(WHITE, 0.4), GLASS, nil, 0.1)
+			-- Esmeralda: mesa chata e clara no topo (corte retangular), sem brilho.
+			add(frame * CFrame.new(0, height / 2, 0), Vector3.new(width * 0.8, 0.12, depth * 0.8),
+				color:Lerp(WHITE, 0.35), GLASS, nil, 0.15)
 		else
-			-- Ponta (cubo em pé num vértice) cravada no topo do cristal.
-			add(frame * CFrame.new(0, height / 2, 0) * ON_VERTEX, Vector3.new(width * 0.7, width * 0.7, width * 0.7),
-				color:Lerp(WHITE, detail.NeonTip and 0.3 or 0.45), NEON)
+			-- Ponta (cubo em pé num vértice); só as "glow" primeiras são acesas.
+			local lit = index <= glow
+			local tip = add(frame * CFrame.new(0, height / 2, 0) * ON_VERTEX, Vector3.new(width, width, width) * 0.68,
+				color:Lerp(WHITE, lit and 0.25 or 0.4), lit and NEON or GLASS, nil, lit and 0 or 0.15)
+			if lit and not ctx.focus then ctx.focus = tip end
 		end
+	end
+	if detail.Seam then
+		-- Esmeralda: um veio verde aceso rasgando a rocha, fino e torto.
+		local at, angle = spot(ctx.top, rng, 2.6, 2.8)
+		ctx.focus = add(at * CFrame.Angles(0, -angle + rng:NextNumber(-0.4, 0.4), 0) * CFrame.new(0, 0.01, 0),
+			Vector3.new(0.1, 0.05, rng:NextNumber(1.2, 1.8)), color:Lerp(WHITE, 0.2), NEON)
 	end
 end
 
--- Prata: lâminas finas e muito claras (contraste com os blocos foscos do Ferro).
+-- Prata: lâminas finas e claras, uma delas manchada (contraste com o Ferro fosco).
 function kits.shard(ctx)
 	local rng, add = ctx.rng, ctx.add
 	for index = 1, 7 do
 		local at, angle = spot(ctx.top, rng, 1.8, 2.5, index, 7)
-		local height = rng:NextNumber(1.4, 3.0)
-		local part = add(tiltOut(at, angle, rng:NextNumber(8, 26)) * CFrame.new(0, height / 2 - 0.15, 0),
-			Vector3.new(0.35, height, 0.75), ctx.color:Lerp(WHITE, rng:NextNumber(0.2, 0.45)), ctx.style.Material)
-		part.Reflectance = 0.55
+		local height = rng:NextNumber(0.9, 3.1)
+		local tarnished = index == 4
+		local part = add(tiltOut(at, angle, rng:NextNumber(6, 30)) * CFrame.new(0, height / 2 - 0.2, 0)
+			* CFrame.Angles(0, rng:NextNumber(-0.4, 0.4), 0),
+			Vector3.new(rng:NextNumber(0.22, 0.4), height, rng:NextNumber(0.55, 0.9)),
+			tarnished and ctx.color:Lerp(Color3.fromHex("#4C4A44"), 0.55) or ctx.color:Lerp(WHITE, rng:NextNumber(0.1, 0.3)),
+			ctx.style.Material)
+		part.Reflectance = tarnished and 0.1 or 0.45
 	end
 end
 
--- Obsidiana: espinhos negros com veios violeta.
+-- Obsidiana: espinhos negros vítreos; só dois têm um veio violeta aceso.
 function kits.spike(ctx)
 	local rng, add = ctx.rng, ctx.add
 	for index = 1, 6 do
 		local at, angle = spot(ctx.top, rng, 1.8, 2.5, index, 6)
-		local height = rng:NextNumber(2, 4)
-		local frame = tiltOut(at, angle, rng:NextNumber(10, 30)) * CFrame.new(0, height / 2 - 0.15, 0)
-		add(frame, Vector3.new(0.75, height, 0.75), Color3.fromHex("#120A1E"), ctx.style.Material)
-		-- Veio de energia violeta subindo pelo espinho (meio embutido na face).
-		add(frame * CFrame.new(0.36, 0, 0), Vector3.new(0.08, height * 0.85, 0.2), ctx.color:Lerp(WHITE, 0.25), NEON)
+		local height = rng:NextNumber(1.2, 4)
+		local width = rng:NextNumber(0.55, 0.85)
+		local frame = tiltOut(at, angle, rng:NextNumber(8, 34)) * CFrame.new(0, height / 2 - 0.2, 0)
+			* CFrame.Angles(0, rng:NextNumber(0, 1.5), 0)
+		local body = add(frame, Vector3.new(width, height, width * rng:NextNumber(0.7, 1)), Color3.fromHex("#16121B"),
+			index % 2 == 0 and GLASS or ctx.style.Material)
+		body.Reflectance = 0.2
+		if index <= 2 then
+			-- Veio fino subindo por parte do espinho (meio embutido na face).
+			local vein = add(frame * CFrame.new(width / 2 - 0.02, rng:NextNumber(-0.3, 0.2), 0),
+				Vector3.new(0.06, height * rng:NextNumber(0.4, 0.7), 0.14), ctx.color:Lerp(WHITE, 0.15), NEON)
+			if index == 1 then ctx.focus = vein end
+		end
 	end
 end
 
--- Diamante: gema grande apoiada num vértice, girando, com cristais pequenos.
+-- Diamante: gema grande cravada e torta na rocha (sem girar), núcleo aceso
+-- pequeno visto através do vidro e cristais menores irregulares em volta.
 function kits.diamond(ctx)
 	local rng, add, color = ctx.rng, ctx.add, ctx.color
-	-- Gema 1,5: meia diagonal ≈ 1,3, então o vértice de baixo afunda 0,08 na base.
-	local pivot = ctx.top * CFrame.new(2.4, 1.22, 0)
-	local gem = add(pivot * ON_VERTEX, Vector3.new(1.5, 1.5, 1.5), color:Lerp(WHITE, 0.3), GLASS, nil, 0.1)
-	gem.Reflectance = 0.6
-	local core = add(pivot * ON_VERTEX, Vector3.new(0.8, 0.8, 0.8), color, NEON, nil, 0.05)
-	ctx.spin(gem, pivot, 0.8)
-	ctx.spin(core, pivot, 0.8)
+	local pivot = ctx.top * CFrame.new(2.35, 0.95, rng:NextNumber(-0.3, 0.3)) * wobble(rng, 14)
+	local gem = add(pivot * ON_VERTEX, Vector3.new(1.45, 1.45, 1.45), color:Lerp(WHITE, 0.25), GLASS, nil, 0.2)
+	gem.Reflectance = 0.5
+	ctx.focus = add(pivot * ON_VERTEX, Vector3.new(0.55, 0.55, 0.55), color:Lerp(WHITE, 0.2), NEON, nil, 0.15)
 	for index = 1, 5 do
-		-- Do lado oposto ao da gema (ângulos de 72° a 288°).
-		local angle = math.rad(72 + (index - 1) * 54)
-		local at = ctx.top * CFrame.new(math.cos(angle) * 2.2, 0, math.sin(angle) * 1.9)
-		local height = rng:NextNumber(1, 2)
-		local frame = tiltOut(at, angle, 20) * CFrame.new(0, height / 2 - 0.1, 0) * CFrame.Angles(0, math.rad(45), 0)
-		add(frame, Vector3.new(0.6, height, 0.6), color:Lerp(WHITE, 0.5), GLASS, nil, 0.15)
-		add(frame * CFrame.new(0, height / 2, 0) * ON_VERTEX, Vector3.new(0.4, 0.4, 0.4), color:Lerp(WHITE, 0.6), NEON)
+		-- Do lado oposto ao da gema (ângulos de ~72° a ~288°), com folga irregular.
+		local angle = math.rad(72 + (index - 1) * 54) + rng:NextNumber(-0.2, 0.2)
+		local at = ctx.top * CFrame.new(math.cos(angle) * rng:NextNumber(2.0, 2.4), 0, math.sin(angle) * 1.9)
+		local height = rng:NextNumber(0.5, 1.8)
+		local width = rng:NextNumber(0.35, 0.65)
+		local frame = tiltOut(at, angle, rng:NextNumber(10, 32)) * CFrame.new(0, height / 2 - 0.15, 0)
+			* CFrame.Angles(0, rng:NextNumber(0.3, 1.2), 0)
+		add(frame, Vector3.new(width, height, width), color:Lerp(WHITE, 0.45), GLASS, nil, 0.2)
+		if index % 2 == 1 then
+			add(frame * CFrame.new(0, height / 2, 0) * ON_VERTEX, Vector3.new(width, width, width) * 0.7,
+				color:Lerp(WHITE, 0.55), GLASS, nil, 0.1)
+		end
 	end
 end
 
--- Vulkar 1 — Brasa vulcânica: blocos de basalto com fendas laranja incandescentes.
+-- Vulkar 1 — Brasa vulcânica: blocos de basalto, três com uma fenda acesa.
 function kits.ember(ctx)
 	local rng, add = ctx.rng, ctx.add
-	local rock = Color3.fromHex("#2A1F1B")
-	local glow = ctx.color:Lerp(Color3.fromHex("#FFB347"), 0.25)
+	local rock = Color3.fromHex("#2A201C")
+	local glow = ctx.color:Lerp(Color3.fromHex("#E8742A"), 0.4)
 	for index = 1, 4 do
-		local at, angle = spot(ctx.top, rng, 2.0, 2.4, index, 4)
-		local height = rng:NextNumber(1.3, 2.1)
-		local width = rng:NextNumber(1.1, 1.4)
-		local depth = width * 0.85
-		local frame = tiltOut(at, angle, rng:NextNumber(6, 16)) * CFrame.new(0, height / 2 - 0.15, 0)
+		local at, angle = spot(ctx.top, rng, 2.0, 2.45, index, 4)
+		local height = rng:NextNumber(0.9, 2.2)
+		local width = rng:NextNumber(0.9, 1.5)
+		local depth = width * rng:NextNumber(0.65, 0.95)
+		local frame = tiltOut(at, angle, rng:NextNumber(4, 20)) * CFrame.new(0, height / 2 - 0.2, 0)
 			* CFrame.Angles(0, rng:NextNumber(0, 3), 0)
-		add(frame, Vector3.new(width, height, depth), rock, Enum.Material.Basalt)
-		-- Fenda vertical numa face e fenda no topo (meio embutidas no bloco).
-		add(frame * CFrame.new(rng:NextNumber(-0.2, 0.2), 0, -depth / 2), Vector3.new(0.14, height * 0.8, 0.1), glow, NEON)
-		add(frame * CFrame.new(0, height / 2, 0) * CFrame.Angles(0, rng:NextNumber(-0.6, 0.6), 0),
-			Vector3.new(width * 0.8, 0.08, 0.16), glow, NEON)
+		add(frame, Vector3.new(width, height, depth), rock:Lerp(WHITE, rng:NextNumber(0, 0.06)), Enum.Material.Basalt)
+		if index <= 3 then
+			-- Fenda torta numa face (meio embutida no bloco).
+			local crack = add(frame * CFrame.new(rng:NextNumber(-0.25, 0.25), rng:NextNumber(-0.2, 0.1), -depth / 2)
+				* CFrame.Angles(0, 0, rng:NextNumber(-0.35, 0.35)), Vector3.new(0.1, height * rng:NextNumber(0.4, 0.75), 0.08),
+				glow, NEON)
+			if index == 1 then ctx.focus = crack end
+		end
 	end
 end
 
--- Vulkar 2 — Magmita: poça de lava pulsante com crosta CrackedLava, bolhas e escorridos.
+-- Vulkar 2 — Magmita: poça de lava parcialmente coberta por crosta, uma bolha e um escorrido.
 function kits.magma(ctx)
 	local rng, add, color, top, half = ctx.rng, ctx.add, ctx.color, ctx.top, ctx.half
-	local lava = color:Lerp(Color3.fromHex("#FFB347"), 0.2)
-	-- A amostra do servidor "emerge" do meio da poça.
-	local pool = add(top * CFrame.new(0, 0.03, 0) * CFrame.Angles(0, 0, math.rad(90)), Vector3.new(0.1, 5.2, 5.2),
-		lava, NEON, CYLINDER)
-	ctx.pulse(pool, 0, 0.25, 2.2, 0)
-	local crust = Color3.fromHex("#3A1A10"):Lerp(color, 0.25)
-	for index = 1, 6 do
-		local at, angle = spot(top, rng, 2.4, 2.5, index, 6)
-		add(at * CFrame.Angles(0, -angle, 0) * CFrame.new(0, 0.15, 0) * CFrame.Angles(0, 0, rng:NextNumber(-0.15, 0.15)),
-			Vector3.new(0.9, 0.5, rng:NextNumber(1.2, 1.6)), crust, Enum.Material.CrackedLava)
+	local lava = color:Lerp(Color3.fromHex("#E8742A"), 0.3)
+	-- A amostra do servidor "emerge" do meio da poça (menor que antes).
+	local pool = add(top * CFrame.new(rng:NextNumber(-0.2, 0.2), 0.03, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Vector3.new(0.08, 4.2, 4.2), lava, NEON, CYLINDER)
+	ctx.pulse(pool, 0, 0.12, 1.1, 0)
+	ctx.focus = pool
+	local crust = Color3.fromHex("#3A1E14"):Lerp(color, 0.12)
+	for index = 1, 7 do
+		local at, angle = spot(top, rng, 1.9, 2.5, index, 7)
+		add(at * CFrame.Angles(0, -angle + rng:NextNumber(-0.3, 0.3), 0) * CFrame.new(0, 0.12, 0) * wobble(rng, 8),
+			Vector3.new(rng:NextNumber(0.7, 1.1), rng:NextNumber(0.3, 0.55), rng:NextNumber(0.9, 1.7)), crust,
+			Enum.Material.CrackedLava)
 	end
-	for index = 1, 3 do
-		local at = spot(top, rng, 1.6, 1.9, index, 3)
-		local size = rng:NextNumber(0.5, 0.8)
-		local bubble = add(at * CFrame.new(0, 0.05, 0), Vector3.new(size, size, size), lava:Lerp(WHITE, 0.25), NEON, BALL)
-		ctx.pulse(bubble, 0, 0.5, 3.5, index * 2)
-	end
-	-- Lava escorrendo pelas laterais (rente à face da base).
-	add(top * CFrame.new(half.X + 0.03, -0.8, rng:NextNumber(-1, 1)), Vector3.new(0.12, 1.6, 0.5), lava, NEON)
-	add(top * CFrame.new(rng:NextNumber(-1.5, 1.5), -0.6, -half.Z - 0.03), Vector3.new(0.5, 1.2, 0.12), lava, NEON)
+	local at = spot(top, rng, 1.6, 1.8)
+	local size = rng:NextNumber(0.4, 0.6)
+	add(at * CFrame.new(0, 0.02, 0), Vector3.new(size, size, size), lava:Lerp(WHITE, 0.15), NEON, BALL)
+	-- Lava escorrendo por uma lateral (rente à face da base).
+	add(top * CFrame.new(half.X + 0.03, -0.7, rng:NextNumber(-1, 1)) * CFrame.Angles(rng:NextNumber(-0.2, 0.2), 0, 0),
+		Vector3.new(0.1, 1.4, 0.4), lava, NEON)
 end
 
--- Vulkar 3 — Pirônio: cristais dourados em forma de chama (3 gomos afinando), neon tremulando.
+-- Vulkar 3 — Pirônio: cristais âmbar em forma de chama (3 gomos afinando, tortos);
+-- só as pontas dos dois maiores acendem.
 function kits.flame(ctx)
 	local rng, add = ctx.rng, ctx.add
-	local tones = { Color3.fromHex("#FF8A1F"), ctx.color, Color3.fromHex("#FFF3B0") }
+	local tones = { Color3.fromHex("#8A3A14"), ctx.color:Lerp(Color3.fromHex("#C8741E"), 0.4), ctx.color:Lerp(WHITE, 0.3) }
 	local widths = { 1.0, 0.7, 0.38 }
 	local heights = { 1.3, 1.1, 0.9 }
 	for index = 1, 4 do
-		local at, angle = spot(ctx.top, rng, 1.9, 2.3, index, 4)
-		local scale = rng:NextNumber(0.85, 1.2)
-		local frame = tiltOut(at, angle, rng:NextNumber(8, 18))
-		local y = -0.1
+		local at, angle = spot(ctx.top, rng, 1.9, 2.35, index, 4)
+		local scale = index <= 2 and rng:NextNumber(1.0, 1.25) or rng:NextNumber(0.55, 0.85)
+		local frame = tiltOut(at, angle, rng:NextNumber(6, 22))
+		local y = -0.15
 		for segment = 1, 3 do
 			local height = heights[segment] * scale
 			local width = widths[segment] * scale
-			-- Cada gomo gira e entorta um pouco, como uma labareda.
 			local segmentFrame = frame * CFrame.new(0, y + height / 2, 0)
-				* CFrame.Angles(0, math.rad(45 + segment * 12), math.rad((segment - 1) * 6))
-			local part = add(segmentFrame, Vector3.new(width, height, width), tones[segment],
-				segment == 1 and GLASS or NEON, nil, segment == 1 and 0.15 or 0)
-			if segment == 1 then
-				part.Reflectance = 0.3
+				* CFrame.Angles(0, math.rad(30 + segment * rng:NextNumber(8, 20)), math.rad((segment - 1) * rng:NextNumber(3, 10)))
+			local lit = segment == 3 and index <= 2
+			local part = add(segmentFrame, Vector3.new(width, height, width * 0.85), tones[segment],
+				lit and NEON or GLASS, nil, lit and 0 or (segment == 1 and 0.05 or 0.2))
+			if lit then
+				if index == 1 then ctx.focus = part end
 			else
-				ctx.pulse(part, 0, segment == 3 and 0.35 or 0.15, 6 + index, index * 1.7 + segment)
+				part.Reflectance = 0.25
 			end
 			y += height * 0.78
 		end
 	end
 end
 
--- Cryon 1 — Gelita: blocos de gelo translúcidos com capa de geada.
+-- Cryon 1 — Gelita: blocos de gelo translúcidos com capa de neve irregular.
 function kits.frost(ctx)
 	local rng, add, color = ctx.rng, ctx.add, ctx.color
-	local snow = Color3.fromHex("#F4FBFF")
+	local snow = Color3.fromHex("#EEF3F5")
 	for index = 1, 5 do
-		local at, angle = spot(ctx.top, rng, 2.0, 2.4, index, 5)
-		local width = rng:NextNumber(1.0, 1.4)
-		local height = rng:NextNumber(0.9, 1.5)
-		local depth = rng:NextNumber(0.9, 1.2)
-		local frame = tiltOut(at, angle, rng:NextNumber(0, 10)) * CFrame.new(0, height / 2 - 0.12, 0)
+		local at, angle = spot(ctx.top, rng, 2.0, 2.45, index, 5)
+		local width = rng:NextNumber(0.7, 1.4)
+		local height = rng:NextNumber(0.6, 1.6)
+		local depth = rng:NextNumber(0.7, 1.2)
+		local frame = tiltOut(at, angle, rng:NextNumber(0, 14)) * CFrame.new(0, height / 2 - 0.15, 0)
 			* CFrame.Angles(0, rng:NextNumber(0, 3), 0)
-		local ice = add(frame, Vector3.new(width, height, depth), color:Lerp(WHITE, 0.2), Enum.Material.Ice, nil, 0.25)
-		ice.Reflectance = 0.2
-		add(frame * CFrame.new(0, height / 2 + 0.05, 0), Vector3.new(width * 0.92, 0.12, depth * 0.92), snow,
-			Enum.Material.Snow)
+		local ice = add(frame, Vector3.new(width, height, depth), color:Lerp(WHITE, 0.15), Enum.Material.Ice, nil, 0.25)
+		ice.Reflectance = 0.15
+		if index ~= 3 then
+			add(frame * CFrame.new(rng:NextNumber(-0.1, 0.1), height / 2 + 0.04, 0) * CFrame.Angles(0, 0, rng:NextNumber(-0.1, 0.1)),
+				Vector3.new(width * rng:NextNumber(0.6, 0.95), 0.1, depth * rng:NextNumber(0.6, 0.95)), snow, Enum.Material.Snow)
+		end
 	end
 	-- Placas de geada finas entre os blocos.
 	for index = 1, 2 do
 		local at, angle = spot(ctx.top, rng, 1.8, 2.1, index * 2, 4)
-		add(tiltOut(at, angle, 35) * CFrame.new(0, 0.35, 0), Vector3.new(0.08, 0.9, 0.6), color:Lerp(WHITE, 0.6), GLASS,
-			nil, 0.3)
+		add(tiltOut(at, angle, rng:NextNumber(20, 45)) * CFrame.new(0, 0.3, 0), Vector3.new(0.08, rng:NextNumber(0.6, 1), 0.6),
+			color:Lerp(WHITE, 0.55), GLASS, nil, 0.3)
 	end
 end
 
--- Cryon 2 — Criolita: estalagmites de gelo azul (pontas) e pingentes nas laterais.
+-- Cryon 2 — Criolita: estalagmites de gelo azul de alturas variadas e pingentes nas laterais.
 function kits.icicle(ctx)
 	local rng, add, color, top, half = ctx.rng, ctx.add, ctx.color, ctx.top, ctx.half
 	for index = 1, 5 do
-		local at, angle = spot(top, rng, 1.9, 2.4, index, 5)
-		local height = rng:NextNumber(1.6, 2.6)
-		local frame = tiltOut(at, angle, rng:NextNumber(4, 14)) * CFrame.Angles(0, math.rad(45), 0)
-		local body = add(frame * CFrame.new(0, height / 2 - 0.15, 0), Vector3.new(0.75, height, 0.75), color,
+		local at, angle = spot(top, rng, 1.9, 2.45, index, 5)
+		local height = rng:NextNumber(0.9, 2.7)
+		local width = rng:NextNumber(0.5, 0.85)
+		local frame = tiltOut(at, angle, rng:NextNumber(3, 18)) * CFrame.Angles(0, rng:NextNumber(0.4, 1.2), 0)
+		local body = add(frame * CFrame.new(0, height / 2 - 0.2, 0), Vector3.new(width, height, width), color,
 			Enum.Material.Glacier)
-		body.Reflectance = 0.15
+		body.Reflectance = 0.1
 		-- Ponta afilada e translúcida continuando a estalagmite.
-		add(frame * CFrame.new(0, height - 0.15 + 0.4, 0), Vector3.new(0.35, 1.1, 0.35), color:Lerp(WHITE, 0.5), GLASS,
-			nil, 0.2)
+		add(frame * CFrame.new(0, height - 0.2 + 0.35, 0), Vector3.new(width * 0.45, 1.0, width * 0.45), color:Lerp(WHITE, 0.45),
+			GLASS, nil, 0.2)
 	end
 	-- Pingentes pendurados na borda de cima, encostados nas faces da base.
 	local hangs = {
 		CFrame.new(half.X + 0.12, -0.55, -1.2), CFrame.new(half.X + 0.12, -0.45, 1.3), CFrame.new(-1, -0.5, half.Z + 0.12),
 	}
 	for _, offset in ipairs(hangs) do
-		add(top * offset * CFrame.Angles(0, math.rad(45), 0), Vector3.new(0.22, rng:NextNumber(0.9, 1.2), 0.22),
-			color:Lerp(WHITE, 0.55), GLASS, nil, 0.2)
+		add(top * offset * CFrame.Angles(0, math.rad(rng:NextNumber(30, 60)), rng:NextNumber(-0.1, 0.1)),
+			Vector3.new(0.2, rng:NextNumber(0.6, 1.3), 0.2), color:Lerp(WHITE, 0.5), GLASS, nil, 0.2)
 	end
 end
 
--- Cryon 3 — Aurório: cristais altos e claros com faixas de aurora (verde, ciano, violeta) em onda.
+-- Cryon 3 — Aurório: cristais claros de alturas diferentes; cada um (menos o menor)
+-- com uma faixa de aurora fina acesa, sem piscar.
 function kits.aurora(ctx)
 	local rng, add, color = ctx.rng, ctx.add, ctx.color
-	local bands = { color, Color3.fromHex("#4FE3FF"), Color3.fromHex("#B58CFF") }
-	local tallest, tallestHeight = nil, 0
+	local bands = { color, Color3.fromHex("#5FB8C8"), Color3.fromHex("#9A86C8") }
 	for index = 1, 4 do
-		local at, angle = spot(ctx.top, rng, 1.9, 2.3, index, 4)
-		local height = rng:NextNumber(2.6, 3.6)
-		local width = rng:NextNumber(0.8, 1.0)
-		local frame = tiltOut(at, angle, rng:NextNumber(8, 18)) * CFrame.new(0, height / 2 - 0.15, 0)
-			* CFrame.Angles(0, math.rad(45), 0)
-		local body = add(frame, Vector3.new(width, height, width), color:Lerp(WHITE, 0.35), GLASS, nil, 0.25)
-		body.Reflectance = 0.3
-		for band = 1, 2 do
-			local part = add(frame * CFrame.new(0, height * (band == 1 and -0.15 or 0.2), 0),
-				Vector3.new(width * 1.06, 0.16, width * 1.06), bands[(index + band) % 3 + 1], NEON, nil, 0.1)
-			ctx.pulse(part, 0.05, 0.6, 1.6, index * 0.9 + band * 1.4)
+		local at, angle = spot(ctx.top, rng, 1.9, 2.35, index, 4)
+		local height = index == 1 and rng:NextNumber(3.2, 3.8) or rng:NextNumber(1.3, 2.7)
+		local width = rng:NextNumber(0.6, 1.0)
+		local frame = tiltOut(at, angle, rng:NextNumber(6, 24)) * CFrame.new(0, height / 2 - 0.2, 0)
+			* CFrame.Angles(0, rng:NextNumber(0.3, 1.2), 0)
+		local body = add(frame, Vector3.new(width, height, width), color:Lerp(WHITE, 0.4), GLASS, nil, 0.25)
+		body.Reflectance = 0.25
+		if index < 4 then
+			local band = add(frame * CFrame.new(0, height * rng:NextNumber(-0.1, 0.25), 0) * CFrame.Angles(0, 0, rng:NextNumber(-0.2, 0.2)),
+				Vector3.new(width * 1.04, 0.1, width * 1.04), bands[index], NEON, nil, 0.3)
+			if index == 1 then ctx.focus = band end
 		end
-		if height > tallestHeight then
-			tallest, tallestHeight = frame, height
-		end
-	end
-	if tallest then
-		add(tallest * CFrame.new(0, tallestHeight / 2, 0) * ON_VERTEX, Vector3.new(0.6, 0.6, 0.6), color:Lerp(WHITE, 0.4),
-			NEON)
+		add(frame * CFrame.new(0, height / 2, 0) * ON_VERTEX, Vector3.new(width, width, width) * 0.62,
+			color:Lerp(WHITE, 0.55), GLASS, nil, 0.15)
 	end
 end
 
--- Nebulon 1 — Prismita: prismas octogonais rosa com reflexo iridescente; um deitado.
+-- Nebulon 1 — Prismita: prismas de vidro com reflexo de outra cor; um caído e
+-- só uma ponta acesa.
 function kits.prism(ctx)
 	local rng, add, color, top = ctx.rng, ctx.add, ctx.color, ctx.top
-	local shifts = { Color3.fromHex("#B58CFF"), Color3.fromHex("#7CE8FF"), Color3.fromHex("#FFC2F7") }
+	local shifts = { Color3.fromHex("#9A86C8"), Color3.fromHex("#7FB8C4"), Color3.fromHex("#D9A6CF") }
 	for index = 1, 5 do
-		local width = rng:NextNumber(0.7, 1.0)
-		local height = rng:NextNumber(1.8, 3.0)
+		local width = rng:NextNumber(0.55, 1.0)
+		local height = rng:NextNumber(1.0, 3.0)
 		local frame
 		if index == 1 then
-			-- Prisma caído, deitado na tangente (paralelo à borda +X da base).
-			frame = top * CFrame.new(2.55, width / 2 - 0.1, rng:NextNumber(-0.3, 0.3)) * CFrame.Angles(math.rad(90), 0, 0)
-			height = math.min(height, 2.4)
+			-- Prisma caído, deitado e meio torto perto da borda +X da base.
+			frame = top * CFrame.new(2.55, width / 2 - 0.12, rng:NextNumber(-0.3, 0.3))
+				* CFrame.Angles(math.rad(90), rng:NextNumber(-0.3, 0.3), 0)
+			height = math.min(height, 2.2)
 		else
-			local at, angle = spot(top, rng, 1.9, 2.3, index - 1, 4)
-			frame = tiltOut(at, angle + math.pi * 0.5, rng:NextNumber(15, 40)) * CFrame.new(0, height / 2 - 0.2, 0)
+			local at, angle = spot(top, rng, 1.9, 2.35, index - 1, 4)
+			frame = tiltOut(at, angle + math.pi * 0.5, rng:NextNumber(10, 40)) * CFrame.new(0, height / 2 - 0.2, 0)
 		end
-		local body = add(frame, Vector3.new(width, height, width), color, GLASS, nil, 0.1)
-		body.Reflectance = 0.45
-		-- Segunda caixa girada 45°: corte octogonal com outra cor (reflexo de arco-íris).
-		add(frame * CFrame.Angles(0, math.rad(45), 0), Vector3.new(width * 0.98, height * 0.96, width * 0.98),
-			color:Lerp(shifts[index % 3 + 1], 0.55), GLASS, nil, 0.35)
-		if index >= 3 then
-			add(frame * CFrame.new(0, height / 2, 0) * ON_VERTEX, Vector3.new(width * 0.55, width * 0.55, width * 0.55),
-				color:Lerp(WHITE, 0.55), NEON)
+		local body = add(frame, Vector3.new(width, height, width), color, GLASS, nil, 0.15)
+		body.Reflectance = 0.35
+		-- Segunda caixa girada: corte octogonal com outra cor (reflexo).
+		add(frame * CFrame.Angles(0, math.rad(rng:NextNumber(35, 55)), 0), Vector3.new(width * 0.96, height * 0.94, width * 0.96),
+			color:Lerp(shifts[index % 3 + 1], 0.5), GLASS, nil, 0.4)
+		if index == 3 then
+			ctx.focus = add(frame * CFrame.new(0, height / 2, 0) * ON_VERTEX, Vector3.new(width, width, width) * 0.5,
+				color:Lerp(WHITE, 0.4), NEON)
 		end
 	end
 end
 
--- Nebulon 2 — Pedra do vazio: esfera escura com núcleo violeta e dois anéis orbitando,
--- cercada de montes de ardósia com brilhos violeta.
+-- Nebulon 2 — Pedra do vazio: geodo escuro rachado, com cristais violeta dentro
+-- (um núcleo pequeno aceso), e montes de ardósia sem brilho.
 function kits.void(ctx)
 	local rng, add, color, top = ctx.rng, ctx.add, ctx.color, ctx.top
-	local pivot = top * CFrame.new(2.5, 0.8, 0)
-	local orb = add(pivot, Vector3.new(1.7, 1.7, 1.7), Color3.fromHex("#120C24"), GLASS, BALL, 0.3)
-	orb.Reflectance = 0.4
-	local core = add(pivot, Vector3.new(0.85, 0.85, 0.85), color:Lerp(WHITE, 0.15), NEON, BALL)
-	ctx.pulse(core, 0, 0.35, 1.8, 0)
-	for _, tilt in ipairs({ 25, -40 }) do
-		local halo = add(pivot * CFrame.Angles(math.rad(tilt), 0, math.rad(90 + tilt * 0.5)), Vector3.new(0.06, 2.5, 2.5),
-			color:Lerp(WHITE, 0.2), NEON, CYLINDER, 0.55)
-		ctx.spin(halo, pivot, tilt > 0 and 1.1 or -0.8)
+	local shell = Color3.fromHex("#17131F")
+	local pivot = top * CFrame.new(2.4, 0.55, rng:NextNumber(-0.3, 0.3)) * CFrame.Angles(0, rng:NextNumber(-0.5, 0.5), 0)
+	-- Casca em três chapas abertas para fora (geodo partido).
+	for index = 1, 3 do
+		local angle = (index - 1) * 2.1 + rng:NextNumber(-0.2, 0.2)
+		add(pivot * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0, 0.62) * CFrame.Angles(math.rad(rng:NextNumber(15, 30)), 0, 0),
+			Vector3.new(rng:NextNumber(1.0, 1.3), rng:NextNumber(1.0, 1.3), 0.3), shell, Enum.Material.Slate)
 	end
-	local slate = Color3.fromHex("#1A1330")
+	for index = 1, 3 do
+		local height = rng:NextNumber(0.5, 0.9)
+		add(pivot * CFrame.Angles(0, index * 2.1, 0) * CFrame.new(0, height / 2 - 0.2, 0.25) * wobble(rng, 20),
+			Vector3.new(0.3, height, 0.3), color:Lerp(Color3.new(0, 0, 0), 0.15), GLASS, nil, 0.15)
+	end
+	ctx.focus = add(pivot * CFrame.new(0, 0.05, 0) * ON_VERTEX, Vector3.new(0.4, 0.4, 0.4), color:Lerp(WHITE, 0.15), NEON)
+	local slate = Color3.fromHex("#25202D")
 	for index = 1, 4 do
-		local angle = math.rad(90 + (index - 1) * 60) + rng:NextNumber(-0.2, 0.2)
-		local size = rng:NextNumber(1.2, 1.6)
+		local angle = math.rad(95 + (index - 1) * 58) + rng:NextNumber(-0.25, 0.25)
+		local size = rng:NextNumber(0.8, 1.5)
 		local at = top * CFrame.new(math.cos(angle) * 2.3, size * 0.15, math.sin(angle) * 1.9)
-		add(at, Vector3.new(size, size, size), slate, Enum.Material.Slate, BALL)
-		-- Brilho violeta meio cravado no alto do monte.
-		local spark = add(at * CFrame.new(0, size * 0.45, 0), Vector3.new(0.3, 0.3, 0.3), color:Lerp(WHITE, 0.3), NEON, BALL)
-		ctx.pulse(spark, 0, 0.6, 2.4, index * 1.3)
+		add(at * CFrame.Angles(0, rng:NextNumber(0, 3), 0) * wobble(rng, 20),
+			Vector3.new(size, size * rng:NextNumber(0.5, 0.8), size * rng:NextNumber(0.7, 1)), slate:Lerp(WHITE, rng:NextNumber(0, 0.06)),
+			Enum.Material.Slate)
 	end
 end
 
--- Nebulon 3 — Asterita: estrela 3D dourado-branca girando (núcleo, aura e 6 pontas),
--- apoiada pela ponta de baixo, com estrelinhas cravadas em volta. O mais brilhante.
+-- Nebulon 3 — Asterita: aglomerado estrelado de cristais dourado-claros, parado,
+-- com pontas de comprimentos diferentes e um núcleo pequeno aceso no meio.
 function kits.star(ctx)
 	local rng, add, color, top = ctx.rng, ctx.add, ctx.color, ctx.top
-	local pivot = top * CFrame.new(2.4, 1.55, 0)
-	local gold = Color3.fromHex("#FFD23F"):Lerp(color, 0.4)
-	local core = add(pivot, Vector3.new(1.0, 1.0, 1.0), Color3.fromHex("#FFFBEA"), NEON, BALL)
-	local aura = add(pivot, Vector3.new(1.6, 1.6, 1.6), color, NEON, BALL, 0.6)
-	ctx.spin(core, pivot, 0.9)
-	ctx.spin(aura, pivot, 0.9)
-	ctx.pulse(aura, 0.55, 0.3, 2.6, 0)
-	-- Pontas: verticais longas (a de baixo afunda na base) e horizontais curtas.
-	local spikes = {
-		{ CFrame.new(), 1.5 }, { CFrame.Angles(math.pi, 0, 0), 1.5 },
-		{ CFrame.Angles(0, math.rad(45), math.rad(90)), 0.9 }, { CFrame.Angles(0, math.rad(45), math.rad(-90)), 0.9 },
-		{ CFrame.Angles(0, math.rad(45), 0) * CFrame.Angles(math.rad(90), 0, 0), 0.9 },
-		{ CFrame.Angles(0, math.rad(45), 0) * CFrame.Angles(math.rad(-90), 0, 0), 0.9 },
+	local pivot = top * CFrame.new(2.35, 0.42, rng:NextNumber(-0.25, 0.25)) * wobble(rng, 12)
+	local gold = Color3.fromHex("#D8B65A"):Lerp(color, 0.35)
+	add(pivot, Vector3.new(1.1, 1.1, 1.1), Color3.fromHex("#3A3328"), Enum.Material.Slate, BALL)
+	ctx.focus = add(pivot * CFrame.new(0, 0.25, -0.25), Vector3.new(0.5, 0.5, 0.5), color:Lerp(WHITE, 0.3), NEON, BALL)
+	-- Pontas irradiando em direções irregulares (nenhuma igual à outra).
+	local directions = {
+		{ 0, 0 }, { 35, 60 }, { 70, 150 }, { 55, 230 }, { 80, 310 }, { 20, 190 },
 	}
-	for _, spike in ipairs(spikes) do
-		local length = spike[2]
-		local part = add(pivot * spike[1] * CFrame.new(0, 0.3 + length / 2, 0) * CFrame.Angles(0, math.rad(45), 0),
-			Vector3.new(0.3, length, 0.3), gold, NEON)
-		ctx.spin(part, pivot, 0.9)
+	for _, dir in ipairs(directions) do
+		local length = rng:NextNumber(0.6, 1.6)
+		local width = rng:NextNumber(0.22, 0.36)
+		local frame = pivot * CFrame.Angles(0, math.rad(dir[2] + rng:NextNumber(-15, 15)), 0)
+			* CFrame.Angles(math.rad(dir[1] + rng:NextNumber(-10, 10)), 0, 0) * CFrame.new(0, 0.4 + length / 2, 0)
+			* CFrame.Angles(0, math.rad(45), 0)
+		local spike = add(frame, Vector3.new(width, length, width), gold:Lerp(WHITE, rng:NextNumber(0, 0.25)), GLASS, nil, 0.1)
+		spike.Reflectance = 0.35
 	end
-	-- Estrelinhas (cubos em pé num vértice) cravadas na base, do lado oposto.
-	for index = 1, 4 do
-		local angle = math.rad(110 + (index - 1) * 47) + rng:NextNumber(-0.15, 0.15)
-		local at = top * CFrame.new(math.cos(angle) * 2.2, 0.12, math.sin(angle) * 1.9)
-		local star = add(at * ON_VERTEX, Vector3.new(0.45, 0.45, 0.45), gold:Lerp(WHITE, 0.3), NEON)
-		ctx.pulse(star, 0, 0.5, 3, index)
+	-- Lascas estreladas pequenas (vidro, sem brilho) do lado oposto.
+	for index = 1, 3 do
+		local angle = math.rad(120 + (index - 1) * 60) + rng:NextNumber(-0.2, 0.2)
+		local at = top * CFrame.new(math.cos(angle) * 2.2, 0.08, math.sin(angle) * 1.9)
+		local size = rng:NextNumber(0.3, 0.5)
+		add(at * ON_VERTEX * wobble(rng, 15), Vector3.new(size, size, size), gold:Lerp(WHITE, 0.2), GLASS, nil, 0.15)
+	end
+end
+
+-- Coração do depósito: ocupa o lugar da amostra do servidor (uma caixa simples),
+-- que fica invisível só neste cliente e continua recebendo o clique. Minério de
+-- vidro/gelo vira um feixe de cristais facetados; os outros, um bloco bruto rachado.
+local FACETED = { [GLASS] = true, [Enum.Material.Ice] = true, [Enum.Material.Glacier] = true }
+local function heart(top, rng, add, look)
+	local tone, material = look.Color, look.Material
+	if FACETED[material] then
+		local tall = rng:NextNumber(4.4, 5.2)
+		for index, spec in ipairs({ { 0, 0, 1, 1.35 }, { 0.75, 0.35, 0.68, 1.05 }, { -0.7, 0.45, 0.78, 1.1 }, { 0.05, -0.85, 0.52, 0.95 } }) do
+			local height, width = tall * spec[3], spec[4]
+			local lean = CFrame.Angles(math.rad(spec[2] * 16 + rng:NextNumber(-3, 3)), 0, math.rad(-spec[1] * 17 + rng:NextNumber(-3, 3)))
+			local frame = top * CFrame.new(spec[1], -0.3, spec[2]) * lean * CFrame.Angles(0, rng:NextNumber(0, 1.5), 0)
+			local shade = tone:Lerp(WHITE, index == 1 and 0.12 or rng:NextNumber(0, 0.2))
+			-- Duas caixas a 45° = prisma de oito faces; a ponta afina em dois degraus.
+			for turn = 0, 1 do
+				local prism = add(frame * CFrame.new(0, height / 2, 0) * CFrame.Angles(0, math.rad(45 * turn), 0),
+					Vector3.new(width, height - turn * 0.12, width), turn == 0 and shade or shade:Lerp(Color3.new(0, 0, 0), 0.12),
+					material, nil, turn == 0 and look.Transparency or 0)
+				prism.Reflectance = 0.15
+			end
+			add(frame * CFrame.new(0, height + width * 0.12, 0) * CFrame.Angles(0, math.rad(22), 0),
+				Vector3.new(width * 0.8, width * 0.5, width * 0.8), shade:Lerp(WHITE, 0.15), material)
+			add(frame * CFrame.new(0, height + width * 0.36, 0) * ON_VERTEX, Vector3.new(width, width, width) * 0.5,
+				shade:Lerp(WHITE, 0.3), material)
+		end
+		return
+	end
+	-- Bloco bruto: um matacão alto e lascas encostadas, cada uma com seu giro.
+	for index, spec in ipairs({ { 0, 1.2, 0, 2.3, 3.2, 2 }, { 0.95, 0.7, 0.5, 1.7, 2.1, 1.6 }, { -1, 0.75, 0.3, 1.6, 2.3, 1.7 },
+		{ 0.1, 0.5, -1.05, 1.9, 1.5, 1.3 }, { 0.25, 2.7, 0.1, 1.4, 1.5, 1.3 }, { -0.75, 2, -0.35, 1.1, 1.4, 1.1 } }) do
+		local frame = top * CFrame.new(spec[1], spec[2], spec[3]) * CFrame.Angles(0, rng:NextNumber(0, 3.1), 0) * wobble(rng, 26)
+		local shade = tone:Lerp(index % 2 == 0 and Color3.new(0, 0, 0) or WHITE, rng:NextNumber(0.03, 0.2))
+		local block = add(frame, Vector3.new(spec[4], spec[5], spec[6]), shade, material)
+		block.Reflectance = look.Reflectance
 	end
 end
 
@@ -502,58 +598,59 @@ local function build(base, oreType)
 		table.insert(entry.parts, { part = part, cframe = cframe, size = size, color = partColor, rock = addingRock })
 		return part
 	end
-	local function markSpin(part)
-		for index = #entry.parts, 1, -1 do
-			if entry.parts[index].part == part then
-				entry.parts[index].spin = true
-				return
-			end
-		end
-	end
 
-	-- A base vira rocha do planeta com reflexo da cor do minério (só aparência local).
+	-- A base vira rocha do planeta com um leve reflexo da cor do minério (só local).
 	base.Material = planetRock.Material
-	base.Color = planetRock.Color:Lerp(color, 0.12)
+	base.Color = planetRock.Color:Lerp(color, 0.06)
 
 	local half = base.Size / 2
 	local top = base.CFrame * CFrame.new(0, half.Y, 0)
 	local floor = base.CFrame * CFrame.new(0, -half.Y + 0.08, 0)
-	-- Anel no chão: em neon nos minérios com brilho (mais valiosos), liso nos demais.
-	local ringBase = style.Sparkle and 0.8 or 0.72
-	local ring = piece(floor * CFrame.Angles(0, 0, math.rad(90)), Vector3.new(0.12, 9.6, 9.6), color,
-		style.Sparkle and NEON or Enum.Material.SmoothPlastic, CYLINDER, ringBase)
-	table.insert(rings, { part = ring, phase = rng:NextNumber(0, 6.28), base = ringBase })
-	entry.ring = ring
 	entry.floor = floor
 	entry.color = color
 	entry.top = top
+	entry.rockColor = planetRock.Color
 
-	-- Pedregulhos nos cantos quebram a silhueta de caixa da base, com um veio do
-	-- minério cada (rente à superfície: 0,34 × tamanho < raio da bola).
+	-- Pedregulhos facetados nos cantos quebram a silhueta de caixa da base; três
+	-- deles com um veio do minério. Só em Vulkar dois veios são lava acesa.
 	addingRock = true
 	local rockColor = planetRock.Color
-	local veinMaterial = (planetRock.NeonVeins or style.Material == Enum.Material.Basalt) and NEON
-		or Enum.Material.SmoothPlastic
-	for _, corner in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
-		local size = rng:NextNumber(2.4, 3.2)
-		local at = base.CFrame * CFrame.new(corner[1] * (half.X - 0.6), -half.Y + size * 0.32, corner[2] * (half.Z - 0.5))
-			* CFrame.Angles(rng:NextNumber(0, 3), rng:NextNumber(0, 3), rng:NextNumber(0, 3))
-		add(at, Vector3.new(size, size, size), rockColor:Lerp(color, rng:NextNumber(0.04, 0.12)), planetRock.Material, BALL)
-		local vein = add(at * CFrame.Angles(rng:NextNumber(-0.8, 0.8), rng:NextNumber(0, 6.28), 0)
-			* CFrame.new(0, size * 0.42, 0), Vector3.new(0.45, 0.12, size * 0.4), color:Lerp(WHITE, 0.1), veinMaterial)
-		vein.Reflectance = 0.3
+	local veinMaterial = style.Material
+	if veinMaterial == NEON then veinMaterial = GLASS end
+	local skipVein = rng:NextInteger(1, 4)
+	local lit = 0
+	for index, corner in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+		local size = rng:NextNumber(2.0, 3.1)
+		local box = Vector3.new(size * rng:NextNumber(0.9, 1.15), size * rng:NextNumber(0.55, 0.85), size * rng:NextNumber(0.75, 1))
+		local at = base.CFrame * CFrame.new(corner[1] * (half.X - rng:NextNumber(0.4, 0.8)), -half.Y + box.Y * 0.32,
+			corner[2] * (half.Z - rng:NextNumber(0.3, 0.7)))
+			* CFrame.Angles(0, rng:NextNumber(0, 3.1), 0) * wobble(rng, 22)
+		add(at, box, rockColor:Lerp(WHITE, rng:NextNumber(0, 0.07)):Lerp(color, rng:NextNumber(0.02, 0.06)),
+			planetRock.Material)
+		if index ~= skipVein then
+			local lava = planetRock.LavaVeins and lit < 2
+			if lava then lit += 1 end
+			local vein = add(at * CFrame.new(rng:NextNumber(-0.3, 0.3), box.Y / 2 - 0.02, rng:NextNumber(-0.3, 0.3))
+				* CFrame.Angles(0, rng:NextNumber(0, 3.1), 0),
+				Vector3.new(rng:NextNumber(0.1, 0.22), 0.08, box.Z * rng:NextNumber(0.35, 0.65)),
+				lava and planetRock.Lava or color:Lerp(rockColor, 0.2), lava and NEON or veinMaterial)
+			if not lava then vein.Reflectance = 0.15 end
+		end
 	end
 
-	-- Pedregulhos/neve ao redor (meio afundados no chão).
+	-- Pedregulhos/neve ao redor (meio afundados no chão, cada um de um jeito).
 	for index = 1, 3 do
 		local angle = (index - 1) / 3 * math.pi * 2 + rng:NextNumber(0, 1.5)
-		local size = rng:NextNumber(0.8, 1.4)
-		add(floor * CFrame.new(math.cos(angle) * 4.2, size * 0.2, math.sin(angle) * 3.7),
-			Vector3.new(size, size, size), planetRock.PebbleColor or rockColor:Lerp(color, 0.08), planetRock.Pebble, BALL)
+		local size = rng:NextNumber(0.6, 1.4)
+		local distance = rng:NextNumber(3.9, 4.5)
+		add(floor * CFrame.new(math.cos(angle) * distance, size * 0.15, math.sin(angle) * distance * 0.88)
+			* CFrame.Angles(0, rng:NextNumber(0, 3), 0) * wobble(rng, 25),
+			Vector3.new(size, size * rng:NextNumber(0.45, 0.8), size * rng:NextNumber(0.7, 1)),
+			planetRock.PebbleColor or rockColor:Lerp(WHITE, rng:NextNumber(0, 0.06)), planetRock.Pebble)
 	end
 
 	addingRock = false
-	kit({
+	local ctx = {
 		top = top,
 		half = half,
 		rng = rng,
@@ -561,34 +658,45 @@ local function build(base, oreType)
 		style = style,
 		detail = DETAIL[oreType] or NO_DETAIL,
 		add = add,
-		-- Gira a peça em torno do eixo Y que passa por pivot (grupos giram juntos).
-		spin = function(part, pivot, speed)
-			local center = CFrame.new(pivot.Position)
-			table.insert(spinners, { part = part, pivot = center, rel = center:ToObjectSpace(part.CFrame), angle = 0,
-				speed = speed or 0.8 })
-			markSpin(part)
-		end,
-		-- Brilho pulsante: transparência entre base e base + amount.
+		focus = nil,
+		-- Brilho pulsante lento: transparência entre base e base + amount (só lava).
 		pulse = function(part, baseTransparency, amount, speed, phase)
 			table.insert(pulsers, { part = part, base = baseTransparency, amount = amount, speed = speed, phase = phase or 0 })
 		end,
-	})
+	}
+	local sample = base.Parent and base.Parent:FindFirstChild("Sample" .. base.Name:match("%d+$"))
+	if sample and sample:IsA("BasePart") then
+		heart(top, rng, add, { Color = sample.Color, Material = sample.Material, Transparency = sample.Transparency,
+			Reflectance = sample.Reflectance })
+		entry.sample = sample
+		sample.LocalTransparencyModifier = playerGui:GetAttribute("GalaxyLowGraphics") and 0 or 1
+	end
+	kit(ctx)
 
-	if style.Sparkle and entry.parts[1] then
+	-- Só os mais valiosos de cada planeta: um emissor fraco e uma luz fraca e curta.
+	local focus = ctx.focus or (entry.parts[#entry.parts] and entry.parts[#entry.parts].part)
+	if SHOWPIECE[oreType] and focus then
 		local sparkle = Instance.new("ParticleEmitter")
+		sparkle.Name = "OreGlint"
 		sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		sparkle.Color = ColorSequence.new(color:Lerp(WHITE, 0.5))
-		sparkle.LightEmission = 1
-		sparkle.Rate = ore.Planet and 7 or 5
-		sparkle.Lifetime = NumberRange.new(0.8, 1.6)
-		sparkle.Speed = NumberRange.new(0.5, 1.5)
-		sparkle.SpreadAngle = Vector2.new(180, 180)
+		sparkle.Color = ColorSequence.new(color:Lerp(WHITE, 0.4))
+		sparkle.LightEmission = 0.4
+		sparkle.Rate = 1.2
+		sparkle.Lifetime = NumberRange.new(0.8, 1.4)
+		sparkle.Speed = NumberRange.new(0.2, 0.5)
+		sparkle.SpreadAngle = Vector2.new(60, 60)
 		sparkle.Size = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0),
-			NumberSequenceKeypoint.new(0.5, 0.45),
+			NumberSequenceKeypoint.new(0.5, 0.18),
 			NumberSequenceKeypoint.new(1, 0),
 		})
-		sparkle.Parent = entry.parts[#entry.parts].part
+		sparkle.Parent = focus
+		local light = Instance.new("PointLight")
+		light.Color = color
+		light.Brightness = 0.6
+		light.Range = 7
+		light.Shadows = false
+		light.Parent = focus
 	end
 
 	decor[base] = entry
@@ -597,7 +705,6 @@ local function build(base, oreType)
 		if cleaned then return end
 		cleaned = true
 		for _, item in ipairs(entry.parts) do item.part:Destroy() end
-		ring:Destroy()
 		if decor[base] == entry then decor[base] = nil end
 	end
 	base.Destroying:Connect(cleanup)
@@ -607,13 +714,14 @@ local function build(base, oreType)
 	end)
 end
 
--- Lascas do minério voando a partir do topo do depósito.
+-- Lascas do minério (e um pouco de rocha) voando a partir do topo do depósito.
 local function chips(entry, amount)
-	for _ = 1, amount do
-		local size = math.random(25, 50) / 100
+	for index = 1, amount do
+		local size = math.random(20, 45) / 100
+		local stone = index % 3 == 0
 		local chip = piece(entry.top * CFrame.new(math.random(-10, 10) / 10, 0.6, math.random(-10, 10) / 10)
-			* CFrame.Angles(math.random() * 3, math.random() * 3, 0), Vector3.new(size, size, size),
-			entry.color:Lerp(WHITE, math.random() * 0.3), Enum.Material.SmoothPlastic)
+			* CFrame.Angles(math.random() * 3, math.random() * 3, 0), Vector3.new(size, size * 0.7, size),
+			stone and entry.rockColor or entry.color:Lerp(WHITE, math.random() * 0.2), SMOOTH)
 		local angle = math.random() * math.pi * 2
 		local push = math.random(25, 45) / 10
 		local apex = chip.Position + Vector3.new(math.cos(angle) * push, math.random(20, 35) / 10, math.sin(angle) * push)
@@ -661,17 +769,16 @@ local function collect(entry)
 	end
 end
 
--- Reação aos golpes: tremor e lascas; na quebra, clarão, onda de choque e "renascer".
+-- Reação aos golpes: tremor e lascas; na quebra, o minério "renasce" (renovação
+-- imediata) e sobe um anel de poeira da cor da rocha (sem neon).
 hitSignal.Event:Connect(function(base, broke)
 	local entry = decor[base]
 	if not entry or reduced() then return end
-	chips(entry, broke and 9 or 3)
+	chips(entry, broke and 8 or 3)
 	if broke then collect(entry) end
 	if not broke then
 		for _, item in ipairs(entry.parts) do
-			-- Peças que giram não tremem (o giro reposiciona a cada quadro).
-			if item.spin then continue end
-			local jolt = Vector3.new(math.random() - 0.5, math.random() * 0.4, math.random() - 0.5) * 0.35
+			local jolt = Vector3.new(math.random() - 0.5, math.random() * 0.4, math.random() - 0.5) * 0.3
 			item.part.CFrame = item.cframe + jolt
 			TweenService:Create(item.part, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 				CFrame = item.cframe,
@@ -681,54 +788,36 @@ hitSignal.Event:Connect(function(base, broke)
 	end
 	for _, item in ipairs(entry.parts) do
 		if item.rock then continue end
-		item.part.Size = item.size * 0.25
-		item.part.Color = WHITE
-		TweenService:Create(item.part, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		item.part.Size = item.size * 0.3
+		item.part.Color = item.color:Lerp(WHITE, 0.5)
+		TweenService:Create(item.part, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 			Size = item.size,
 			Color = item.color,
 		}):Play()
 	end
-	local wave = piece(entry.floor * CFrame.new(0, 0.2, 0) * CFrame.Angles(0, 0, math.rad(90)), Vector3.new(0.15, 3, 3),
-		entry.color:Lerp(WHITE, 0.3), NEON, CYLINDER, 0.2)
-	local tween = TweenService:Create(wave, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-		Size = Vector3.new(0.15, 16, 16),
+	local dust = piece(entry.floor * CFrame.new(0, 0.2, 0) * CFrame.Angles(0, 0, math.rad(90)), Vector3.new(0.3, 3, 3),
+		entry.rockColor:Lerp(WHITE, 0.35), SMOOTH, CYLINDER, 0.35)
+	local tween = TweenService:Create(dust, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = Vector3.new(0.1, 11, 11),
 		Transparency = 1,
 	})
-	tween.Completed:Once(function() wave:Destroy() end)
+	tween.Completed:Once(function() dust:Destroy() end)
 	tween:Play()
 end)
 
--- Pulso dos anéis e brilhos, giro de diamante/estrela/anéis do vazio (20 quadros/s).
+-- Pulso lento da lava (Magmita), a 20 quadros/s; parado com movimento reduzido.
 local elapsed = 0
 RunService.Heartbeat:Connect(function(dt)
 	elapsed += dt
 	if elapsed < 1 / 20 or reduced() then return end
-	local step = elapsed
 	elapsed = 0
 	local t = os.clock()
-	for index = #rings, 1, -1 do
-		local ring = rings[index]
-		if ring.part.Parent then
-			ring.part.Transparency = ring.base + math.sin(t * 2 + ring.phase) * 0.08
-		else
-			table.remove(rings, index)
-		end
-	end
 	for index = #pulsers, 1, -1 do
 		local pulse = pulsers[index]
 		if pulse.part.Parent then
 			pulse.part.Transparency = pulse.base + (math.sin(t * pulse.speed + pulse.phase) * 0.5 + 0.5) * pulse.amount
 		else
 			table.remove(pulsers, index)
-		end
-	end
-	for index = #spinners, 1, -1 do
-		local spinner = spinners[index]
-		if spinner.part.Parent then
-			spinner.angle += step * spinner.speed
-			spinner.part.CFrame = spinner.pivot * CFrame.Angles(0, spinner.angle, 0) * spinner.rel
-		else
-			table.remove(spinners, index)
 		end
 	end
 end)

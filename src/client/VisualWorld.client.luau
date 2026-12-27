@@ -1,5 +1,7 @@
--- Atmosfera do mundo no cliente: poeira cósmica flutuante e pulso nos neons.
--- Só apresentação; respeita "Movimento reduzido".
+-- Atmosfera do mundo no cliente: poeira fina no ar, cenário vivo e céu.
+-- Direção de arte 9 ("turno da noite na fronteira"): o gigante gasoso Asterion
+-- domina o céu; neon só em luzes pequenas do cenário.
+-- Só apresentação; respeita "Movimento reduzido" e o modo de desempenho.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
@@ -26,7 +28,7 @@ local function currentPlanet()
 end
 local activePlanet = currentPlanet()
 
--- Poeira ao redor da câmera
+-- Poeira fina ao redor da câmera (grãos foscos, quase sem brilho)
 local anchor = Instance.new("Part")
 anchor.Name = "CosmicDustAnchor"
 anchor.Anchored = true
@@ -38,20 +40,22 @@ anchor.Size = Vector3.new(90, 24, 90)
 anchor.Parent = workspace
 
 local dust = Instance.new("ParticleEmitter")
-dust.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-dust.Color = ColorSequence.new(Color3.fromRGB(190, 140, 255), Color3.fromRGB(120, 230, 255))
-dust.LightEmission = 0.9
-dust.Rate = 22
-dust.Lifetime = NumberRange.new(4, 7)
-dust.Speed = NumberRange.new(0.4, 1.4)
+dust.Texture = "rbxasset://textures/particles/smoke_main.dds"
+dust.Color = ColorSequence.new(Color3.fromHex("#CFC3AE"), Color3.fromHex("#A39E92"))
+dust.LightEmission = 0.05
+dust.LightInfluence = 1
+dust.Rate = 12
+dust.Lifetime = NumberRange.new(5, 8)
+dust.Speed = NumberRange.new(0.3, 0.9)
 dust.Rotation = NumberRange.new(0, 360)
 dust.SpreadAngle = Vector2.new(180, 180)
+dust.Acceleration = Vector3.new(0.25, -0.05, 0.1) -- deriva leve, como poeira levantada pelo vento
 dust.Size = NumberSequence.new({
 	NumberSequenceKeypoint.new(0, 0),
-	NumberSequenceKeypoint.new(0.5, 0.35),
+	NumberSequenceKeypoint.new(0.5, 0.16),
 	NumberSequenceKeypoint.new(1, 0),
 })
-dust.Transparency = NumberSequence.new(0.3)
+dust.Transparency = NumberSequence.new(0.55)
 dust.Shape = Enum.ParticleEmitterShape.Box
 dust.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
 dust.Parent = anchor
@@ -68,9 +72,9 @@ end)
 local world = workspace:WaitForChild("TerraNova")
 
 -- ---------- Orçamento de neon ----------
--- O neon fica como acento (lâmpadas, orbes, pontas). Superfícies grandes em
--- neon (faixas, bordas, hologramas, anéis do chão) viram foscas na mesma cor,
--- só neste cliente. Depósitos de minério e peças mineráveis não são alterados.
+-- O cenário já vem pintado (tools/restyle_retro.py). Esta rede de segurança
+-- pega neon grande que apareça depois: vira tinta fosca na mesma cor, só neste
+-- cliente. Depósitos de minério e peças mineráveis não são alterados.
 local NEON_MAX_SIZE = 6
 local function tame(part)
 	if not part:IsA("BasePart") or part.Material ~= Enum.Material.Neon then return end
@@ -80,7 +84,7 @@ local function tame(part)
 	local size = part.Size
 	if math.max(size.X, size.Y, size.Z) > NEON_MAX_SIZE then
 		part.Material = Enum.Material.SmoothPlastic
-		part.Color = part.Color:Lerp(Color3.fromHex("#1A1440"), 0.25)
+		part.Color = part.Color:Lerp(Color3.fromHex("#2C3236"), 0.25)
 	end
 end
 for _, descendant in ipairs(world:GetDescendants()) do tame(descendant) end
@@ -103,7 +107,7 @@ local function tamePlanet(part, planetModel)
 	local size = part.Size
 	if math.max(size.X, size.Y, size.Z) > PLANET_NEON_MAX and part.Transparency < 0.5 then
 		part.Material = Enum.Material.SmoothPlastic
-		part.Color = part.Color:Lerp(Color3.fromHex("#1A1440"), 0.2)
+		part.Color = part.Color:Lerp(Color3.fromHex("#2C3236"), 0.2)
 	end
 end
 local watchedPlanets = {}
@@ -131,35 +135,30 @@ else
 	end)
 end
 
--- Pulso suave nos neons da praça (anéis e núcleos orbitais)
-local pulse = TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-local function animate(part)
-	if part:IsA("BasePart") and part.Material == Enum.Material.Neon
-		and (part.Name:match("^RingInlay") or part.Name:match("^OrbitCore")) then
-		local tween = TweenService:Create(part, pulse, { Transparency = 0.45 })
-		tween:Play()
-		playerGui:GetAttributeChangedSignal("GalaxyReduceMotion"):Connect(function()
-			if playerGui:GetAttribute("GalaxyReduceMotion") then
-				tween:Cancel()
-				part.Transparency = 0
-			else
-				tween:Play()
-			end
-		end)
+-- Sinaleiro do transmissor da caverna: pisca como luz de obstáculo (1 s aceso,
+-- 1 s apagado). Sem pulsar os enfeites: o resto do cenário fica parado.
+task.spawn(function()
+	local cave = world:WaitForChild("Cave", 30)
+	local beacon = cave and cave:WaitForChild("TransmitterBeacon", 10)
+	if not beacon or not beacon:IsA("BasePart") then return end
+	local base = beacon.Transparency
+	local lit = true
+	while beacon.Parent do
+		task.wait(1)
+		if playerGui:GetAttribute("GalaxyReduceMotion") then
+			lit = true
+		else
+			lit = not lit
+		end
+		beacon.Transparency = lit and base or 0.85
 	end
-end
-for _, descendant in ipairs(world:GetDescendants()) do
-	animate(descendant)
-end
-world.DescendantAdded:Connect(animate)
+end)
 
 -- ---------- Cenário vivo ----------
 -- Só peças decorativas sem colisão da Expansion se movem, e apenas neste
--- cliente: planetas giram, ilhas e orbes flutuam, nuvens derivam e estrelas
--- dos postes rodam. Minérios, balcões e terminais nunca são movidos.
+-- cliente: os planetas distantes giram e as ilhas flutuam.
+-- Minérios, balcões e terminais nunca são movidos.
 local movers = {}
-local flickers = {}
-local holograms = {}
 
 local function bobOffset(t, amplitude, speed, phase)
 	return Vector3.new(0, math.sin(t * speed + phase) * amplitude, 0)
@@ -183,17 +182,6 @@ local function classify(part, folderName)
 			local phase = tonumber(index) - 100
 			return function(base, t) return base + bobOffset(t, 2.5, 0.5, phase) end
 		end
-		index = name:match("^Cloud(%d+)_%d+$")
-		if index then
-			local phase = tonumber(index)
-			-- Céu noturno: as nuvens brancas viram nebulosas escuras e esfumaçadas.
-			local nebula = { Color3.fromHex("#3A2470"), Color3.fromHex("#5A2556"), Color3.fromHex("#1D3D66"),
-				Color3.fromHex("#2B2160") }
-			part.Color = nebula[phase % #nebula + 1]
-			part.Material = Enum.Material.SmoothPlastic
-			part.Transparency = 0.5
-			return function(base, t) return base + Vector3.new(math.sin(t * 0.04 + phase) * 14, 0, 0) end
-		end
 		if name:match("^PlanetRing%d+$") then
 			return function(base, t) return spinY(base, t * 0.05) end
 		end
@@ -207,45 +195,6 @@ local function classify(part, folderName)
 					return CFrame.new(center) * CFrame.Angles(0, t * 0.06, 0) * (CFrame.new(-center) * base)
 				end
 			end
-		end
-	elseif folderName == "Props" then
-		index = name:match("^PlanetBall(%d+)$")
-		if index then
-			local phase = tonumber(index)
-			return function(base, t) return base + bobOffset(t, 0.5, 1.2, phase) end
-		end
-		index = name:match("^PlanetRing(%d+)$")
-		if index then
-			local phase = tonumber(index)
-			return function(base, t) return spinY(base, t * 0.6) + bobOffset(t, 0.5, 1.2, phase) end
-		end
-		if name:match("^StarTop") then
-			return function(base, t) return spinY(base, t * 1.2) end
-		end
-		if name:match("^RocketFlame%d+$") then
-			table.insert(flickers, part)
-		end
-	elseif folderName == "PlazaOrbs" then
-		index = name:match("^Orb(%d+)$")
-		if index then
-			local phase = tonumber(index)
-			return function(base, t)
-				local position = base.Position
-				local radius = Vector2.new(position.X, position.Z).Magnitude
-				local angle = math.atan2(position.Z, position.X) + t * 0.25
-				return CFrame.new(math.cos(angle) * radius, position.Y + math.sin(t * 1.5 + phase) * 0.8,
-					math.sin(angle) * radius) * base.Rotation
-			end
-		end
-	elseif folderName == "Rim" then
-		index = name:match("^PylonOrb(%d+)$")
-		if index then
-			local phase = tonumber(index)
-			return function(base, t) return base + bobOffset(t, 0.6, 1.4, phase) end
-		end
-	elseif folderName == "Gates" then
-		if name:match("Holo$") then
-			table.insert(holograms, { part = part, base = part.Transparency })
 		end
 	end
 	return nil
@@ -303,90 +252,76 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
-	for _, flame in ipairs(flickers) do
-		flame.Transparency = 0.1 + math.random() * 0.35
-	end
-	for _, holo in ipairs(holograms) do
-		holo.part.Transparency = math.clamp(holo.base + math.sin(t * 2.2) * 0.06, 0, 1)
-	end
 end)
 
--- ---------- Céu galáctico (só neste cliente) ----------
--- Galáxia espiral girando, nebulosas, faixa estelar e estrelas cadentes.
+-- ---------- Céu espacial (só neste cliente) ----------
+-- Um protagonista em vez de muitos pontos: Asterion, o gigante gasoso com anel que
+-- domina o horizonte, duas luas e o tráfego de cargueiros da Companhia.
 -- Peças locais, sem colisão e sem consulta: não interferem na mineração.
 local skyFolder = Instance.new("Folder")
 skyFolder.Name = "GalaxySky"
 skyFolder.Parent = workspace
 
-local function skyPart(position, size, color, transparency)
+local STARLIGHT = Color3.fromHex("#F2EDE3") -- giz
+local COLD_ARM = Color3.fromHex("#AFC0D4")
+local random = Random.new(42)
+
+local function skyPart(cframe, size, color, material, shape, transparency)
 	local part = Instance.new("Part")
-	part.Shape = Enum.PartType.Ball
+	part.Shape = shape or Enum.PartType.Ball
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanQuery = false
 	part.CanTouch = false
 	part.CastShadow = false
-	part.Material = Enum.Material.Neon
-	part.Size = Vector3.new(size, size, size)
-	part.Position = position
+	part.Material = material or Enum.Material.SmoothPlastic
+	part.Size = size
+	part.CFrame = cframe
 	part.Color = color
-	part.Transparency = transparency
+	part.Transparency = transparency or 0
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
 	part.Parent = skyFolder
 	return part
 end
 
-local random = Random.new(42)
-local PINK = Color3.fromHex("#FF4FB3")
-local VIOLET = Color3.fromHex("#8B4DFF")
-local CYAN = Color3.fromHex("#22D8FF")
-local GOLD = Color3.fromHex("#FFD36E")
-
--- Galáxia espiral voltada para o centro do mapa.
-local galaxyCenter = Vector3.new(-620, 540, -860)
-local normal = (Vector3.new(0, 120, 0) - galaxyCenter).Unit
-local axisA = normal:Cross(Vector3.yAxis).Unit
-local axisB = normal:Cross(axisA).Unit
-local galaxy = {}
-local function addStar(offset, size, color, transparency)
-	local part = skyPart(galaxyCenter + offset, size, color, transparency)
-	table.insert(galaxy, { part = part, offset = offset })
+-- Asterion: discos empilhados formam a esfera; cada faixa de latitude tem uma cor.
+local ASTERION = CFrame.new(-560, 330, -980) * CFrame.Angles(math.rad(14), 0, math.rad(-19))
+local ASTERION_RADIUS = 270
+local BANDS = { "#C98F62", "#E0B384", "#B8744C", "#EBCBA0", "#D39A6A", "#9C5A3E", "#E3B98C", "#C07F55", "#F0D6B0", "#A9694A" }
+local SLICES = 44
+for slice = 0, SLICES - 1 do
+	local from = -1 + slice * 2 / SLICES
+	local middle = from + 1 / SLICES
+	local radius = math.sqrt(math.max(0.004, 1 - middle * middle)) * ASTERION_RADIUS
+	-- Faixas de larguras diferentes: o índice avança em passos irregulares.
+	local band = math.floor(slice * 0.43 + math.sin(slice * 1.7) * 0.7) % #BANDS + 1
+	local color = Color3.fromHex(BANDS[band]):Lerp(Color3.fromHex("#8A5A46"), math.abs(middle) * 0.45)
+	skyPart(ASTERION * CFrame.new(0, middle * ASTERION_RADIUS, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Vector3.new(ASTERION_RADIUS * 2 / SLICES + 0.6, radius * 2, radius * 2), color, nil, Enum.PartType.Cylinder)
 end
-for _ = 1, 26 do
-	local angle = random:NextNumber(0, math.pi * 2)
-	local radius = random:NextNumber(0, 45)
-	addStar(axisA * math.cos(angle) * radius + axisB * math.sin(angle) * radius,
-		random:NextNumber(20, 34), GOLD:Lerp(Color3.new(1, 1, 1), random:NextNumber(0, 0.6)), random:NextNumber(0.45, 0.65))
-end
-for arm = 0, 1 do
-	for k = 1, 120 do
-		local progress = k / 120
-		local angle = arm * math.pi + progress * math.pi * 3.4
-		local radius = 45 + progress * 400
-		local jitter = (1 - progress * 0.4) * 30
-		local offset = axisA * (math.cos(angle) * radius + random:NextNumber(-jitter, jitter))
-			+ axisB * (math.sin(angle) * radius + random:NextNumber(-jitter, jitter))
-			+ normal * random:NextNumber(-12, 12)
-		local color = progress < 0.5 and PINK:Lerp(VIOLET, progress * 2) or VIOLET:Lerp(CYAN, (progress - 0.5) * 2)
-		addStar(offset, random:NextNumber(6, 16) * (1.2 - progress * 0.5), color, random:NextNumber(0.5, 0.8))
+-- Anel: três faixas de placas, com um vão entre elas.
+for _, ring in ipairs({ { 372, 44, "#CDB798", 0.25 }, { 428, 40, "#A98F76", 0.4 }, { 492, 26, "#DCCBB0", 0.55 } }) do
+	local count = 56
+	local length = 2 * math.pi * ring[1] / count + 3
+	for index = 1, count do
+		local angle = index / count * math.pi * 2
+		skyPart(ASTERION * CFrame.Angles(0, angle, 0) * CFrame.new(ring[1], 0, 0),
+			Vector3.new(ring[2], 1.5, length),
+			Color3.fromHex(ring[3]):Lerp(Color3.fromHex("#6E5A4C"), random:NextNumber(0, 0.3)), nil,
+			Enum.PartType.Block, ring[4])
 	end
 end
-
--- Nebulosas gigantes e translúcidas ao redor do horizonte.
-for index = 1, 8 do
-	local angle = index / 8 * math.pi * 2 + random:NextNumber(-0.3, 0.3)
-	local distance = random:NextNumber(950, 1300)
-	local colors = { VIOLET, PINK, CYAN, Color3.fromHex("#3B2BD6") }
-	skyPart(Vector3.new(math.cos(angle) * distance, random:NextNumber(220, 560), math.sin(angle) * distance),
-		random:NextNumber(380, 620), colors[index % #colors + 1], 0.96)
-end
-
--- Faixa da "Via Láctea" cruzando o céu.
-for k = 0, 70 do
-	local progress = k / 70
-	local angle = progress * math.pi
-	local position = Vector3.new(math.cos(angle) * 1100, 380 + math.sin(angle) * 520, 300 - progress * 600)
-		+ Vector3.new(random:NextNumber(-60, 60), random:NextNumber(-40, 40), random:NextNumber(-60, 60))
-	skyPart(position, random:NextNumber(40, 90), ({ VIOLET, CYAN, PINK })[k % 3 + 1], random:NextNumber(0.92, 0.96))
+-- Duas luas, com crateras chapadas.
+for _, moon in ipairs({ { Vector3.new(420, 360, -900), 92, "#A8A39A" }, { Vector3.new(-1080, 250, 180), 58, "#8FA3AD" } }) do
+	local color = Color3.fromHex(moon[3])
+	skyPart(CFrame.new(moon[1]), Vector3.one * moon[2], color)
+	for _ = 1, 6 do
+		local direction = (-moon[1].Unit + Vector3.new(random:NextNumber(-0.8, 0.8), random:NextNumber(-0.8, 0.8),
+			random:NextNumber(-0.8, 0.8))).Unit
+		skyPart(CFrame.new(moon[1] + direction * moon[2] * 0.41), Vector3.one * moon[2] * random:NextNumber(0.14, 0.26),
+			color:Lerp(Color3.fromHex("#3A3F44"), 0.3))
+	end
 end
 
 -- Em Nebulon (vazio estrelado) o céu é levado para a origem do planeta; em
@@ -438,17 +373,44 @@ task.spawn(function()
 	end
 end)
 
-local galaxyClock = 0
+-- Cargueiros da Companhia cruzando o céu, bem alto, com luzes de navegação.
+local HULL = { Color3.fromHex("#E2D8C3"), Color3.fromHex("#6B7176"), Color3.fromHex("#E8641A") }
+local freighters = {}
+for index, route in ipairs({ { 330, 150, 0.021 }, { 420, 205, -0.014 }, { 260, 240, 0.017 } }) do
+	local parts = {}
+	local function add(offset, size, color, material, shape)
+		table.insert(parts, { part = skyPart(CFrame.new(0, route[2], 0), size, color, material, shape), offset = offset })
+	end
+	add(CFrame.new(0, 0, 0), Vector3.new(7, 5, 34), HULL[2], Enum.Material.Metal, Enum.PartType.Block)
+	for box = 0, 3 do
+		add(CFrame.new(0, 4.5, -10 + box * 7.5), Vector3.new(8, 5, 6.6), HULL[(box + index) % 3 + 1], Enum.Material.Metal,
+			Enum.PartType.Block)
+	end
+	add(CFrame.new(0, 3, -19), Vector3.new(6, 7, 6), HULL[1], Enum.Material.Metal, Enum.PartType.Block)
+	add(CFrame.new(0, 5, -22.1), Vector3.new(4.6, 1.4, 0.3), Color3.fromHex("#FFB36B"), Enum.Material.Neon, Enum.PartType.Block)
+	for side = -1, 1, 2 do
+		add(CFrame.new(side * 3, 0, 17.6) * CFrame.Angles(0, math.rad(90), 0), Vector3.new(1, 3.6, 3.6),
+			Color3.fromHex("#FFC58A"), Enum.Material.Neon, Enum.PartType.Cylinder)
+	end
+	table.insert(freighters, { parts = parts, radius = route[1], height = route[2], speed = route[3], phase = index * 2.1 })
+end
+
+local trafficClock = 0
 RunService.Heartbeat:Connect(function(dt)
-	galaxyClock += dt
-	if galaxyClock < 1 / 20 or playerGui:GetAttribute("GalaxyReduceMotion")
+	trafficClock += dt
+	if trafficClock < 1 / 30 or playerGui:GetAttribute("GalaxyReduceMotion")
 		or playerGui:GetAttribute("GalaxyLowGraphics") or not skyFolder.Parent then return end
-	galaxyClock = 0
-	local rotation = CFrame.fromAxisAngle(normal, os.clock() * 0.015)
+	trafficClock = 0
 	local parts, frames = {}, {}
-	for _, star in ipairs(galaxy) do
-		table.insert(parts, star.part)
-		table.insert(frames, CFrame.new(galaxyCenter + skyOffset + rotation:VectorToWorldSpace(star.offset)))
+	for _, ship in ipairs(freighters) do
+		local angle = os.clock() * ship.speed + ship.phase
+		local heading = ship.speed > 0 and 0 or math.pi
+		local base = CFrame.new(skyOffset) * CFrame.Angles(0, -angle, 0) * CFrame.new(ship.radius, ship.height, 0)
+			* CFrame.Angles(0, math.pi + heading, 0)
+		for _, entry in ipairs(ship.parts) do
+			table.insert(parts, entry.part)
+			table.insert(frames, base * entry.offset)
+		end
 	end
 	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 end)
@@ -460,7 +422,7 @@ local function shootingStar()
 	local origin = camera.CFrame.Position
 	local start = origin + Vector3.new(random:NextNumber(-500, 500), random:NextNumber(260, 420), random:NextNumber(-500, 500))
 	local heading = Vector3.new(random:NextNumber(-1, 1), -0.35, random:NextNumber(-1, 1)).Unit
-	local star = skyPart(start, 4, Color3.new(1, 1, 1), 0)
+	local star = skyPart(CFrame.new(start), Vector3.one * 3, STARLIGHT, Enum.Material.Neon, nil, 0.1)
 	local head = Instance.new("Attachment")
 	head.Position = Vector3.new(0, 1.5, 0)
 	head.Parent = star
@@ -471,9 +433,9 @@ local function shootingStar()
 	trail.Attachment0 = head
 	trail.Attachment1 = tail
 	trail.Lifetime = 0.45
-	trail.LightEmission = 1
+	trail.LightEmission = 0.6
 	trail.FaceCamera = true
-	trail.Color = ColorSequence.new(Color3.new(1, 1, 1), CYAN)
+	trail.Color = ColorSequence.new(STARLIGHT, COLD_ARM)
 	trail.Transparency = NumberSequence.new(0, 1)
 	trail.Parent = star
 	local tween = TweenService:Create(star, TweenInfo.new(1.3, Enum.EasingStyle.Linear), {
@@ -486,7 +448,7 @@ end
 
 task.spawn(function()
 	while true do
-		task.wait(random:NextNumber(4, 9))
+		task.wait(random:NextNumber(10, 22)) -- raras: um evento, não um enfeite constante
 		if not playerGui:GetAttribute("GalaxyReduceMotion") and not playerGui:GetAttribute("GalaxyLowGraphics")
 			and skyFolder.Parent then
 			shootingStar()

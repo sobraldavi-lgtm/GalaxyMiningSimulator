@@ -1,15 +1,19 @@
 -- Ferramenta de mineração visível na mão de cada jogador (só apresentação).
 -- Cada cliente desenha a ferramenta de todos a partir do atributo
 -- EquippedTool, publicado pelo servidor. Cinco famílias: picareta, broca,
--- martelo, lâmina e emissor; o brilho cresce com o nível da ferramenta.
--- Ferramentas de planeta (campo Planet) trocam o material da família:
---   Vulkar  = basalto com veios e ponta incandescentes e brasas;
---   Cryon   = gelo translúcido com geada e lascas de gelo;
---   Nebulon = cristal prismático com núcleo brilhante e anel orbital.
+-- martelo, lâmina e emissor.
+-- Direção de arte 8.0: equipamento usado da Companhia Orion — cabo com fita
+-- enrolada, plaqueta com número de série, tinta laranja lascada, metal gasto e
+-- rebites. Neon só nos LEDs de carga (1 a 3, um a mais por faixa de nível).
+-- O nível aparece em engenharia, não em brilho: cabo de madeira (1–4) → metal
+-- com LED (5+) → mãos-francesas (8+) → mangueira (12+) → célula de energia (15+).
+-- Ferramentas de planeta (campo Planet) trocam o material da cabeça:
+--   Vulkar  = basalto com placas de lava solidificada (material, sem luz);
+--   Cryon   = gelo e geleira com colar de neve e lascas de gelo;
+--   Nebulon = cristal prismático com lascas de vidro.
 -- Peças locais sem colisão/consulta/toque e sem massa; no máximo 25 por ferramenta.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
@@ -23,18 +27,29 @@ folder.Parent = workspace
 
 local MAX_PARTS = 25
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
-local HANDLE = Color3.fromHex("#2A2140")
-local WRAP = Color3.fromHex("#120A1E")
 local WHITE = Color3.new(1, 1, 1)
-local GOLD = Color3.fromHex("#FFE066")
+local GRAPHITE = Color3.fromHex("#2C3236")
+local CHARCOAL = Color3.fromHex("#1F2326")
+local TAPE = Color3.fromHex("#5C6166")
+local BONE = Color3.fromHex("#E9E1CF")
+local INK = Color3.fromHex("#1A1C1E")
+local ORION = Color3.fromHex("#F26B1D")
+local STEEL = Color3.fromHex("#8E9296")
+local BARE = Color3.fromHex("#B4B7B9") -- metal nu (gume e lascas da tinta)
+local DUST = Color3.fromHex("#8C8478")
+local LED = Color3.fromHex("#7FD05A")
 local Y = CFrame.Angles(0, 0, math.rad(90)) -- deixa o eixo do cilindro na vertical
 local cylinder, ball, block = Enum.PartType.Cylinder, Enum.PartType.Ball, Enum.PartType.Block
+local METAL, SMOOTH = Enum.Material.Metal, Enum.Material.SmoothPlastic
+
+local function resolveFont(name, fallback)
+	local ok, font = pcall(function() return Enum.Font[name] end)
+	return ok and font or fallback
+end
+local SERIAL_FONT = resolveFont("RobotoMono", Enum.Font.Code)
 
 local function lowGraphics()
 	return playerGui:GetAttribute("GalaxyLowGraphics") == true
-end
-local function reducedMotion()
-	return playerGui:GetAttribute("GalaxyReduceMotion") == true or lowGraphics()
 end
 
 -- Posição (1, 2, 3) da ferramenta dentro do seu planeta, para o detalhe crescer.
@@ -48,61 +63,50 @@ local function planetRank(id, planet)
 	return math.clamp(rank, 1, 3)
 end
 
--- Paleta de materiais por tema. "main" = corpo da cabeça; "alt" = metal
--- secundário; "edge" = pontas, fios e acentos que brilham.
+-- Paleta de materiais por tema: { cor, material, transparência }.
+-- "main" = corpo da cabeça (metal gasto); "paint" = tinta com a cor da
+-- ferramenta (identidade); "edge" = gume, pontas e lentes (metal nu).
 local function palette(info)
-	local accent = info.Color
-	-- Cores muito escuras (Buraco Negro, Dimensional) brilham em violeta,
-	-- senão o neon fica preto e some.
-	local luminance = 0.299 * accent.R + 0.587 * accent.G + 0.114 * accent.B
-	local glowColor = luminance < 0.3 and accent:Lerp(Color3.fromHex("#B48CFF"), 0.65) or accent
-	local glowing = info.Tier >= 10
+	local paint = info.Color:Lerp(DUST, 0.3)
+	local luminance = 0.299 * paint.R + 0.587 * paint.G + 0.114 * paint.B
+	if luminance < 0.22 then
+		-- Cores muito escuras (Buraco Negro, Dimensional) viram tinta grafite-azulada legível.
+		paint = paint:Lerp(Color3.fromHex("#5A5E7A"), 0.5)
+	end
 	local planet = info.Planet
 	if planet == "Vulkar" then
 		return {
-			handle = { Color3.fromHex("#1E1414"), Enum.Material.Basalt }, wrap = Color3.fromHex("#3A1A10"),
-			ring = { accent, Enum.Material.Neon }, gem = Color3.fromHex("#FFB03A"),
-			main = { Color3.fromHex("#2B1F1C"), Enum.Material.Basalt, 0 },
-			alt = { Color3.fromHex("#45302A"), Enum.Material.Slate, 0 },
-			edge = { accent, Enum.Material.Neon, 0 },
-			light = accent, glow = accent,
+			handle = { GRAPHITE, METAL }, paint = { Color3.fromHex("#7A3416"), Enum.Material.CrackedLava, 0 },
+			main = { Color3.fromHex("#2B211D"), Enum.Material.Basalt, 0 },
+			edge = { Color3.fromHex("#5A463C"), METAL, 0 },
 		}
 	elseif planet == "Cryon" then
 		return {
-			handle = { Color3.fromHex("#2D4A66"), Enum.Material.Metal }, wrap = Color3.fromHex("#DDEFFF"),
-			ring = { accent:Lerp(WHITE, 0.3), Enum.Material.Neon }, gem = Color3.fromHex("#E8FBFF"),
-			main = { Color3.fromHex("#CDEFFF"), Enum.Material.Ice, 0.15 },
-			alt = { accent, Enum.Material.Glass, 0.3 },
-			edge = { accent:Lerp(WHITE, 0.45), Enum.Material.Neon, 0.25 },
-			light = accent:Lerp(WHITE, 0.4), glow = accent,
+			handle = { GRAPHITE, METAL }, paint = { paint, Enum.Material.Glacier, 0 },
+			main = { Color3.fromHex("#C9D8E0"), Enum.Material.Ice, 0.1 },
+			edge = { Color3.fromHex("#DCE8EE"), Enum.Material.Ice, 0.15 },
 		}
 	elseif planet == "Nebulon" then
 		return {
-			handle = { Color3.fromHex("#1A1030"), Enum.Material.Metal }, wrap = Color3.fromHex("#2E1A4F"),
-			ring = { Color3.fromHex("#FF7BF2"), Enum.Material.Neon }, gem = Color3.fromHex("#FF9BF5"),
-			main = { Color3.fromHex("#FF7BF2"), Enum.Material.Glass, 0.3 },
-			alt = { Color3.fromHex("#8A5CFF"), Enum.Material.Glass, 0.3 },
-			edge = { accent:Lerp(Color3.fromHex("#FF7BF2"), 0.35), Enum.Material.Neon, 0.1 },
-			light = Color3.fromHex("#D08CFF"), glow = accent,
+			handle = { GRAPHITE, METAL }, paint = { Color3.fromHex("#2E2838"), Enum.Material.Slate, 0 },
+			main = { paint, Enum.Material.Glass, 0.2 },
+			edge = { paint:Lerp(WHITE, 0.4), Enum.Material.Glass, 0.15 },
 		}
 	end
-	-- Terra Nova: acabamento por faixa de nível: madeira (1–4), metal (5–9),
-	-- sci-fi (10–14), lendária (15+). Neon só como acento nas avançadas.
+	-- Terra Nova: madeira (1–4), aço gasto (5–14), aço escuro reforçado (15+).
 	local tier = info.Tier
+	local steel = tier >= 15 and Color3.fromHex("#4A4F54") or tier >= 5 and Color3.fromHex("#6E7276") or Color3.fromHex("#5E5F5C")
 	return {
-		handle = { tier < 5 and Color3.fromHex("#8A5A36") or HANDLE, tier < 5 and Enum.Material.Wood or Enum.Material.Metal },
-		wrap = WRAP,
-		ring = { glowing and glowColor or accent, glowing and Enum.Material.Neon or Enum.Material.Metal },
-		gem = GOLD,
-		main = { accent, Enum.Material.Metal, 0 },
-		alt = { accent:Lerp(WHITE, 0.45), Enum.Material.Metal, 0 },
-		edge = { glowing and glowColor or accent, glowing and Enum.Material.Neon or Enum.Material.SmoothPlastic, 0 },
-		light = glowColor, glow = glowColor,
+		handle = { tier < 5 and Color3.fromHex("#7A5634") or GRAPHITE, tier < 5 and Enum.Material.Wood or METAL },
+		paint = { paint, SMOOTH, 0 },
+		main = { steel, METAL, 0 },
+		edge = { BARE, METAL, 0 },
 	}
 end
 
 -- Monta a lista de peças em coordenadas da empunhadura (+Y = ao longo do cabo,
--- +Z = para o braço). Devolve também os pontos do rastro e da ponta.
+-- +Z = para o braço). Ordem = prioridade: se passar de MAX_PARTS, os últimos
+-- detalhes (rebites, reforços) saem primeiro.
 local function design(info)
 	local parts = {}
 	local style = palette(info)
@@ -110,7 +114,7 @@ local function design(info)
 	local planet = info.Planet
 	local rank = planetRank(info.Id, planet)
 	local function add(cframe, size, color, material, shape, transparency, extra)
-		local spec = { cframe = cframe, size = size, color = color, material = material or Enum.Material.SmoothPlastic,
+		local spec = { cframe = cframe, size = size, color = color, material = material or SMOOTH,
 			shape = shape or block, transparency = transparency or 0 }
 		if extra then
 			for key, value in pairs(extra) do spec[key] = value end
@@ -121,124 +125,137 @@ local function design(info)
 	local function addStyled(cframe, size, look, shape, extra)
 		return add(cframe, size, look[1], look[2], shape, look[3], extra)
 	end
-	local main, alt, edge = style.main, style.alt, style.edge
+	local main, paint, edge = style.main, style.paint, style.edge
 
 	-- Cabo (peça 1 = Handle). Vai de -0,9 a 2,1; a mão segura em 0.
 	add(CFrame.new(0, 0.6, 0) * Y, Vector3.new(3, 0.3, 0.3), style.handle[1], style.handle[2], cylinder)
-	add(CFrame.new(0, -0.35, 0) * Y, Vector3.new(0.25, 0.38, 0.38), style.wrap, Enum.Material.Fabric, cylinder)
-	add(CFrame.new(0, 0.15, 0) * Y, Vector3.new(0.25, 0.38, 0.38), style.wrap, Enum.Material.Fabric, cylinder)
-	add(CFrame.new(0, -0.95, 0), Vector3.new(0.42, 0.42, 0.42), edge[1], edge[2], ball, edge[3])
-	if tier >= 5 then
-		-- Anéis de cor no cabo, fora da mão.
-		for _, height in ipairs({ 0.75, 1.55 }) do
-			add(CFrame.new(0, height, 0) * Y, Vector3.new(0.12, 0.36, 0.36), style.ring[1], style.ring[2], cylinder)
-		end
+	-- Fita enrolada: voltas tortas e de cores diferentes (fita velha + remendo).
+	for index, spec in ipairs({ { -0.42, 4, CHARCOAL }, { -0.1, -3, CHARCOAL }, { 0.2, 6, TAPE } }) do
+		add(CFrame.new(0, spec[1], 0) * CFrame.Angles(math.rad(spec[2]), 0, 0) * Y,
+			Vector3.new(index == 3 and 0.14 or 0.26, 0.36, 0.36), spec[3], Enum.Material.Fabric, cylinder)
 	end
-	if tier >= 15 and not planet then
-		-- Lendárias de Terra Nova: halo em volta da cabeça e gema na base.
-		add(CFrame.new(0, 2.35, 0) * Y, Vector3.new(0.06, 2.1, 2.1), style.glow:Lerp(WHITE, 0.35), Enum.Material.Neon,
-			cylinder, 0.35)
-		add(CFrame.new(0, -0.6, 0) * CFrame.Angles(0, 0, math.rad(45)), Vector3.new(0.26, 0.26, 0.26), GOLD, Enum.Material.Neon)
-	end
-	-- Gemas no cabo: uma a cada 4 níveis (até 5), para ler o nível de longe.
-	for index = 1, math.min(5, math.ceil(tier / 4)) do
-		add(CFrame.new(0, 0.85 + index * 0.2, -0.17), Vector3.new(0.12, 0.12, 0.12), style.gem, Enum.Material.Neon, ball)
-	end
+	add(CFrame.new(0, -0.95, 0) * Y, Vector3.new(0.16, 0.38, 0.38), STEEL, METAL, cylinder) -- ponteira
+	-- Virola laranja Orion logo abaixo da cabeça.
+	add(CFrame.new(0, 1.62, 0) * Y, Vector3.new(0.22, 0.37, 0.37), ORION, SMOOTH, cylinder)
+	-- Plaqueta com número de série (osso, com texto em fonte de instrumento).
+	add(CFrame.new(0, 1.05, -0.17) * CFrame.Angles(0, 0, math.rad(3)), Vector3.new(0.3, 0.2, 0.04), BONE, SMOOTH, block, 0,
+		{ serial = string.format("OR-%02d", tier) })
 
-	-- Cabeça por família. head = centro, size = meia-largura/profundidade da cabeça.
+	-- Cabeça por família. head = centro; headDepth/headWidth = medidas da cabeça.
 	local family = info.Family
 	local head, headDepth, headWidth, tip, trailA, trailB
 	if family == "pickaxe" then
 		addStyled(CFrame.new(0, 2.15, 0), Vector3.new(0.55, 0.55, 0.6), main)
 		for _, side in ipairs({ -1, 1 }) do
-			addStyled(CFrame.new(side * 0.8, 2.05, 0) * CFrame.Angles(0, 0, math.rad(side * -18)),
-				Vector3.new(1.3, 0.3, 0.4), alt)
-			addStyled(CFrame.new(side * 1.5, 1.77, 0) * CFrame.Angles(0, 0, math.rad(side * -40)),
+			-- Braço pintado (a tinta acaba antes da ponta) e ponta de metal nu.
+			addStyled(CFrame.new(side * 0.78, 2.05, 0) * CFrame.Angles(0, 0, math.rad(side * -18)),
+				Vector3.new(1.2, 0.3, 0.4), side < 0 and paint or main)
+			addStyled(CFrame.new(side * 1.48, 1.78, 0) * CFrame.Angles(0, 0, math.rad(side * -40)),
 				Vector3.new(0.5, 0.22, 0.3), edge)
 		end
+		-- Lasca: tinta arrancada no braço pintado mostra o metal por baixo.
+		add(CFrame.new(-0.62, 2.13, -0.19) * CFrame.Angles(0, 0, math.rad(-12)), Vector3.new(0.22, 0.14, 0.04), BARE, METAL)
 		head, headDepth, headWidth = Vector3.new(0, 2.15, 0), 0.6, 1.7
 		tip, trailA, trailB = Vector3.new(1.6, 1.7, 0), Vector3.new(-1.5, 1.8, 0), Vector3.new(1.5, 1.8, 0)
 	elseif family == "drill" then
-		addStyled(CFrame.new(0, 1.85, 0), Vector3.new(0.75, 0.55, 0.75), main)
-		local radii = { 0.7, 0.56, 0.42, 0.28 }
+		addStyled(CFrame.new(0, 1.9, 0), Vector3.new(0.75, 0.6, 0.75), paint)
+		add(CFrame.new(0.2, 2.0, -0.38), Vector3.new(0.2, 0.16, 0.03), BARE, METAL) -- lasca na carcaça
+		local radii = { 0.68, 0.54, 0.4, 0.26 }
 		for index, radius in ipairs(radii) do
-			addStyled(CFrame.new(0, 2.15 + index * 0.38, 0) * Y, Vector3.new(0.4, radius, radius),
-				index % 2 == 0 and edge or alt, cylinder)
+			addStyled(CFrame.new(0, 2.15 + index * 0.38, 0) * CFrame.Angles(0, math.rad(index * 23), 0) * Y,
+				Vector3.new(0.4, radius, radius), index % 2 == 0 and edge or main, cylinder)
 		end
-		addStyled(CFrame.new(0, 3.82, 0), Vector3.new(0.2, 0.2, 0.2), { edge[1]:Lerp(WHITE, 0.3), Enum.Material.Neon, 0 }, ball)
+		addStyled(CFrame.new(0, 3.78, 0), Vector3.new(0.18, 0.18, 0.18), edge, ball)
 		head, headDepth, headWidth = Vector3.new(0, 2.7, 0), 0.7, 0.4
 		tip, trailA, trailB = Vector3.new(0, 3.85, 0), Vector3.new(0, 2.2, 0), Vector3.new(0, 3.85, 0)
 	elseif family == "hammer" then
 		addStyled(CFrame.new(0, 2.3, 0), Vector3.new(1.6, 0.85, 0.85), main)
-		addStyled(CFrame.new(0, 2.3, 0), Vector3.new(0.4, 0.95, 0.95), alt)
+		addStyled(CFrame.new(0.05, 2.3, 0), Vector3.new(0.5, 0.88, 0.88), paint)
+		add(CFrame.new(0.22, 2.48, -0.44), Vector3.new(0.14, 0.2, 0.03), BARE, METAL) -- lasca na faixa
 		for _, side in ipairs({ -1, 1 }) do
-			addStyled(CFrame.new(side * 0.84, 2.3, 0), Vector3.new(0.1, 0.6, 0.6), edge)
+			addStyled(CFrame.new(side * 0.84, 2.3, 0), Vector3.new(0.1, 0.7, 0.7), edge)
 		end
 		head, headDepth, headWidth = Vector3.new(0, 2.3, 0), 0.85, 0.8
 		tip, trailA, trailB = Vector3.new(0.85, 2.3, 0), Vector3.new(-0.8, 2.3, 0), Vector3.new(0.8, 2.3, 0)
 	elseif family == "blade" then
-		addStyled(CFrame.new(0, 2.15, 0), Vector3.new(1.05, 0.2, 0.32), alt)
-		if planet then
-			addStyled(CFrame.new(0, 3.45, 0), Vector3.new(0.5, 2.4, 0.12), main)
-		else
-			local glowing = tier >= 10
-			add(CFrame.new(0, 3.45, 0), Vector3.new(0.5, 2.4, 0.12), glowing and style.glow or info.Color,
-				glowing and Enum.Material.Neon or Enum.Material.Glass, nil, glowing and 0.1 or 0.15)
-		end
-		addStyled(CFrame.new(0, 4.75, 0) * CFrame.Angles(0, 0, math.rad(45)), Vector3.new(0.36, 0.36, 0.12), edge)
-		add(CFrame.new(0, 3.45, -0.07), Vector3.new(0.08, 2.2, 0.04), planet and edge[1] or WHITE, Enum.Material.Neon)
+		addStyled(CFrame.new(0, 2.15, 0) * CFrame.Angles(0, 0, math.rad(2)), Vector3.new(1.05, 0.2, 0.32), paint)
+		addStyled(CFrame.new(0, 3.45, 0), Vector3.new(0.5, 2.4, 0.12), planet and main or edge)
+		addStyled(CFrame.new(0, 4.75, 0) * CFrame.Angles(0, 0, math.rad(45)), Vector3.new(0.36, 0.36, 0.12), planet and edge or main)
+		-- Lombada pintada (antes um fio de neon).
+		add(CFrame.new(-0.2, 3.35, -0.065), Vector3.new(0.08, 2.0, 0.03), paint[1], SMOOTH)
 		head, headDepth, headWidth = Vector3.new(0, 3.45, 0), 0.12, 0.25
 		tip, trailA, trailB = Vector3.new(0, 4.75, 0), Vector3.new(0, 2.3, 0), Vector3.new(0, 4.7, 0)
 	else -- laser / emissor
-		addStyled(CFrame.new(0, 2.2, 0), Vector3.new(0.65, 1.2, 0.65), planet and main or alt)
-		add(CFrame.new(0, 3.2, 0) * Y, Vector3.new(1.2, 0.36, 0.36), planet and alt[1] or HANDLE,
-			planet and alt[2] or Enum.Material.Metal, cylinder, planet and alt[3] or 0)
-		for _, height in ipairs({ 2.75, 3.15, 3.55 }) do
-			add(CFrame.new(0, height, 0) * Y, Vector3.new(0.1, 0.52, 0.52), edge[1], Enum.Material.Neon, cylinder, edge[3])
+		addStyled(CFrame.new(0, 2.2, 0), Vector3.new(0.65, 1.2, 0.65), paint)
+		add(CFrame.new(-0.18, 2.5, -0.33), Vector3.new(0.18, 0.22, 0.03), BARE, METAL) -- lasca
+		addStyled(CFrame.new(0, 3.2, 0) * Y, Vector3.new(1.2, 0.36, 0.36), main, cylinder)
+		for _, height in ipairs({ 2.85, 3.15, 3.45 }) do
+			-- Aletas de refrigeração de metal (antes anéis de neon).
+			addStyled(CFrame.new(0, height, 0) * Y, Vector3.new(0.08, 0.52, 0.52), main, cylinder)
 		end
-		add(CFrame.new(0, 3.95, 0), Vector3.new(0.42, 0.42, 0.42), edge[1]:Lerp(WHITE, 0.25), Enum.Material.Neon, ball)
+		-- Lente de vidro na cor da ferramenta (sem luz própria).
+		add(CFrame.new(0, 3.83, 0) * Y, Vector3.new(0.06, 0.3, 0.3), info.Color:Lerp(WHITE, 0.2), Enum.Material.Glass, cylinder, 0.2)
 		head, headDepth, headWidth = Vector3.new(0, 2.2, 0), 0.65, 0.35
-		tip, trailA, trailB = Vector3.new(0, 3.95, 0), Vector3.new(0, 2.4, 0), Vector3.new(0, 3.95, 0)
+		tip, trailA, trailB = Vector3.new(0, 3.85, 0), Vector3.new(0, 2.4, 0), Vector3.new(0, 3.85, 0)
 	end
 
-	-- Tema do planeta por cima da família.
+	-- Tema do planeta por cima da família (material, não luz).
 	if planet == "Vulkar" then
-		-- Veios incandescentes nas faces da cabeça (frente e verso).
+		-- Placas de lava solidificada cravadas nas faces da cabeça.
 		for _, side in ipairs({ -1, 1 }) do
-			add(CFrame.new(head + Vector3.new(0, 0, side * (headDepth / 2 + 0.01))) * CFrame.Angles(0, 0, math.rad(side * 25)),
-				Vector3.new(math.max(0.5, headWidth * 1.2), 0.06, 0.03), style.glow, Enum.Material.Neon)
+			add(CFrame.new(head + Vector3.new(0, 0, side * (headDepth / 2 + 0.01))) * CFrame.Angles(0, 0, math.rad(side * 14)),
+				Vector3.new(math.max(0.35, headWidth * 0.7), 0.16, 0.04), Color3.fromHex("#8A3A14"), Enum.Material.CrackedLava)
 		end
-		-- Brasas soltas em volta da cabeça (mais nas melhores).
-		local spots = { Vector3.new(0.45, 0.35, 0.3), Vector3.new(-0.4, 0.5, -0.25), Vector3.new(0.2, 0.75, -0.35),
-			Vector3.new(-0.3, 0.2, 0.4) }
-		for index = 1, rank + 1 do
-			add(CFrame.new(head + spots[index] + Vector3.new(0, headWidth * 0.2, 0)), Vector3.new(0.13, 0.13, 0.13),
-				index % 2 == 0 and Color3.fromHex("#FFD23F") or Color3.fromHex("#FF6A2A"), Enum.Material.Neon, ball, 0.1,
-				{ role = "ember" })
+		if rank >= 2 then
+			add(CFrame.new(head + Vector3.new(headWidth * 0.3, headWidth * 0.15 + 0.3, 0.1)) * CFrame.Angles(0.4, 0.6, 0.2),
+				Vector3.new(0.26, 0.2, 0.22), Color3.fromHex("#2A201C"), Enum.Material.Basalt)
 		end
 	elseif planet == "Cryon" then
-		-- Colar de geada logo abaixo da cabeça e lascas de gelo saindo dela.
-		add(CFrame.new(0, 1.95, 0) * Y, Vector3.new(0.16, 0.44, 0.44), Color3.fromHex("#F4FBFF"), Enum.Material.Snow, cylinder)
-		local shards = { { 1, 30 }, { -1, -35 }, { 1, 60 }, { -1, -65 }, { 1, 10 } }
-		for index = 1, rank + 2 do
+		-- Colar de neve abaixo da cabeça e lascas de gelo saindo dela.
+		add(CFrame.new(0, 1.92, 0) * Y, Vector3.new(0.14, 0.42, 0.42), Color3.fromHex("#E4ECF0"), Enum.Material.Snow, cylinder)
+		local shards = { { 1, 30 }, { -1, -42 }, { 1, 62 } }
+		for index = 1, rank do
 			local side, angle = shards[index][1], shards[index][2]
-			local offset = Vector3.new(side * (headWidth * 0.6 + 0.1), 0.15 + index * 0.08, (index % 2 == 0 and -1 or 1) * 0.12)
-			add(CFrame.new(head + offset) * CFrame.Angles(0, math.rad(45), math.rad(-angle)),
-				Vector3.new(0.12, 0.38 + 0.05 * index, 0.12), Color3.fromHex("#BFF0FF"), Enum.Material.Ice, nil, 0.2)
+			local offset = Vector3.new(side * (headWidth * 0.55 + 0.1), 0.15 + index * 0.09, (index % 2 == 0 and -1 or 1) * 0.12)
+			add(CFrame.new(head + offset) * CFrame.Angles(0, math.rad(40), math.rad(-angle)),
+				Vector3.new(0.12, 0.3 + 0.07 * index, 0.12), Color3.fromHex("#C4DCE6"), Enum.Material.Ice, nil, 0.15)
 		end
 	elseif planet == "Nebulon" then
-		-- Núcleo brilhante dentro do cristal e anel orbital com luas.
-		add(CFrame.new(head), Vector3.new(0.36, 0.36, 0.36), style.glow:Lerp(WHITE, 0.35), Enum.Material.Neon, ball)
-		local ringSize = math.max(1.4, headWidth * 2 + 0.6)
-		local ring = add(CFrame.new(head) * CFrame.Angles(math.rad(25), 0, 0) * Y,
-			Vector3.new(0.05, ringSize, ringSize), Color3.fromHex("#C08CFF"), Enum.Material.Neon, cylinder, 0.6,
-			{ role = "spin" })
+		-- Lascas de cristal crescendo da cabeça, tortas e de tamanhos diferentes.
+		local shards = { Vector3.new(0.3, 0.35, 0.2), Vector3.new(-0.32, 0.25, -0.18), Vector3.new(0.05, 0.5, -0.25) }
 		for index = 1, rank do
-			local angle = (index - 1) * (2 * math.pi / rank)
-			local local_ = CFrame.new(head) * CFrame.Angles(math.rad(25), 0, 0)
-				* CFrame.new(math.cos(angle) * ringSize / 2, 0, math.sin(angle) * ringSize / 2)
-			add(local_, Vector3.new(0.16, 0.16, 0.16), index % 2 == 0 and Color3.fromHex("#8A5CFF") or Color3.fromHex("#FFF4B0"),
-				Enum.Material.Neon, ball, 0, { weldTo = ring })
+			add(CFrame.new(head + shards[index]) * CFrame.Angles(0.3 * index, 0.7, -0.4 * index),
+				Vector3.new(0.14, 0.24 + 0.08 * index, 0.14), Color3.fromHex("#B9A6D6"), Enum.Material.Glass, nil, 0.15)
+		end
+	end
+
+	-- LEDs de carga na virola: 1 (nível 5+), 2 (10+), 3 (15+). Únicas peças em neon.
+	local leds = tier >= 15 and 3 or tier >= 10 and 2 or tier >= 5 and 1 or 0
+	for index = 1, leds do
+		add(CFrame.new(-0.07 + (index - 1) * 0.07, 1.62, -0.185), Vector3.new(0.05, 0.08, 0.03), LED, Enum.Material.Neon)
+	end
+	-- Engenharia por nível (sem brilho).
+	if tier >= 12 then
+		-- Mangueira de força do cabo até a cabeça.
+		add(CFrame.new(0.19, 1.25, 0.05) * CFrame.Angles(0, 0, math.rad(-4)) * Y, Vector3.new(0.9, 0.09, 0.09), CHARCOAL,
+			Enum.Material.Fabric, cylinder)
+	end
+	if tier >= 15 then
+		-- Célula de energia presa ao cabo, com faixa laranja.
+		add(CFrame.new(0, 0.55, 0.2), Vector3.new(0.24, 0.42, 0.14), Color3.fromHex("#3A3F44"), METAL)
+		add(CFrame.new(0, 0.66, 0.275), Vector3.new(0.25, 0.06, 0.02), ORION, SMOOTH)
+	end
+	if tier >= 8 then
+		-- Mãos-francesas: chapas de reforço entre cabo e cabeça.
+		for _, side in ipairs({ -1, 1 }) do
+			add(CFrame.new(side * 0.17, 1.82, 0) * CFrame.Angles(0, 0, math.rad(side * -8)), Vector3.new(0.04, 0.42, 0.22), STEEL, METAL)
+		end
+	end
+	if tier >= 3 then
+		-- Rebites na virola/cabeça (mais nas melhores).
+		local rivets = { Vector3.new(0.19, 1.55, 0), Vector3.new(-0.19, 1.55, 0), Vector3.new(0, 1.55, 0.19) }
+		for index = 1, tier >= 10 and 3 or 2 do
+			add(CFrame.new(rivets[index]), Vector3.new(0.07, 0.07, 0.07), STEEL, METAL, ball)
 		end
 	end
 
@@ -303,8 +320,6 @@ local function attach(player, celebrate)
 	model.Name = player.Name .. "_" .. info.Id
 	local handle
 	local grip = hand.CFrame * gripOffset
-	local built = {}
-	local spinners, embers = {}, {}
 	for index, spec in ipairs(specs) do
 		local part = Instance.new("Part")
 		part.Name = index == 1 and "Handle" or "Piece"
@@ -323,25 +338,32 @@ local function attach(player, celebrate)
 		part.BottomSurface = Enum.SurfaceType.Smooth
 		part.CFrame = grip * spec.cframe
 		part.Parent = model
-		built[index] = part
 		if index == 1 then
 			handle = part
 			handle:SetAttribute("Local", spec.cframe)
-		elseif spec.role == "spin" then
-			-- Anel orbital: Weld com C0 animável (gira em volta do próprio eixo).
-			local base = specs[1].cframe:Inverse() * spec.cframe
-			local weld = Instance.new("Weld")
-			weld.Part0 = handle
-			weld.Part1 = part
-			weld.C0 = base
-			weld.Parent = part
-			table.insert(spinners, { weld = weld, base = base })
 		else
 			local weld = Instance.new("WeldConstraint")
-			weld.Part0 = spec.weldTo and built[spec.weldTo] or handle
+			weld.Part0 = handle
 			weld.Part1 = part
 			weld.Parent = part
-			if spec.role == "ember" then table.insert(embers, part) end
+		end
+		if spec.serial and not low then
+			-- Número de série pintado na plaqueta (tinta sobre osso).
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = Enum.NormalId.Front
+			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			gui.PixelsPerStud = 250
+			gui.LightInfluence = 1
+			gui.MaxDistance = 30
+			gui.Parent = part
+			local label = Instance.new("TextLabel")
+			label.Size = UDim2.fromScale(1, 1)
+			label.BackgroundTransparency = 1
+			label.Font = SERIAL_FONT
+			label.TextScaled = true
+			label.TextColor3 = INK
+			label.Text = spec.serial
+			label.Parent = gui
 		end
 	end
 	-- Solda principal com C0 animável (balanço do golpe).
@@ -358,37 +380,10 @@ local function attach(player, celebrate)
 	tipAttachment.Name = "Tip"
 	tipAttachment.Position = localGrip:PointToObjectSpace(anchors.tip)
 	tipAttachment.Parent = handle
-	local style = palette(info)
 
-	-- Brilho cresce com o nível: luz a partir do 10º, partículas a partir do 14º.
-	-- Gráficos reduzidos: sem luz nem partículas.
-	if info.Tier >= 10 and not low then
-		local light = Instance.new("PointLight")
-		light.Color = style.light
-		light.Range = info.Planet and 10 or 8
-		light.Brightness = info.Planet and 1.5 or 1.2
-		light.Parent = tipAttachment
-	end
-	if not low then
-		if info.Planet == "Vulkar" then
-			-- Brasas subindo da ponta incandescente.
-			emitter(tipAttachment, ColorSequence.new(Color3.fromHex("#FFD23F"), Color3.fromHex("#FF3B1F")), {
-				Rate = 8, Speed = NumberRange.new(0.6, 1.4), Acceleration = Vector3.new(0, 3, 0),
-				Lifetime = NumberRange.new(0.4, 0.9), Size = NumberSequence.new(0.18, 0),
-			})
-		elseif info.Planet == "Cryon" then
-			-- Flocos de geada caindo devagar.
-			emitter(tipAttachment, ColorSequence.new(WHITE, Color3.fromHex("#9FE8FF")), {
-				Rate = 6, LightEmission = 0.4, Speed = NumberRange.new(0.2, 0.6), Acceleration = Vector3.new(0, -1.5, 0),
-				Lifetime = NumberRange.new(0.6, 1.2), Size = NumberSequence.new(0.16, 0.05),
-			})
-		elseif info.Planet == "Nebulon" then
-			emitter(tipAttachment, ColorSequence.new(Color3.fromHex("#FF7BF2"), Color3.fromHex("#8A5CFF")), { Rate = 9 })
-		elseif info.Tier >= 14 then
-			emitter(tipAttachment, ColorSequence.new(style.glow:Lerp(WHITE, 0.4)))
-		end
-	end
-	-- Rastro de luz no golpe (a partir do 5º nível), ligado só durante o balanço.
+	-- Sem luz nem partículas paradas na ferramenta: o único brilho são os LEDs.
+	-- Rastro do golpe (a partir do 5º nível): poeira cor de osso, discreta, ligado
+	-- só durante o balanço.
 	local trail
 	if info.Tier >= 5 then
 		local lowPoint = Instance.new("Attachment")
@@ -400,22 +395,24 @@ local function attach(player, celebrate)
 		trail = Instance.new("Trail")
 		trail.Attachment0 = lowPoint
 		trail.Attachment1 = highPoint
-		trail.Lifetime = 0.18
-		trail.LightEmission = 0.5
-		trail.Color = ColorSequence.new(style.glow:Lerp(WHITE, 0.3), style.glow)
-		trail.Transparency = NumberSequence.new(0.35, 1)
+		trail.Lifetime = 0.12
+		trail.LightEmission = 0
+		trail.Color = ColorSequence.new(BONE, DUST)
+		trail.Transparency = NumberSequence.new(0.6, 1)
 		trail.Enabled = false
 		trail.Parent = handle
 	end
 	model.PrimaryPart = handle
 	model.Parent = folder
-	rigs[player] = { model = model, weld = weld, base = gripOffset, trail = trail, spinners = spinners, embers = embers }
+	rigs[player] = { model = model, weld = weld, base = gripOffset, trail = trail }
 
 	if celebrate and not low then
-		local burst = emitter(handle, ColorSequence.new(style.glow, WHITE), {
-			Rate = 0, Lifetime = NumberRange.new(0.4, 0.8), Speed = NumberRange.new(6, 12), Size = NumberSequence.new(0.5, 0),
+		-- Equipou: poucas faíscas de metal (laranja/osso), uma vez.
+		local burst = emitter(handle, ColorSequence.new(ORION, BONE), {
+			Rate = 0, LightEmission = 0.3, Lifetime = NumberRange.new(0.3, 0.6), Speed = NumberRange.new(4, 8),
+			Size = NumberSequence.new(0.2, 0),
 		})
-		burst:Emit(30)
+		burst:Emit(12)
 		Debris:AddItem(burst, 1)
 	end
 end
@@ -436,28 +433,10 @@ for _, player in ipairs(Players:GetPlayers()) do track(player) end
 Players.PlayerAdded:Connect(track)
 Players.PlayerRemoving:Connect(clear)
 
--- Gráficos reduzidos liga/desliga luzes e partículas: redesenha todas.
+-- Gráficos reduzidos liga/desliga número de série e faíscas: redesenha todas.
 playerGui:GetAttributeChangedSignal("GalaxyLowGraphics"):Connect(function()
 	for player in pairs(rigs) do
 		if player.Parent then attach(player, false) end
-	end
-end)
-
--- Anel orbital gira e brasas tremulam (leve, 15 Hz); parado com movimento reduzido.
-local elapsed = 0
-RunService.Heartbeat:Connect(function(dt)
-	elapsed += dt
-	if elapsed < 1 / 15 then return end
-	elapsed = 0
-	if reducedMotion() then return end
-	local t = os.clock()
-	for _, rig in pairs(rigs) do
-		for _, spinner in ipairs(rig.spinners) do
-			spinner.weld.C0 = spinner.base * CFrame.Angles(t * 1.5 % (2 * math.pi), 0, 0)
-		end
-		for _, ember in ipairs(rig.embers) do
-			ember.Transparency = 0.05 + math.random() * 0.45
-		end
 	end
 end)
 
