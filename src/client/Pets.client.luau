@@ -2,6 +2,11 @@
 -- Cada cliente desenha os pets de cada jogador a partir do atributo
 -- EquippedPets (publicado pelo servidor). O bônus é aplicado só no servidor.
 -- Só apresentação: nenhuma peça colide, recebe toque ou intercepta cliques.
+-- Direção de arte 8.0: criaturas com personalidade — silhuetas assimétricas,
+-- cores chapadas, olhos simples, sem auras, halos, rastros ou faíscas. A
+-- raridade aparece como detalhe físico de "animal registrado" da Companhia
+-- Orion: plaqueta de identificação, coleira, anel na cauda e pedra no peito.
+-- Só o Lendário tem um brilho leve (pedra acesa e luz fraca).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,16 +19,32 @@ local folder = Instance.new("Folder")
 folder.Name = "GalaxyPets"
 folder.Parent = workspace
 
-local INK = Color3.fromHex("#140B24")
+local INK = Color3.fromHex("#1A1C1E")
 local WHITE = Color3.new(1, 1, 1)
-local CHEEK = Color3.fromHex("#FF7FC4")
-local GOLD = Color3.fromHex("#FFC531")
+local EYE = Color3.fromHex("#F2EDE3")
+local BONE = Color3.fromHex("#E9E1CF")
+local ORION = Color3.fromHex("#F26B1D")
+local BRASS = Color3.fromHex("#B8902F")
+local STEEL = Color3.fromHex("#8E9296")
+local DUST = Color3.fromHex("#8C8478")
 local Ball, Block, Cylinder, Wedge = Enum.PartType.Ball, Enum.PartType.Block, Enum.PartType.Cylinder, Enum.PartType.Wedge
-local Smooth, Neon, Glass = Enum.Material.SmoothPlastic, Enum.Material.Neon, Enum.Material.Glass
+local Smooth, Neon, Glass, Metal = Enum.Material.SmoothPlastic, Enum.Material.Neon, Enum.Material.Glass, Enum.Material.Metal
 local FRONT = Vector3.new(0, 0, -1)
 
 -- Espécies que pairam no ar (as demais andam no chão com passinhos).
 local FLOATERS = { cloud = true, sun = true, phoenix = true, prism = true, wisp = true, whale = true }
+
+-- Cores da etiqueta de raridade no nome (paleta Orion, legíveis sobre o mundo).
+local RARITY_TONE = {
+	Comum = "#A39E92", Incomum = "#8CC46A", Raro = "#5FB3BA", ["Épico"] = "#B48ACF", ["Lendário"] = "#E8B42C",
+}
+
+local function resolveFont(name, fallback)
+	local ok, font = pcall(function() return Enum.Font[name] end)
+	return ok and font or fallback
+end
+local TAG_FONT = resolveFont("Oswald", Enum.Font.GothamBold)
+local TAG_SMALL = resolveFont("RobotoMono", Enum.Font.Code)
 
 local function findPet(id)
 	for _, pet in ipairs(Config.Pets) do
@@ -36,7 +57,7 @@ local function lowGraphics()
 	return playerGui:GetAttribute("GalaxyLowGraphics") == true
 end
 
--- Superfície usada para assentar olhos, bochechas e boca:
+-- Superfície usada para assentar olhos, boca e acessórios:
 -- elipsoide (centro e semi-eixos) ou plano frontal (z fixo).
 local function ellipsoid(center, size)
 	return { center = center, radii = size / 2 }
@@ -63,9 +84,14 @@ local function surfaceFrame(head, x, y, lift)
 	return CFrame.lookAt(position + normal * lift, position + normal * (lift + 1))
 end
 
+-- Cor chapada: tira um pouco da saturação "de neon" das cores dos pets.
+local function flatColor(color)
+	return color:Lerp(DUST, 0.15)
+end
+
 -- Construtor com peças posicionadas em relação ao centro do modelo (frente = -Z).
 local function kit(model)
-	local self = { model = model, eyes = {}, motion = {}, effects = {}, rings = {} }
+	local self = { model = model, eyes = {}, motion = {}, effects = {}, chestFrame = nil, tailPart = nil }
 	function self.part(name, shape, size, offset, color, material, transparency)
 		local part = Instance.new("Part")
 		part.Name = name
@@ -85,34 +111,44 @@ local function kit(model)
 		part.Parent = model
 		return part
 	end
-	-- Olhos grandes de desenho (branco, pupila, brilho), bochechas e boca,
-	-- assentados na superfície da cabeça para nunca ficarem enterrados.
-	-- options.mouth: "line" (padrão), "open" ou false (bico/focinho no lugar).
+	-- Olhos simples (branco osso + pupila tinta, sem brilho), assentados na
+	-- superfície da cabeça. options: odd = escala do olho direito (assimetria),
+	-- lid = lado (-1/1) com pálpebra caída (lidColor), raise = olho direito mais
+	-- alto, look = desvio da pupila em x, mouth = "line" (padrão), "smirk",
+	-- "open" ou false (bico/focinho no lugar).
 	function self.face(head, y, spread, scale, options)
 		scale = scale or 1
 		options = options or {}
 		for _, side in ipairs({ -1, 1 }) do
-			local frame = surfaceFrame(head, side * spread, y, 0.03 * scale)
-			local white = self.part("EyeWhite", Ball, Vector3.new(0.42, 0.52, 0.2) * scale, frame, WHITE)
-			local pupil = self.part("Pupil", Ball, Vector3.new(0.27, 0.36, 0.14) * scale,
-				frame * CFrame.new(0, -0.03 * scale, -0.06 * scale), INK)
-			local shine = self.part("Shine", Ball, Vector3.new(0.1, 0.1, 0.06) * scale,
-				frame * CFrame.new(0.06 * scale, 0.08 * scale, -0.12 * scale), WHITE, Neon)
-			table.insert(self.eyes, { white = white, pupil = pupil, shine = shine })
-			if options.cheeks ~= false then
-				self.part("Cheek", Ball, Vector3.new(0.24, 0.14, 0.08) * scale,
-					surfaceFrame(head, side * (spread + 0.18 * scale), y - 0.26 * scale, 0), CHEEK, Smooth, 0.15)
+			local s = scale * (side == 1 and (options.odd or 1) or 1)
+			local frame = surfaceFrame(head, side * spread, y + (side == 1 and (options.raise or 0) or 0), 0.02 * scale)
+			local white = self.part("EyeWhite", Ball, Vector3.new(0.34, 0.4, 0.14) * s, frame, EYE)
+			local pupil = self.part("Pupil", Ball, Vector3.new(0.19, 0.24, 0.1) * s,
+				frame * CFrame.new((options.look or 0) * s, -0.03 * s, -0.04 * s), INK)
+			table.insert(self.eyes, { white = white, pupil = pupil })
+			if options.lid == side then
+				-- Pálpebra meio fechada: cara de sono, desconfiança ou tédio.
+				self.part("Palpebra", Block, Vector3.new(0.4, 0.16, 0.12) * s,
+					frame * CFrame.new(0, 0.12 * s, -0.04 * s) * CFrame.Angles(0, 0, math.rad(side * 12)),
+					options.lidColor or STEEL)
 			end
 		end
 		local mouth = options.mouth
 		if mouth == nil then mouth = "line" end
 		if mouth == "line" then
-			self.part("Mouth", Block, Vector3.new(0.18, 0.05, 0.05) * scale,
+			self.part("Mouth", Block, Vector3.new(0.16, 0.05, 0.05) * scale,
 				surfaceFrame(head, 0, y - 0.3 * scale, 0.01), INK)
+		elseif mouth == "smirk" then
+			self.part("Mouth", Block, Vector3.new(0.2, 0.05, 0.05) * scale,
+				surfaceFrame(head, 0.06 * scale, y - 0.28 * scale, 0.01) * CFrame.Angles(0, 0, math.rad(14)), INK)
 		elseif mouth == "open" then
-			self.part("Mouth", Ball, Vector3.new(0.2, 0.14, 0.08) * scale,
-				surfaceFrame(head, 0, y - 0.3 * scale, 0.01), INK)
+			self.part("Mouth", Ball, Vector3.new(0.2, 0.13, 0.08) * scale,
+				surfaceFrame(head, 0.03 * scale, y - 0.3 * scale, 0.01), INK)
 		end
+	end
+	-- Ponto onde ficam coleira e plaqueta (abaixo da boca, na frente do corpo).
+	function self.chest(surface, x, y)
+		self.chestFrame = surfaceFrame(surface, x, y, 0.02)
 	end
 	-- Par de pés (nome "Foot": balançam ao andar). z e tamanho opcionais.
 	function self.feet(y, spread, color, z, size)
@@ -120,314 +156,326 @@ local function kit(model)
 			self.part("Foot", Ball, size or Vector3.new(0.42, 0.26, 0.5), CFrame.new(side * spread, y, z or -0.1), color)
 		end
 	end
-	function self.emit(parent, color, rate, size)
-		local sparkle = Instance.new("ParticleEmitter")
-		sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		sparkle.Color = ColorSequence.new(color, WHITE)
-		sparkle.LightEmission = 1
-		sparkle.Rate = rate
-		sparkle.Lifetime = NumberRange.new(0.5, 1)
-		sparkle.Speed = NumberRange.new(0.5, 1.5)
-		sparkle.SpreadAngle = Vector2.new(180, 180)
-		sparkle.Size = NumberSequence.new(size or 0.25, 0)
-		sparkle.Parent = parent
-		table.insert(self.effects, sparkle)
-		return sparkle
-	end
 	function self.light(parent, color, range, brightness)
 		local light = Instance.new("PointLight")
 		light.Color = color
 		light.Range = range
 		light.Brightness = brightness
+		light.Shadows = false
 		light.Parent = parent
 		table.insert(self.effects, light)
 		return light
-	end
-	-- Giro contínuo em torno de um eixo que passa por "center".
-	function self.spin(part, axis, speed, center)
-		self.motion[part] = { kind = "spin", axis = axis, speed = speed, center = center or Vector3.zero }
 	end
 	-- Balanço (asas, caudas, nadadeiras). walk = só enquanto o dono anda.
 	function self.swing(part, hinge, axis, amp, speed, phase, walk)
 		self.motion[part] = { kind = "swing", axis = axis, amp = amp, speed = speed, phase = phase or 0,
 			center = hinge, walk = walk }
 	end
-	-- Anel fino desenhado com dois feixes (Beam): sem peças e sem bloquear cliques.
-	function self.ring(center, radius, tilt, color, width, emission)
-		table.insert(self.rings, { center = center, radius = radius, tilt = tilt or CFrame.new(), color = color,
-			width = width or 0.08, emission = emission or 1 })
-	end
 	return self
 end
 
 local builders = {}
 
--- ---------- Terra Nova (revisados) ----------
+-- ---------- Terra Nova ----------
 
+-- Lumini: bolota curiosa, uma antena em pé e a outra dobrada.
 function builders.blob(k, color)
+	color = flatColor(color)
 	local body = k.part("Corpo", Ball, Vector3.new(1.7, 1.55, 1.55), CFrame.new(), color)
-	-- Barriga mais baixa: antes cobria a boca.
-	k.part("Barriga", Ball, Vector3.new(0.95, 0.7, 0.5), CFrame.new(0, -0.38, -0.5), color:Lerp(WHITE, 0.45))
-	k.face(ellipsoid(Vector3.zero, body.Size), 0.2, 0.33)
-	for _, side in ipairs({ -1, 1 }) do
-		k.part("Antena", Block, Vector3.new(0.1, 0.6, 0.1),
-			CFrame.new(side * 0.35, 0.95, 0) * CFrame.Angles(0, 0, math.rad(-side * 18)), color:Lerp(INK, 0.3))
-		local tip = k.part("PontaAntena", Ball, Vector3.new(0.32, 0.32, 0.32), CFrame.new(side * 0.47, 1.28, 0),
-			color:Lerp(WHITE, 0.4), Neon)
-		k.emit(tip, color, 2, 0.15)
-	end
-	k.feet(-0.75, 0.42, color:Lerp(INK, 0.25))
+	local belly = k.part("Barriga", Ball, Vector3.new(0.95, 0.7, 0.5), CFrame.new(0.06, -0.38, -0.5), color:Lerp(BONE, 0.5))
+	k.face(ellipsoid(Vector3.zero, body.Size), 0.2, 0.33, 1, { odd = 1.15, look = 0.03 })
+	local stalk = color:Lerp(INK, 0.35)
+	k.part("Antena", Block, Vector3.new(0.1, 0.62, 0.1),
+		CFrame.new(-0.35, 0.97, 0) * CFrame.Angles(0, 0, math.rad(14)), stalk)
+	k.part("PontaAntena", Ball, Vector3.new(0.3, 0.3, 0.3), CFrame.new(-0.43, 1.3, 0), color:Lerp(BONE, 0.3))
+	-- Antena direita torta, caída para o lado.
+	k.part("Antena", Block, Vector3.new(0.1, 0.45, 0.1),
+		CFrame.new(0.42, 0.9, 0.05) * CFrame.Angles(0, 0, math.rad(-52)), stalk)
+	k.part("PontaAntena", Ball, Vector3.new(0.24, 0.24, 0.24), CFrame.new(0.62, 1.02, 0.05), color:Lerp(BONE, 0.3))
+	k.chest(ellipsoid(belly.Position, belly.Size), 0.06, -0.3)
+	k.feet(-0.75, 0.42, color:Lerp(INK, 0.3))
 	return body
 end
 
+-- Rokko: pedra rabugenta, uma sobrancelha erguida, cristais tortos nas costas.
 function builders.rock(k, color)
+	color = flatColor(color)
 	local body = k.part("Corpo", Block, Vector3.new(1.6, 1.4, 1.45), CFrame.Angles(0, 0, math.rad(4)), color, Enum.Material.Slate)
-	k.part("Topo", Block, Vector3.new(1.3, 0.4, 1.2), CFrame.new(0, 0.82, 0.05) * CFrame.Angles(0, math.rad(8), 0),
-		color:Lerp(WHITE, 0.15), Enum.Material.Slate)
-	k.face(flat(-0.725), 0.1, 0.32)
-	for _, side in ipairs({ -1, 1 }) do
-		k.part("Sobrancelha", Block, Vector3.new(0.34, 0.08, 0.06),
-			CFrame.new(side * 0.32, 0.45, -0.75) * CFrame.Angles(0, 0, math.rad(side * 12)), INK)
+	k.part("Topo", Block, Vector3.new(1.25, 0.4, 1.15), CFrame.new(-0.08, 0.82, 0.05) * CFrame.Angles(0, math.rad(11), math.rad(-5)),
+		color:Lerp(WHITE, 0.1), Enum.Material.Slate)
+	k.face(flat(-0.725), 0.1, 0.32, 1, { odd = 0.85, mouth = "smirk" })
+	k.part("Sobrancelha", Block, Vector3.new(0.34, 0.08, 0.06),
+		CFrame.new(-0.32, 0.4, -0.75) * CFrame.Angles(0, 0, math.rad(-10)), INK)
+	k.part("Sobrancelha", Block, Vector3.new(0.3, 0.08, 0.06),
+		CFrame.new(0.33, 0.5, -0.75) * CFrame.Angles(0, 0, math.rad(22)), INK)
+	for index, spec in ipairs({ { -0.45, 0.45, -18 }, { 0.0, 0.75, 6 }, { 0.42, 0.35, 24 } }) do
+		k.part("Cristal", Block, Vector3.new(0.26, spec[2], 0.26),
+			CFrame.new(spec[1], 1.0 + spec[2] / 2, 0.3) * CFrame.Angles(math.rad(-14), math.rad(40 + index * 7), math.rad(spec[3])),
+			Color3.fromHex(index == 2 and "#D9A23A" or "#C8741E"), Glass, 0.05)
 	end
-	for index, x in ipairs({ -0.4, 0.05, 0.45 }) do
-		local crystal = k.part("Cristal", Block, Vector3.new(0.26, 0.5 + index * 0.15, 0.26),
-			CFrame.new(x, 1.2 + index * 0.05, 0.25) * CFrame.Angles(math.rad(-12), math.rad(45), math.rad(10 * (index - 2))),
-			Color3.fromHex(index == 2 and "#FFC531" or "#FF8A1F"), Neon)
-		if index == 2 then k.emit(crystal, Color3.fromHex("#FFC531"), 3, 0.2) end
-	end
-	k.feet(-0.75, 0.45, color:Lerp(INK, 0.3))
+	k.chest(flat(-0.725), -0.05, -0.36)
+	k.feet(-0.75, 0.45, color:Lerp(INK, 0.35))
 	return body
 end
 
+-- Nebbi: nuvem sonolenta, sempre com um olho caído.
 function builders.cloud(k, color)
-	local body = k.part("Corpo", Ball, Vector3.new(1.55, 1.3, 1.35), CFrame.new(), color:Lerp(WHITE, 0.15), Smooth, 0.05)
-	for _, spec in ipairs({ { -0.7, -0.1, 1.0 }, { 0.7, -0.1, 1.0 }, { -0.35, 0.45, 0.85 }, { 0.4, 0.5, 0.8 } }) do
+	color = flatColor(color):Lerp(BONE, 0.2)
+	local body = k.part("Corpo", Ball, Vector3.new(1.55, 1.3, 1.35), CFrame.new(), color)
+	for _, spec in ipairs({ { -0.72, -0.12, 1.05 }, { 0.65, -0.05, 0.85 }, { -0.3, 0.48, 0.9 }, { 0.42, 0.42, 0.7 } }) do
 		k.part("Nuvem", Ball, Vector3.new(spec[3], spec[3] * 0.85, spec[3] * 0.85), CFrame.new(spec[1], spec[2], 0.15),
-			color:Lerp(WHITE, 0.3), Smooth, 0.1)
+			color:Lerp(BONE, 0.25))
 	end
-	k.face(ellipsoid(Vector3.zero, body.Size), 0.08, 0.3)
-	k.emit(body, color:Lerp(WHITE, 0.4), 6, 0.3)
+	k.face(ellipsoid(Vector3.zero, body.Size), 0.08, 0.3, 1, { lid = 1, lidColor = color:Lerp(INK, 0.15), mouth = "smirk" })
+	k.chest(ellipsoid(Vector3.zero, body.Size), 0, -0.36)
 	return body
 end
 
+-- Zapi: bichinho elétrico agitado, uma orelha dobrada e raios pintados.
 function builders.bolt(k, color)
+	color = flatColor(color)
 	local body = k.part("Corpo", Ball, Vector3.new(1.4, 1.4, 1.4), CFrame.new(), color)
-	k.part("Barriga", Ball, Vector3.new(0.8, 0.6, 0.45), CFrame.new(0, -0.32, -0.42), color:Lerp(WHITE, 0.5))
-	k.face(ellipsoid(Vector3.zero, body.Size), 0.14, 0.29)
-	for _, side in ipairs({ -1, 1 }) do
-		k.part("Orelha", Block, Vector3.new(0.22, 0.65, 0.18),
-			CFrame.new(side * 0.42, 0.9, 0) * CFrame.Angles(0, 0, math.rad(-side * 22)), color)
-		k.part("Raio", Block, Vector3.new(0.2, 0.5, 0.16),
-			CFrame.new(side * 0.6, 1.33, 0) * CFrame.Angles(0, 0, math.rad(side * 28)), color:Lerp(WHITE, 0.3), Neon)
-	end
+	local belly = k.part("Barriga", Ball, Vector3.new(0.8, 0.6, 0.45), CFrame.new(0, -0.32, -0.42), color:Lerp(BONE, 0.55))
+	k.face(ellipsoid(Vector3.zero, body.Size), 0.14, 0.29, 1, { odd = 1.1, raise = 0.04, mouth = "open" })
+	k.part("Orelha", Block, Vector3.new(0.22, 0.65, 0.18),
+		CFrame.new(-0.42, 0.9, 0) * CFrame.Angles(0, 0, math.rad(20)), color)
+	k.part("Raio", Block, Vector3.new(0.18, 0.42, 0.16),
+		CFrame.new(-0.58, 1.32, 0) * CFrame.Angles(0, 0, math.rad(-30)), INK:Lerp(color, 0.3))
+	-- Orelha direita dobrada para trás.
+	k.part("Orelha", Block, Vector3.new(0.22, 0.5, 0.18),
+		CFrame.new(0.45, 0.88, 0.12) * CFrame.Angles(math.rad(38), 0, math.rad(-28)), color)
 	local tail = k.part("Cauda", Block, Vector3.new(0.2, 0.7, 0.2),
-		CFrame.new(0.25, 0.1, 0.85) * CFrame.Angles(math.rad(40), 0, math.rad(-30)), color:Lerp(WHITE, 0.3), Neon)
+		CFrame.new(0.25, 0.1, 0.85) * CFrame.Angles(math.rad(40), 0, math.rad(-30)), color:Lerp(INK, 0.2))
 	k.swing(tail, Vector3.new(0, -0.1, 0.6), Vector3.yAxis, 0.35, 5)
-	k.emit(body, color, 10, 0.3)
-	k.feet(-0.65, 0.36, color:Lerp(INK, 0.25))
+	k.tailPart = tail
+	k.chest(ellipsoid(belly.Position, belly.Size), 0, -0.3)
+	k.feet(-0.65, 0.36, color:Lerp(INK, 0.3))
 	return body
 end
 
+-- Glacio: cubo de gelo impassível, picos de gelo tortos.
 function builders.ice(k, color)
-	local body = k.part("Corpo", Block, Vector3.new(1.4, 1.4, 1.4), CFrame.new(), color, Glass, 0.25)
-	k.part("Nucleo", Ball, Vector3.new(0.8, 0.8, 0.8), CFrame.new(0, 0, 0.1), color:Lerp(WHITE, 0.3), Smooth, 0.1)
-	k.face(flat(-0.7), 0.12, 0.3)
-	for index, spec in ipairs({ { 0, 0.75 }, { -0.4, 0.55 }, { 0.4, 0.55 } }) do
+	color = flatColor(color)
+	local body = k.part("Corpo", Block, Vector3.new(1.4, 1.4, 1.4), CFrame.Angles(0, math.rad(-4), math.rad(-3)), color, Glass, 0.2)
+	k.part("Nucleo", Ball, Vector3.new(0.8, 0.8, 0.8), CFrame.new(0.05, -0.05, 0.1), color:Lerp(BONE, 0.3))
+	k.face(flat(-0.72), 0.12, 0.3, 1, { lid = -1, lidColor = color:Lerp(BONE, 0.4), mouth = "line" })
+	for index, spec in ipairs({ { -0.05, 0.8, -8 }, { -0.42, 0.45, 18 }, { 0.38, 0.6, -28 } }) do
 		k.part("Pico", Block, Vector3.new(0.28, spec[2], 0.28),
-			CFrame.new(spec[1], 0.7 + spec[2] / 2, 0) * CFrame.Angles(0, math.rad(45), math.rad((index - 2) * -15)),
-			Color3.fromHex("#E6FCFF"), Neon)
+			CFrame.new(spec[1], 0.68 + spec[2] / 2, index * 0.06) * CFrame.Angles(0, math.rad(40), math.rad(spec[3])),
+			Color3.fromHex("#D6E6EC"), Enum.Material.Ice)
 	end
-	k.emit(body, Color3.fromHex("#CFF7FF"), 5, 0.22)
-	k.feet(-0.75, 0.38, color:Lerp(WHITE, 0.3))
+	k.chest(flat(-0.72), 0, -0.4)
+	k.feet(-0.75, 0.38, color:Lerp(INK, 0.25))
 	return body
 end
 
+-- Solari: solzinho convencido, raios de comprimentos diferentes (parados).
 function builders.sun(k, color)
-	local body = k.part("Corpo", Ball, Vector3.new(1.55, 1.55, 1.55), CFrame.new(), color, Smooth)
-	k.face(ellipsoid(Vector3.zero, body.Size), 0.12, 0.32)
-	-- Anel de Saturno inclinado (antes era um disco que cortava o rosto).
-	k.ring(Vector3.zero, 1.25, CFrame.Angles(math.rad(-25), 0, 0), Color3.fromHex("#FFE278"), 0.14, 0.6)
-	for index = 0, 7 do
-		local angle = index * math.pi / 4
-		local flame = k.part("Chama", Block, Vector3.new(0.3, 0.45, 0.3),
-			CFrame.new(math.cos(angle) * 1.0, math.sin(angle) * 1.0, 0.2) * CFrame.Angles(0, 0, angle - math.pi / 2)
+	color = flatColor(color)
+	local body = k.part("Corpo", Ball, Vector3.new(1.55, 1.55, 1.55), CFrame.new(), color)
+	k.face(ellipsoid(Vector3.zero, body.Size), 0.12, 0.32, 1, { lid = -1, lidColor = color:Lerp(INK, 0.15), mouth = "smirk" })
+	local lengths = { 0.5, 0.32, 0.45, 0.28, 0.55, 0.36, 0.42 }
+	for index, length in ipairs(lengths) do
+		local angle = (index - 1) / #lengths * math.pi * 2 + 0.3
+		local radius = 0.72 + length / 2
+		k.part("Raio", Block, Vector3.new(0.26, length, 0.26),
+			CFrame.new(math.cos(angle) * radius, math.sin(angle) * radius, 0.2) * CFrame.Angles(0, 0, angle - math.pi / 2)
 				* CFrame.Angles(0, math.rad(45), 0),
-			Color3.fromHex("#FFB03A"), Neon)
-		k.spin(flame, Vector3.zAxis, 1.5)
+			Color3.fromHex(index % 2 == 0 and "#C8741E" or "#D9A23A"))
 	end
-	k.light(body, color, 12, 1.5)
-	k.emit(body, color, 8, 0.35)
+	k.chest(ellipsoid(Vector3.zero, body.Size), 0, -0.42)
 	return body
 end
 
 -- ---------- Vulkar ----------
 
--- Salamandra laranja de quatro patas, crista e cauda de brasa.
+-- Pyrra: salamandra de quatro patas, crista torta e ponta da cauda queimada.
 function builders.salamander(k, color)
-	local crest = Color3.fromHex("#FFC531")
+	color = flatColor(color)
+	local crest = Color3.fromHex("#D9A23A")
 	local body = k.part("Corpo", Ball, Vector3.new(1.2, 0.9, 1.6), CFrame.new(0, -0.15, 0.2), color)
 	local head = k.part("Cabeca", Ball, Vector3.new(1.25, 1.05, 1.05), CFrame.new(0, 0.25, -0.55), color)
-	k.part("Barriga", Ball, Vector3.new(0.85, 0.5, 1.2), CFrame.new(0, -0.4, 0.1), color:Lerp(crest, 0.6))
-	k.face(ellipsoid(head.Position, head.Size), 0.33, 0.27, 0.85)
-	for index, spec in ipairs({ { 0.78, -0.55 }, { 0.32, 0.05 }, { 0.27, 0.5 } }) do
-		local size = index == 1 and 0.32 or 0.26
-		k.part("Crista", Block, Vector3.new(0.14, size, size),
-			CFrame.new(0, spec[1], spec[2]) * CFrame.Angles(math.rad(45), 0, 0), crest, Neon)
+	k.part("Barriga", Ball, Vector3.new(0.85, 0.5, 1.2), CFrame.new(0, -0.4, 0.1), color:Lerp(crest, 0.5))
+	k.face(ellipsoid(head.Position, head.Size), 0.33, 0.27, 0.85, { odd = 0.85, look = -0.03, mouth = "smirk" })
+	for index, spec in ipairs({ { 0.78, -0.55, 0.32 }, { 0.32, 0.05, 0.22 }, { 0.27, 0.5, 0.28 } }) do
+		k.part("Crista", Block, Vector3.new(0.14, spec[3], spec[3]),
+			CFrame.new(0.03 * index, spec[1], spec[2]) * CFrame.Angles(math.rad(40 + index * 6), 0, math.rad(index * 4)), crest)
 	end
-	for _, spec in ipairs({ { -0.28, 0.2 }, { 0.3, 0.55 } }) do
-		k.part("Pinta", Ball, Vector3.new(0.3, 0.12, 0.3), CFrame.new(spec[1], 0.25, spec[2]), color:Lerp(INK, 0.35))
+	for _, spec in ipairs({ { -0.28, 0.2, 0.3 }, { 0.3, 0.55, 0.22 } }) do
+		k.part("Pinta", Ball, Vector3.new(spec[3], 0.12, spec[3]), CFrame.new(spec[1], 0.25, spec[2]), color:Lerp(INK, 0.35))
 	end
 	local hinge = Vector3.new(0, -0.2, 0.8)
 	local tail = k.part("Cauda", Ball, Vector3.new(0.45, 0.4, 0.85), CFrame.new(0, -0.25, 1.15) * CFrame.Angles(math.rad(-15), 0, 0), color)
-	local ember = k.part("Brasa", Ball, Vector3.new(0.36, 0.36, 0.36), CFrame.new(0, -0.1, 1.6), Color3.fromHex("#FF8A1F"), Neon)
+	local tip = k.part("PontaCauda", Ball, Vector3.new(0.3, 0.3, 0.3), CFrame.new(0, -0.12, 1.58), color:Lerp(INK, 0.45))
 	k.swing(tail, hinge, Vector3.yAxis, 0.35, 4)
-	k.swing(ember, hinge, Vector3.yAxis, 0.35, 4)
-	k.emit(ember, Color3.fromHex("#FF8A1F"), 4, 0.18)
+	k.swing(tip, hinge, Vector3.yAxis, 0.35, 4)
+	k.tailPart = tail
+	k.chest(ellipsoid(head.Position, head.Size), 0, -0.07)
 	local feet = color:Lerp(INK, 0.3)
 	k.feet(-0.6, 0.42, feet, -0.25, Vector3.new(0.32, 0.22, 0.38))
 	k.feet(-0.6, 0.42, feet, 0.6, Vector3.new(0.32, 0.22, 0.38))
 	return body
 end
 
--- Golem de basalto com topo de lava e rachaduras incandescentes.
+-- Magmor: golem de basalto mal-humorado, ombros desiguais, rachaduras pintadas.
 function builders.golem(k, color)
-	local rock = Color3.fromHex("#3A2A33")
-	local glow = Color3.fromHex("#FF8A1F")
-	local body = k.part("Corpo", Block, Vector3.new(1.5, 1.3, 1.2), CFrame.new(), rock, Enum.Material.Basalt)
-	local cap = k.part("Topo", Ball, Vector3.new(1.0, 0.4, 0.85), CFrame.new(0, 0.66, 0.05), color, Enum.Material.CrackedLava)
-	k.emit(cap, glow, 4, 0.2)
-	k.face(flat(-0.6), 0.15, 0.32, 0.95, { mouth = "open" })
+	local rock = Color3.fromHex("#3A302C")
+	local crack = flatColor(color):Lerp(Color3.fromHex("#C8741E"), 0.4)
+	local body = k.part("Corpo", Block, Vector3.new(1.5, 1.3, 1.2), CFrame.Angles(0, 0, math.rad(-3)), rock, Enum.Material.Basalt)
+	k.part("Topo", Ball, Vector3.new(1.0, 0.4, 0.85), CFrame.new(0.1, 0.66, 0.05), flatColor(color):Lerp(rock, 0.3),
+		Enum.Material.CrackedLava)
+	k.face(flat(-0.6), 0.15, 0.32, 0.95, { odd = 0.8, mouth = "open" })
+	k.part("Sobrancelha", Block, Vector3.new(0.4, 0.1, 0.06),
+		CFrame.new(-0.3, 0.46, -0.63) * CFrame.Angles(0, 0, math.rad(-18)), rock:Lerp(WHITE, 0.15))
+	k.part("Sobrancelha", Block, Vector3.new(0.3, 0.09, 0.06),
+		CFrame.new(0.33, 0.42, -0.63) * CFrame.Angles(0, 0, math.rad(8)), rock:Lerp(WHITE, 0.15))
 	for _, side in ipairs({ -1, 1 }) do
-		k.part("Sobrancelha", Block, Vector3.new(0.36, 0.09, 0.06),
-			CFrame.new(side * 0.32, 0.5, -0.63) * CFrame.Angles(0, 0, math.rad(side * 14)), rock:Lerp(WHITE, 0.2))
-		local shoulder = CFrame.new(side * 0.92, 0.32, 0.05) * CFrame.Angles(math.rad(15), math.rad(20), math.rad(side * 12))
-		k.part("Ombro", Block, Vector3.new(0.62, 0.62, 0.62), shoulder, rock:Lerp(WHITE, 0.08), Enum.Material.Basalt)
-		k.part("Fenda", Block, Vector3.new(0.42, 0.06, 0.08), shoulder * CFrame.new(0, 0.31, 0), color, Neon)
-		local arm = k.part("Braco", Block, Vector3.new(0.48, 0.75, 0.5), CFrame.new(side * 0.98, -0.3, -0.02),
+		-- Ombro esquerdo maior que o direito.
+		local size = side < 0 and 0.7 or 0.55
+		local shoulder = CFrame.new(side * 0.92, 0.3 + (side < 0 and 0.05 or 0), 0.05)
+			* CFrame.Angles(math.rad(15), math.rad(20 * side), math.rad(side * 12))
+		k.part("Ombro", Block, Vector3.new(size, size, size), shoulder, rock:Lerp(WHITE, 0.06), Enum.Material.Basalt)
+		local arm = k.part("Braco", Block, Vector3.new(0.48, side < 0 and 0.82 or 0.7, 0.5), CFrame.new(side * 0.98, -0.3, -0.02),
 			rock, Enum.Material.Basalt)
 		k.swing(arm, Vector3.new(side * 0.98, 0.1, 0), Vector3.xAxis, 0.4, 12, side * math.pi / 2, true)
 	end
-	for _, spec in ipairs({ { -0.45, -0.38, 0.5, 0.42 }, { -0.28, -0.42, -0.5, 0.3 }, { 0.42, -0.35, 0.35, 0.4 } }) do
+	for _, spec in ipairs({ { 0.48, -0.32, 0.35, 0.4 }, { -0.5, 0.2, -0.6, 0.28 } }) do
 		k.part("Fenda", Block, Vector3.new(0.07, spec[4], 0.04), CFrame.new(spec[1], spec[2], -0.61) * CFrame.Angles(0, 0, spec[3]),
-			color, Neon)
+			crack)
 	end
+	k.chest(flat(-0.6), -0.05, -0.3)
 	k.feet(-0.7, 0.42, rock:Lerp(INK, 0.3), -0.05, Vector3.new(0.5, 0.3, 0.55))
 	return body
 end
 
--- Fênix dourada: asas que batem, crista e cauda de chamas.
+-- Fênix: ave pequena e orgulhosa, crista torta, asas de tamanhos diferentes.
 function builders.phoenix(k, color)
-	local flame = Color3.fromHex("#FF7A1F")
-	local ember = Color3.fromHex("#FF3B1F")
+	color = flatColor(color)
+	local flame = Color3.fromHex("#D2651E")
+	local ember = Color3.fromHex("#A8361C")
 	local body = k.part("Corpo", Ball, Vector3.new(1.3, 1.3, 1.25), CFrame.new(), color)
 	local head = ellipsoid(Vector3.zero, body.Size)
-	k.part("Peito", Ball, Vector3.new(0.85, 0.7, 0.45), CFrame.new(0, -0.3, -0.42), color:Lerp(WHITE, 0.55))
-	k.face(head, 0.18, 0.27, 0.85, { mouth = false })
-	k.part("Bico", Wedge, Vector3.new(0.22, 0.18, 0.3), CFrame.new(0, 0.0, surfaceZ(head, 0, 0) - 0.1), flame)
-	for _, side in ipairs({ -1, 0, 1 }) do
-		local height = side == 0 and 0.6 or 0.45
-		k.part("Crista", Block, Vector3.new(0.14, height, 0.14),
-			CFrame.new(side * 0.15, 0.6 + height / 2, 0.05) * CFrame.Angles(0, 0, -side * 0.4), side == 0 and flame or color, Neon)
+	local chest = k.part("Peito", Ball, Vector3.new(0.85, 0.7, 0.45), CFrame.new(0, -0.3, -0.42), color:Lerp(BONE, 0.5))
+	k.face(head, 0.18, 0.27, 0.85, { lid = -1, lidColor = color:Lerp(flame, 0.3), mouth = false })
+	k.part("Bico", Wedge, Vector3.new(0.22, 0.18, 0.3), CFrame.new(0.02, 0.0, surfaceZ(head, 0, 0) - 0.1), flame)
+	for _, spec in ipairs({ { -0.16, 0.42, 0.5 }, { 0.02, 0.62, -0.1 }, { 0.2, 0.36, -0.6 } }) do
+		k.part("Crista", Block, Vector3.new(0.14, spec[2], 0.14),
+			CFrame.new(spec[1], 0.6 + spec[2] / 2, 0.08) * CFrame.Angles(0.2, 0, spec[3]), spec[1] > 0 and flame or color:Lerp(flame, 0.4))
 	end
 	for _, side in ipairs({ -1, 1 }) do
+		local span = side < 0 and 1 or 0.85
 		local hinge = Vector3.new(side * 0.55, 0.1, 0.15)
-		local wing = k.part("Asa", Ball, Vector3.new(0.9, 0.16, 0.7),
-			CFrame.new(side * 0.95, 0.15, 0.15) * CFrame.Angles(0, 0, side * 0.35), color:Lerp(flame, 0.25))
-		local tip = k.part("PenaAsa", Block, Vector3.new(0.5, 0.12, 0.3),
-			CFrame.new(side * 1.42, 0.35, 0.25) * CFrame.Angles(0, 0, side * 0.6), flame, Neon)
+		local wing = k.part("Asa", Ball, Vector3.new(0.9 * span, 0.16, 0.7),
+			CFrame.new(side * (0.55 + 0.4 * span), 0.15, 0.15) * CFrame.Angles(0, 0, side * 0.35), color:Lerp(flame, 0.3))
+		local tip = k.part("PenaAsa", Block, Vector3.new(0.5 * span, 0.12, 0.3),
+			CFrame.new(side * (0.55 + 0.87 * span), 0.35, 0.25) * CFrame.Angles(0, 0, side * 0.6), flame)
 		k.swing(wing, hinge, Vector3.zAxis, side * 0.45, 7)
 		k.swing(tip, hinge, Vector3.zAxis, side * 0.45, 7)
 	end
 	local tailHinge = Vector3.new(0, -0.2, 0.55)
 	for _, side in ipairs({ -1, 0, 1 }) do
-		local length = side == 0 and 1.0 or 0.8
+		local length = side == 0 and 1.0 or (side < 0 and 0.85 or 0.65)
 		local feather = k.part("Cauda", Block, Vector3.new(0.16, 0.12, length),
 			CFrame.new(side * 0.15, -0.4, 0.6 + length * 0.42) * CFrame.Angles(0, side * 0.35, 0) * CFrame.Angles(0.5, 0, 0),
-			side == 0 and ember or flame, Neon)
+			side == 0 and ember or flame)
 		k.swing(feather, tailHinge, Vector3.xAxis, 0.12, 3, side * 0.4)
-		if side == 0 then k.emit(feather, flame, 6, 0.2) end
+		if side == 0 then k.tailPart = feather end
 	end
 	for _, side in ipairs({ -1, 1 }) do
 		k.part("Garra", Ball, Vector3.new(0.2, 0.16, 0.24), CFrame.new(side * 0.2, -0.66, -0.05), flame)
 	end
+	k.chest(ellipsoid(chest.Position, chest.Size), 0, -0.2)
 	return body
 end
 
 -- ---------- Cryon ----------
 
--- Pinguim azul-gelo com rosto branco, bico, cachecol e nadadeiras.
+-- Pinguix: pinguim de cachecol vermelho, topete arrepiado de um lado.
 function builders.penguin(k, color)
-	local back = color:Lerp(Color3.fromHex("#1E3A7A"), 0.55)
-	local orange = Color3.fromHex("#FFA53A")
-	local scarf = Color3.fromHex("#FF4F6D")
+	local back = flatColor(color):Lerp(Color3.fromHex("#22364F"), 0.6)
+	local orange = Color3.fromHex("#D9862E")
+	local scarf = Color3.fromHex("#B23A2E")
 	local body = k.part("Corpo", Ball, Vector3.new(1.35, 1.65, 1.3), CFrame.new(), back)
-	local patch = k.part("Rosto", Ball, Vector3.new(1.15, 1.4, 0.75), CFrame.new(0, -0.02, -0.33), Color3.fromHex("#F4FBFF"))
+	local patch = k.part("Rosto", Ball, Vector3.new(1.15, 1.4, 0.75), CFrame.new(0, -0.02, -0.33), BONE)
 	local head = ellipsoid(patch.Position, patch.Size)
-	k.face(head, 0.42, 0.24, 0.85, { mouth = false })
+	k.face(head, 0.42, 0.24, 0.85, { odd = 1.12, look = 0.03, mouth = false })
 	k.part("Bico", Wedge, Vector3.new(0.22, 0.16, 0.26), CFrame.new(0, 0.22, surfaceZ(head, 0, 0.22) - 0.08), orange)
-	k.part("Cachecol", Cylinder, Vector3.new(0.2, 1.5, 1.5), CFrame.new(0, -0.02, 0) * CFrame.Angles(0, 0, math.rad(90)), scarf)
+	k.part("Cachecol", Cylinder, Vector3.new(0.2, 1.5, 1.5), CFrame.new(0, 0.02, 0) * CFrame.Angles(0, 0, math.rad(86)), scarf)
 	k.part("PontaCachecol", Block, Vector3.new(0.26, 0.5, 0.1),
-		CFrame.new(0.32, -0.32, surfaceZ(head, 0.32, -0.32) - 0.06) * CFrame.Angles(0, 0, 0.12), scarf)
-	k.part("Topete", Block, Vector3.new(0.16, 0.3, 0.16), CFrame.new(0, 0.9, 0) * CFrame.Angles(0, math.rad(45), math.rad(20)),
-		Color3.fromHex("#E6FCFF"), Neon)
+		CFrame.new(0.32, -0.28, surfaceZ(head, 0.32, -0.28) - 0.06) * CFrame.Angles(0, 0, 0.2), scarf)
+	k.part("Topete", Block, Vector3.new(0.14, 0.32, 0.14), CFrame.new(0.08, 0.9, 0) * CFrame.Angles(0, math.rad(45), math.rad(-28)),
+		back:Lerp(INK, 0.2))
+	k.part("Topete", Block, Vector3.new(0.12, 0.22, 0.12), CFrame.new(-0.08, 0.86, 0.05) * CFrame.Angles(0, math.rad(45), math.rad(18)),
+		back:Lerp(INK, 0.2))
 	for _, side in ipairs({ -1, 1 }) do
 		local flipper = k.part("Nadadeira", Ball, Vector3.new(0.2, 0.8, 0.42),
 			CFrame.new(side * 0.7, -0.05, 0.05) * CFrame.Angles(0, 0, side * 0.3), back)
 		k.swing(flipper, Vector3.new(side * 0.6, 0.3, 0.05), Vector3.zAxis, side * 0.25, 5)
 	end
+	k.chest(head, -0.12, -0.32)
 	k.feet(-0.8, 0.3, orange)
 	return body
 end
 
--- Yeti branco e peludo com rosto azulado, presinhas e chifres de gelo.
+-- Yetin: yeti grandalhão e tímido, um chifre quebrado.
 function builders.yeti(k, color)
-	local skin = Color3.fromHex("#A9C4E6")
+	color = flatColor(color):Lerp(BONE, 0.3)
+	local skin = Color3.fromHex("#8FA3B8")
 	local body = k.part("Corpo", Ball, Vector3.new(1.6, 1.6, 1.45), CFrame.new(), color)
 	local patch = k.part("Rosto", Ball, Vector3.new(1.0, 0.78, 0.5), CFrame.new(0, 0.1, -0.56), skin)
 	local head = ellipsoid(patch.Position, patch.Size)
-	k.face(head, 0.2, 0.26, 0.85, { mouth = "open" })
-	for _, side in ipairs({ -1, 1 }) do
-		k.part("Presa", Block, Vector3.new(0.06, 0.08, 0.04), CFrame.new(side * 0.05, -0.02, surfaceZ(head, 0, -0.02) - 0.05), WHITE)
-	end
-	for _, spec in ipairs({ { -0.28, 0.72, 0.08 }, { 0.05, 0.8, 0.05 }, { 0.32, 0.7, 0.1 } }) do
-		k.part("Pelo", Ball, Vector3.new(0.45, 0.4, 0.45), CFrame.new(spec[1], spec[2], spec[3]), color)
+	k.face(head, 0.2, 0.26, 0.85, { look = 0.04, raise = -0.03, mouth = "open" })
+	k.part("Presa", Block, Vector3.new(0.06, 0.08, 0.04), CFrame.new(-0.02, -0.02, surfaceZ(head, 0, -0.02) - 0.05), BONE)
+	for _, spec in ipairs({ { -0.3, 0.72, 0.08, 0.5 }, { 0.05, 0.8, 0.05, 0.4 }, { 0.3, 0.68, 0.1, 0.32 } }) do
+		k.part("Pelo", Ball, Vector3.new(spec[4], spec[4] * 0.9, spec[4]), CFrame.new(spec[1], spec[2], spec[3]), color)
 	end
 	for _, side in ipairs({ -1, 1 }) do
-		k.part("Chifre", Block, Vector3.new(0.22, 0.45, 0.22),
-			CFrame.new(side * 0.6, 0.74, 0.05) * CFrame.Angles(0, 0, -side * 0.45), Color3.fromHex("#8FD8FF"), Enum.Material.Ice)
-		k.part("PontaChifre", Block, Vector3.new(0.16, 0.3, 0.16),
-			CFrame.new(side * 0.68, 1.09, 0.05) * CFrame.Angles(0, 0, side * 0.15), Color3.fromHex("#DFFBFF"), Neon)
+		-- Chifre direito quebrado (curto e sem ponta).
+		local broken = side > 0
+		k.part("Chifre", Block, Vector3.new(0.22, broken and 0.26 or 0.45, 0.22),
+			CFrame.new(side * 0.6, broken and 0.68 or 0.74, 0.05) * CFrame.Angles(0, 0, -side * 0.45), Color3.fromHex("#B8CCD6"),
+			Enum.Material.Ice)
+		if not broken then
+			k.part("PontaChifre", Block, Vector3.new(0.15, 0.28, 0.15),
+				CFrame.new(side * 0.68, 1.08, 0.05) * CFrame.Angles(0, 0, side * 0.15), Color3.fromHex("#D6E6EC"), Enum.Material.Ice)
+		end
 		local arm = k.part("Braco", Ball, Vector3.new(0.45, 0.8, 0.5),
 			CFrame.new(side * 0.82, -0.12, 0) * CFrame.Angles(0, 0, side * 0.25), color)
 		k.swing(arm, Vector3.new(side * 0.8, 0.25, 0), Vector3.xAxis, 0.35, 12, side * math.pi / 2, true)
 	end
+	k.chest(ellipsoid(Vector3.zero, body.Size), 0, -0.38)
 	k.feet(-0.75, 0.38, skin, -0.1, Vector3.new(0.5, 0.28, 0.58))
 	return body
 end
 
--- Raposa da aurora: pelo claro, orelhas pontudas e cauda verde-ciano brilhante.
+-- Aurora: raposa esperta, uma orelha caída e cauda com ponta verde-água.
 function builders.fox(k, color)
-	local fur = color:Lerp(WHITE, 0.55)
-	local cyan = Color3.fromHex("#5CE8FF")
+	local fur = flatColor(color):Lerp(BONE, 0.55)
+	local tipColor = Color3.fromHex("#5FA89A")
 	local body = k.part("Corpo", Ball, Vector3.new(1.0, 0.9, 1.35), CFrame.new(0, -0.25, 0.3), fur)
 	local headPart = k.part("Cabeca", Ball, Vector3.new(1.25, 1.1, 1.05), CFrame.new(0, 0.3, -0.3), fur)
 	local head = ellipsoid(headPart.Position, headPart.Size)
-	k.part("Peito", Ball, Vector3.new(0.62, 0.55, 0.4), CFrame.new(0, -0.2, -0.32), WHITE)
-	k.part("Focinho", Ball, Vector3.new(0.5, 0.36, 0.5), CFrame.new(0, 0.12, -0.8), WHITE)
+	local chest = k.part("Peito", Ball, Vector3.new(0.62, 0.55, 0.4), CFrame.new(0, -0.2, -0.32), BONE)
+	k.part("Focinho", Ball, Vector3.new(0.5, 0.36, 0.5), CFrame.new(0, 0.12, -0.8), BONE)
 	k.part("Nariz", Ball, Vector3.new(0.16, 0.12, 0.1), CFrame.new(0, 0.2, -1.04), INK)
-	k.face(head, 0.5, 0.28, 0.85, { mouth = false })
+	k.face(head, 0.5, 0.28, 0.85, { lid = 1, lidColor = fur:Lerp(INK, 0.15), look = -0.03, mouth = false })
 	for _, side in ipairs({ -1, 1 }) do
-		local ear = CFrame.new(side * 0.36, 0.86, -0.25) * CFrame.Angles(0, 0, -side * 0.25) * CFrame.Angles(0, 0, math.pi / 4)
+		-- Orelha direita tombada para o lado.
+		local droop = side > 0
+		local ear = CFrame.new(side * (droop and 0.45 or 0.36), droop and 0.8 or 0.86, -0.25)
+			* CFrame.Angles(0, 0, -side * (droop and 0.75 or 0.25)) * CFrame.Angles(0, 0, math.pi / 4)
 		k.part("Orelha", Block, Vector3.new(0.38, 0.38, 0.12), ear, fur)
-		k.part("OrelhaInterna", Block, Vector3.new(0.22, 0.22, 0.06), ear * CFrame.new(0, 0, -0.07), color, Neon)
+		k.part("OrelhaInterna", Block, Vector3.new(0.22, 0.22, 0.06), ear * CFrame.new(0, 0, -0.07), flatColor(color):Lerp(INK, 0.2))
 	end
 	local hinge = Vector3.new(0, -0.15, 0.75)
-	local tail = k.part("Cauda", Ball, Vector3.new(0.55, 0.55, 1.0), CFrame.new(0, 0.08, 1.26) * CFrame.Angles(-0.6, 0, 0), color)
-	local tip = k.part("PontaCauda", Ball, Vector3.new(0.48, 0.48, 0.6), CFrame.new(0, 0.45, 1.62) * CFrame.Angles(-0.9, 0, 0), cyan, Neon)
+	local tail = k.part("Cauda", Ball, Vector3.new(0.55, 0.55, 1.0), CFrame.new(0, 0.08, 1.26) * CFrame.Angles(-0.6, 0, 0),
+		flatColor(color))
+	local tip = k.part("PontaCauda", Ball, Vector3.new(0.48, 0.48, 0.6), CFrame.new(0, 0.45, 1.62) * CFrame.Angles(-0.9, 0, 0), tipColor)
 	k.swing(tail, hinge, Vector3.yAxis, 0.35, 4)
 	k.swing(tip, hinge, Vector3.yAxis, 0.35, 4)
-	k.emit(tip, color, 5, 0.2)
-	local socks = color:Lerp(INK, 0.2)
+	k.tailPart = tail
+	k.chest(ellipsoid(chest.Position, chest.Size), 0, -0.1)
+	local socks = flatColor(color):Lerp(INK, 0.3)
 	k.feet(-0.65, 0.28, socks, -0.05, Vector3.new(0.3, 0.22, 0.36))
 	k.feet(-0.65, 0.28, socks, 0.6, Vector3.new(0.3, 0.22, 0.36))
 	return body
@@ -435,83 +483,127 @@ end
 
 -- ---------- Nebulon ----------
 
--- Criatura-prisma: losango de vidro rosa com casco facetado que gira atrás.
+-- Prismo: losango de vidro meio torto, casco facetado atrás (parado), uma lasca
+-- quebrada na coroa.
 function builders.prism(k, color)
-	local body = k.part("Corpo", Block, Vector3.new(1.15, 1.15, 0.9), CFrame.Angles(0, 0, math.pi / 4), color, Glass, 0.2)
-	local shell = k.part("Casco", Block, Vector3.new(1.4, 1.4, 0.5), CFrame.new(0, 0, 0.25) * CFrame.Angles(0, 0, math.pi / 4),
-		color:Lerp(Color3.fromHex("#6B2BD9"), 0.45))
-	k.spin(shell, Vector3.zAxis, 0.8)
-	k.part("Nucleo", Ball, Vector3.new(0.55, 0.55, 0.55), CFrame.new(0, 0, 0.1), color:Lerp(WHITE, 0.4), Neon)
-	k.face(flat(-0.45), 0.1, 0.26, 0.85)
-	local crown = k.part("Coroa", Block, Vector3.new(0.32, 0.32, 0.32),
-		CFrame.new(0, 1.05, 0) * CFrame.Angles(math.pi / 4, 0, math.pi / 4), Color3.fromHex("#9EF6FF"), Neon)
-	k.spin(crown, Vector3.yAxis, 1.2)
-	for index, hex in ipairs({ "#FFB8F8", "#7CF6FF", "#C9A6FF" }) do
-		local angle = (index - 1) * math.pi * 2 / 3
-		local shard = k.part("Lasca", Block, Vector3.new(0.22, 0.4, 0.22),
-			CFrame.new(math.cos(angle) * 1.15, -0.5, math.sin(angle) * 1.15) * CFrame.Angles(0, math.pi / 4, 0), Color3.fromHex(hex), Neon)
-		k.spin(shard, Vector3.yAxis, 1.6)
-	end
+	color = flatColor(color)
+	local body = k.part("Corpo", Block, Vector3.new(1.15, 1.15, 0.9), CFrame.Angles(0, 0, math.pi / 4 + 0.08), color, Glass, 0.15)
+	k.part("Casco", Block, Vector3.new(1.4, 1.3, 0.5), CFrame.new(0.05, 0, 0.25) * CFrame.Angles(0, 0, math.pi / 4 - 0.12),
+		color:Lerp(Color3.fromHex("#4A3A6A"), 0.5))
+	k.part("Nucleo", Ball, Vector3.new(0.5, 0.5, 0.5), CFrame.new(0, 0, 0.1), color:Lerp(BONE, 0.4))
+	k.face(flat(-0.45), 0.1, 0.26, 0.85, { odd = 0.85, raise = 0.05 })
+	k.part("Coroa", Block, Vector3.new(0.3, 0.3, 0.3),
+		CFrame.new(-0.08, 1.02, 0) * CFrame.Angles(math.pi / 4, 0.3, math.pi / 4), Color3.fromHex("#B8CCD6"), Glass, 0.1)
+	k.part("Coroa", Block, Vector3.new(0.18, 0.2, 0.18),
+		CFrame.new(0.22, 0.9, 0) * CFrame.Angles(0.4, 0.2, -0.6), Color3.fromHex("#B8CCD6"), Glass, 0.1)
 	for _, side in ipairs({ -1, 1 }) do
-		local fin = k.part("Aleta", Block, Vector3.new(0.35, 0.35, 0.2),
-			CFrame.new(side * 0.8, -0.15, 0.05) * CFrame.Angles(0, 0, math.pi / 4), color:Lerp(WHITE, 0.3), Glass, 0.1)
+		local fin = k.part("Aleta", Block, Vector3.new(0.35, side < 0 and 0.4 or 0.3, 0.2),
+			CFrame.new(side * 0.8, -0.15, 0.05) * CFrame.Angles(0, 0, math.pi / 4), color:Lerp(BONE, 0.3), Glass, 0.1)
 		k.swing(fin, Vector3.new(side * 0.6, -0.15, 0.05), Vector3.zAxis, side * 0.2, 3)
 	end
+	k.chest(flat(-0.45), 0, -0.36)
 	return body
 end
 
--- Espírito do vazio: corpo violeta escuro, aura de campo de força, cauda de fumaça e órbitas.
+-- Vazix: espírito do vazio, corpo escuro, um olho maior e cauda de fumaça.
 function builders.wisp(k, color)
-	local void = Color3.fromHex("#22164A"):Lerp(color, 0.35)
+	local void = Color3.fromHex("#2A2238"):Lerp(color, 0.25)
 	local body = k.part("Corpo", Ball, Vector3.new(1.3, 1.35, 1.2), CFrame.new(), void)
-	k.part("Aura", Ball, Vector3.new(1.75, 1.8, 1.65), CFrame.new(), color, Enum.Material.ForceField, 0.3)
-	k.face(ellipsoid(Vector3.zero, body.Size), 0.15, 0.27, 0.9, { mouth = "open" })
+	k.face(ellipsoid(Vector3.zero, body.Size), 0.15, 0.27, 0.9, { odd = 1.3, look = 0.04, mouth = "open" })
 	local hinge = Vector3.new(0, -0.4, 0.1)
-	local tail = k.part("Cauda", Ball, Vector3.new(0.85, 0.75, 0.8), CFrame.new(0, -0.75, 0.1), void)
-	local wisp = k.part("PontaCauda", Ball, Vector3.new(0.45, 0.5, 0.45), CFrame.new(0.05, -1.15, 0.2), color, Neon)
+	local tail = k.part("Cauda", Ball, Vector3.new(0.85, 0.75, 0.8), CFrame.new(0.05, -0.75, 0.1), void)
+	local wisp = k.part("PontaCauda", Ball, Vector3.new(0.45, 0.5, 0.45), CFrame.new(0.18, -1.12, 0.2), void:Lerp(BONE, 0.2))
 	k.swing(tail, hinge, Vector3.zAxis, 0.2, 3)
 	k.swing(wisp, hinge, Vector3.zAxis, 0.3, 3)
-	k.part("Chama", Block, Vector3.new(0.3, 0.3, 0.3), CFrame.new(0, 0.78, 0.05) * CFrame.Angles(0, math.pi / 4, math.pi / 4),
-		color:Lerp(WHITE, 0.3), Neon)
-	for index, spec in ipairs({ { 0.62, "#B58CFF" }, { -0.5, "#FF7BF2" }, { -0.65, "#7CF6FF" } }) do
-		local angle = (index - 1) * math.pi * 2 / 3
-		local orb = k.part("Orbita", Ball, Vector3.new(0.26, 0.26, 0.26),
-			CFrame.new(math.cos(angle) * 1.15, spec[1], math.sin(angle) * 1.15), Color3.fromHex(spec[2]), Neon)
-		k.spin(orb, Vector3.yAxis, 1.4 + index * 0.2)
-	end
-	k.emit(body, color, 4, 0.2)
+	k.tailPart = tail
+	k.part("Chama", Block, Vector3.new(0.3, 0.36, 0.3), CFrame.new(-0.1, 0.78, 0.05) * CFrame.Angles(0, math.pi / 4, math.pi / 4 + 0.3),
+		flatColor(color))
+	k.chest(ellipsoid(Vector3.zero, body.Size), 0, -0.34)
 	return body
 end
 
--- Baleia estelar dourada-branca que nada no ar, com estrelas no dorso.
+-- Astralis: baleia dourada-clara serena, olhos meio fechados, manchas no dorso.
 function builders.whale(k, color)
-	local star = Color3.fromHex("#FFD23F")
+	color = flatColor(color)
+	local spot = Color3.fromHex("#C9A64A")
 	local body = k.part("Corpo", Ball, Vector3.new(1.6, 1.35, 2.4), CFrame.new(0, 0, 0.25), color)
-	k.part("Barriga", Ball, Vector3.new(1.15, 0.75, 2.0), CFrame.new(0, -0.32, 0.15), WHITE)
-	k.face(ellipsoid(body.Position, body.Size), 0.12, 0.36, 0.9)
+	local belly = k.part("Barriga", Ball, Vector3.new(1.15, 0.75, 2.0), CFrame.new(0, -0.32, 0.15), BONE)
+	k.face(ellipsoid(body.Position, body.Size), 0.12, 0.36, 0.9, { lid = -1, lidColor = color:Lerp(INK, 0.1), mouth = "smirk" })
 	for _, side in ipairs({ -1, 1 }) do
-		local fin = k.part("Nadadeira", Ball, Vector3.new(0.65, 0.1, 0.38),
-			CFrame.new(side * 0.9, -0.3, -0.1) * CFrame.Angles(0, 0, -side * 0.45), color:Lerp(star, 0.4))
+		local fin = k.part("Nadadeira", Ball, Vector3.new(side < 0 and 0.7 or 0.6, 0.1, 0.38),
+			CFrame.new(side * 0.9, -0.3, -0.1) * CFrame.Angles(0, 0, -side * 0.45), color:Lerp(spot, 0.4))
 		k.swing(fin, Vector3.new(side * 0.65, -0.25, -0.1), Vector3.zAxis, side * 0.25, 2.5)
 	end
 	local hinge = Vector3.new(0, 0.05, 1.2)
 	local stem = k.part("Cauda", Ball, Vector3.new(0.6, 0.5, 0.9), CFrame.new(0, 0.15, 1.5) * CFrame.Angles(-0.25, 0, 0), color)
 	k.swing(stem, hinge, Vector3.xAxis, 0.2, 2.2)
+	k.tailPart = stem
 	for _, side in ipairs({ -1, 1 }) do
 		local fluke = k.part("Barbatana", Ball, Vector3.new(0.75, 0.1, 0.42),
-			CFrame.new(side * 0.38, 0.28, 1.95) * CFrame.Angles(0, -side * 0.5, 0), color:Lerp(star, 0.6))
+			CFrame.new(side * 0.38, 0.28, 1.95) * CFrame.Angles(0, -side * 0.5, 0), color:Lerp(spot, 0.6))
 		k.swing(fluke, hinge, Vector3.xAxis, 0.2, 2.2)
 	end
-	for index, spec in ipairs({ { -0.25, 0.63, 0.0 }, { 0.2, 0.66, 0.4 }, { -0.05, 0.6, 0.85 } }) do
-		local dot = k.part("Estrela", Ball, Vector3.new(0.18, 0.18, 0.18), CFrame.new(spec[1], spec[2], spec[3]), star, Neon)
-		if index == 1 then k.emit(dot, star, 4, 0.18) end
+	for _, spec in ipairs({ { -0.25, 0.63, 0.0, 0.22 }, { 0.22, 0.65, 0.45, 0.16 }, { -0.05, 0.6, 0.9, 0.12 } }) do
+		k.part("Mancha", Ball, Vector3.new(spec[4], spec[4] * 0.6, spec[4]), CFrame.new(spec[1], spec[2], spec[3]), spot)
 	end
+	k.chest(ellipsoid(belly.Position, belly.Size), 0, -0.3)
 	return body
+end
+
+-- ---------- Detalhe de raridade ----------
+
+-- Animal registrado na Companhia Orion:
+--   Comum    = plaqueta osso com faixa laranja;
+--   Incomum  = + coleira laranja;
+--   Raro     = coleira + plaqueta de aço + anel na cauda;
+--   Épico    = coleira + pedra no peito (vidro) + anel na cauda;
+--   Lendário = coleira de latão + pedra levemente acesa + anel de latão + luz fraca.
+local function rarityDetail(k, pet, root)
+	local rarity = pet.Rarity
+	local legendary = rarity == "Lendário"
+	local stoneColor = Color3.fromHex(Config.Rarities[rarity] or "#FFFFFF"):Lerp(DUST, 0.3)
+	local chest = k.chestFrame or root.CFrame * CFrame.new(0, -root.Size.Y * 0.3, -root.Size.Z / 2 - 0.02)
+	if rarity ~= "Comum" then
+		k.part("Coleira", Block, Vector3.new(0.52, 0.1, 0.08), chest * CFrame.Angles(0, 0, math.rad(-5)),
+			legendary and BRASS or ORION, legendary and Metal or Smooth)
+	end
+	local hang = chest * CFrame.new(0.05, -0.14, -0.01)
+	if rarity == "Comum" or rarity == "Incomum" or rarity == "Raro" then
+		local steel = rarity == "Raro"
+		local tag = k.part("Plaqueta", Block, Vector3.new(0.2, 0.15, 0.04), hang * CFrame.Angles(0, 0, math.rad(9)),
+			steel and STEEL or BONE, steel and Metal or Smooth)
+		if not steel then
+			k.part("FaixaPlaqueta", Block, Vector3.new(0.2, 0.035, 0.045), tag.CFrame * CFrame.new(0, 0.035, 0), ORION)
+		end
+	else
+		local stone = k.part("PedraPeito", Block, Vector3.new(0.18, 0.18, 0.12), hang * CFrame.Angles(0, 0, math.rad(45)),
+			legendary and stoneColor:Lerp(WHITE, 0.2) or stoneColor, legendary and Neon or Glass, legendary and 0.1 or 0.05)
+		if legendary then k.light(stone, stoneColor, 5, 0.5) end
+	end
+	local tail = k.tailPart
+	if tail and (rarity == "Raro" or rarity == "Épico" or legendary) then
+		-- Anel em volta da cauda, perto da ponta; balança junto com ela.
+		local size = tail.Size
+		local frame, diameter
+		if tail.Shape == Ball then
+			-- Bola: anel deslocado para a ponta (fora do miolo), um pouco maior que a seção.
+			frame = tail.CFrame * CFrame.new(0, 0, size.X * 0.22) * CFrame.Angles(0, math.rad(90), 0)
+			diameter = size.X * 0.95 + 0.04
+		elseif size.Z >= size.Y then
+			frame = tail.CFrame * CFrame.new(0, 0, size.Z * 0.22) * CFrame.Angles(0, math.rad(90), 0)
+			diameter = math.max(size.X, size.Y) * 1.45 + 0.04
+		else
+			frame = tail.CFrame * CFrame.new(0, size.Y * 0.22, 0) * CFrame.Angles(0, 0, math.rad(90))
+			diameter = math.max(size.X, size.Z) * 1.45 + 0.04
+		end
+		local ring = k.part("AnelCauda", Cylinder, Vector3.new(0.09, diameter, diameter), frame, legendary and BRASS or STEEL, Metal)
+		k.motion[ring] = k.motion[tail]
+	end
 end
 
 -- ---------- Montagem ----------
 
--- Caixa vertical das peças (para assentar no chão, sombra, etiqueta e halo).
+-- Caixa vertical das peças (para assentar no chão, sombra e etiqueta).
 local function measure(model)
 	local bottom, top, width = math.huge, -math.huge, 0
 	for _, part in ipairs(model:GetChildren()) do
@@ -525,38 +617,6 @@ local function measure(model)
 		end
 	end
 	return bottom, top, width * 2
-end
-
--- Anel (dois feixes curvos em semicírculo) preso ao corpo.
-local function makeRing(root, rootOffset, spec, effects)
-	local axis = spec.tilt:VectorToWorldSpace(Vector3.zAxis)
-	local curve = spec.radius * 4 / 3
-	local attachments = {}
-	for _, side in ipairs({ -1, 1 }) do
-		local position = spec.center + Vector3.new(side * spec.radius, 0, 0)
-		local attachment = Instance.new("Attachment")
-		attachment.Name = "Anel"
-		attachment.CFrame = rootOffset:Inverse() * CFrame.fromMatrix(position, axis, spec.tilt:VectorToWorldSpace(Vector3.yAxis))
-		attachment.Parent = root
-		table.insert(attachments, attachment)
-	end
-	for _, sign in ipairs({ -1, 1 }) do
-		local beam = Instance.new("Beam")
-		beam.Attachment0 = attachments[1]
-		beam.Attachment1 = attachments[2]
-		beam.CurveSize0 = sign * curve
-		beam.CurveSize1 = -sign * curve
-		beam.Segments = 12
-		beam.Width0 = spec.width
-		beam.Width1 = spec.width
-		beam.FaceCamera = true
-		beam.LightEmission = spec.emission
-		beam.LightInfluence = 0
-		beam.Color = ColorSequence.new(spec.color)
-		beam.Transparency = NumberSequence.new(0.15)
-		beam.Parent = root
-		table.insert(effects, beam)
-	end
 end
 
 -- Sombra no chão e etiqueta com o nome.
@@ -586,25 +646,25 @@ local function decorate(model, root, pet, owner, tagHeight, width)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.new(1, 0, 0, 22)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.FredokaOne
-	label.TextSize = 20
+	label.Font = TAG_FONT
+	label.TextSize = 19
 	label.Text = pet.Name
-	label.TextColor3 = color:Lerp(WHITE, 0.35)
-	label.TextStrokeColor3 = Color3.fromHex("#05030F")
+	label.TextColor3 = Color3.fromHex("#F2EDE3")
+	label.TextStrokeColor3 = INK
 	label.TextStrokeTransparency = 0
 	label.Parent = tag
 	local bonus = Instance.new("TextLabel")
 	bonus.Position = UDim2.fromOffset(0, 21)
 	bonus.Size = UDim2.new(1, 0, 0, 16)
 	bonus.BackgroundTransparency = 1
-	bonus.Font = Enum.Font.FredokaOne
-	bonus.TextSize = 13
+	bonus.Font = TAG_SMALL
+	bonus.TextSize = 12
 	bonus.RichText = true
-	bonus.Text = (owner == localPlayer and "" or owner.DisplayName .. " · ")
-		.. string.format('<font color="%s">%s</font> · +%d%%', Config.Rarities[pet.Rarity] or "#FFFFFF", pet.Rarity,
+	bonus.Text = (owner == localPlayer and "" or owner.DisplayName .. " | ")
+		.. string.format('<font color="%s">%s</font> +%d%%', RARITY_TONE[pet.Rarity] or "#A39E92", pet.Rarity,
 			math.round(pet.Bonus * 100))
-	bonus.TextColor3 = Color3.fromHex("#2EE59D")
-	bonus.TextStrokeColor3 = Color3.fromHex("#05030F")
+	bonus.TextColor3 = Color3.fromHex("#8CC46A")
+	bonus.TextStrokeColor3 = INK
 	bonus.TextStrokeTransparency = 0
 	bonus.Parent = tag
 	return shadow
@@ -647,46 +707,12 @@ local function buildOne(player, pet, slot)
 	model.Name = player.Name .. "_" .. pet.Name
 	model.PrimaryPart = root
 	local rootOffset = root.CFrame
+	-- Detalhe físico de raridade (plaqueta, coleira, anel, pedra); falha aqui não
+	-- derruba o pet, só deixa de mostrar o detalhe.
+	local detailOk, detailError = pcall(rarityDetail, k, pet, root)
+	if not detailOk then warn("[Pets] detalhe de raridade", look, detailError) end
 	local bottom, top, width = measure(model)
 	local shadow = decorate(model, root, pet, player, top - rootOffset.Position.Y + 0.9, width)
-	local rarityColor = Color3.fromHex(Config.Rarities[pet.Rarity] or "#FFFFFF")
-	-- Raridade legível: Incomum e Raro brilham com faíscas; Épico ganha círculo e luz;
-	-- Lendário ganha círculo dourado, halo, faíscas douradas e luz.
-	if pet.Rarity == "Incomum" then
-		k.emit(root, rarityColor, 2, 0.15)
-	elseif pet.Rarity == "Raro" then
-		k.emit(root, rarityColor, 5, 0.22)
-	elseif pet.Rarity == "Épico" or pet.Rarity == "Lendário" then
-		local legendary = pet.Rarity == "Lendário"
-		local auraColor = legendary and GOLD or rarityColor
-		local auraY = FLOATERS[look] and bottom - 0.3 or bottom + 0.04
-		k.part("Aura", Cylinder, Vector3.new(0.06, 2.4, 2.4), CFrame.new(0, auraY, 0) * CFrame.Angles(0, 0, math.rad(90)),
-			auraColor, Neon, legendary and 0.55 or 0.45)
-		k.emit(root, auraColor, legendary and 6 or 8, legendary and 0.22 or 0.3)
-		k.light(root, auraColor, legendary and 9 or 8, legendary and 0.9 or 0.8)
-		if legendary then
-			k.ring(Vector3.new(0, top + 0.3, 0), 0.42, CFrame.Angles(math.rad(-12), 0, 0), GOLD, 0.08, 1)
-		end
-	end
-	for _, spec in ipairs(k.rings) do makeRing(root, rootOffset, spec, k.effects) end
-	-- Rastro colorido atrás dos pets Raros, Épicos e Lendários.
-	if pet.Rarity == "Raro" or pet.Rarity == "Épico" or pet.Rarity == "Lendário" then
-		local top0 = Instance.new("Attachment")
-		top0.Position = Vector3.new(0, 0.4, 0.5)
-		top0.Parent = root
-		local bottom0 = Instance.new("Attachment")
-		bottom0.Position = Vector3.new(0, -0.4, 0.5)
-		bottom0.Parent = root
-		local trail = Instance.new("Trail")
-		trail.Attachment0 = top0
-		trail.Attachment1 = bottom0
-		trail.Lifetime = pet.Rarity == "Raro" and 0.45 or 0.7
-		trail.LightEmission = 0.3
-		trail.Color = ColorSequence.new(pet.Rarity == "Lendário" and GOLD or rarityColor, Color3.fromHex(pet.Color))
-		trail.Transparency = NumberSequence.new(0.45, 1)
-		trail.Parent = root
-		table.insert(k.effects, trail)
-	end
 	-- Guarda o desenho original de cada peça (relativo ao centro) para animar.
 	local layout, parts = {}, {}
 	for _, part in ipairs(model:GetChildren()) do
@@ -696,11 +722,11 @@ local function buildOne(player, pet, slot)
 		end
 	end
 	table.insert(parts, shadow)
-	-- Contorno escuro de desenho animado (ligado só nos pets mais próximos).
+	-- Contorno tinta fino, como nos ícones (ligado só nos pets mais próximos).
 	local outline = Instance.new("Highlight")
 	outline.FillTransparency = 1
 	outline.OutlineColor = INK
-	outline.OutlineTransparency = 0.3
+	outline.OutlineTransparency = 0.35
 	outline.DepthMode = Enum.HighlightDepthMode.Occluded
 	outline.Enabled = false
 	outline.Parent = model
@@ -763,7 +789,7 @@ end)
 
 local function blink(entry)
 	for _, eye in ipairs(entry.eyes) do
-		for _, part in ipairs({ eye.white, eye.pupil, eye.shine }) do
+		for _, part in ipairs({ eye.white, eye.pupil }) do
 			local size = part.Size
 			part.Size = Vector3.new(size.X, size.Y * 0.15, size.Z)
 			TweenService:Create(part, TweenInfo.new(0.12), { Size = size }):Play()

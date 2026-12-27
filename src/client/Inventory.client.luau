@@ -1,6 +1,10 @@
--- HUD principal v5: moedas, navegação, próxima meta, notificações, menus
--- (Mochila, Missões e Ajustes) e celebrações. Só apresenta e pede ações:
+-- HUD principal v6 "Companhia de Mineração Orion": painel de instrumentos
+-- (Créditos, carga, poder), teclado de menus, próxima compra, avisos, janelas
+-- (Mochila, Missões, Ajustes...) e celebrações. Só apresenta e pede ações:
 -- saldo, carga, poder e posse continuam decididos pelo servidor.
+-- Linguagem visual: chapas opacas com contorno fino e sombra sólida embaixo;
+-- cartões grafite com texto giz; etiquetas cor osso com texto tinta; laranja só
+-- para a ação principal e mostarda só para Créditos e recompensas.
 local Theme = require(script.Parent.VisualTheme)
 local Sound = require(script.Parent.Sound)
 local ArtStyle = require(script.Parent.ArtStyle)
@@ -21,39 +25,100 @@ local C = Theme.Color
 local persistSettings -- definida na seção de Ajustes
 local render -- definida depois dos construtores de janela
 
+-- ---------- Paleta (chaves do Theme, com a cor da direção de arte como reserva) ----------
+local function pick(key, hex)
+	local value = C[key]
+	return typeof(value) == "Color3" and value or Color3.fromHex(hex)
+end
+-- Plum já existiu como azul-escuro de fundo: só vale se for o tom claro de "raro".
+local function pickLight(key, hex)
+	local value = C[key]
+	if typeof(value) == "Color3" and value.R + value.G + value.B > 0.8 then return value end
+	return Color3.fromHex(hex)
+end
+local CHARCOAL = pick("Charcoal", "#1F2326") -- fundo de painel
+local GRAPHITE = pick("Graphite", "#2C3236") -- cartões
+local BONE = pick("Bone", "#E9E1CF") -- etiquetas
+local INK = C.Ink -- texto sobre claro
+local CHALK = pick("Chalk", "#F2EDE3") -- texto sobre escuro
+local DUST = pick("Dust", "#A39E92") -- texto secundário
+local ORANGE = pick("Orange", "#F26B1D") -- ação principal
+local MUSTARD = pick("Mustard", "#E8B42C") -- Créditos e recompensas
+local MOSS = pick("Moss", "#6BA34A") -- positivo
+local TEAL = pick("Teal", "#2F7F86") -- informação e navegação
+local BRICK = pick("Brick", "#C2412D") -- perigo, bloqueado
+local PLUM = pickLight("Plum", "#7A4E9A") -- raro, premium
+local STEEL = pick("SteelGray", "#5C6166") -- indisponível (decorativo)
+local SHADOW = pick("Shadow", "#121416") -- contorno e sombra sólida
+local EMPTY = CHARCOAL:Lerp(GRAPHITE, 0.35) -- cartão vazio ou já usado
+local MONO = Theme.Font.Mono or Enum.Font.RobotoMono -- números de instrumento
+local DISPLAY = Theme.Font.Display
+local BODY = Theme.Font.Body
+
+-- ---------- Peças básicas ----------
+local function outline(object, color, thickness)
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color or SHADOW
+	stroke.Thickness = thickness or 1
+	stroke.Parent = object
+	return stroke
+end
+
+-- Chapa opaca: o próprio Frame é a sombra sólida e a "Plate" (ZIndex 0, abaixo
+-- do conteúdo) é a face, 3 px mais curta. Não usar em TextLabel/TextButton.
+local function plate(frame, color, lip, radius)
+	lip = lip or 3
+	radius = radius or 4
+	frame.BackgroundColor3 = SHADOW
+	frame.BackgroundTransparency = 0
+	frame.BorderSizePixel = 0
+	Theme.round(frame, radius)
+	local stroke = outline(frame, SHADOW, 1)
+	local face = Instance.new("Frame")
+	face.Name = "Plate"
+	face.BackgroundColor3 = color
+	face.BorderSizePixel = 0
+	face.Size = UDim2.new(1, 0, 1, -lip)
+	face.ZIndex = 0
+	Theme.round(face, radius)
+	face.Parent = frame
+	return face, stroke
+end
+
+-- Cartão padrão das listas: grafite com texto giz.
+local function card(frame)
+	return plate(frame, GRAPHITE, 3, 4)
+end
+
+-- Texto chapado (sem contorno), na fonte pedida.
+local function text(parent, value, size, color, font)
+	local label = Theme.label(parent, value, size, color or CHALK)
+	label.Font = font or BODY
+	label.TextStrokeTransparency = 1
+	return label
+end
+
+-- Etiqueta curta (carimbo): fundo sólido, texto tinta.
+local function stamp(parent, value, background, size)
+	local label = text(parent, value, size or 11, INK, DISPLAY)
+	label.BackgroundTransparency = 0
+	label.BackgroundColor3 = background or BONE
+	Theme.round(label, 3)
+	outline(label, SHADOW, 1)
+	return label
+end
+
+local function credits(value)
+	return Theme.compact(value) .. " Cr"
+end
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "GalaxyHUD"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 10
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
-
--- Vinheta escura nas bordas: deixa a cena com cara de espaço profundo.
--- Não intercepta cliques (a mineração ignora esta camada).
-local vignette = Instance.new("ScreenGui")
-vignette.Name = "GalaxyVignette"
-vignette.IgnoreGuiInset = true
-vignette.ResetOnSpawn = false
-vignette.DisplayOrder = -1
-vignette.Parent = playerGui
-for _, edge in ipairs({
-	{ Vector2.new(0, 0), UDim2.new(1, 0, 0.2, 0), 90 },
-	{ Vector2.new(0, 1), UDim2.new(1, 0, 0.22, 0), -90 },
-	{ Vector2.new(0, 0), UDim2.new(0.16, 0, 1, 0), 0 },
-	{ Vector2.new(1, 0), UDim2.new(0.16, 0, 1, 0), 180 },
-}) do
-	local shade = Instance.new("Frame")
-	shade.AnchorPoint = edge[1]
-	shade.Position = UDim2.fromScale(edge[1].X, edge[1].Y)
-	shade.Size = edge[2]
-	shade.BackgroundColor3 = Color3.fromHex("#05030F")
-	shade.BorderSizePixel = 0
-	local fade = Instance.new("UIGradient")
-	fade.Rotation = edge[3]
-	fade.Transparency = NumberSequence.new(0.35, 1)
-	fade.Parent = shade
-	shade.Parent = vignette
-end
 
 -- Camada acima da loja para celebrações e boas-vindas.
 local stage = Instance.new("ScreenGui")
@@ -76,18 +141,19 @@ local goals = {}
 for _, backpack in ipairs(Config.Backpacks) do
 	if backpack.Price > 0 then
 		table.insert(goals, { Kind = "Backpack", Id = backpack.Id, Name = backpack.Name, Price = backpack.Price,
-			Icon = "pack", Color = Color3.fromHex(backpack.Color), Detail = "Mochila · carga " .. Theme.format(backpack.Capacity) })
+			Icon = "pack", Color = Color3.fromHex(backpack.Color), Detail = "Mochila, carga " .. Theme.format(backpack.Capacity) })
 	end
 end
 for id, upgrade in pairs(Config.Upgrades) do
 	table.insert(goals, { Kind = "Tool", Id = id, Name = upgrade.Name, Price = upgrade.Price, Power = upgrade.Power,
-		Icon = ArtStyle.ToolIcon[ArtStyle.toolFamily(upgrade.Name)], Color = Color3.fromHex(upgrade.Color or "#22E1FF"), Detail = "Ferramenta · poder " .. Theme.format(upgrade.Power) })
+		Icon = ArtStyle.ToolIcon[ArtStyle.toolFamily(upgrade.Name)],
+		Color = upgrade.Color and Color3.fromHex(upgrade.Color) or ORANGE, Detail = "Ferramenta, poder " .. Theme.format(upgrade.Power) })
 end
 -- O primeiro ovo é meta até o jogador ter um pet (depois, ovos são opcionais).
 do
 	local egg = Config.Eggs[1]
 	table.insert(goals, { Kind = "Egg", Id = egg.Id, Name = egg.Name, Price = egg.Price, Icon = "egg",
-		Color = Color3.fromHex(egg.Color), Detail = "Ovo de pet · primeiro pet garantido" })
+		Color = Color3.fromHex(egg.Color), Detail = "Ovo, primeiro pet garantido" })
 end
 table.sort(goals, function(a, b) return a.Price < b.Price end)
 
@@ -111,59 +177,65 @@ local function isGamepad()
 	return UserInputService:GetLastInputType().Name:match("^Gamepad") ~= nil
 end
 
--- ---------- Moedas (topo) ----------
+-- ---------- Painel de instrumentos (canto superior) ----------
+-- Uma chapa só, dividida em três mostradores: Créditos, carga e poder.
 local currencies = Instance.new("Frame")
 currencies.Name = "Currencies"
-currencies.BackgroundTransparency = 1
-currencies.AnchorPoint = Vector2.new(0.5, 0)
-currencies.Position = UDim2.new(0.5, 0, 0, 10)
-currencies.Size = UDim2.new(1, -24, 0, 54)
+plate(currencies, CHARCOAL, 3, 5)
 currencies.Parent = gui
 local currencyLimit = Instance.new("UISizeConstraint")
-currencyLimit.MaxSize = Vector2.new(640, 54)
+currencyLimit.MaxSize = Vector2.new(640, 60)
 currencyLimit.Parent = currencies
-local currencyPadding = Instance.new("UIPadding")
-currencyPadding.PaddingLeft = UDim.new(0, 18)
-currencyPadding.Parent = currencies
+local gaugeRow = Instance.new("Frame")
+gaugeRow.Name = "Gauges"
+gaugeRow.BackgroundTransparency = 1
+gaugeRow.Size = UDim2.new(1, 0, 1, -3)
+gaugeRow.Parent = currencies
 local currencyLayout = Instance.new("UIListLayout")
 currencyLayout.FillDirection = Enum.FillDirection.Horizontal
 currencyLayout.SortOrder = Enum.SortOrder.LayoutOrder
-currencyLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-currencyLayout.Padding = UDim.new(0, 24)
-currencyLayout.Parent = currencies
+currencyLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+currencyLayout.Parent = gaugeRow
 
 local pills = {}
-local function pill(order, name, accent, kind)
+local function pill(order, name, accent, kind, width, valueColor)
 	local frame = Instance.new("Frame")
 	frame.Name = name
 	frame.LayoutOrder = order
-	frame.Size = UDim2.new(1 / 3, -18, 1, 0)
-	Theme.panel(frame, accent, 27)
-	frame.Parent = currencies
-	local badge = Theme.badge(frame, kind, accent, 56)
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.new(width, 0, 1, 0)
+	frame.Parent = gaugeRow
+	if order > 1 then
+		-- Divisória riscada entre mostradores.
+		local divider = Instance.new("Frame")
+		divider.BackgroundColor3 = SHADOW
+		divider.BorderSizePixel = 0
+		divider.Position = UDim2.new(0, 0, 0, 8)
+		divider.Size = UDim2.new(0, 2, 1, -16)
+		divider.Parent = frame
+	end
+	local badge = Theme.badge(frame, kind, accent, 32)
 	badge.AnchorPoint = Vector2.new(0, 0.5)
-	badge.Position = UDim2.new(0, -18, 0.5, 0)
-	badge.ZIndex = 3
-	local caption = Theme.label(frame, name, 10, accent:Lerp(C.White, 0.2))
-	caption.Font = Theme.Font.Display
+	badge.Position = UDim2.new(0, 10, 0.5, 0)
+	local caption = text(frame, name, 12, DUST, DISPLAY)
 	caption.TextXAlignment = Enum.TextXAlignment.Left
-	caption.Position = UDim2.fromOffset(44, 5)
-	caption.Size = UDim2.new(1, -52, 0, 12)
-	Theme.fitText(caption, 11, 7)
-	local value = Theme.title(frame, "…", 26, C.White)
+	caption.Position = UDim2.fromOffset(50, 6)
+	caption.Size = UDim2.new(1, -58, 0, 14)
+	Theme.fitText(caption, 12, 8)
+	local value = text(frame, "...", 24, valueColor or CHALK, MONO)
 	value.TextXAlignment = Enum.TextXAlignment.Left
-	value.Position = UDim2.fromOffset(44, 16)
-	value.Size = UDim2.new(1, -52, 0, 26)
-	Theme.fitText(value, 26, 11)
-	local entry = { frame = frame, badge = badge, caption = caption, value = value, accent = accent }
+	value.Position = UDim2.fromOffset(50, 20)
+	value.Size = UDim2.new(1, -58, 0, 28)
+	Theme.fitText(value, 24, 10)
+	local entry = { frame = frame, badge = badge, caption = caption, value = value, accent = accent,
+		valueColor = valueColor or CHALK }
 	table.insert(pills, entry)
 	return entry
 end
 
+-- Medidor de instrumento sob o número (barra segmentada do Theme).
 local function pillMeter(entry, color)
 	local track = Instance.new("Frame")
-	track.Position = UDim2.new(0, 44, 1, -11)
-	track.Size = UDim2.new(1, -60, 0, 7)
 	track.Parent = entry.frame
 	local fill = Instance.new("Frame")
 	fill.BackgroundColor3 = color
@@ -174,54 +246,58 @@ local function pillMeter(entry, color)
 	return fill
 end
 
-local creditsPill = pill(1, "CRÉDITOS", C.Gold, "coin")
-local cargoPill = pill(2, "CARGA", C.Cyan, "pack")
-local powerPill = pill(3, "PODER", C.Violet, "bolt")
-local cargoFill = pillMeter(cargoPill, C.Cyan)
-local trainingFill = pillMeter(powerPill, C.Violet)
-local cargoStroke = cargoPill.frame:FindFirstChildOfClass("UIStroke")
+local creditsPill = pill(1, "Créditos", MUSTARD, "coin", 0.4, MUSTARD)
+local cargoPill = pill(2, "Carga", TEAL, "pack", 0.33)
+local powerPill = pill(3, "Poder", ORANGE, "bolt", 0.27)
+local cargoFill = pillMeter(cargoPill, TEAL)
+local trainingFill = pillMeter(powerPill, DUST)
 
--- ---------- Navegação ----------
+-- ---------- Teclado de menus ----------
 local navigation = Instance.new("Frame")
 navigation.Name = "Navigation"
-navigation.BackgroundTransparency = 1
+plate(navigation, CHARCOAL, 3, 5)
 navigation.Parent = gui
+local navKeys = Instance.new("Frame")
+navKeys.Name = "Keys"
+navKeys.BackgroundTransparency = 1
+navKeys.Parent = navigation
 local navGrid = Instance.new("UIGridLayout")
 navGrid.SortOrder = Enum.SortOrder.LayoutOrder
 navGrid.HorizontalAlignment = Enum.HorizontalAlignment.Center
-navGrid.Parent = navigation
+navGrid.VerticalAlignment = Enum.VerticalAlignment.Center
+navGrid.Parent = navKeys
 
--- ---------- Próxima meta ----------
+-- ---------- Próxima compra ----------
 local goalCard = Instance.new("Frame")
 goalCard.Name = "NextGoal"
-Theme.panel(goalCard, C.Gold, 18)
+local _, goalStroke = plate(goalCard, CHARCOAL, 3, 5)
 goalCard.Visible = false
 goalCard.Parent = gui
-local goalStroke = goalCard:FindFirstChildOfClass("UIStroke")
-local goalHeader = Theme.title(goalCard, "PRÓXIMA META", 13, C.Gold)
+local goalHeader = text(goalCard, "Próxima compra", 13, DUST, DISPLAY)
 goalHeader.TextXAlignment = Enum.TextXAlignment.Left
 local goalBadgeHolder = Instance.new("Frame")
 goalBadgeHolder.BackgroundTransparency = 1
-goalBadgeHolder.Size = UDim2.fromOffset(52, 52)
+goalBadgeHolder.Size = UDim2.fromOffset(48, 48)
 goalBadgeHolder.Parent = goalCard
-local goalName = Theme.title(goalCard, "", 17, C.White)
+local goalName = text(goalCard, "", 17, CHALK, DISPLAY)
 goalName.TextXAlignment = Enum.TextXAlignment.Left
 Theme.fitText(goalName, 17, 9)
-local goalDetail = Theme.label(goalCard, "", 11, C.Muted)
-goalDetail.Font = Theme.Font.Body
+local goalDetail = text(goalCard, "", 12, DUST)
 goalDetail.TextXAlignment = Enum.TextXAlignment.Left
-Theme.fitText(goalDetail, 11, 7)
+Theme.fitText(goalDetail, 12, 8)
 local goalTrack = Instance.new("Frame")
 goalTrack.Parent = goalCard
 local goalFill = Instance.new("Frame")
-goalFill.BackgroundColor3 = C.Gold
+goalFill.BackgroundColor3 = MUSTARD
 goalFill.Size = UDim2.fromScale(0, 1)
 goalFill.Parent = goalTrack
 Theme.meter(goalTrack, goalFill)
-local goalAmount = Theme.title(goalTrack, "", 12, C.White)
+local goalAmount = text(goalTrack, "", 12, CHALK, MONO)
+goalAmount.TextStrokeColor3 = SHADOW
+goalAmount.TextStrokeTransparency = 0.3
 goalAmount.Size = UDim2.fromScale(1, 1)
 goalAmount.ZIndex = 3
-local goalButton = Theme.action(goalCard, "ABRIR LOJA", C.Gold, { Size = UDim2.new(1, -24, 0, 38), TextSize = 16 })
+local goalButton = Theme.action(goalCard, "Abrir loja", ORANGE, { Size = UDim2.new(1, -24, 0, 40), TextSize = 16 })
 local goalBadge
 local goalBadgeKey
 local goalMode = "goal"
@@ -234,7 +310,7 @@ toasts.BackgroundTransparency = 1
 toasts.ZIndex = 20
 toasts.Parent = gui
 local toastLayout = Instance.new("UIListLayout")
-toastLayout.Padding = UDim.new(0, 6)
+toastLayout.Padding = UDim.new(0, 8)
 toastLayout.SortOrder = Enum.SortOrder.LayoutOrder
 toastLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 toastLayout.Parent = toasts
@@ -254,16 +330,25 @@ local boostChips = {}
 local boostRemaining = {}
 for index, product in ipairs(Monetization.Products) do
 	if product.Kind == "Boost" then
-		local color = Color3.fromHex(product.Color)
-		local chip = Theme.title(boostBar, "", 13, C.White)
+		local chip = Instance.new("Frame")
+		chip.Name = product.Boost
 		chip.LayoutOrder = index
-		chip.Size = UDim2.fromOffset(170, 26)
-		chip.BackgroundColor3 = color:Lerp(C.Ink, 0.45)
-		chip.BackgroundTransparency = 0.1
+		chip.Size = UDim2.fromOffset(160, 28)
 		chip.Visible = false
-		Theme.round(chip, 13)
-		Theme.stroke(chip, color, 2)
-		boostChips[product.Boost] = { label = chip, product = product }
+		plate(chip, CHARCOAL, 2, 4)
+		chip.Parent = boostBar
+		local stripe = Instance.new("Frame")
+		stripe.BackgroundColor3 = product.Boost == "Mining" and ORANGE or MUSTARD
+		stripe.BorderSizePixel = 0
+		stripe.Size = UDim2.new(0, 6, 1, -2)
+		stripe.Parent = chip
+		Theme.round(stripe, 3)
+		local label = text(chip, "", 13, CHALK, MONO)
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Position = UDim2.fromOffset(14, 0)
+		label.Size = UDim2.new(1, -20, 1, -2)
+		Theme.fitText(label, 13, 8)
+		boostChips[product.Boost] = { chip = chip, label = label, product = product }
 	end
 end
 local function paintBoosts()
@@ -271,12 +356,12 @@ local function paintBoosts()
 	for kind, entry in pairs(boostChips) do
 		local left = boostRemaining[kind]
 		local active = left ~= nil and left > 0
-		entry.label.Visible = active
+		entry.chip.Visible = active
 		if active then
 			any = true
 			local minutes, seconds = math.floor(left) // 60, math.floor(left) % 60
-			local label = entry.product.Boost == "Mining" and "MINERAÇÃO" or "CRÉDITOS"
-			entry.label.Text = string.format("×%d %s · %d:%02d", entry.product.Multiplier, label, minutes, seconds)
+			local label = entry.product.Boost == "Mining" and "mineração" or "venda"
+			entry.label.Text = string.format("x%d %s %d:%02d", entry.product.Multiplier, label, minutes, seconds)
 		end
 	end
 	boostBar.Visible = any
@@ -291,14 +376,15 @@ task.spawn(function()
 	end
 end)
 
+-- Cor da faixa lateral e ícone de cada tipo de aviso.
 local tones = {
-	success = { C.Mint, "star" },
-	error = { C.Red, "lock" },
-	warning = { C.Amber, "pin" },
-	sale = { C.Gold, "coin" },
-	power = { C.Violet, "bolt" },
-	pet = { C.Pink, "pet" },
-	info = { C.Cyan, "robot" },
+	success = { MOSS, "star" },
+	error = { BRICK, "lock" },
+	warning = { ORANGE, "pin" },
+	sale = { MUSTARD, "coin" },
+	power = { ORANGE, "bolt" },
+	pet = { PLUM, "pet" },
+	info = { TEAL, "robot" },
 }
 local toastOrder = 0
 local liveToasts = {}
@@ -322,22 +408,28 @@ local function notify(message, tone)
 	local toast = Instance.new("Frame")
 	toast.Name = "Toast"
 	toast.LayoutOrder = toastOrder
-	toast.Size = UDim2.new(1, -20, 0, 46)
-	Theme.panel(toast, style[1], 23)
+	toast.Size = UDim2.new(1, -16, 0, 48)
+	plate(toast, CHARCOAL, 3, 4)
 	toast.Parent = toasts
-	local badge = Theme.badge(toast, style[2], style[1], 48)
+	local stripe = Instance.new("Frame")
+	stripe.BackgroundColor3 = style[1]
+	stripe.BorderSizePixel = 0
+	stripe.Size = UDim2.new(0, 6, 1, -3)
+	stripe.Parent = toast
+	Theme.round(stripe, 3)
+	local badge = Theme.badge(toast, style[2], style[1], 28)
 	badge.AnchorPoint = Vector2.new(0, 0.5)
-	badge.Position = UDim2.new(0, -12, 0.5, 0)
-	local text = Theme.title(toast, message, 15, C.White)
-	text.TextXAlignment = Enum.TextXAlignment.Left
-	text.Position = UDim2.fromOffset(44, 4)
-	text.Size = UDim2.new(1, -56, 1, -8)
-	Theme.fitText(text, 15, 9)
+	badge.Position = UDim2.new(0, 16, 0.5, -1)
+	local line = text(toast, message, 15, CHALK, Theme.Font.Label)
+	line.TextXAlignment = Enum.TextXAlignment.Left
+	line.Position = UDim2.fromOffset(52, 4)
+	line.Size = UDim2.new(1, -60, 1, -11)
+	Theme.fitText(line, 15, 9)
 	local scale = Instance.new("UIScale")
 	scale.Parent = toast
 	if not Theme.reducedMotion(toast) then
-		scale.Scale = 0.5
-		TweenService:Create(scale, Theme.Motion.Pop, { Scale = 1 }):Play()
+		scale.Scale = 0.85
+		TweenService:Create(scale, Theme.Motion.Enter, { Scale = 1 }):Play()
 	end
 	table.insert(liveToasts, toast)
 	while #liveToasts > 3 do
@@ -350,23 +442,21 @@ local function notify(message, tone)
 	end)
 end
 
--- Texto que sobe e some a partir de uma pílula (ganhos e coletas).
-local function floatFrom(entry, text, color)
-	local label = Theme.title(entry.frame, text, 18, color)
+-- Número que desce e some a partir de um mostrador (ganhos e coletas).
+local function floatFrom(entry, value, color)
+	local label = Theme.title(entry.frame, value, 17, color)
+	label.Font = MONO
+	label.TextStrokeColor3 = SHADOW
 	label.AnchorPoint = Vector2.new(0.5, 0)
-	label.Position = UDim2.new(0.5, 0, 1, 2)
+	label.Position = UDim2.new(0.5, 0, 1, 4)
 	label.Size = UDim2.new(1.5, 0, 0, 22)
 	label.ZIndex = 8
 	if Theme.reducedMotion(label) then
 		Debris:AddItem(label, 1.2)
 		return
 	end
-	local scale = Instance.new("UIScale")
-	scale.Scale = 1.4
-	scale.Parent = label
-	TweenService:Create(scale, Theme.Motion.Pop, { Scale = 1 }):Play()
 	TweenService:Create(label, Theme.Motion.Float, {
-		Position = UDim2.new(0.5, 0, 1, 34),
+		Position = UDim2.new(0.5, 0, 1, 30),
 		TextTransparency = 1,
 		TextStrokeTransparency = 1,
 	}):Play()
@@ -374,14 +464,15 @@ local function floatFrom(entry, text, color)
 end
 
 -- ---------- Janelas de menu ----------
+-- Cada janela tem uma etiqueta numerada, como ficha de almoxarifado.
 local windowStyles = {
-	["Mochila"] = { Title = "MOCHILA", Accent = C.Cyan, Icon = "pack" },
-	["Missões"] = { Title = "MISSÕES", Accent = C.Violet, Icon = "mission" },
-	["Configurações"] = { Title = "AJUSTES", Accent = C.Mint, Icon = "settings" },
-	["Renascer"] = { Title = "RENASCER", Accent = C.Pink, Icon = "rebirth" },
-	["Prêmio"] = { Title = "PRÊMIO DIÁRIO", Accent = C.Gold, Icon = "gift" },
-	["Áreas"] = { Title = "ÁREAS DE MINERAÇÃO", Accent = C.Cyan, Icon = "pin" },
-	["Premium"] = { Title = "LOJA PREMIUM", Accent = C.Gold, Icon = "star" },
+	["Mochila"] = { Title = "Mochila", Tag = "MO-02", Accent = TEAL, Icon = "pack" },
+	["Missões"] = { Title = "Missões", Tag = "MS-03", Accent = TEAL, Icon = "mission" },
+	["Configurações"] = { Title = "Ajustes", Tag = "AJ-08", Accent = STEEL, Icon = "settings" },
+	["Renascer"] = { Title = "Renascer", Tag = "RN-06", Accent = PLUM, Icon = "rebirth" },
+	["Prêmio"] = { Title = "Prêmio diário", Tag = "PD-04", Accent = MUSTARD, Icon = "gift" },
+	["Áreas"] = { Title = "Áreas de mineração", Tag = "AR-05", Accent = TEAL, Icon = "pin" },
+	["Premium"] = { Title = "Loja premium", Tag = "PR-07", Accent = PLUM, Icon = "star" },
 }
 local windows = {}
 local state
@@ -407,13 +498,33 @@ local function getWindow(name)
 	if windows[name] then return windows[name] end
 	local style = windowStyles[name]
 	local parts = Theme.window(gui, style.Title, {
-		MaxSize = Vector2.new(660, 460), ZIndex = 5, Accent = style.Accent, Icon = style.Icon,
+		MaxSize = Vector2.new(664, 464), ZIndex = 5, Accent = style.Accent, Icon = style.Icon, Tag = style.Tag,
 	})
+	-- Sem etiqueta própria no tema: o código vai no começo do título.
+	if not parts.Tag and parts.Title then
+		parts.Title.Text = style.Tag .. "  " .. parts.Title.Text
+	end
 	local tabsBar = Instance.new("Frame")
 	tabsBar.Name = "Tabs"
 	tabsBar.BackgroundTransparency = 1
 	tabsBar.Size = UDim2.new(1, 0, 0, 46)
+	tabsBar.ZIndex = 1
 	tabsBar.Parent = parts.Body
+	local tabsLayout = Instance.new("UIListLayout")
+	tabsLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabsLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	tabsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tabsLayout.Padding = UDim.new(0, 8)
+	tabsLayout.Parent = tabsBar
+	-- Linha do fichário: a aba ativa tem a mesma cor e parece "colada" nela.
+	local tabRule = Instance.new("Frame")
+	tabRule.Name = "TabRule"
+	tabRule.BackgroundColor3 = GRAPHITE
+	tabRule.BorderSizePixel = 0
+	tabRule.Position = UDim2.fromOffset(0, 44)
+	tabRule.Size = UDim2.new(1, 0, 0, 2)
+	tabRule.ZIndex = 2
+	tabRule.Parent = parts.Body
 	local content = Instance.new("ScrollingFrame")
 	content.Name = "Content"
 	content.BackgroundTransparency = 1
@@ -421,20 +532,21 @@ local function getWindow(name)
 	content.CanvasSize = UDim2.new()
 	content.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	content.ScrollBarThickness = 6
-	content.ScrollBarImageColor3 = C.Frost
+	content.ScrollBarImageColor3 = DUST
 	content.Parent = parts.Body
 	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, 6)
-	padding.PaddingBottom = UDim.new(0, 10)
-	padding.PaddingLeft = UDim.new(0, 4)
+	padding.PaddingTop = UDim.new(0, 8)
+	padding.PaddingBottom = UDim.new(0, 8)
+	padding.PaddingLeft = UDim.new(0, 0)
 	padding.PaddingRight = UDim.new(0, 12)
 	padding.Parent = content
 	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 10)
+	list.Padding = UDim.new(0, 8)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	list.Parent = content
 	parts.Tabs = tabsBar
+	parts.TabRule = tabRule
 	parts.Content = content
 	parts.Close.Activated:Connect(function() closeMenu() end)
 	parts.Overlay.Activated:Connect(function() closeMenu() end)
@@ -442,23 +554,57 @@ local function getWindow(name)
 	return parts
 end
 
+-- Aba de fichário: a ativa é mais alta, grafite e tem filete laranja no topo.
+local function fileTab(parent, order, label, active, onPick)
+	local tab = Instance.new("TextButton")
+	tab.Name = label
+	tab.LayoutOrder = order
+	tab.Text = ""
+	tab.AutoButtonColor = false
+	tab.BorderSizePixel = 0
+	tab.BackgroundColor3 = active and GRAPHITE or CHARCOAL:Lerp(SHADOW, 0.45)
+	tab.Size = UDim2.new(0.5, -4, 0, active and 44 or 38)
+	Theme.round(tab, 4)
+	outline(tab, SHADOW, 1)
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(200, 44)
+	limit.Parent = tab
+	if active then
+		local strip = Instance.new("Frame")
+		strip.BackgroundColor3 = ORANGE
+		strip.BorderSizePixel = 0
+		strip.Size = UDim2.new(1, 0, 0, 3)
+		strip.Parent = tab
+	end
+	local caption = text(tab, label, 17, active and CHALK or DUST, DISPLAY)
+	caption.Position = UDim2.fromOffset(8, 4)
+	caption.Size = UDim2.new(1, -16, 1, -6)
+	Theme.fitText(caption, 17, 10)
+	tab.Activated:Connect(function()
+		Sound.play("click")
+		onPick()
+	end)
+	tab.Parent = parent
+	return tab
+end
+
 local function locatePart(target, label)
 	if not target then
-		notify("Terminal fora da área carregada. Aproxime-se e tente novamente.", "warning")
+		notify("Terminal longe demais. Chegue mais perto e tente de novo.", "warning")
 		return
 	end
 	if marker then marker:Destroy() end
 	local highlight = Instance.new("Highlight")
 	highlight.Adornee = target
-	highlight.FillColor = C.Cyan
-	highlight.OutlineColor = C.White
+	highlight.FillColor = ORANGE
+	highlight.OutlineColor = BONE
 	highlight.FillTransparency = 0.6
 	highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 	highlight.Parent = target
 	marker = highlight
 	Debris:AddItem(highlight, 18)
 	closeMenu()
-	notify("Siga o destaque até " .. label .. ".", "warning")
+	notify("Siga a marcação laranja até " .. label .. ".", "warning")
 end
 
 local function locate(groupName, partName, label)
@@ -484,9 +630,29 @@ local function sectionWell(body, order, height)
 	local frame = Instance.new("Frame")
 	frame.LayoutOrder = order
 	frame.Size = UDim2.new(1, 0, 0, height)
-	Theme.panel(frame, C.Violet, 16)
+	card(frame)
 	frame.Parent = body
 	return frame
+end
+
+-- Título de seção: etiqueta curta + filete.
+local function sectionHeader(body, order, value)
+	local holder = Instance.new("Frame")
+	holder.LayoutOrder = order
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.new(1, 0, 0, 24)
+	holder.Parent = body
+	local label = text(holder, value, 15, DUST, DISPLAY)
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Size = UDim2.new(1, 0, 1, -4)
+	local rule = Instance.new("Frame")
+	rule.BackgroundColor3 = GRAPHITE
+	rule.BorderSizePixel = 0
+	rule.AnchorPoint = Vector2.new(0, 1)
+	rule.Position = UDim2.fromScale(0, 1)
+	rule.Size = UDim2.new(1, 0, 0, 2)
+	rule.Parent = holder
+	return label
 end
 
 local function gridHolder(body, order, cell)
@@ -498,40 +664,39 @@ local function gridHolder(body, order, cell)
 	holder.Parent = body
 	local grid = Instance.new("UIGridLayout")
 	grid.CellSize = cell
-	grid.CellPadding = UDim2.fromOffset(10, 10)
+	grid.CellPadding = UDim2.fromOffset(8, 8)
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	grid.Parent = holder
 	return holder
 end
 
-local function wideAction(body, order, text, kind, tint, callback)
-	local button = Theme.action(body, text, tint, { Size = UDim2.new(1, 0, 0, 54), Icon = kind, TextSize = 19 })
+local function wideAction(body, order, value, kind, tint, callback)
+	local button = Theme.action(body, value, tint, { Size = UDim2.new(1, 0, 0, 48), Icon = kind, TextSize = 18 })
 	button.LayoutOrder = order
 	button.Activated:Connect(callback)
 	return button
 end
 
-local function statBox(parent, order, caption, kind, accent)
+local function statBox(parent, order, caption, kind, accent, valueColor)
 	local box = Instance.new("Frame")
 	box.LayoutOrder = order
-	box.Size = UDim2.new(1 / 3, -7, 1, 0)
-	Theme.panel(box, accent, 16)
+	box.Size = UDim2.new(1 / 3, -6, 1, 0)
+	card(box)
 	box.Parent = parent
-	local badge = Theme.badge(box, kind, accent, 42)
+	local badge = Theme.badge(box, kind, accent, 36)
 	badge.AnchorPoint = Vector2.new(0, 0.5)
-	badge.Position = UDim2.new(0, 8, 0.5, 0)
-	local cap = Theme.label(box, caption, 10, accent:Lerp(C.White, 0.2))
-	cap.Font = Theme.Font.Display
+	badge.Position = UDim2.new(0, 8, 0.5, -1)
+	local cap = text(box, caption, 12, DUST, DISPLAY)
 	cap.TextXAlignment = Enum.TextXAlignment.Left
-	cap.Position = UDim2.fromOffset(56, 9)
-	cap.Size = UDim2.new(1, -62, 0, 13)
-	Theme.fitText(cap, 11, 7)
-	local value = Theme.title(box, "…", 21, C.White)
+	cap.Position = UDim2.fromOffset(52, 8)
+	cap.Size = UDim2.new(1, -60, 0, 14)
+	Theme.fitText(cap, 12, 8)
+	local value = text(box, "...", 20, valueColor or CHALK, MONO)
 	value.TextXAlignment = Enum.TextXAlignment.Left
-	value.Position = UDim2.fromOffset(56, 24)
-	value.Size = UDim2.new(1, -62, 0, 30)
-	Theme.fitText(value, 21, 9)
+	value.Position = UDim2.fromOffset(52, 24)
+	value.Size = UDim2.new(1, -60, 0, 32)
+	Theme.fitText(value, 20, 9)
 	return value, cap
 end
 
@@ -540,16 +705,16 @@ local function buildOres(body)
 	local summary = Instance.new("Frame")
 	summary.LayoutOrder = 1
 	summary.BackgroundTransparency = 1
-	summary.Size = UDim2.new(1, 0, 0, 66)
+	summary.Size = UDim2.new(1, 0, 0, 64)
 	summary.Parent = body
 	local list = Instance.new("UIListLayout")
 	list.FillDirection = Enum.FillDirection.Horizontal
-	list.Padding = UDim.new(0, 10)
+	list.Padding = UDim.new(0, 8)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = summary
-	local cargoValue, cargoCaption = statBox(summary, 1, "CARGA", "pack", C.Cyan)
-	local worthValue = statBox(summary, 2, "VALOR NA VENDA", "coin", C.Gold)
-	local gearValue = statBox(summary, 3, "FERRAMENTA", "drill", C.Violet)
+	local cargoValue, cargoCaption = statBox(summary, 1, "Carga", "pack", TEAL)
+	local worthValue = statBox(summary, 2, "Vale na venda", "coin", MUSTARD, MUSTARD)
+	local gearValue = statBox(summary, 3, "Ferramenta", "drill", ORANGE)
 
 	local holder = gridHolder(body, 2, UDim2.fromOffset(112, 136))
 	local slots = {}
@@ -557,56 +722,50 @@ local function buildOres(body)
 		local slot = Instance.new("Frame")
 		slot.Name = entry.id
 		slot.LayoutOrder = index
-		slot.BackgroundColor3 = Color3.new(1, 1, 1)
-		slot.BorderSizePixel = 0
-		Theme.round(slot, 16)
-		Theme.stroke(slot, C.Ink, 3)
-		Theme.gradient(slot, entry.color:Lerp(C.Plum, 0.55), C.Night)
+		local face = card(slot)
 		slot.Parent = holder
-		local badge = Theme.badge(slot, ArtStyle.oreIcon(entry.id), entry.color, 54)
+		local badge = Theme.badge(slot, ArtStyle.oreIcon(entry.id), entry.color, 48)
 		badge.AnchorPoint = Vector2.new(0.5, 0)
 		badge.Position = UDim2.new(0.5, 0, 0, 8)
-		local count = Theme.title(slot, "", 15, C.White)
-		count.BackgroundColor3 = C.Ink
-		count.BackgroundTransparency = 0.2
+		local count = stamp(slot, "", BONE, 13)
+		count.Font = MONO
 		count.AnchorPoint = Vector2.new(1, 0)
 		count.Position = UDim2.new(1, -6, 0, 6)
-		count.Size = UDim2.fromOffset(42, 20)
+		count.Size = UDim2.fromOffset(40, 18)
 		count.ZIndex = 4
-		Theme.round(count, 10)
-		local name = Theme.title(slot, entry.ore.Name, 13, C.White)
-		name.Position = UDim2.fromOffset(4, 66)
-		name.Size = UDim2.new(1, -8, 0, 32)
-		Theme.fitText(name, 13, 8)
-		local price = Theme.label(slot, "✦ " .. Theme.format(entry.ore.Value) .. " cada", 11, C.Gold)
-		price.Font = Theme.Font.Display
-		price.Position = UDim2.fromOffset(4, 100)
+		local name = text(slot, entry.ore.Name, 14, CHALK, DISPLAY)
+		name.Position = UDim2.fromOffset(4, 60)
+		name.Size = UDim2.new(1, -8, 0, 28)
+		Theme.fitText(name, 14, 8)
+		local price = text(slot, Theme.format(entry.ore.Value) .. " Cr/un", 12, MUSTARD, MONO)
+		price.Position = UDim2.fromOffset(4, 90)
 		price.Size = UDim2.new(1, -8, 0, 16)
-		local weight = Theme.label(slot, "Peso " .. entry.ore.Weight, 10, C.Muted)
-		weight.Font = Theme.Font.Body
-		weight.Position = UDim2.fromOffset(4, 116)
-		weight.Size = UDim2.new(1, -8, 0, 14)
-		slots[entry.id] = { frame = slot, count = count, badge = badge }
+		Theme.fitText(price, 12, 8)
+		local weight = text(slot, "Peso " .. entry.ore.Weight, 11, DUST)
+		weight.Position = UDim2.fromOffset(4, 108)
+		weight.Size = UDim2.new(1, -8, 0, 16)
+		slots[entry.id] = { frame = slot, face = face, count = count, badge = badge, name = name }
 	end
-	wideAction(body, 3, "IR ATÉ A ESTAÇÃO DE VENDA", "pin", C.Blue, function()
+	wideAction(body, 3, "Ir para a Estação de Venda", "pin", TEAL, function()
 		locate("SaleStation", "Counter", "a Estação de Venda")
 	end)
 
 	view.update = function(s)
 		cargoValue.Text = Theme.compact(s.Weight) .. "/" .. Theme.compact(s.Capacity)
-		cargoValue.TextColor3 = s.Weight >= s.Capacity and C.Red or C.White
-		cargoCaption.Text = string.upper(s.BackpackName or "CARGA")
+		cargoValue.TextColor3 = s.Weight >= s.Capacity and BRICK or CHALK
+		cargoCaption.Text = s.BackpackName or "Carga"
 		local worth = 0
 		for _, entry in ipairs(oreList) do
 			local amount = s.Items[entry.id] or 0
 			worth += amount * entry.ore.Value
 			local slot = slots[entry.id]
 			slot.count.Visible = amount > 0
-			slot.count.Text = "×" .. Theme.compact(amount)
-			slot.frame.BackgroundTransparency = amount > 0 and 0 or 0.45
+			slot.count.Text = "x" .. Theme.compact(amount)
+			slot.face.BackgroundColor3 = amount > 0 and GRAPHITE or EMPTY
+			slot.name.TextColor3 = amount > 0 and CHALK or DUST
 			slot.badge.BackgroundTransparency = amount > 0 and 0 or 0.5
 		end
-		worthValue.Text = "✦ " .. Theme.compact(worth)
+		worthValue.Text = credits(worth)
 		gearValue.Text = s.ToolName
 	end
 end
@@ -616,67 +775,64 @@ end
 local eggSourceOf = {}
 for _, egg in ipairs(Config.Eggs) do
 	for _, entry in ipairs(egg.Odds) do
-		eggSourceOf[entry[1]] = eggSourceOf[entry[1]] or (egg.Name .. " · " .. entry[2] .. "%")
+		eggSourceOf[entry[1]] = eggSourceOf[entry[1]] or (egg.Name .. ", " .. entry[2] .. "%")
 	end
 end
 local function buildPets(body)
-	local intro = sectionWell(body, 1, 56)
-	local introText = Theme.label(intro, "", 14, C.Frost)
-	introText.Font = Theme.Font.Body
+	local intro = sectionWell(body, 1, 64)
+	local introText = text(intro, "", 14, CHALK)
 	introText.TextXAlignment = Enum.TextXAlignment.Left
-	introText.Position = UDim2.fromOffset(14, 4)
-	introText.Size = UDim2.new(1, -196, 1, -8)
+	introText.Position = UDim2.fromOffset(16, 4)
+	introText.Size = UDim2.new(1, -200, 1, -11)
 	Theme.fitText(introText, 14, 9)
 	-- Atalho: equipa o pet com maior bônus entre os obtidos.
-	local best = Theme.action(intro, "EQUIPAR MELHOR", C.Mint, { Size = UDim2.fromOffset(170, 42), Icon = "star", TextSize = 14 })
+	local best = Theme.action(intro, "Equipar os melhores", ORANGE, { Size = UDim2.fromOffset(168, 40), Icon = "star", TextSize = 14 })
 	best.AnchorPoint = Vector2.new(1, 0.5)
-	best.Position = UDim2.new(1, -8, 0.5, -1)
+	best.Position = UDim2.new(1, -8, 0.5, -2)
 	best.Activated:Connect(function()
 		if not state then return end
 		remote:FireServer("EquipBestPets")
 	end)
 
-	local holder = gridHolder(body, 2, UDim2.fromOffset(156, 196))
+	local holder = gridHolder(body, 2, UDim2.fromOffset(160, 200))
 	local cards = {}
 	for index, pet in ipairs(Config.Pets) do
 		local color = Color3.fromHex(pet.Color)
-		local card = Instance.new("Frame")
-		card.Name = pet.Id
-		card.LayoutOrder = index
-		card.BackgroundColor3 = Color3.new(1, 1, 1)
-		card.BorderSizePixel = 0
-		Theme.round(card, 18)
-		local edge = Theme.stroke(card, C.Ink, 3)
-		Theme.gradient(card, color:Lerp(C.Plum, 0.45), C.Night)
-		card.Parent = holder
-		local rays = Theme.rays(card, { Color = color, Alt = C.Gold, Length = 120, Width = 14, Position = UDim2.new(0.5, 0, 0, 46) })
-		local portrait = Theme.badge(card, ArtStyle.petIcon(pet.Look), color, 74)
+		local petCard = Instance.new("Frame")
+		petCard.Name = pet.Id
+		petCard.LayoutOrder = index
+		local _, edge = card(petCard)
+		petCard.Parent = holder
+		local portrait = Theme.badge(petCard, ArtStyle.petIcon(pet.Look), color, 72)
 		portrait.AnchorPoint = Vector2.new(0.5, 0)
-		portrait.Position = UDim2.new(0.5, 0, 0, 10)
+		portrait.Position = UDim2.new(0.5, 0, 0, 12)
 		portrait.ZIndex = 2
-		local locked = Theme.badge(card, "lock", C.Gray, 74)
+		local locked = Theme.badge(petCard, "lock", STEEL, 72)
 		locked.AnchorPoint = Vector2.new(0.5, 0)
-		locked.Position = UDim2.new(0.5, 0, 0, 10)
+		locked.Position = UDim2.new(0.5, 0, 0, 12)
 		locked.ZIndex = 2
-		local name = Theme.title(card, pet.Name, 19, color:Lerp(C.White, 0.3))
+		local name = text(petCard, pet.Name, 18, CHALK, DISPLAY)
 		name.Position = UDim2.fromOffset(4, 88)
 		name.Size = UDim2.new(1, -8, 0, 24)
-		local bonus = Theme.title(card, "+" .. math.round(pet.Bonus * 100) .. "% de poder", 13, C.Mint)
+		Theme.fitText(name, 18, 10)
+		local bonus = text(petCard, "+" .. math.round(pet.Bonus * 100) .. "% de poder", 13, MOSS, MONO)
 		bonus.Position = UDim2.fromOffset(4, 112)
 		bonus.Size = UDim2.new(1, -8, 0, 18)
-		local rarityColor = Color3.fromHex(Config.Rarities[pet.Rarity] or "#FFFFFF")
-		local rarity = Theme.title(card, string.upper(pet.Rarity), 10, C.Ink)
-		rarity.TextStrokeTransparency = 1
-		rarity.BackgroundColor3 = rarityColor
+		local rarityColor = Color3.fromHex(Config.Rarities[pet.Rarity] or "#E9E1CF")
+		local rarity = stamp(petCard, string.upper(pet.Rarity), rarityColor, 10)
 		rarity.Position = UDim2.fromOffset(6, 6)
-		rarity.Size = UDim2.fromOffset(70, 16)
+		rarity.Size = UDim2.fromOffset(72, 16)
 		rarity.ZIndex = 4
 		Theme.fitText(rarity, 10, 7) -- "LENDÁRIO" é o rótulo mais longo
-		Theme.round(rarity, 8)
-		Theme.stroke(rarity, C.Ink, 2)
-		local button = Theme.action(card, "", C.Blue, { Size = UDim2.new(1, -16, 0, 44), TextSize = 15 })
+		local inUse = stamp(petCard, "EM USO", ORANGE, 10)
+		inUse.AnchorPoint = Vector2.new(1, 0)
+		inUse.Position = UDim2.new(1, -6, 0, 6)
+		inUse.Size = UDim2.fromOffset(52, 16)
+		inUse.ZIndex = 4
+		inUse.Visible = false
+		local button = Theme.action(petCard, "", ORANGE, { Size = UDim2.new(1, -16, 0, 40), TextSize = 15 })
 		button.AnchorPoint = Vector2.new(0.5, 1)
-		button.Position = UDim2.new(0.5, 0, 1, -8)
+		button.Position = UDim2.new(0.5, 0, 1, -11)
 		button.Activated:Connect(function()
 			if not state then return end
 			if not state.OwnedPets[pet.Id] then
@@ -687,9 +843,9 @@ local function buildPets(body)
 				remote:FireServer("EquipPet", pet.Id)
 			end
 		end)
-		cards[pet.Id] = { pet = pet, portrait = portrait, locked = locked, button = button, edge = edge, name = name, rays = rays }
+		cards[pet.Id] = { pet = pet, portrait = portrait, locked = locked, button = button, edge = edge, name = name, inUse = inUse }
 	end
-	wideAction(body, 3, "IR ATÉ O OVNI DE RESGATE", "pin", C.Violet, function()
+	wideAction(body, 3, "Ir ao OVNI de resgate", "pin", TEAL, function()
 		locate("PetShop", "Terminal", "o OVNI de resgate")
 	end)
 
@@ -699,29 +855,30 @@ local function buildPets(body)
 		for _, step in ipairs(Config.PetSlots.ByLevel) do
 			if not nextSlot and s.Level < step.Level then nextSlot = step end
 		end
-		introText.Text = string.format("Espaços: %d/%d  ·  bônus total +%d%% (máx. +%d%%)%s", used, slots,
+		introText.Text = string.format("Vagas %d/%d. Bônus +%d%% (teto %d%%).%s", used, slots,
 			math.round((s.PetBonus or 0) * 100), math.round(Config.PetSlots.BonusCap * 100),
-			nextSlot and string.format("\nPróximo espaço no nível %d.", nextSlot.Level) or "")
+			nextSlot and string.format("\nNova vaga no nível %d.", nextSlot.Level) or "")
 		for id, entry in pairs(cards) do
 			local owned = s.OwnedPets[id] == true
 			local equipped = table.find(s.EquippedPets or {}, id) ~= nil
 			entry.portrait.Visible = owned
 			entry.locked.Visible = not owned
-			entry.rays.Visible = equipped
-			entry.name.Text = owned and entry.pet.Name or "???"
-			entry.edge.Color = equipped and C.Gold or C.Ink
-			entry.edge.Thickness = equipped and 5 or 3
+			entry.inUse.Visible = equipped
+			entry.name.Text = owned and entry.pet.Name or "Não resgatado"
+			entry.name.TextColor3 = owned and CHALK or DUST
+			entry.edge.Color = equipped and ORANGE or SHADOW
+			entry.edge.Thickness = equipped and 2 or 1
 			if equipped then
-				Theme.setText(entry.button, "✔ GUARDAR")
-				Theme.setTint(entry.button, C.Gold)
+				Theme.setText(entry.button, "Guardar")
+				Theme.setTint(entry.button, GRAPHITE)
 			elseif owned and used >= slots then
-				Theme.setText(entry.button, "ESPAÇOS CHEIOS")
+				Theme.setText(entry.button, "Sem vaga")
 				Theme.setTint(entry.button, C.Gray)
 			elseif owned then
-				Theme.setText(entry.button, "EQUIPAR")
-				Theme.setTint(entry.button, C.Blue)
+				Theme.setText(entry.button, "Equipar")
+				Theme.setTint(entry.button, ORANGE)
 			else
-				Theme.setText(entry.button, eggSourceOf[entry.pet.Id] or "Em ovos no OVNI")
+				Theme.setText(entry.button, eggSourceOf[entry.pet.Id] or "Sai em ovos")
 				Theme.setTint(entry.button, C.Gray)
 			end
 		end
@@ -730,54 +887,50 @@ end
 
 -- ----- Prêmio diário (o servidor valida o dia e a sequência) -----
 local function buildDaily(body)
-	local header = sectionWell(body, 1, 70)
-	local badge = Theme.badge(header, "gift", C.Gold, 56)
+	local header = sectionWell(body, 1, 72)
+	local badge = Theme.badge(header, "gift", MUSTARD, 48)
 	badge.AnchorPoint = Vector2.new(0, 0.5)
-	badge.Position = UDim2.new(0, 10, 0.5, 0)
-	local streak = Theme.title(header, "", 20, C.Gold)
+	badge.Position = UDim2.new(0, 12, 0.5, -1)
+	local streak = text(header, "", 20, MUSTARD, DISPLAY)
 	streak.TextXAlignment = Enum.TextXAlignment.Left
-	streak.Position = UDim2.fromOffset(78, 8)
-	streak.Size = UDim2.new(1, -90, 0, 26)
+	streak.Position = UDim2.fromOffset(72, 8)
+	streak.Size = UDim2.new(1, -88, 0, 26)
 	Theme.fitText(streak, 20, 10)
-	local hint = Theme.label(header, "", 12, C.Muted)
-	hint.Font = Theme.Font.Body
+	local hint = text(header, "", 13, DUST)
 	hint.TextXAlignment = Enum.TextXAlignment.Left
-	hint.Position = UDim2.fromOffset(78, 36)
-	hint.Size = UDim2.new(1, -90, 0, 26)
-	Theme.fitText(hint, 12, 8)
+	hint.Position = UDim2.fromOffset(72, 36)
+	hint.Size = UDim2.new(1, -88, 0, 24)
+	Theme.fitText(hint, 13, 8)
 
-	local holder = gridHolder(body, 2, UDim2.fromOffset(116, 136))
+	local holder = gridHolder(body, 2, UDim2.fromOffset(112, 136))
 	local cards = {}
 	for day, reward in ipairs(Config.DailyRewards) do
-		local card = Instance.new("Frame")
-		card.LayoutOrder = day
-		Theme.panel(card, C.Gold, 16)
-		card.Parent = holder
-		local edge = card:FindFirstChildOfClass("UIStroke")
-		local title = Theme.title(card, "DIA " .. day, 15, C.White)
+		local dayCard = Instance.new("Frame")
+		dayCard.LayoutOrder = day
+		local face, edge = card(dayCard)
+		dayCard.Parent = holder
+		local title = text(dayCard, "Dia " .. day, 15, CHALK, DISPLAY)
 		title.Position = UDim2.fromOffset(4, 6)
 		title.Size = UDim2.new(1, -8, 0, 18)
-		local icon = Theme.badge(card, day == #Config.DailyRewards and "gift" or reward.Fragments > 0 and "star" or "coin",
-			C.Gold, 46)
+		local icon = Theme.badge(dayCard, day == #Config.DailyRewards and "gift" or reward.Fragments > 0 and "star" or "coin",
+			MUSTARD, 40)
 		icon.AnchorPoint = Vector2.new(0.5, 0)
-		icon.Position = UDim2.new(0.5, 0, 0, 26)
-		local credits = Theme.title(card, "", 14, C.Gold)
-		credits.Position = UDim2.fromOffset(4, 76)
-		credits.Size = UDim2.new(1, -8, 0, 18)
-		Theme.fitText(credits, 14, 8)
-		local fragments = Theme.title(card, reward.Fragments > 0 and ("+" .. reward.Fragments .. " ◆") or "", 12, C.Cyan)
-		fragments.Position = UDim2.fromOffset(4, 94)
+		icon.Position = UDim2.new(0.5, 0, 0, 28)
+		local amount = text(dayCard, "", 14, MUSTARD, MONO)
+		amount.Position = UDim2.fromOffset(4, 72)
+		amount.Size = UDim2.new(1, -8, 0, 18)
+		Theme.fitText(amount, 14, 8)
+		local fragments = text(dayCard, reward.Fragments > 0 and ("+" .. reward.Fragments .. " frag.") or "", 12, CHALK, MONO)
+		fragments.Position = UDim2.fromOffset(4, 90)
 		fragments.Size = UDim2.new(1, -8, 0, 16)
-		local status = Theme.title(card, "", 11, C.Ink)
-		status.TextStrokeTransparency = 1
+		local status = stamp(dayCard, "", BONE, 11)
 		status.AnchorPoint = Vector2.new(0.5, 1)
-		status.Position = UDim2.new(0.5, 0, 1, -6)
+		status.Position = UDim2.new(0.5, 0, 1, -9)
 		status.Size = UDim2.new(1, -16, 0, 18)
-		Theme.round(status, 9)
-		cards[day] = { card = card, edge = edge, credits = credits, status = status, reward = reward }
+		cards[day] = { face = face, edge = edge, credits = amount, status = status, reward = reward }
 	end
 
-	local claim = Theme.action(body, "RESGATAR", C.Gold, { Size = UDim2.new(1, 0, 0, 58), Icon = "gift", TextSize = 22 })
+	local claim = Theme.action(body, "Receber", ORANGE, { Size = UDim2.new(1, 0, 0, 56), Icon = "gift", TextSize = 22 })
 	claim.LayoutOrder = 3
 	claim.Activated:Connect(function()
 		if state and state.DailyAvailable then
@@ -792,83 +945,89 @@ local function buildDaily(body)
 		for day, entry in ipairs(cards) do
 			local claimed = day < current or (not s.DailyAvailable and day == current)
 			local isToday = day == current
-			entry.credits.Text = "✦ " .. Theme.compact(math.floor(entry.reward.Credits * s.SaleMultiplier))
+			entry.credits.Text = credits(math.floor(entry.reward.Credits * s.SaleMultiplier))
 			if claimed then
-				entry.status.Text = "✔ RESGATADO"
-				entry.status.BackgroundColor3 = C.Mint
+				entry.status.Text = "RECEBIDO"
+				entry.status.BackgroundColor3 = MOSS
 			elseif isToday then
-				entry.status.Text = "HOJE!"
-				entry.status.BackgroundColor3 = C.Gold
+				entry.status.Text = "HOJE"
+				entry.status.BackgroundColor3 = MUSTARD
 			else
-				entry.status.Text = "EM BREVE"
-				entry.status.BackgroundColor3 = C.Gray
+				entry.status.Text = "DEPOIS"
+				entry.status.BackgroundColor3 = DUST
 			end
-			entry.edge.Color = (isToday and s.DailyAvailable) and C.Gold or C.Ink
-			entry.edge.Thickness = (isToday and s.DailyAvailable) and 5 or 3
-			entry.card.BackgroundTransparency = claimed and 0.35 or 0
+			entry.edge.Color = (isToday and s.DailyAvailable) and ORANGE or SHADOW
+			entry.edge.Thickness = (isToday and s.DailyAvailable) and 2 or 1
+			entry.face.BackgroundColor3 = claimed and EMPTY or GRAPHITE
 		end
-		streak.Text = "Sequência: " .. s.DailyStreak .. (s.DailyStreak == 1 and " dia" or " dias")
+		streak.Text = s.DailyStreak .. (s.DailyStreak == 1 and " dia seguido" or " dias seguidos")
 		if s.DailyAvailable then
-			hint.Text = continues and "Resgate hoje e volte amanhã para manter a sequência!"
-				or "Comece uma sequência: entre todo dia para prêmios maiores."
-			Theme.setText(claim, "RESGATAR DIA " .. current)
-			Theme.setTint(claim, C.Gold)
+			hint.Text = continues and "Pegue hoje e volte amanhã para não zerar."
+				or "Venha todo dia. O prêmio cresce."
+			Theme.setText(claim, "Receber dia " .. current)
+			Theme.setTint(claim, ORANGE)
 		else
-			hint.Text = "Volte amanhã para o próximo prêmio (o dia vira à meia-noite UTC)."
-			Theme.setText(claim, "VOLTE AMANHÃ")
+			hint.Text = "Já pegou hoje. O próximo sai à meia-noite UTC."
+			Theme.setText(claim, "Volte amanhã")
 			Theme.setTint(claim, C.Gray)
 		end
 	end
 end
 
+-- Texto de recompensa: Créditos e fragmentos.
+local function rewardText(creditAmount, fragments)
+	local partsList = {}
+	if creditAmount > 0 then table.insert(partsList, credits(creditAmount)) end
+	if fragments > 0 then table.insert(partsList, fragments .. " frag.") end
+	return table.concat(partsList, " + ")
+end
+
 -- ----- Contratos da Orion na janela de Missões -----
 local function buildContracts(body, order)
-	local title = Theme.title(body, "CONTRATOS DA ORION", 18, C.Gold)
-	title.LayoutOrder = order
-	title.Size = UDim2.new(1, 0, 0, 26)
-	title.TextXAlignment = Enum.TextXAlignment.Left
+	sectionHeader(body, order, "Contratos Orion")
 	local rows = {}
 	for index = 1, Config.Contracts.Slots do
 		local row = Instance.new("Frame")
 		row.LayoutOrder = order + index
-		row.Size = UDim2.new(1, 0, 0, 66)
-		Theme.well(row, 16)
+		row.Size = UDim2.new(1, 0, 0, 64)
+		card(row)
 		row.Parent = body
 		local holder = Instance.new("Frame")
 		holder.BackgroundTransparency = 1
 		holder.AnchorPoint = Vector2.new(0, 0.5)
-		holder.Position = UDim2.new(0, 10, 0.5, 0)
-		holder.Size = UDim2.fromOffset(46, 46)
+		holder.Position = UDim2.new(0, 8, 0.5, -1)
+		holder.Size = UDim2.fromOffset(40, 40)
 		holder.Parent = row
-		local name = Theme.title(row, "", 16, C.White)
+		local name = text(row, "", 16, CHALK, DISPLAY)
 		name.TextXAlignment = Enum.TextXAlignment.Left
-		name.Position = UDim2.fromOffset(66, 8)
-		name.Size = UDim2.new(1, -190, 0, 22)
+		name.Position = UDim2.fromOffset(56, 8)
+		name.Size = UDim2.new(1, -184, 0, 22)
 		Theme.fitText(name, 16, 9)
 		local track = Instance.new("Frame")
-		track.Position = UDim2.fromOffset(66, 36)
-		track.Size = UDim2.new(1, -190, 0, 16)
+		track.Position = UDim2.fromOffset(56, 36)
+		track.Size = UDim2.new(1, -184, 0, 16)
 		track.Parent = row
 		local fill = Instance.new("Frame")
-		fill.BackgroundColor3 = C.Gold
+		fill.BackgroundColor3 = MUSTARD
 		fill.Size = UDim2.fromScale(0, 1)
 		fill.Parent = track
 		Theme.meter(track, fill)
-		local amount = Theme.title(track, "", 11, C.White)
+		local amount = text(track, "", 11, CHALK, MONO)
+		amount.TextStrokeColor3 = SHADOW
+		amount.TextStrokeTransparency = 0.3
 		amount.Size = UDim2.fromScale(1, 1)
 		amount.ZIndex = 3
-		local reward = Theme.title(row, "", 14, C.Gold)
+		local reward = text(row, "", 14, MUSTARD, MONO)
 		reward.TextXAlignment = Enum.TextXAlignment.Right
 		reward.AnchorPoint = Vector2.new(1, 0.5)
-		reward.Position = UDim2.new(1, -12, 0.5, 0)
-		reward.Size = UDim2.fromOffset(110, 22)
+		reward.Position = UDim2.new(1, -12, 0.5, -1)
+		reward.Size = UDim2.fromOffset(112, 22)
 		Theme.fitText(reward, 14, 8)
 		rows[index] = { row = row, holder = holder, name = name, fill = fill, amount = amount, reward = reward }
 	end
-	local locked = Theme.label(body, "Os contratos repetíveis liberam ao concluir a campanha de ORBI.", 13, C.Muted)
-	locked.Font = Theme.Font.Body
+	local locked = text(body, "Contratos fixos liberam depois da campanha do ORBI.", 13, DUST)
 	locked.LayoutOrder = order + Config.Contracts.Slots + 1
-	locked.Size = UDim2.new(1, 0, 0, 22)
+	locked.Size = UDim2.new(1, 0, 0, 24)
 	return function(s)
 		local list = s.Contracts or {}
 		locked.Visible = #list == 0
@@ -876,18 +1035,17 @@ local function buildContracts(body, order)
 			local contract = list[index]
 			entry.row.Visible = contract ~= nil
 			if contract then
-				local text, icon, color = ArtStyle.contract(contract)
-				entry.name.Text = text
+				local label, icon, color = ArtStyle.contract(contract)
+				entry.name.Text = label
 				local key = contract.Kind .. tostring(contract.Target) .. contract.Count
 				if entry.key ~= key then
 					entry.key = key
 					entry.holder:ClearAllChildren()
-					Theme.badge(entry.holder, icon, color, 46)
+					Theme.badge(entry.holder, icon, color, 40)
 				end
 				entry.fill.Size = UDim2.fromScale(math.clamp(contract.Progress / contract.Count, 0, 1), 1)
-				entry.amount.Text = Theme.compact(contract.Progress) .. " / " .. Theme.compact(contract.Count)
-				entry.reward.Text = (contract.Credits > 0 and ("✦ " .. Theme.compact(contract.Credits) .. "  ") or "")
-					.. "◆ " .. contract.Fragments
+				entry.amount.Text = Theme.compact(contract.Progress) .. "/" .. Theme.compact(contract.Count)
+				entry.reward.Text = rewardText(contract.Credits, contract.Fragments)
 			end
 		end
 	end
@@ -896,74 +1054,72 @@ end
 -- ----- Missões de ORBI (dados do servidor) -----
 local function buildMissions(body)
 	local orbi = sectionWell(body, 1, 104)
-	local badge = Theme.badge(orbi, "robot", C.Cyan, 76)
+	local badge = Theme.badge(orbi, "robot", TEAL, 64)
 	badge.AnchorPoint = Vector2.new(0, 0.5)
-	badge.Position = UDim2.new(0, 12, 0.5, 0)
-	local name = Theme.title(orbi, "ORBI · Assistente de exploração", 19, C.Cyan)
+	badge.Position = UDim2.new(0, 12, 0.5, -1)
+	local name = text(orbi, "ORBI, assistente de campo", 18, CHALK, DISPLAY)
 	name.TextXAlignment = Enum.TextXAlignment.Left
-	name.Position = UDim2.fromOffset(100, 10)
-	name.Size = UDim2.new(1, -112, 0, 24)
-	Theme.fitText(name, 19, 10)
+	name.Position = UDim2.fromOffset(88, 8)
+	name.Size = UDim2.new(1, -104, 0, 24)
+	Theme.fitText(name, 18, 10)
+	-- Bilhete cor osso: a fala do ORBI parece um recado preso no painel.
 	local bubble = Instance.new("Frame")
-	bubble.Position = UDim2.fromOffset(100, 38)
-	bubble.Size = UDim2.new(1, -112, 0, 56)
-	bubble.BackgroundColor3 = C.Frost
+	bubble.Position = UDim2.fromOffset(88, 36)
+	bubble.Size = UDim2.new(1, -104, 0, 56)
+	bubble.BackgroundColor3 = BONE
 	bubble.BorderSizePixel = 0
-	Theme.round(bubble, 14)
-	Theme.stroke(bubble, C.Ink, 3)
+	Theme.round(bubble, 3)
+	outline(bubble, SHADOW, 1)
 	bubble.Parent = orbi
-	local speech = Theme.label(bubble, "", 13, C.Ink)
-	speech.Font = Theme.Font.Label
+	local speech = text(bubble, "", 14, INK, Theme.Font.Label)
+	speech.TextXAlignment = Enum.TextXAlignment.Left
 	speech.Position = UDim2.fromOffset(10, 4)
 	speech.Size = UDim2.new(1, -20, 1, -8)
-	Theme.fitText(speech, 13, 8)
+	Theme.fitText(speech, 14, 8)
 
 	local rows = {}
 	for index, mission in ipairs(Config.Missions) do
 		local row = Instance.new("Frame")
 		row.LayoutOrder = index + 1
-		row.Size = UDim2.new(1, 0, 0, 74)
-		Theme.well(row, 16)
+		row.Size = UDim2.new(1, 0, 0, 72)
+		local face = card(row)
 		row.Parent = body
 		local holder = Instance.new("Frame")
 		holder.BackgroundTransparency = 1
 		holder.AnchorPoint = Vector2.new(0, 0.5)
-		holder.Position = UDim2.new(0, 10, 0.5, 0)
+		holder.Position = UDim2.new(0, 8, 0.5, -1)
 		holder.Size = UDim2.fromOffset(48, 48)
 		holder.Parent = row
-		local title = Theme.title(row, index .. ". " .. mission.Title, 17, C.White)
+		local title = text(row, index .. ". " .. mission.Title, 17, CHALK, DISPLAY)
 		title.TextXAlignment = Enum.TextXAlignment.Left
-		title.Position = UDim2.fromOffset(68, 8)
-		title.Size = UDim2.new(1, -190, 0, 22)
+		title.Position = UDim2.fromOffset(64, 6)
+		title.Size = UDim2.new(1, -184, 0, 22)
 		Theme.fitText(title, 17, 9)
-		local detail = Theme.label(row, mission.Goal, 12, C.Muted)
-		detail.Font = Theme.Font.Body
+		local detail = text(row, mission.Goal, 12, DUST)
 		detail.TextXAlignment = Enum.TextXAlignment.Left
-		detail.Position = UDim2.fromOffset(68, 30)
-		detail.Size = UDim2.new(1, -190, 0, 16)
+		detail.Position = UDim2.fromOffset(64, 28)
+		detail.Size = UDim2.new(1, -184, 0, 16)
 		Theme.fitText(detail, 12, 8)
 		local track = Instance.new("Frame")
-		track.Position = UDim2.fromOffset(68, 50)
-		track.Size = UDim2.new(1, -190, 0, 12)
+		track.Position = UDim2.fromOffset(64, 48)
+		track.Size = UDim2.new(1, -184, 0, 12)
 		track.Parent = row
 		local fill = Instance.new("Frame")
-		fill.BackgroundColor3 = C.Cyan
+		fill.BackgroundColor3 = TEAL
 		fill.Size = UDim2.fromScale(0, 1)
 		fill.Parent = track
 		Theme.meter(track, fill)
-		local reward = Theme.title(row, "✦ " .. mission.Credits .. "  ◆ " .. mission.Fragments, 13, C.Gold)
+		local reward = text(row, rewardText(mission.Credits, mission.Fragments), 13, MUSTARD, MONO)
 		reward.AnchorPoint = Vector2.new(1, 0)
-		reward.Position = UDim2.new(1, -12, 0, 10)
-		reward.Size = UDim2.fromOffset(110, 18)
+		reward.Position = UDim2.new(1, -12, 0, 8)
+		reward.Size = UDim2.fromOffset(112, 18)
 		reward.TextXAlignment = Enum.TextXAlignment.Right
-		local status = Theme.title(row, "", 12, C.Ink)
-		status.TextStrokeTransparency = 1
+		Theme.fitText(reward, 13, 8)
+		local status = stamp(row, "", BONE, 12)
 		status.AnchorPoint = Vector2.new(1, 1)
-		status.Position = UDim2.new(1, -12, 1, -10)
-		status.Size = UDim2.fromOffset(104, 24)
-		Theme.round(status, 12)
-		Theme.stroke(status, C.Ink, 2)
-		rows[index] = { holder = holder, track = track, fill = fill, status = status, mission = mission, row = row }
+		status.Position = UDim2.new(1, -12, 1, -11)
+		status.Size = UDim2.fromOffset(96, 22)
+		rows[index] = { holder = holder, track = track, fill = fill, status = status, mission = mission, row = row, face = face }
 	end
 
 	local updateContracts = buildContracts(body, 20)
@@ -971,7 +1127,7 @@ local function buildMissions(body)
 		updateContracts(s)
 		local active = Config.Missions[s.MissionIndex]
 		speech.Text = active and active.Orbi
-			or "Campanha concluída! Você reativou o transmissor. Novos sinais chegarão nas próximas expedições."
+			or "Campanha fechada. O transmissor voltou a funcionar. Fique de olho em novos sinais."
 		for index, entry in ipairs(rows) do
 			local done = index < s.MissionIndex
 			local current = index == s.MissionIndex
@@ -980,98 +1136,96 @@ local function buildMissions(body)
 				entry.key = key
 				entry.holder:ClearAllChildren()
 				local icon = done and "star" or current and ArtStyle.missionIcon(entry.mission.Kind) or "lock"
-				local color = done and C.Mint or current and C.Cyan or C.Gray
+				local color = done and MOSS or current and TEAL or STEEL
 				local badge = Theme.badge(entry.holder, icon, color, 48)
 				badge.Position = UDim2.fromOffset(0, 0)
 			end
-			entry.status.Text = done and "✔ CONCLUÍDA" or current and "EM ANDAMENTO" or "BLOQUEADA"
-			entry.status.BackgroundColor3 = done and C.Mint or current and C.Gold or C.Gray
-			entry.row.BackgroundTransparency = current and 0.1 or 0.35
+			entry.status.Text = done and "FEITA" or current and "EM CURSO" or "TRAVADA"
+			entry.status.BackgroundColor3 = done and MOSS or current and MUSTARD or DUST
+			entry.face.BackgroundColor3 = (current or done) and GRAPHITE or EMPTY
 			local ratio = done and 1 or current and math.clamp(s.MissionProgress / entry.mission.Count, 0, 1) or 0
 			if current and entry.mission.Kind == "Transmitter" and s.Level < Config.Progression.CaveLevel then
 				ratio = math.clamp(s.Level / Config.Progression.CaveLevel, 0, 1)
 			end
 			entry.fill.Size = UDim2.fromScale(ratio, 1)
-			entry.fill.BackgroundColor3 = done and C.Mint or C.Cyan
+			entry.fill.BackgroundColor3 = done and MOSS or TEAL
 		end
 	end
 end
 
 -- ----- Renascer (o servidor valida custo e reinício) -----
 local function buildRebirth(body)
-	local hero = sectionWell(body, 1, 150)
-	Theme.rays(hero, { Color = C.Pink, Alt = C.Violet, Length = 200, Width = 18, Position = UDim2.new(0, 70, 0.5, 0) })
-	local badge = Theme.badge(hero, "rebirth", C.Pink, 96)
+	local hero = sectionWell(body, 1, 152)
+	local badge = Theme.badge(hero, "rebirth", PLUM, 88)
 	badge.AnchorPoint = Vector2.new(0.5, 0.5)
-	badge.Position = UDim2.new(0, 70, 0.5, 0)
+	badge.Position = UDim2.new(0, 64, 0.5, -1)
 	badge.ZIndex = 3
-	local count = Theme.title(hero, "", 30, C.White)
+	local count = text(hero, "", 28, CHALK, DISPLAY)
 	count.TextXAlignment = Enum.TextXAlignment.Left
-	count.Position = UDim2.fromOffset(136, 12)
-	count.Size = UDim2.new(1, -150, 0, 34)
-	Theme.fitText(count, 30, 12)
-	local bonus = Theme.title(hero, "", 18, C.Mint)
+	count.Position = UDim2.fromOffset(128, 8)
+	count.Size = UDim2.new(1, -144, 0, 34)
+	Theme.fitText(count, 28, 12)
+	local bonus = text(hero, "", 17, CHALK, MONO)
 	bonus.RichText = true
 	bonus.TextXAlignment = Enum.TextXAlignment.Left
-	bonus.Position = UDim2.fromOffset(136, 50)
-	bonus.Size = UDim2.new(1, -150, 0, 24)
-	Theme.fitText(bonus, 18, 10)
+	bonus.Position = UDim2.fromOffset(128, 48)
+	bonus.Size = UDim2.new(1, -144, 0, 24)
+	Theme.fitText(bonus, 17, 10)
 	local track = Instance.new("Frame")
-	track.Position = UDim2.fromOffset(136, 84)
-	track.Size = UDim2.new(1, -150, 0, 24)
+	track.Position = UDim2.fromOffset(128, 80)
+	track.Size = UDim2.new(1, -144, 0, 24)
 	track.Parent = hero
 	local fill = Instance.new("Frame")
-	fill.BackgroundColor3 = C.Pink
+	fill.BackgroundColor3 = MUSTARD
 	fill.Size = UDim2.fromScale(0, 1)
 	fill.Parent = track
 	Theme.meter(track, fill)
-	local cost = Theme.title(track, "", 13, C.White)
+	local cost = text(track, "", 13, CHALK, MONO)
+	cost.TextStrokeColor3 = SHADOW
+	cost.TextStrokeTransparency = 0.3
 	cost.Size = UDim2.fromScale(1, 1)
 	cost.ZIndex = 3
-	local note = Theme.label(hero, "", 12, C.Muted)
-	note.Font = Theme.Font.Body
+	local note = text(hero, "", 13, DUST)
 	note.TextXAlignment = Enum.TextXAlignment.Left
-	note.Position = UDim2.fromOffset(136, 114)
-	note.Size = UDim2.new(1, -150, 0, 28)
-	Theme.fitText(note, 12, 8)
+	note.Position = UDim2.fromOffset(128, 112)
+	note.Size = UDim2.new(1, -144, 0, 28)
+	Theme.fitText(note, 13, 8)
 
 	local columns = Instance.new("Frame")
 	columns.LayoutOrder = 2
 	columns.BackgroundTransparency = 1
-	columns.Size = UDim2.new(1, 0, 0, 150)
+	columns.Size = UDim2.new(1, 0, 0, 152)
 	columns.Parent = body
 	local function column(x, title, color, lines)
 		local box = Instance.new("Frame")
-		box.Position = UDim2.new(x, x > 0 and 5 or 0, 0, 0)
-		box.Size = UDim2.new(0.5, -5, 1, 0)
-		Theme.panel(box, color, 16)
+		box.Position = UDim2.new(x, x > 0 and 4 or 0, 0, 0)
+		box.Size = UDim2.new(0.5, -4, 1, 0)
+		card(box)
 		box.Parent = columns
-		local head = Theme.title(box, title, 16, color)
-		head.Position = UDim2.fromOffset(12, 8)
-		head.Size = UDim2.new(1, -24, 0, 22)
-		head.TextXAlignment = Enum.TextXAlignment.Left
-		local text = Theme.label(box, table.concat(lines, "\n"), 13, C.Frost)
-		text.Font = Theme.Font.Body
-		text.TextXAlignment = Enum.TextXAlignment.Left
-		text.TextYAlignment = Enum.TextYAlignment.Top
-		text.Position = UDim2.fromOffset(12, 34)
-		text.Size = UDim2.new(1, -24, 1, -42)
-		Theme.fitText(text, 13, 8)
+		local head = stamp(box, title, color, 13)
+		head.Position = UDim2.fromOffset(12, 10)
+		head.Size = UDim2.fromOffset(72, 20)
+		local list = text(box, table.concat(lines, "\n"), 14, CHALK)
+		list.TextXAlignment = Enum.TextXAlignment.Left
+		list.TextYAlignment = Enum.TextYAlignment.Top
+		list.Position = UDim2.fromOffset(12, 40)
+		list.Size = UDim2.new(1, -24, 1, -51)
+		Theme.fitText(list, 14, 8)
 	end
-	column(0, "VOCÊ PERDE", C.Red, { "• Créditos e carga", "• Ferramentas compradas", "• Mochilas compradas", "• Treino da sessão" })
-	column(0.5, "VOCÊ MANTÉM", C.Mint, { "• Pets resgatados", "• Nível e XP", "• Missões e Fragmentos", "• Bônus de venda (acumula!)" })
+	column(0, "PERDE", BRICK, { "Créditos e carga", "Ferramentas", "Mochilas", "Treino da sessão" })
+	column(0.5, "FICA", MOSS, { "Pets", "Nível e XP", "Missões e fragmentos", "Bônus de venda, que soma" })
 
 	local confirmUntil = 0
-	local button = Theme.action(body, "RENASCER", C.Pink, { Size = UDim2.new(1, 0, 0, 60), Icon = "rebirth", TextSize = 24 })
+	local button = Theme.action(body, "Renascer", ORANGE, { Size = UDim2.new(1, 0, 0, 56), Icon = "rebirth", TextSize = 22 })
 	button.LayoutOrder = 3
 	local function paint(s)
 		local ready = s.Credits >= s.RebirthCost
 		if os.clock() < confirmUntil then
-			Theme.setText(button, "TOQUE DE NOVO PARA CONFIRMAR")
-			Theme.setTint(button, C.Red)
+			Theme.setText(button, "Toque de novo para confirmar")
+			Theme.setTint(button, BRICK)
 		else
-			Theme.setText(button, ready and "RENASCER" or ("FALTAM ✦ " .. Theme.compact(s.RebirthCost - s.Credits)))
-			Theme.setTint(button, ready and C.Pink or C.Gray)
+			Theme.setText(button, ready and "Renascer" or ("Faltam " .. credits(s.RebirthCost - s.Credits)))
+			Theme.setTint(button, ready and ORANGE or C.Gray)
 		end
 	end
 	button.Activated:Connect(function()
@@ -1089,12 +1243,12 @@ local function buildRebirth(body)
 	view.update = function(s)
 		local now = math.round((s.SaleMultiplier - 1) * 100)
 		local nextBonus = math.round(Config.Rebirth.SaleBonus * 100)
-		count.Text = s.Rebirths == 0 and "Nenhum renascimento ainda" or (s.Rebirths .. (s.Rebirths == 1 and " renascimento" or " renascimentos"))
-		bonus.Text = string.format("Bônus de venda: +%d%%  →  <font color=\"#FFC531\">+%d%%</font>", now, now + nextBonus)
+		count.Text = s.Rebirths == 0 and "Nenhum renascimento" or (s.Rebirths .. (s.Rebirths == 1 and " renascimento" or " renascimentos"))
+		bonus.Text = string.format("Venda +%d%%, depois <font color=\"#%s\">+%d%%</font>", now, MUSTARD:ToHex(), now + nextBonus)
 		local ratio = math.clamp(s.Credits / s.RebirthCost, 0, 1)
 		fill.Size = UDim2.fromScale(ratio, 1)
-		cost.Text = "✦ " .. Theme.compact(s.Credits) .. " / " .. Theme.compact(s.RebirthCost)
-		note.Text = "Renascer reinicia sua partida em troca de um bônus permanente em todas as vendas."
+		cost.Text = Theme.compact(s.Credits) .. "/" .. Theme.compact(s.RebirthCost) .. " Cr"
+		note.Text = "Zera a partida. Em troca, toda venda paga mais para sempre."
 		paint(s)
 	end
 end
@@ -1117,16 +1271,16 @@ end
 local function responsiveRow(row, baseHeight, texts, button, price)
 	local function apply()
 		local narrow = row.AbsoluteSize.X > 0 and row.AbsoluteSize.X < 440
-		row.Size = UDim2.new(1, 0, 0, narrow and baseHeight + 76 or baseHeight)
+		row.Size = UDim2.new(1, 0, 0, narrow and baseHeight + 72 or baseHeight)
 		for _, label in ipairs(texts) do
-			label.Size = UDim2.new(1, narrow and -86 or -250, 0, label.Size.Y.Offset)
+			label.Size = UDim2.new(1, narrow and -88 or -248, 0, label.Size.Y.Offset)
 		end
 		button.AnchorPoint = Vector2.new(1, 1)
-		button.Position = UDim2.new(1, -10, 1, -8)
+		button.Position = UDim2.new(1, -8, 1, -11)
 		if price then
 			-- Estreito: preço numa faixa própria, entre o texto e o botão.
 			price.AnchorPoint = Vector2.new(1, 0)
-			price.Position = narrow and UDim2.new(1, -10, 0, baseHeight) or UDim2.new(1, -10, 0, 8)
+			price.Position = narrow and UDim2.new(1, -8, 0, baseHeight - 4) or UDim2.new(1, -8, 0, 8)
 		end
 	end
 	row:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply)
@@ -1136,17 +1290,28 @@ end
 local function zoneOresText(zone)
 	local names = {}
 	for _, oreId in ipairs(zone.Ores) do table.insert(names, Config.Ores[oreId].Name) end
-	return table.concat(names, " · ")
+	return table.concat(names, ", ")
+end
+
+-- Faixa lateral com a cor de identidade (área, item), um pouco apagada.
+local function idStripe(row, color)
+	local stripe = Instance.new("Frame")
+	stripe.Name = "Stripe"
+	stripe.BackgroundColor3 = color:Lerp(GRAPHITE, 0.25)
+	stripe.BorderSizePixel = 0
+	stripe.Size = UDim2.new(0, 6, 1, -3)
+	stripe.Parent = row
+	Theme.round(stripe, 3)
+	return stripe
 end
 
 local function buildZones(body)
-	local intro = sectionWell(body, 0, 52)
-	local introText = Theme.label(intro, "Libere novas áreas para minerar minérios mais valiosos. Áreas liberadas continuam após renascer.", 13, C.Frost)
-	introText.Font = Theme.Font.Body
+	local intro = sectionWell(body, 0, 56)
+	local introText = text(intro, "Área nova, minério melhor. O que você libera fica, mesmo depois de renascer.", 14, CHALK)
 	introText.TextXAlignment = Enum.TextXAlignment.Left
-	introText.Position = UDim2.fromOffset(14, 4)
-	introText.Size = UDim2.new(1, -28, 1, -8)
-	Theme.fitText(introText, 13, 8)
+	introText.Position = UDim2.fromOffset(16, 4)
+	introText.Size = UDim2.new(1, -32, 1, -11)
+	Theme.fitText(introText, 14, 8)
 	local rows = {}
 	-- Só as áreas de Terra Nova; planetas (zonas com Planet) ficam no Hangar.
 	local planetCount = 0
@@ -1159,32 +1324,31 @@ local function buildZones(body)
 		local row = Instance.new("Frame")
 		row.LayoutOrder = index
 		row.Size = UDim2.new(1, 0, 0, 112)
-		Theme.panel(row, color, 16)
+		card(row)
+		idStripe(row, color)
 		row.Parent = body
-		local badge = Theme.badge(row, "pin", color, 56)
+		local badge = Theme.badge(row, "pin", color, 48)
 		badge.AnchorPoint = Vector2.new(0, 0.5)
-		badge.Position = UDim2.new(0, 10, 0.5, 0)
-		local lock = Theme.badge(row, "lock", C.Gray, 56)
+		badge.Position = UDim2.new(0, 16, 0.5, -1)
+		local lock = Theme.badge(row, "lock", STEEL, 48)
 		lock.AnchorPoint = Vector2.new(0, 0.5)
-		lock.Position = UDim2.new(0, 10, 0.5, 0)
-		local name = Theme.title(row, string.upper(zone.Name), 18, color:Lerp(C.White, 0.25))
+		lock.Position = UDim2.new(0, 16, 0.5, -1)
+		local name = text(row, zone.Name, 18, CHALK, DISPLAY)
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		name.Position = UDim2.fromOffset(76, 8)
-		name.Size = UDim2.new(1, -250, 0, 22)
+		name.Size = UDim2.new(1, -248, 0, 22)
 		Theme.fitText(name, 18, 10)
-		local ores = Theme.label(row, zoneOresText(zone), 12, C.Frost)
-		ores.Font = Theme.Font.Body
+		local ores = text(row, zoneOresText(zone), 13, CHALK)
 		ores.TextXAlignment = Enum.TextXAlignment.Left
 		ores.Position = UDim2.fromOffset(76, 32)
-		ores.Size = UDim2.new(1, -250, 0, 30)
-		Theme.fitText(ores, 12, 8)
-		local requirement = Theme.label(row, "", 12, C.Muted)
-		requirement.Font = Theme.Font.Body
+		ores.Size = UDim2.new(1, -248, 0, 28)
+		Theme.fitText(ores, 13, 8)
+		local requirement = text(row, "", 12, DUST, MONO)
 		requirement.TextXAlignment = Enum.TextXAlignment.Left
 		requirement.Position = UDim2.fromOffset(76, 64)
-		requirement.Size = UDim2.new(1, -250, 0, 40)
+		requirement.Size = UDim2.new(1, -248, 0, 40)
 		Theme.fitText(requirement, 12, 8)
-		local button = Theme.action(row, "", color, { Size = UDim2.fromOffset(160, 48), TextSize = 14 })
+		local button = Theme.action(row, "", ORANGE, { Size = UDim2.fromOffset(160, 48), TextSize = 15 })
 		responsiveRow(row, 112, { name, ores, requirement }, button)
 		button.Activated:Connect(function()
 			if not state then return end
@@ -1198,17 +1362,17 @@ local function buildZones(body)
 			local missing = {}
 			if zone.Requires and zone.Requires ~= "Starter" and not (state.Zones and state.Zones[zone.Requires]) then
 				for _, other in ipairs(Config.Zones) do
-					if other.Id == zone.Requires then table.insert(missing, "libere antes " .. other.Name) end
+					if other.Id == zone.Requires then table.insert(missing, "libere " .. other.Name .. " antes") end
 				end
 			end
 			if (state.Level or 1) < zone.Level then
 				table.insert(missing, "chegue ao nível " .. zone.Level)
 			end
 			if (state.Credits or 0) < zone.Price then
-				table.insert(missing, "faltam " .. Theme.format(zone.Price - (state.Credits or 0)) .. " Créditos")
+				table.insert(missing, "faltam " .. Theme.format(zone.Price - (state.Credits or 0)) .. " Cr")
 			end
 			if #missing > 0 then
-				notify(zone.Name .. " bloqueada: " .. table.concat(missing, "; ") .. ".", "warning")
+				notify(zone.Name .. " travada: " .. table.concat(missing, "; ") .. ".", "warning")
 				return
 			end
 			-- Confirmação em dois toques: evita gastar Créditos sem querer.
@@ -1218,8 +1382,8 @@ local function buildZones(body)
 				remote:FireServer("UnlockZone", zone.Id)
 			else
 				zoneConfirm[zone.Id] = now
-				Theme.setText(button, "CONFIRMAR?")
-				Theme.setTint(button, C.Amber)
+				Theme.setText(button, "Confirmar?")
+				Theme.setTint(button, BRICK)
 				task.delay(4, function()
 					if zoneConfirm[zone.Id] == now then
 						zoneConfirm[zone.Id] = nil
@@ -1234,25 +1398,25 @@ local function buildZones(body)
 	if planetCount > 0 then
 		local shortcut = Instance.new("Frame")
 		shortcut.LayoutOrder = #Config.Zones + 1
-		shortcut.Size = UDim2.new(1, 0, 0, 78)
-		Theme.panel(shortcut, C.Violet, 16)
+		shortcut.Size = UDim2.new(1, 0, 0, 80)
+		card(shortcut)
+		idStripe(shortcut, PLUM)
 		shortcut.Parent = body
-		local badge = Theme.badge(shortcut, "rocket", C.Violet, 52)
+		local badge = Theme.badge(shortcut, "rocket", PLUM, 48)
 		badge.AnchorPoint = Vector2.new(0, 0.5)
-		badge.Position = UDim2.new(0, 10, 0.5, 0)
-		local title = Theme.title(shortcut, "PLANETAS DA GALÁXIA", 17, C.White)
+		badge.Position = UDim2.new(0, 16, 0.5, -1)
+		local title = text(shortcut, "Outros planetas", 17, CHALK, DISPLAY)
 		title.TextXAlignment = Enum.TextXAlignment.Left
-		title.Position = UDim2.fromOffset(74, 8)
-		title.Size = UDim2.new(1, -250, 0, 22)
+		title.Position = UDim2.fromOffset(76, 8)
+		title.Size = UDim2.new(1, -248, 0, 22)
 		Theme.fitText(title, 17, 10)
-		local info = Theme.label(shortcut, planetCount .. " planetas com minérios, ferramentas e pets próprios. Licenças e viagens no Hangar.", 12, C.Muted)
-		info.Font = Theme.Font.Body
+		local info = text(shortcut, planetCount .. " planetas com minério, ferramenta e pet próprios. Licença e viagem no Hangar.", 13, DUST)
 		info.TextXAlignment = Enum.TextXAlignment.Left
-		info.Position = UDim2.fromOffset(74, 32)
-		info.Size = UDim2.new(1, -250, 0, 36)
-		Theme.fitText(info, 12, 8)
-		local button = Theme.action(shortcut, "PLANETAS → HANGAR", C.Violet, { Size = UDim2.fromOffset(160, 48), TextSize = 14, Icon = "rocket" })
-		responsiveRow(shortcut, 78, { title, info }, button)
+		info.Position = UDim2.fromOffset(76, 32)
+		info.Size = UDim2.new(1, -248, 0, 36)
+		Theme.fitText(info, 13, 8)
+		local button = Theme.action(shortcut, "Abrir Hangar", TEAL, { Size = UDim2.fromOffset(160, 48), TextSize = 15, Icon = "rocket" })
+		responsiveRow(shortcut, 80, { title, info }, button)
 		button.Activated:Connect(function()
 			closeMenu(function()
 				playerGui:SetAttribute("GalaxyHangarRequest", os.clock())
@@ -1267,26 +1431,27 @@ local function buildZones(body)
 			entry.badge.Visible = unlocked
 			entry.lock.Visible = not unlocked
 			if unlocked then
-				entry.requirement.Text = "✔ Liberada"
-				entry.requirement.TextColor3 = C.Mint
-				Theme.setText(entry.button, "IR ATÉ A ÁREA")
-				Theme.setTint(entry.button, Color3.fromHex(zone.Color))
+				entry.requirement.Text = "Liberada"
+				entry.requirement.TextColor3 = MOSS
+				Theme.setText(entry.button, "Ir à área")
+				Theme.setTint(entry.button, TEAL)
 			else
-				local parts = { "Nível " .. zone.Level .. (s.Level >= zone.Level and " ✔" or " ✖"),
-					Theme.format(zone.Price) .. " Créditos" .. (s.Credits >= zone.Price and " ✔" or " ✖") }
+				local function check(ok) return ok and " (ok)" or " (falta)" end
+				local parts = { "Nível " .. zone.Level .. check(s.Level >= zone.Level),
+					Theme.format(zone.Price) .. " Cr" .. check(s.Credits >= zone.Price) }
 				if zone.Requires and zone.Requires ~= "Starter" then
 					for _, other in ipairs(Config.Zones) do
 						if other.Id == zone.Requires then
-							table.insert(parts, "liberar " .. other.Name .. (previousOk and " ✔" or " ✖"))
+							table.insert(parts, other.Name .. check(previousOk))
 						end
 					end
 				end
-				entry.requirement.Text = "Requisitos: " .. table.concat(parts, "  ·  ")
-				entry.requirement.TextColor3 = C.Muted
+				entry.requirement.Text = "Exige: " .. table.concat(parts, ", ")
+				entry.requirement.TextColor3 = DUST
 				local ready = previousOk and s.Level >= zone.Level and s.Credits >= zone.Price
 				if not zoneConfirm[zone.Id] then
-					Theme.setText(entry.button, ready and ("LIBERAR · " .. Theme.compact(zone.Price)) or "BLOQUEADA")
-					Theme.setTint(entry.button, ready and C.Mint or C.Gray)
+					Theme.setText(entry.button, ready and ("Liberar por " .. credits(zone.Price)) or "Travada")
+					Theme.setTint(entry.button, ready and ORANGE or C.Gray)
 				end
 			end
 		end
@@ -1331,14 +1496,14 @@ end
 
 local function productDescription(product, s)
 	if product.Kind == "Fragments" then
-		return string.format("+%d Fragmentos Estelares na hora, para as melhorias permanentes da aba Fragmentos da Loja. Não compram ovos.",
+		return string.format("+%d Fragmentos Estelares na hora, para as melhorias da aba Fragmentos. Não compram ovos.",
 			product.Amount)
 	end
-	local effect = product.Boost == "Mining" and "poder de mineração" or "Créditos ganhos em vendas"
+	local effect = product.Boost == "Mining" and "poder de mineração" or "Créditos de venda"
 	local active = s and s.Boosts and s.Boosts[product.Boost]
-	return string.format("×%d de %s por %d minutos. O tempo corre só enquanto você está no jogo (pausa ao sair) e soma ao comprar de novo (máx. %d h).%s",
+	return string.format("x%d em %s por %d min. Só corre com você no jogo e acumula até %d h.%s",
 		product.Multiplier, effect, product.Duration // 60, Monetization.MaxBoostSeconds // 3600,
-		active and ("\nAtivo: " .. formatDuration(active) .. " restantes.") or "")
+		active and ("\nAtivo: faltam " .. formatDuration(active) .. ".") or "")
 end
 
 local function premiumRow(body, order, item, isPass)
@@ -1346,54 +1511,55 @@ local function premiumRow(body, order, item, isPass)
 	local row = Instance.new("Frame")
 	row.LayoutOrder = order
 	row.Size = UDim2.new(1, 0, 0, 104)
-	Theme.panel(row, color, 16)
+	card(row)
+	idStripe(row, color)
 	row.Parent = body
-	local badge = Theme.badge(row, item.Icon, color, 56)
+	local badge = Theme.badge(row, item.Icon, color, 48)
 	badge.AnchorPoint = Vector2.new(0, 0.5)
-	badge.Position = UDim2.new(0, 10, 0.5, 0)
-	local name = Theme.title(row, string.upper(item.Name), 17, color:Lerp(C.White, 0.25))
+	badge.Position = UDim2.new(0, 16, 0.5, -1)
+	local name = text(row, item.Name, 17, CHALK, DISPLAY)
 	name.TextXAlignment = Enum.TextXAlignment.Left
 	name.Position = UDim2.fromOffset(76, 6)
-	name.Size = UDim2.new(1, -250, 0, 22)
+	name.Size = UDim2.new(1, -248, 0, 22)
 	Theme.fitText(name, 17, 10)
-	local detail = Theme.label(row, isPass and item.Benefit or productDescription(item, state), 12, C.Frost)
-	detail.Font = Theme.Font.Body
+	local detail = text(row, isPass and item.Benefit or productDescription(item, state), 13, DUST)
 	detail.TextXAlignment = Enum.TextXAlignment.Left
 	detail.TextYAlignment = Enum.TextYAlignment.Top
 	detail.TextWrapped = true
 	detail.Position = UDim2.fromOffset(76, 30)
-	detail.Size = UDim2.new(1, -250, 0, 66)
-	Theme.fitText(detail, 12, 8)
-	local price = Theme.title(row, "", 14, C.Gold)
+	detail.Size = UDim2.new(1, -248, 0, 64)
+	Theme.fitText(detail, 13, 8)
+	local price = text(row, "", 15, CHALK, MONO)
+	price.TextXAlignment = Enum.TextXAlignment.Right
 	price.AnchorPoint = Vector2.new(1, 0)
-	price.Position = UDim2.new(1, -10, 0, 8)
+	price.Position = UDim2.new(1, -8, 0, 8)
 	price.Size = UDim2.fromOffset(160, 20)
-	Theme.fitText(price, 14, 9)
-	local button = Theme.action(row, "", color, { Size = UDim2.fromOffset(160, 46), TextSize = 14 })
+	Theme.fitText(price, 15, 9)
+	local button = Theme.action(row, "", ORANGE, { Size = UDim2.fromOffset(160, 44), TextSize = 15 })
 	button.AnchorPoint = Vector2.new(1, 1)
-	button.Position = UDim2.new(1, -10, 1, -8)
+	button.Position = UDim2.new(1, -8, 1, -11)
 	responsiveRow(row, 104, { name, detail }, button, price)
 	local configured = type(item.Id) == "number" and item.Id > 0
 	local infoType = isPass and Enum.InfoType.GamePass or Enum.InfoType.Product
 	if configured then
-		price.Text = "Consultando preço…"
+		price.Text = "Consultando..."
 		fetchPrice(item.Id, infoType, function(value)
 			if price.Parent then
-				price.Text = value and ("R$ " .. Theme.format(value)) or "Preço indisponível"
+				price.Text = value and ("R$ " .. Theme.format(value)) or "Sem preço"
 			end
 		end)
 	else
 		price.Text = "Em breve"
-		price.TextColor3 = C.Muted
+		price.TextColor3 = DUST
 	end
 	button.Activated:Connect(function()
 		if not configured then
-			notify(item.Name .. " ainda não está disponível neste servidor.", "warning")
+			notify(item.Name .. " ainda não está à venda aqui.", "warning")
 			return
 		end
 		if isPass and state and state.Passes and state.Passes[item.Key] then return end
 		if pendingPurchase then
-			notify("Conclua a compra aberta antes de iniciar outra.", "warning")
+			notify("Termine a compra aberta primeiro.", "warning")
 			return
 		end
 		pendingPurchase = item.Key
@@ -1407,35 +1573,26 @@ local function premiumRow(body, order, item, isPass)
 		end)
 		if not ok then
 			pendingPurchase = nil
-			notify("Não foi possível abrir a compra agora. Tente novamente.", "error")
+			notify("A compra não abriu. Tente de novo.", "error")
 			render()
 		end
 	end)
 	premiumButtons[item.Key] = { button = button, detail = detail, item = item, isPass = isPass, configured = configured }
 end
 
-local function premiumHeader(body, order, text)
-	local label = Theme.title(body, text, 15, C.Gold)
-	label.LayoutOrder = order
-	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.Size = UDim2.new(1, 0, 0, 22)
-	return label
-end
-
 local function buildPremium(body)
 	table.clear(premiumButtons)
-	local intro = sectionWell(body, 0, 58)
-	local introText = Theme.label(intro, "Todo o jogo pode ser concluído sem Robux. Estas compras são opcionais, não têm sorteio e mostram exatamente o que entregam. Preços vêm do Roblox.", 13, C.Frost)
-	introText.Font = Theme.Font.Body
+	local intro = sectionWell(body, 0, 64)
+	local introText = text(intro, "Dá para fechar o jogo sem Robux. Nada aqui é sorteio: você vê o que leva. Preço direto do Roblox.", 14, CHALK)
 	introText.TextXAlignment = Enum.TextXAlignment.Left
-	introText.Position = UDim2.fromOffset(14, 4)
-	introText.Size = UDim2.new(1, -28, 1, -8)
-	Theme.fitText(introText, 13, 8)
-	premiumHeader(body, 1, "PASSES PERMANENTES")
+	introText.Position = UDim2.fromOffset(16, 4)
+	introText.Size = UDim2.new(1, -32, 1, -11)
+	Theme.fitText(introText, 14, 8)
+	sectionHeader(body, 1, "Passes permanentes")
 	for index, pass in ipairs(Monetization.GamePasses) do
 		premiumRow(body, 1 + index, pass, true)
 	end
-	premiumHeader(body, 20, "COMPRAS AVULSAS")
+	sectionHeader(body, 20, "Compras avulsas")
 	for index, product in ipairs(Monetization.Products) do
 		premiumRow(body, 20 + index, product, false)
 	end
@@ -1444,17 +1601,17 @@ local function buildPremium(body)
 			local owned = entry.isPass and s.Passes and s.Passes[key]
 			if not entry.isPass then entry.detail.Text = productDescription(entry.item, s) end
 			if not entry.configured then
-				Theme.setText(entry.button, "INDISPONÍVEL")
+				Theme.setText(entry.button, "Indisponível")
 				Theme.setTint(entry.button, C.Gray)
 			elseif owned then
-				Theme.setText(entry.button, "✔ ATIVO")
-				Theme.setTint(entry.button, C.Mint)
+				Theme.setText(entry.button, "Ativo")
+				Theme.setTint(entry.button, MOSS)
 			elseif pendingPurchase == key then
-				Theme.setText(entry.button, "AGUARDANDO…")
+				Theme.setText(entry.button, "Aguarde...")
 				Theme.setTint(entry.button, C.Gray)
 			else
-				Theme.setText(entry.button, "COMPRAR")
-				Theme.setTint(entry.button, Color3.fromHex(entry.item.Color))
+				Theme.setText(entry.button, "Comprar")
+				Theme.setTint(entry.button, ORANGE)
 			end
 		end
 	end
@@ -1470,7 +1627,7 @@ end)
 MarketplaceService.PromptProductPurchaseFinished:Connect(function(_, _, purchased)
 	pendingPurchase = nil
 	if purchased then
-		notify("Pagamento enviado. Aguardando confirmação do servidor…", "info")
+		notify("Pagamento enviado. Esperando o servidor confirmar.", "info")
 	else
 		notify("Compra cancelada. Nada foi cobrado.", "info")
 	end
@@ -1495,13 +1652,13 @@ end
 
 local function buildSettings(body)
 	local options = {
-		{ "Movimento reduzido", "Desliga animações de menus, números e do cenário.", "GalaxyReduceMotion", false, "motion" },
-		{ "Sons", "Cliques, golpes e recompensas.", "GalaxyMute", true, "sound" },
-		{ "Números de dano", "Mostra o dano de cada golpe acima do minério.", "GalaxyHideDamage", true, "bolt" },
-		{ "Placas dos minérios", "Nome, resistência e golpes necessários.", "GalaxyHideOrePlates", true, "gem" },
-		{ "Poeira cósmica", "Partículas brilhantes flutuando ao seu redor.", "GalaxyHideDust", true, "sparkle" },
-		{ "Guia de objetivo", "Feixe e marcador até o objetivo da missão atual.", "GalaxyHideGuide", true, "pin" },
-		{ "Efeitos do cenário", "Galáxia, animações e decoração dos minérios. Desligue em aparelhos lentos.",
+		{ "Movimento reduzido", "Menos animação em menus, números e cenário.", "GalaxyReduceMotion", false, "motion" },
+		{ "Sons", "Cliques, golpes e prêmios.", "GalaxyMute", true, "sound" },
+		{ "Números de dano", "Dano de cada golpe em cima do minério.", "GalaxyHideDamage", true, "bolt" },
+		{ "Placas dos minérios", "Nome, resistência e golpes que faltam.", "GalaxyHideOrePlates", true, "gem" },
+		{ "Poeira cósmica", "Partículas flutuando em volta de você.", "GalaxyHideDust", true, "sparkle" },
+		{ "Guia de objetivo", "Feixe e marcador até a missão atual.", "GalaxyHideGuide", true, "pin" },
+		{ "Efeitos do cenário", "Céu, animações e enfeites dos minérios. Desligue em aparelho lento.",
 			"GalaxyLowGraphics", true, "star" },
 	}
 	for index, option in ipairs(options) do
@@ -1516,7 +1673,7 @@ local function buildSettings(body)
 	-- Cosmético do passe Rastro Nebuloso (o servidor só mostra para quem possui o passe).
 	if state and state.Passes and state.Passes.NebulaTrail then
 		local current = playerGui:GetAttribute("GalaxyHideTrail") == true
-		local row = Theme.toggle(body, "Rastro Nebuloso", "Cosmético do passe: rastro atrás do personagem.", not current, function(value)
+		local row = Theme.toggle(body, "Rastro Nebuloso", "Cosmético do passe: rastro atrás de você.", not current, function(value)
 			playerGui:SetAttribute("GalaxyHideTrail", not value)
 			persistSettings()
 		end, "sparkle")
@@ -1525,31 +1682,36 @@ local function buildSettings(body)
 	-- Venda automática é regra do servidor (liberada por nível), não preferência local.
 	if state and state.AutoSellUnlocked then
 		local row = Theme.toggle(body, "Venda automática",
-			"Vende tudo ao encher a mochila, em qualquer lugar, por " .. math.round(Config.AutoSell.Rate * 100)
+			"Vende tudo quando a mochila enche, onde você estiver, por " .. math.round(Config.AutoSell.Rate * 100)
 			.. "% do valor.", state.AutoSell == true, function(value)
 				remote:FireServer("SetAutoSell", value)
 			end, "coin")
 		row.LayoutOrder = 15
 	else
 		local lockedRow = sectionWell(body, 15, 56)
-		local lock = Theme.badge(lockedRow, "lock", C.Gray, 40)
+		local lock = Theme.badge(lockedRow, "lock", STEEL, 36)
 		lock.AnchorPoint = Vector2.new(0, 0.5)
-		lock.Position = UDim2.new(0, 12, 0.5, 0)
-		local text = Theme.label(lockedRow, "Venda automática: libera no nível " .. Config.AutoSell.Level
-			.. " (vende por " .. math.round(Config.AutoSell.Rate * 100) .. "% do valor).", 13, C.Muted)
-		text.Font = Theme.Font.Body
-		text.TextXAlignment = Enum.TextXAlignment.Left
-		text.Position = UDim2.fromOffset(62, 4)
-		text.Size = UDim2.new(1, -74, 1, -8)
-		Theme.fitText(text, 13, 8)
+		lock.Position = UDim2.new(0, 12, 0.5, -1)
+		local note = text(lockedRow, "Venda automática libera no nível " .. Config.AutoSell.Level
+			.. ". Paga " .. math.round(Config.AutoSell.Rate * 100) .. "% do valor.", 14, DUST)
+		note.TextXAlignment = Enum.TextXAlignment.Left
+		note.Position = UDim2.fromOffset(60, 4)
+		note.Size = UDim2.new(1, -72, 1, -11)
+		Theme.fitText(note, 14, 8)
 	end
-	local keys = sectionWell(body, 20, 66)
-	local text = Theme.label(keys,
-		"Atalhos  ·  L Loja  ·  B Mochila  ·  M Missões  ·  G Prêmio  ·  J Áreas  ·  R Renascer  ·  K Premium  ·  P Ajustes\nNo controle, B fecha a janela aberta.  ·  Versão " .. Build.Version, 13, C.Frost)
-	text.Font = Theme.Font.Body
-	text.Position = UDim2.fromOffset(14, 4)
-	text.Size = UDim2.new(1, -28, 1, -8)
-	Theme.fitText(text, 13, 9)
+	local keys = sectionWell(body, 20, 72)
+	local keyText = text(keys,
+		"Atalhos: L loja, B mochila, M missões, G prêmio, J áreas, R renascer, K premium, P ajustes. No controle, B fecha a janela.",
+		13, CHALK, MONO)
+	keyText.TextXAlignment = Enum.TextXAlignment.Left
+	keyText.Position = UDim2.fromOffset(16, 6)
+	keyText.Size = UDim2.new(1, -32, 1, -31)
+	Theme.fitText(keyText, 13, 8)
+	local version = text(keys, "Versão " .. Build.Version, 11, DUST, MONO)
+	version.TextXAlignment = Enum.TextXAlignment.Left
+	version.AnchorPoint = Vector2.new(0, 1)
+	version.Position = UDim2.new(0, 16, 1, -7)
+	version.Size = UDim2.new(1, -32, 0, 14)
 end
 
 function render()
@@ -1590,17 +1752,14 @@ local function openMenu(name)
 	body.CanvasPosition = Vector2.zero
 	local hasTabs = name == "Mochila"
 	parts.Tabs.Visible = hasTabs
-	body.Position = UDim2.fromOffset(0, hasTabs and 54 or 0)
-	body.Size = UDim2.new(1, 0, 1, hasTabs and -54 or 0)
+	parts.TabRule.Visible = hasTabs
+	body.Position = UDim2.fromOffset(0, hasTabs and 48 or 0)
+	body.Size = UDim2.new(1, 0, 1, hasTabs and -48 or 0)
 	if hasTabs then
-		for index, tab in ipairs({ { "Minérios", "gem" }, { "Pets", "pet" } }) do
-			local active = backpackTab == tab[1]
-			local button = Theme.action(parts.Tabs, string.upper(tab[1]), active and C.Cyan or C.Plum,
-				{ Size = UDim2.new(0.5, -5, 1, 0), Icon = tab[2], TextSize = 19 })
-			button.Position = UDim2.new((index - 1) * 0.5, index == 1 and 0 or 5, 0, 0)
-			button.Activated:Connect(function()
-				if backpackTab ~= tab[1] then
-					backpackTab = tab[1]
+		for index, tab in ipairs({ "Minérios", "Pets" }) do
+			fileTab(parts.Tabs, index, tab, backpackTab == tab, function()
+				if backpackTab ~= tab then
+					backpackTab = tab
 					openMenu("Mochila")
 				end
 			end)
@@ -1651,46 +1810,47 @@ goalButton.Activated:Connect(function()
 	end
 end)
 
+-- Teclas do painel: ícone + rótulo curto; a cor fica só no desenho do ícone.
 local buttons = {}
 local alertDots = {}
 for index, entry in ipairs({
-	{ "shop", "Loja", C.Gold, "L" },
-	{ "pack", "Mochila", C.Cyan, "B" },
-	{ "mission", "Missões", C.Violet, "M" },
-	{ "gift", "Prêmio", C.Gold, "G" },
-	{ "pin", "Áreas", C.Cyan, "J" },
-	{ "rebirth", "Renascer", C.Pink, "R" },
-	{ "star", "Premium", C.Gold, "K" },
-	{ "settings", "Ajustes", C.Mint, "P" },
+	{ "shop", "Loja", ORANGE, "L" },
+	{ "pack", "Mochila", TEAL, "B" },
+	{ "mission", "Missões", BONE, "M" },
+	{ "gift", "Prêmio", MUSTARD, "G" },
+	{ "pin", "Áreas", TEAL, "J" },
+	{ "rebirth", "Renascer", PLUM, "R" },
+	{ "star", "Premium", PLUM, "K" },
+	{ "settings", "Ajustes", STEEL, "P" },
 }) do
 	local target = entry[2] == "Ajustes" and "Configurações" or entry[2]
-	local button = Theme.navigationAction(navigation, entry[2], entry[1], entry[3], entry[4])
+	local button = Theme.navigationAction(navKeys, entry[2], entry[1], entry[3], entry[4])
 	button.LayoutOrder = index
 	button.Activated:Connect(function() toggleMenu(target) end)
 	buttons[index] = button
-	-- Selo de aviso ("!") no canto: algo novo para fazer nesse menu.
-	local dot = Theme.title(button, "!", 14, C.White)
+	-- Etiqueta de aviso no canto: algo novo para fazer nesse menu.
+	local dot = stamp(button, "!", BRICK, 13)
 	dot.Name = "AlertDot"
-	dot.BackgroundColor3 = C.Red
+	dot.TextColor3 = CHALK
 	dot.AnchorPoint = Vector2.new(0, 0)
-	dot.Position = UDim2.new(0, -6, 0, -6)
-	dot.Size = UDim2.fromOffset(22, 22)
+	dot.Position = UDim2.new(0, -4, 0, -4)
+	dot.Size = UDim2.fromOffset(18, 18)
 	dot.ZIndex = 11
 	dot.Visible = false
-	Theme.round(dot, 11)
-	Theme.stroke(dot, C.Ink, 2)
 	alertDots[target] = dot
 end
 
--- Pulso contínuo e discreto dos selos visíveis.
-task.spawn(function()
-	while true do
-		task.wait(1.2)
-		for _, dot in pairs(alertDots) do
-			if dot.Visible then Theme.pop(dot, 0.25) end
-		end
+-- O aviso só "salta" quando aparece; nada pulsa continuamente.
+local function setAlert(name, visible)
+	local dot = alertDots[name]
+	if not dot then return end
+	if visible and not dot.Visible then
+		dot.Visible = true
+		Theme.pop(dot, 0.3)
+	elseif not visible then
+		dot.Visible = false
 	end
-end)
+end
 
 -- Outros scripts pedem um menu com o atributo GalaxyMenuRequest = "Nome#marca".
 playerGui:GetAttributeChangedSignal("GalaxyMenuRequest"):Connect(function()
@@ -1728,88 +1888,102 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 
 -- ---------- Layout responsivo ----------
+-- Tela larga: instrumentos no canto superior esquerdo e teclado em coluna dupla
+-- à esquerda. Estreita (celular): instrumentos e teclado em faixas no topo.
 local wideLayout = true
 local function layout()
 	local size = gui.AbsoluteSize
 	local wide = size.X >= 900 and size.Y >= 520
 	wideLayout = wide
+
+	-- Instrumentos.
+	currencies.AnchorPoint = wide and Vector2.new(0, 0) or Vector2.new(0.5, 0)
+	currencies.Position = wide and UDim2.fromOffset(12, 8) or UDim2.new(0.5, 0, 0, 8)
+	currencies.Size = wide and UDim2.fromOffset(456, 60) or UDim2.new(1, -24, 0, 56)
+
+	-- Teclado: 2 colunas de teclas 72x64 (larga) ou uma fileira (estreita).
+	local columns = 2
+	local rows = math.ceil(#buttons / columns)
 	navigation.AnchorPoint = wide and Vector2.new(0, 0.5) or Vector2.new(0.5, 0)
-	navigation.Position = wide and UDim2.new(0, 14, 0.5, 0) or UDim2.new(0.5, 0, 0, 74)
-	local rows = math.ceil(#buttons / 2)
-	navigation.Size = wide and UDim2.fromOffset(182, rows * 86 + (rows - 1) * 10) or UDim2.new(1, -24, 0, 60)
-	navGrid.CellSize = wide and UDim2.fromOffset(86, 86) or UDim2.new(1 / #buttons, -8, 1, 0)
-	navGrid.CellPadding = UDim2.fromOffset(10, 10)
+	navigation.Position = wide and UDim2.new(0, 12, 0.5, 16) or UDim2.new(0.5, 0, 0, 72)
+	navigation.Size = wide and UDim2.fromOffset(columns * 72 + 8 + 16, rows * 64 + (rows - 1) * 8 + 19)
+		or UDim2.new(1, -24, 0, 60)
+	navKeys.Position = wide and UDim2.fromOffset(8, 8) or UDim2.fromOffset(4, 5)
+	navKeys.Size = wide and UDim2.new(1, -16, 1, -19) or UDim2.new(1, -8, 1, -13)
+	navGrid.CellSize = wide and UDim2.fromOffset(72, 64) or UDim2.new(1 / #buttons, -4, 1, 0)
+	navGrid.CellPadding = wide and UDim2.fromOffset(8, 8) or UDim2.fromOffset(4, 0)
 	for _, button in ipairs(buttons) do
 		local hint = button:FindFirstChild("KeyHint")
 		if hint then hint.Visible = wide and not UserInputService.TouchEnabled end
 		local face = button:FindFirstChild("Face")
 		local icon = face and face:FindFirstChild("Illustration")
 		local iconScale = icon and icon:FindFirstChild("IconScale")
-		if iconScale then iconScale.Scale = wide and 1.45 or 0.95 end
+		if iconScale then iconScale.Scale = wide and 1.1 or 0.85 end
 	end
-	-- Tela larga: centralizado sob as moedas. Estreita: à esquerda, sob a navegação,
+
+	-- Larga: logo abaixo dos instrumentos. Estreita: à esquerda, sob o teclado,
 	-- para não cobrir o rastreador de missão (metade direita em celular deitado).
-	boostBar.AnchorPoint = wide and Vector2.new(0.5, 0) or Vector2.new(0, 0)
-	boostBar.Position = wide and UDim2.new(0.5, 0, 0, 70) or UDim2.new(0, 12, 0, 140)
-	boostBar.Size = wide and UDim2.fromOffset(350, 26) or UDim2.new(0.5, -20, 0, 26)
-	boostLayout.HorizontalAlignment = wide and Enum.HorizontalAlignment.Center or Enum.HorizontalAlignment.Left
+	boostBar.AnchorPoint = Vector2.new(0, 0)
+	boostBar.Position = wide and UDim2.fromOffset(12, 76) or UDim2.new(0, 12, 0, 140)
+	boostBar.Size = wide and UDim2.fromOffset(456, 28) or UDim2.new(0.5, -20, 0, 28)
+	boostLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 	for _, entry in pairs(boostChips) do
-		entry.label.Size = UDim2.fromOffset(wide and 170 or 128, 26)
-		Theme.fitText(entry.label, 13, 8)
+		entry.chip.Size = UDim2.fromOffset(wide and 168 or 128, 28)
 	end
 	toasts.AnchorPoint = Vector2.new(0.5, 0)
-	-- Em telas estreitas as notificações passam por cima da navegação (somem em 3 s
+	-- Em telas estreitas as notificações passam por cima do teclado (somem em 3 s
 	-- e não bloqueiam toques), em vez de cair sobre o painel de mineração.
-	toasts.Position = wide and UDim2.new(0.5, 0, 0, 108) or UDim2.new(0.5, 0, 0, 74)
-	toasts.Size = UDim2.new(1, -40, 0, 160)
+	toasts.Position = wide and UDim2.new(0.5, 0, 0, 112) or UDim2.new(0.5, 0, 0, 72)
+	toasts.Size = UDim2.new(1, -40, 0, 168)
 	local toastLimit = toasts:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", toasts)
-	toastLimit.MaxSize = Vector2.new(400, 160)
+	toastLimit.MaxSize = Vector2.new(400, 168)
 
-	-- Cartão de meta: completo à direita (tela larga) ou compacto no topo.
+	-- Cartão de compra: completo à direita (tela larga) ou compacto no topo.
 	goalCard.AnchorPoint = wide and Vector2.new(1, 0.5) or Vector2.new(0.5, 0)
 	-- Celular deitado: o alerta ocupa o lugar do rastreador de missão (metade direita).
 	local split = not wide and size.X >= 560
-	goalCard.Position = wide and UDim2.new(1, -14, 0.5, 30) or split and UDim2.new(0.75, 0, 0, 136)
+	goalCard.Position = wide and UDim2.new(1, -12, 0.5, 32) or split and UDim2.new(0.75, 0, 0, 136)
 		or UDim2.new(0.5, 0, 0, 176)
-	goalCard.Size = wide and UDim2.fromOffset(250, 178) or split and UDim2.new(0.5, -16, 0, 50)
-		or UDim2.new(1, -24, 0, 62)
+	goalCard.Size = wide and UDim2.fromOffset(248, 176) or split and UDim2.new(0.5, -16, 0, 52)
+		or UDim2.new(1, -24, 0, 64)
 	goalDetail.Visible = not split
 	local cardLimit = goalCard:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", goalCard)
-	cardLimit.MaxSize = Vector2.new(wide and 250 or 420, 178)
+	cardLimit.MaxSize = Vector2.new(wide and 248 or 420, 176)
 	goalHeader.Visible = wide
 	goalButton.Visible = wide
-	goalHeader.Position = UDim2.fromOffset(14, 8)
-	goalHeader.Size = UDim2.new(1, -28, 0, 18)
-	goalBadgeHolder.Position = wide and UDim2.fromOffset(12, 30) or split and UDim2.fromOffset(4, -1)
-		or UDim2.fromOffset(6, 5)
-	local left = wide and 74 or 62
+	goalHeader.Position = UDim2.fromOffset(16, 8)
+	goalHeader.Size = UDim2.new(1, -32, 0, 16)
+	goalBadgeHolder.Position = wide and UDim2.fromOffset(12, 32) or split and UDim2.fromOffset(6, 1)
+		or UDim2.fromOffset(8, 6)
+	local left = wide and 72 or 64
 	goalName.Position = UDim2.fromOffset(left, wide and 32 or split and 4 or 6)
-	goalName.Size = UDim2.new(1, -(left + 10), 0, 22)
-	goalDetail.Position = UDim2.fromOffset(left, wide and 54 or 26)
-	goalDetail.Size = UDim2.new(1, -(left + 10), 0, 14)
-	goalTrack.Position = wide and UDim2.fromOffset(14, 90) or UDim2.fromOffset(left, split and 28 or 42)
-	goalTrack.Size = wide and UDim2.new(1, -28, 0, 20) or UDim2.new(1, -(left + 12), 0, 14)
+	goalName.Size = UDim2.new(1, -(left + 8), 0, 22)
+	goalDetail.Position = UDim2.fromOffset(left, wide and 56 or 26)
+	goalDetail.Size = UDim2.new(1, -(left + 8), 0, 16)
+	goalTrack.Position = wide and UDim2.fromOffset(16, 88) or UDim2.fromOffset(left, split and 28 or 44)
+	goalTrack.Size = wide and UDim2.new(1, -32, 0, 20) or UDim2.new(1, -(left + 12), 0, 14)
 	goalButton.AnchorPoint = Vector2.new(0.5, 1)
-	goalButton.Position = UDim2.new(0.5, 0, 1, -12)
+	goalButton.Position = UDim2.new(0.5, 0, 1, -11)
 
-	-- Pílulas: ícones menores em telas estreitas.
+	-- Mostradores: ícone menor e sem o do poder em telas estreitas.
 	local compact = currencies.AbsoluteSize.X < 470
-	currencyLayout.Padding = UDim.new(0, compact and 18 or 24)
 	for _, entry in ipairs(pills) do
-		local badgeSize = compact and 44 or 56
+		local badgeSize = compact and 24 or 32
+		entry.badge.Visible = not (compact and entry == powerPill)
 		entry.badge.Size = UDim2.fromOffset(badgeSize, badgeSize)
-		entry.badge.Position = UDim2.new(0, compact and -14 or -18, 0.5, 0)
+		entry.badge.Position = UDim2.new(0, compact and 8 or 10, 0.5, 0)
 		local icon = entry.badge:FindFirstChild("Illustration")
 		local scale = icon and icon:FindFirstChildOfClass("UIScale")
 		if scale then scale.Scale = (badgeSize * 0.72) / 32 end
-		local inset = compact and 34 or 44
-		entry.caption.Position = UDim2.fromOffset(inset, 5)
-		entry.caption.Size = UDim2.new(1, -(inset + 8), 0, 12)
-		entry.value.Position = UDim2.fromOffset(inset, 16)
-		entry.value.Size = UDim2.new(1, -(inset + 8), 0, 26)
+		local inset = entry.badge.Visible and (compact and 38 or 50) or 10
+		entry.caption.Position = UDim2.fromOffset(inset, compact and 4 or 6)
+		entry.caption.Size = UDim2.new(1, -(inset + 6), 0, 14)
+		local meterHeight = entry.track and 6 or 0
+		entry.value.Position = UDim2.fromOffset(inset, compact and 17 or 20)
+		entry.value.Size = UDim2.new(1, -(inset + 6), 0, (compact and 24 or 28) - meterHeight - (entry.track and 2 or 0))
 		if entry.track then
-			entry.track.Position = UDim2.new(0, inset, 1, -11)
-			entry.track.Size = UDim2.new(1, -(inset + 14), 0, 7)
+			entry.track.Position = UDim2.new(0, inset, 1, -10)
+			entry.track.Size = UDim2.new(1, -(inset + 10), 0, meterHeight)
 		end
 	end
 end
@@ -1824,83 +1998,109 @@ local function updateGoal(s)
 	if full then
 		goalMode = "full"
 		key = "full"
-		goalHeader.Text = "MOCHILA CHEIA!"
-		goalHeader.TextColor3 = C.Red
-		goalName.Text = "Hora de vender!"
-		goalDetail.Text = "Leve os minérios à Estação de Venda"
-		goalAmount.Text = Theme.format(s.Weight) .. " / " .. Theme.format(s.Capacity)
-		goalFill.BackgroundColor3 = C.Red
+		goalHeader.Text = "Mochila cheia"
+		goalHeader.TextColor3 = BRICK
+		goalName.Text = "Vá vender."
+		goalDetail.Text = "Leve a carga à Estação de Venda."
+		goalAmount.Text = Theme.format(s.Weight) .. "/" .. Theme.format(s.Capacity)
+		goalFill.BackgroundColor3 = BRICK
 		goalFill.Size = UDim2.fromScale(1, 1)
-		goalStroke.Color = C.Red
-		Theme.setText(goalButton, "IR VENDER")
-		Theme.setTint(goalButton, C.Red)
+		goalStroke.Color = BRICK
+		goalStroke.Thickness = 2
+		Theme.setText(goalButton, "Ir vender")
+		Theme.setTint(goalButton, ORANGE)
 	elseif goal then
 		goalMode = "goal"
 		goalKind = goal.Kind
 		key = goal.Id
-		goalHeader.Text = "PRÓXIMA META"
-		goalHeader.TextColor3 = C.Gold
+		goalHeader.Text = "Próxima compra"
+		goalHeader.TextColor3 = DUST
 		goalName.Text = goal.Name
 		goalDetail.Text = goal.Detail
 		local ratio = math.clamp(s.Credits / goal.Price, 0, 1)
-		goalAmount.Text = ratio >= 1 and "PRONTO PARA COMPRAR!"
-			or ("✦ " .. Theme.compact(s.Credits) .. " / " .. Theme.compact(goal.Price))
-		goalFill.BackgroundColor3 = ratio >= 1 and C.Mint or C.Gold
+		goalAmount.Text = ratio >= 1 and "Dá para comprar"
+			or (Theme.compact(s.Credits) .. "/" .. Theme.compact(goal.Price) .. " Cr")
+		goalFill.BackgroundColor3 = ratio >= 1 and MOSS or MUSTARD
 		Theme.tween(goalFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
-		goalStroke.Color = ratio >= 1 and C.Mint or C.Gold
-		Theme.setText(goalButton, ratio >= 1 and "COMPRAR AGORA" or "ABRIR LOJA")
-		Theme.setTint(goalButton, ratio >= 1 and C.Mint or C.Gold)
+		goalStroke.Color = ratio >= 1 and MOSS or SHADOW
+		goalStroke.Thickness = ratio >= 1 and 2 or 1
+		Theme.setText(goalButton, ratio >= 1 and "Comprar" or "Abrir loja")
+		Theme.setTint(goalButton, ORANGE)
 	else
 		goalMode = "goal"
 		key = "done"
-		goalHeader.Text = "COLEÇÃO COMPLETA"
-		goalName.Text = "Tudo comprado!"
-		goalDetail.Text = "Você é uma lenda de Terra Nova"
+		goalHeader.Text = "Catálogo esgotado"
+		goalHeader.TextColor3 = DUST
+		goalName.Text = "Nada mais na loja."
+		goalDetail.Text = "A Orion agradece o serviço."
 		goalAmount.Text = "100%"
 		goalFill.Size = UDim2.fromScale(1, 1)
-		goalFill.BackgroundColor3 = C.Gold
+		goalFill.BackgroundColor3 = MUSTARD
+		goalStroke.Color = SHADOW
+		goalStroke.Thickness = 1
 	end
 	if key ~= goalBadgeKey then
 		goalBadgeKey = key
 		if goalBadge then goalBadge:Destroy() end
 		local kind = full and "pack" or goal and goal.Icon or "star"
-		local color = full and C.Red or goal and goal.Color or C.Gold
-		goalBadge = Theme.badge(goalBadgeHolder, kind, color, 52)
-		Theme.pop(goalCard, 0.06)
+		local color = full and BRICK or goal and goal.Color or MUSTARD
+		goalBadge = Theme.badge(goalBadgeHolder, kind, color, 48)
+		Theme.pop(goalCard, 0.05)
 	end
 	-- Em telas estreitas o cartão só aparece quando a mochila enche.
 	goalCard.Visible = wideLayout or full
 end
 
 -- ---------- Boas-vindas (depois da tela de carregamento) ----------
+-- Placa cor osso que desce, fica um instante e sobe de volta.
 task.spawn(function()
 	local waited = 0
 	while playerGui:FindFirstChild("GalaxyLoading") and waited < 20 do
 		waited += task.wait(0.2)
 	end
-	local title = Theme.title(stage, "TERRA NOVA", 64, C.Gold)
-	title.AnchorPoint = Vector2.new(0.5, 0.5)
-	title.Position = UDim2.fromScale(0.5, 0.3)
-	title.Size = UDim2.new(1, -40, 0, 74)
-	Theme.fitText(title, 64, 26)
-	local subtitle = Theme.title(stage, "Planeta inicial  ·  Galáxia de Asterion", 22, C.Cyan)
-	subtitle.AnchorPoint = Vector2.new(0.5, 0)
-	subtitle.Position = UDim2.new(0.5, 0, 0.3, 40)
-	subtitle.Size = UDim2.new(1, -40, 0, 28)
-	Theme.fitText(subtitle, 22, 12)
-	local scale = Instance.new("UIScale")
-	scale.Parent = title
-	if not Theme.reducedMotion(title) then
-		scale.Scale = 0.4
-		TweenService:Create(scale, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	local sign = Instance.new("Frame")
+	sign.Name = "Welcome"
+	sign.AnchorPoint = Vector2.new(0.5, 0)
+	sign.Size = UDim2.new(1, -48, 0, 104)
+	plate(sign, BONE, 4, 5)
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(400, 104)
+	limit.Parent = sign
+	local band = Instance.new("Frame")
+	band.BackgroundColor3 = ORANGE
+	band.BorderSizePixel = 0
+	band.Size = UDim2.new(1, 0, 0, 8)
+	band.Parent = sign
+	Theme.round(band, 5)
+	local tag = stamp(sign, "BASE T-01", CHARCOAL, 11)
+	tag.TextColor3 = BONE
+	tag.Position = UDim2.fromOffset(16, 16)
+	tag.Size = UDim2.fromOffset(80, 18)
+	local title = text(sign, "Terra Nova", 40, INK, DISPLAY)
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Position = UDim2.fromOffset(16, 36)
+	title.Size = UDim2.new(1, -32, 0, 40)
+	Theme.fitText(title, 40, 20)
+	local subtitle = text(sign, "Companhia de Mineração Orion. Bom turno.", 14, INK)
+	subtitle.TextXAlignment = Enum.TextXAlignment.Left
+	subtitle.Position = UDim2.fromOffset(16, 76)
+	subtitle.Size = UDim2.new(1, -32, 0, 18)
+	Theme.fitText(subtitle, 14, 9)
+	local shown = UDim2.new(0.5, 0, 0.18, 0)
+	local hidden = UDim2.new(0.5, 0, 0, -140)
+	local still = Theme.reducedMotion(stage)
+	sign.Position = still and shown or hidden
+	sign.Parent = stage
+	if not still then
+		TweenService:Create(sign, TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Position = shown }):Play()
 	end
-	task.delay(3.5, function()
-		local fade = TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		for _, label in ipairs({ title, subtitle }) do
-			Theme.tween(label, fade, { TextTransparency = 1, TextStrokeTransparency = 1 })
+	task.delay(3.8, function()
+		if Theme.reducedMotion(stage) then
+			sign:Destroy()
+			return
 		end
-		Debris:AddItem(title, 1.4)
-		Debris:AddItem(subtitle, 1.4)
+		TweenService:Create(sign, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = hidden }):Play()
+		Debris:AddItem(sign, 0.4)
 	end)
 end)
 
@@ -1909,53 +2109,71 @@ local tutorialShown = false
 local function showTutorial()
 	if tutorialShown then return end
 	tutorialShown = true
-	local card = Instance.new("Frame")
-	card.Name = "Tutorial"
-	card.AnchorPoint = Vector2.new(0.5, 0.5)
-	card.Position = UDim2.fromScale(0.5, 0.55)
-	card.Size = UDim2.new(0.9, 0, 0, 300)
-	Theme.panel(card, C.Cyan, 22)
-	card.Parent = stage
+	local sheet = Instance.new("Frame")
+	sheet.Name = "Tutorial"
+	sheet.AnchorPoint = Vector2.new(0.5, 0.5)
+	sheet.Position = UDim2.fromScale(0.5, 0.55)
+	sheet.Size = UDim2.new(0.9, 0, 0, 304)
+	plate(sheet, CHARCOAL, 4, 5)
+	sheet.Parent = stage
 	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(520, 300)
-	limit.Parent = card
-	local header = Theme.title(card, "COMO JOGAR", 22, C.Cyan)
-	header.Position = UDim2.fromOffset(16, 10)
-	header.Size = UDim2.new(1, -32, 0, 28)
+	limit.MaxSize = Vector2.new(520, 304)
+	limit.Parent = sheet
+	local band = Instance.new("Frame")
+	band.BackgroundColor3 = GRAPHITE
+	band.BorderSizePixel = 0
+	band.Size = UDim2.new(1, 0, 0, 44)
+	band.Parent = sheet
+	Theme.round(band, 5)
+	local tag = stamp(band, "OS-01", BONE, 11)
+	tag.AnchorPoint = Vector2.new(0, 0.5)
+	tag.Position = UDim2.new(0, 16, 0.5, 0)
+	tag.Size = UDim2.fromOffset(52, 18)
+	local header = text(band, "Seu primeiro turno", 20, CHALK, DISPLAY)
+	header.TextXAlignment = Enum.TextXAlignment.Left
+	header.Position = UDim2.fromOffset(80, 0)
+	header.Size = UDim2.new(1, -96, 1, 0)
+	Theme.fitText(header, 20, 12)
 	local steps = {
-		{ "gem", "Clique ou toque nos minérios do Campo Inicial (ao norte) para minerar." },
-		{ "coin", "Mochila cheia? Leve a carga à Estação de Venda (sudeste) e receba Créditos." },
-		{ "shop", "Na Loja Orion (oeste), compre ferramentas e mochilas melhores." },
-		{ "egg", "Pets no OVNI e novas áreas no menu Áreas aumentam seus ganhos." },
+		{ "gem", TEAL, "Clique nos minérios do Campo Inicial, ao norte." },
+		{ "coin", MUSTARD, "Mochila cheia? Venda na Estação, a sudeste." },
+		{ "shop", ORANGE, "Na Loja Orion, a oeste, troque ferramenta e mochila." },
+		{ "egg", PLUM, "Pets do OVNI e áreas novas aumentam o ganho." },
 	}
 	for index, step in ipairs(steps) do
-		local badge = Theme.badge(card, step[1], C.Cyan, 40)
-		badge.Position = UDim2.fromOffset(16, 40 + (index - 1) * 50)
-		local text = Theme.label(card, step[2], 14, C.Frost)
-		text.Font = Theme.Font.Body
-		text.TextXAlignment = Enum.TextXAlignment.Left
-		text.Position = UDim2.fromOffset(66, 40 + (index - 1) * 50)
-		text.Size = UDim2.new(1, -82, 0, 40)
-		Theme.fitText(text, 14, 9)
+		local y = 52 + (index - 1) * 48
+		local number = stamp(sheet, tostring(index), BONE, 13)
+		number.Font = MONO
+		number.Position = UDim2.fromOffset(16, y + 10)
+		number.Size = UDim2.fromOffset(20, 20)
+		local badge = Theme.badge(sheet, step[1], step[2], 40)
+		badge.Position = UDim2.fromOffset(44, y)
+		local line = text(sheet, step[3], 15, CHALK)
+		line.TextXAlignment = Enum.TextXAlignment.Left
+		line.Position = UDim2.fromOffset(96, y)
+		line.Size = UDim2.new(1, -112, 0, 40)
+		Theme.fitText(line, 15, 9)
 	end
-	local ok = Theme.action(card, "ENTENDI", C.Mint, { Size = UDim2.fromOffset(180, 46), TextSize = 17 })
+	local ok = Theme.action(sheet, "Entendido", ORANGE, { Size = UDim2.fromOffset(176, 44), TextSize = 17 })
 	ok.AnchorPoint = Vector2.new(0.5, 1)
-	ok.Position = UDim2.new(0.5, 0, 1, -10)
-	ok.Activated:Connect(function() card:Destroy() end)
-	Theme.pop(card, 0.08)
-	task.delay(40, function() if card.Parent then card:Destroy() end end)
+	ok.Position = UDim2.new(0.5, 0, 1, -12)
+	ok.Activated:Connect(function() sheet:Destroy() end)
+	Theme.pop(sheet, 0.05)
+	task.delay(40, function() if sheet.Parent then sheet:Destroy() end end)
 end
 
 -- ---------- Abertura de ovos (gacha) ----------
 -- O resultado já vem sorteado do servidor; aqui só a apresentação:
 -- os ovos tremem, racham num clarão e revelam os pets com a cor da raridade.
--- Funciona para 1 ou 3 ovos (lado a lado).
+-- Funciona para 1 ou 3 ovos (lado a lado). Raios só para raro ou melhor.
 local function findEgg(id)
 	for _, egg in ipairs(Config.Eggs) do
 		if egg.Id == id then return egg end
 	end
 	return nil
 end
+
+local rarityRank = { ["Comum"] = 1, ["Incomum"] = 2, ["Raro"] = 3, ["Épico"] = 4, ["Lendário"] = 5 }
 
 local hatching = false
 local hatchQueue = {}
@@ -1972,20 +2190,18 @@ local function buildShell(holder, egg, x, size)
 	shell.AnchorPoint = Vector2.new(0.5, 0.5)
 	shell.Position = UDim2.fromScale(x, 0.42)
 	shell.Size = UDim2.fromOffset(size, size * 1.27)
-	shell.BackgroundColor3 = C.White
+	shell.BackgroundColor3 = eggColor
 	shell.BorderSizePixel = 0
 	shell.ZIndex = 3
 	Theme.round(shell, 999)
-	Theme.stroke(shell, C.Ink, 5)
-	Theme.gradient(shell, eggColor:Lerp(C.White, 0.45), eggColor:Lerp(C.Ink, 0.45))
+	outline(shell, INK, 3)
 	shell.Parent = holder
 	for _, spot in ipairs({ { 0.3, 0.35, 0.23 }, { 0.68, 0.55, 0.17 }, { 0.4, 0.75, 0.13 } }) do
 		local dot = Instance.new("Frame")
 		dot.AnchorPoint = Vector2.new(0.5, 0.5)
 		dot.Position = UDim2.fromScale(spot[1], spot[2])
 		dot.Size = UDim2.fromOffset(size * spot[3], size * spot[3])
-		dot.BackgroundColor3 = eggColor:Lerp(C.White, 0.7)
-		dot.BackgroundTransparency = 0.25
+		dot.BackgroundColor3 = eggColor:Lerp(BONE, 0.6)
 		dot.BorderSizePixel = 0
 		dot.ZIndex = 4
 		Theme.round(dot, 99)
@@ -1999,17 +2215,20 @@ local function revealOne(holder, hatch, x, size)
 	local pet = findPet(hatch.PetId)
 	if not pet then return end
 	local color = Color3.fromHex(pet.Color)
-	local rarityColor = Color3.fromHex(Config.Rarities[pet.Rarity] or "#FFFFFF")
+	local rarityColor = Color3.fromHex(Config.Rarities[pet.Rarity] or "#E9E1CF")
 	local scale = size / 150
-	Theme.rays(holder, { Color = rarityColor, Alt = color, Length = 380 * scale, Width = 26 * scale, Count = 10,
-		Position = UDim2.fromScale(x, 0.42), Transparency = hatch.Duplicate and 0.78 or 0.45 })
+	if not hatch.Duplicate and (rarityRank[pet.Rarity] or 1) >= 3 then
+		Theme.rays(holder, { Color = rarityColor, Alt = color, Length = 380 * scale, Width = 26 * scale, Count = 10,
+			Position = UDim2.fromScale(x, 0.42), Transparency = 0.55 })
+	end
 	local portrait = Theme.badge(holder, ArtStyle.petIcon(pet.Look), color, size)
 	portrait.AnchorPoint = Vector2.new(0.5, 0.5)
 	portrait.Position = UDim2.fromScale(x, 0.42)
 	portrait.ZIndex = 3
-	Theme.pop(portrait, 0.5)
-	local function line(text, textSize, textColor, y, height, background)
-		local label = Theme.title(holder, text, textSize, background and C.Ink or textColor)
+	Theme.pop(portrait, 0.3)
+	local function line(value, textSize, textColor, y, height, background)
+		local label = Theme.title(holder, value, textSize, background and INK or textColor)
+		label.TextStrokeColor3 = SHADOW
 		label.AnchorPoint = Vector2.new(0.5, 0)
 		label.Position = UDim2.new(x, 0, 0.42, y)
 		label.Size = UDim2.fromOffset(math.max(size * 2.6, 150), height)
@@ -2017,21 +2236,23 @@ local function revealOne(holder, hatch, x, size)
 		Theme.fitText(label, textSize, 9)
 		if background then
 			label.TextStrokeTransparency = 1
+			label.BackgroundTransparency = 0
 			label.BackgroundColor3 = background
 			label.Size = UDim2.fromOffset(size * 0.85, height)
-			Theme.round(label, height // 2)
-			Theme.stroke(label, C.Ink, 3)
+			Theme.round(label, 3)
+			outline(label, SHADOW, 1)
 		end
 		return label
 	end
 	local top = size * 0.56
-	line(string.upper(pet.Rarity), 18 * scale + 4, C.Ink, top, 26 * scale + 4, rarityColor)
-	line(pet.Name, 44 * scale + 6, color:Lerp(C.White, 0.35), top + 32 * scale + 4, 48 * scale + 6)
-	local detail = hatch.Duplicate and ("REPETIDO · +" .. Theme.format(hatch.Refund) .. " ✦")
-		or ("NOVO! · +" .. math.round(pet.Bonus * 100) .. "% de poder")
-	line(detail, 20 * scale + 4, hatch.Duplicate and C.Muted or C.Gold, top + 82 * scale + 8, 24 * scale + 6)
+	line(string.upper(pet.Rarity), 18 * scale + 4, INK, top, 26 * scale + 4, rarityColor)
+	line(pet.Name, 44 * scale + 6, CHALK, top + 32 * scale + 4, 48 * scale + 6)
+	local detail = hatch.Duplicate and ("Repetido. +" .. Theme.format(hatch.Refund) .. " Cr")
+		or ("Novo. +" .. math.round(pet.Bonus * 100) .. "% de poder")
+	local detailLabel = line(detail, 20 * scale + 4, hatch.Duplicate and DUST or MUSTARD, top + 82 * scale + 8, 24 * scale + 6)
+	detailLabel.Font = MONO
 	if hatch.Pity then
-		line("GARANTIA DE RARO", 14 * scale + 4, C.Ink, -size * 0.75, 22 * scale + 4, C.Gold)
+		line("RARO GARANTIDO", 14 * scale + 4, INK, -size * 0.75, 22 * scale + 4, MUSTARD)
 	end
 end
 
@@ -2078,7 +2299,7 @@ function playHatch(list)
 		local best = 0
 		for index, hatch in ipairs(list) do
 			local pet = findPet(hatch.PetId)
-			local rank = pet and ({ ["Comum"] = 1, ["Incomum"] = 2, ["Raro"] = 3, ["Épico"] = 4, ["Lendário"] = 5 })[pet.Rarity] or 1
+			local rank = pet and rarityRank[pet.Rarity] or 1
 			if not hatch.Duplicate then best = math.max(best, rank) end
 			-- Com 3 ovos, um pequeno atraso entre cada revelação dá suspense.
 			task.delay((index - 1) * (count > 1 and 0.35 or 0), function()
@@ -2086,7 +2307,7 @@ function playHatch(list)
 			end)
 		end
 		Sound.play("reward", best >= 3 and 1.5 or best > 0 and 1.25 or 1)
-		if best > 0 then Theme.confetti(stage, best >= 3 and 90 or 50) end
+		if best > 0 then Theme.confetti(stage, best >= 3 and 70 or 36) end
 		task.delay(2.6 + (count - 1) * 0.35, finish)
 	end
 
@@ -2099,7 +2320,8 @@ function playHatch(list)
 	for index = 1, count do
 		table.insert(shells, buildShell(holder, egg, slotX(index, count), size))
 	end
-	local label = Theme.title(holder, (count > 1 and (count .. "× ") or "") .. egg.Name, 26, C.White)
+	local label = Theme.title(holder, (count > 1 and (count .. "x ") or "") .. egg.Name, 26, CHALK)
+	label.TextStrokeColor3 = SHADOW
 	label.AnchorPoint = Vector2.new(0.5, 0)
 	label.Position = UDim2.new(0.5, 0, 0.42, size * 0.75)
 	label.Size = UDim2.fromOffset(400, 30)
@@ -2120,12 +2342,13 @@ function playHatch(list)
 		end
 		local flash = Instance.new("Frame")
 		flash.Size = UDim2.fromScale(1, 1)
-		flash.BackgroundColor3 = C.White
+		flash.BackgroundColor3 = BONE
+		flash.BackgroundTransparency = 0.2
 		flash.BorderSizePixel = 0
 		flash.ZIndex = 40
 		flash.Parent = stage
-		TweenService:Create(flash, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
-		Debris:AddItem(flash, 0.55)
+		TweenService:Create(flash, TweenInfo.new(0.35), { BackgroundTransparency = 1 }):Play()
+		Debris:AddItem(flash, 0.4)
 		for _, shell in ipairs(shells) do shell:Destroy() end
 		label:Destroy()
 		revealAll()
@@ -2138,7 +2361,7 @@ local function coinBurst(amount)
 	local target = creditsPill.badge.AbsolutePosition + creditsPill.badge.AbsoluteSize / 2
 	local origin = stage.AbsoluteSize * Vector2.new(0.5, 0.72)
 	for index = 1, amount do
-		local coin = Theme.badge(stage, "coin", C.Gold, 30)
+		local coin = Theme.badge(stage, "coin", MUSTARD, 28)
 		coin.AnchorPoint = Vector2.new(0.5, 0.5)
 		coin.ZIndex = 30
 		coin.Position = UDim2.fromOffset(origin.X, origin.Y)
@@ -2155,7 +2378,7 @@ local function coinBurst(amount)
 		out.Completed:Once(function() fly:Play() end)
 		fly.Completed:Once(function()
 			coin:Destroy()
-			if index == amount then Theme.pop(creditsPill.frame, 0.15) end
+			if index == amount then Theme.pop(creditsPill.frame, 0.1) end
 		end)
 		out:Play()
 		Debris:AddItem(coin, 2)
@@ -2168,7 +2391,7 @@ displayedCredits.Changed:Connect(function(value)
 	creditsPill.value.Text = Theme.compact(math.floor(value + 0.5))
 end)
 local creditsTween
-local fullPulse
+local wasFull = false
 local cargoRatio
 local lastCredits
 
@@ -2206,11 +2429,11 @@ local function updateAlerts(s)
 		local cost = perk.Costs[((s.Perks and s.Perks[perk.Id]) or 0) + 1]
 		if cost and s.Fragments >= cost then perkReady = true end
 	end
-	alertDots["Loja"].Visible = #upgrades > 0 or perkReady
-	alertDots["Renascer"].Visible = s.RebirthCost ~= nil and s.Credits >= s.RebirthCost
-	alertDots["Mochila"].Visible = s.Weight >= s.Capacity
-	alertDots["Prêmio"].Visible = s.DailyAvailable == true
-	alertDots["Missões"].Visible = false
+	setAlert("Loja", #upgrades > 0 or perkReady)
+	setAlert("Renascer", s.RebirthCost ~= nil and s.Credits >= s.RebirthCost)
+	setAlert("Mochila", s.Weight >= s.Capacity)
+	setAlert("Prêmio", s.DailyAvailable == true)
+	setAlert("Missões", false)
 	local zoneReady = false
 	for _, zone in ipairs(Config.Zones) do
 		if zone.Price > 0 and not (s.Zones and s.Zones[zone.Id]) and s.Level >= zone.Level and s.Credits >= zone.Price
@@ -2218,8 +2441,8 @@ local function updateAlerts(s)
 			zoneReady = true
 		end
 	end
-	alertDots["Áreas"].Visible = zoneReady
-	alertDots["Premium"].Visible = false
+	setAlert("Áreas", zoneReady)
+	setAlert("Premium", false)
 	-- Anuncia uma vez por sessão cada item que passa a caber no saldo
 	-- (na primeira mensagem só registra, para não encher a tela ao entrar).
 	local fresh
@@ -2230,7 +2453,7 @@ local function updateAlerts(s)
 		end
 	end
 	if fresh and alertsReady then
-		notify("Já dá para comprar: " .. fresh.Name .. "! Abra a Loja (L).", "success")
+		notify("Saldo fecha: " .. fresh.Name .. ". Loja na tecla L.", "success")
 	end
 	alertsReady = true
 end
@@ -2238,7 +2461,7 @@ end
 local dailyPrompted = false
 local settingsApplied = false
 ClientState.Subscribe(function(snapshot)
-	-- Prêmio diário: abre sozinho uma vez por sessão, depois da vinheta de entrada.
+	-- Prêmio diário: abre sozinho uma vez por sessão, depois da placa de entrada.
 	if not dailyPrompted and snapshot.DailyAvailable then
 		dailyPrompted = true
 		task.delay(6, function()
@@ -2249,13 +2472,13 @@ ClientState.Subscribe(function(snapshot)
 		end)
 	end
 	if snapshot.DailyClaim then
-		Theme.confetti(stage, 60)
+		Theme.confetti(stage, 48)
 		Sound.play("reward", 1.3)
 	end
 	local previous = state
 	state = snapshot
 	if not previous and snapshot.MissionIndex == 1 and snapshot.Xp == 0 then
-		task.delay(5, showTutorial) -- depois da vinheta TERRA NOVA
+		task.delay(5, showTutorial) -- depois da placa de Terra Nova
 	end
 	-- Primeira mensagem: aplica as preferências salvas (só chaves conhecidas).
 	if not settingsApplied and snapshot.Settings then
@@ -2267,7 +2490,7 @@ ClientState.Subscribe(function(snapshot)
 		end
 	end
 
-	-- Créditos: contagem animada e "+N" flutuante nos ganhos.
+	-- Créditos: contagem animada e "+N" nos ganhos (só quando o saldo muda).
 	if lastCredits == nil or Theme.reducedMotion(gui) then
 		if creditsTween then creditsTween:Cancel() end
 		displayedCredits.Value = snapshot.Credits
@@ -2276,41 +2499,35 @@ ClientState.Subscribe(function(snapshot)
 		if creditsTween then creditsTween:Cancel() end
 		creditsTween = TweenService:Create(displayedCredits, Theme.Motion.Count, { Value = snapshot.Credits })
 		creditsTween:Play()
-		Theme.pop(creditsPill.frame, 0.12)
+		Theme.pop(creditsPill.frame, 0.08)
 		local delta = snapshot.Credits - lastCredits
-		floatFrom(creditsPill, (delta > 0 and "+" or "") .. Theme.format(delta), delta > 0 and C.Gold or C.Red)
+		floatFrom(creditsPill, (delta > 0 and "+" or "") .. Theme.format(delta) .. " Cr", delta > 0 and MUSTARD or BRICK)
 		if delta > 0 then Sound.play("reward") end
-		if delta > 0 and snapshot.Tone == "sale" then coinBurst(math.clamp(delta // 20, 6, 18)) end
+		if delta > 0 and snapshot.Tone == "sale" then coinBurst(math.clamp(delta // 20, 4, 12)) end
 	end
 	lastCredits = snapshot.Credits
 
-	-- Carga: medidor, aviso de mochila cheia e coletas.
+	-- Carga: medidor, aviso de mochila cheia (uma vez, ao encher) e coletas.
 	local full = snapshot.Weight >= snapshot.Capacity
 	cargoPill.value.Text = Theme.compact(snapshot.Weight) .. "/" .. Theme.compact(snapshot.Capacity)
-	cargoPill.value.TextColor3 = full and C.Red or C.White
-	cargoPill.caption.Text = full and "CARGA · CHEIA!" or "CARGA"
-	cargoPill.caption.TextColor3 = full and C.Red or C.Cyan:Lerp(C.White, 0.2)
+	cargoPill.value.TextColor3 = full and BRICK or CHALK
+	cargoPill.caption.Text = full and "Mochila cheia" or "Carga"
+	cargoPill.caption.TextColor3 = full and BRICK or DUST
 	local ratio = snapshot.Capacity > 0 and snapshot.Weight / snapshot.Capacity or 0
 	if ratio ~= cargoRatio then
 		cargoRatio = ratio
 		setFill(cargoFill, ratio)
 	end
-	cargoFill.BackgroundColor3 = full and C.Red or ratio >= 0.8 and C.Amber or C.Cyan
-	if full and not fullPulse and not Theme.reducedMotion(gui) then
-		fullPulse = TweenService:Create(cargoStroke,
-			TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Color = C.Red })
-		fullPulse:Play()
-	elseif not full and fullPulse then
-		fullPulse:Cancel()
-		fullPulse = nil
-		cargoStroke.Color = C.Cyan
+	cargoFill.BackgroundColor3 = full and BRICK or ratio >= 0.8 and ORANGE or TEAL
+	if full and not wasFull and previous then
+		Theme.pop(cargoPill.frame, 0.12)
 	end
+	wasFull = full
 	if previous then
 		for _, entry in ipairs(oreList) do
 			local gained = (snapshot.Items[entry.id] or 0) - (previous.Items[entry.id] or 0)
 			if gained > 0 then
-				floatFrom(cargoPill, "+" .. gained .. " " .. entry.ore.Name, entry.color:Lerp(C.White, 0.2))
-				Theme.pop(cargoPill.frame, 0.07)
+				floatFrom(cargoPill, "+" .. gained .. " " .. entry.ore.Name, CHALK)
 			end
 		end
 	end
@@ -2318,11 +2535,11 @@ ClientState.Subscribe(function(snapshot)
 	-- Poder: valor total e progresso do treino até o limite da mochila.
 	powerPill.value.Text = Theme.format(snapshot.Power)
 	local maxed = snapshot.TrainingPower >= snapshot.PowerCap
-	powerPill.caption.Text = string.format("PODER · TREINO +%d/%d", snapshot.TrainingPower, snapshot.PowerCap)
+	powerPill.caption.Text = string.format("Poder, treino %d/%d", snapshot.TrainingPower, snapshot.PowerCap)
 	setFill(trainingFill, maxed and 1 or snapshot.TrainingClicks / Config.TrainingClicksPerPoint)
-	trainingFill.BackgroundColor3 = maxed and C.Gold or C.Violet
+	trainingFill.BackgroundColor3 = maxed and MUSTARD or DUST
 	if previous and snapshot.Power > previous.Power then
-		Theme.pop(powerPill.frame, 0.14)
+		Theme.pop(powerPill.frame, 0.1)
 	end
 
 	table.clear(boostRemaining)

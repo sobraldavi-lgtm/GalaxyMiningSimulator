@@ -20,19 +20,19 @@
           "Position": [
             6.5,
             0.65,
-            -18
+            -18.0
           ],
           "Orientation": [
             0,
-            -20,
+            -22.41,
             0
           ],
           "Color": [
-            0.146,
-            0.188,
-            0.27
+            0.454,
+            0.438,
+            0.409
           ],
-          "Material": "Metal"
+          "Material": "Concrete"
         }
       },
       "Stem": {
@@ -51,17 +51,17 @@
           "Position": [
             6.5,
             2.17,
-            -18
+            -18.0
           ],
           "Orientation": [
             0,
-            -20,
+            -22.41,
             0
           ],
           "Color": [
-            0.211,
-            0.256,
-            0.342
+            0.161,
+            0.183,
+            0.198
           ],
           "Material": "Metal"
         }
@@ -82,19 +82,19 @@
           "Position": [
             6.5,
             3.36,
-            -18
+            -18.0
           ],
           "Orientation": [
             0,
-            -20,
+            -22.41,
             0
           ],
           "Color": [
-            0.107,
-            0.144,
-            0.258
+            1.0,
+            0.445,
+            0.121
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -103,7 +103,7 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 0.15
+            "LightInfluence": 1
           },
           "Text": {
             "$className": "TextLabel",
@@ -123,12 +123,18 @@
               "BackgroundTransparency": 1,
               "Text": "MINA",
               "TextColor3": [
-                0.08,
-                0.86,
-                1
+                0.102,
+                0.11,
+                0.118
               ],
-              "Font": "GothamBold",
-              "TextScaled": true
+              "TextScaled": true,
+              "FontFace": {
+                "Font": {
+                  "family": "rbxasset://fonts/families/Oswald.json",
+                  "weight": "Bold",
+                  "style": "Normal"
+                }
+              }
             }
           }
         }
@@ -149,19 +155,19 @@
           "Position": [
             6.5,
             2.9,
-            -18
+            -18.0
           ],
           "Orientation": [
             0,
-            -20,
+            -22.41,
             0
           ],
           "Color": [
-            0.08,
-            0.86,
-            1
+            0.184,
+            0.209,
+            0.226
           ],
-          "Material": "Neon"
+          "Material": "Metal"
         }
       }
     },
@@ -181,21 +187,21 @@
             1.05
           ],
           "Position": [
-            -18,
+            -18.0,
             0.65,
-            -5
+            -5.0
           ],
           "Orientation": [
             0,
-            75,
+            73.37,
             0
           ],
           "Color": [
-            0.146,
-            0.188,
-            0.27
+            0.462,
+            0.445,
+            0.416
           ],
-          "Material": "Metal"
+          "Material": "Concrete"
         }
       },
       "Stem": {
@@ -212,19 +218,19 @@
             0.3
           ],
           "Position": [
-            -18,
+            -18.0,
             2.17,
-            -5
+            -5.0
           ],
           "Orientation": [
             0,
-            75,
+            73.37,
             0
           ],
           "Color": [
-            0.211,
-            0.256,
-            0.342
+            0.162,
+            0.184,
+            0.199
           ],
           "Material": "Metal"
         }
@@ -243,21 +249,21 @@
             0.24
           ],
           "Position": [
-            -18,
+            -18.0,
             3.36,
-            -5
+            -5.0
           ],
           "Orientation": [
             0,
-            75,
+            73.37,
             0
           ],
           "Color": [
-            0.107,
-            0.144,
-            0.258
+            0.956,
+            0.923,
+            0.849
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -266,7 +272,7 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 0.15
+            "LightInfluence": 1
           },
           "Text": {
             "$className": "TextLabel",
@@ -284,14 +290,20 @@
                 ]
               },
               "BackgroundTransparency": 1,
-              "Text": "LOJA ORION",
+              "Text": "Loja Orion",
               "TextColor3": [
-                0.72,
-                0.43,
-                1
+                0.102,
+                0.11,
+                0.118
               ],
-              "Font": "GothamBold",
-              "TextScaled": true
+              "TextScaled": true,
+              "FontFace": {
+                "Font": {
+                  "family": "rbxasset://fonts/families/Oswald.json",
+                  "weight": "Bold",
+                  "style": "Normal"
+                }
+              }
             }
           }
         }
@@ -310,21 +322,21 @@
             0.25
           ],
           "Position": [
-            -18,
+            -18.0,
             2.9,
-            -5
+            -5.0
           ],
           "Orientation": [
             0,
-            75,
+            73.37,
             0
           ],
           "Color": [
-            0.72,
-            0.43,
-            1
+            1.0,
+            0.448,
+            0.121
           ],
-          "Material": "Neon"
+          "Material": "SmoothPlastic"
         }
       }
     },
@@ -346,19 +358,19 @@
           "Position": [
             -8.5,
             0.65,
-            16
+            16.0
           ],
           "Orientation": [
             0,
-            152,
+            150.02,
             0
           ],
           "Color": [
-            0.146,
-            0.188,
-            0.27
+            0.465,
+            0.448,
+            0.418
           ],
-          "Material": "Metal"
+          "Material": "Concrete"
         }
       },
       "Stem": {
@@ -377,17 +389,17 @@
           "Position": [
             -8.5,
             2.17,
-            16
+            16.0
           ],
           "Orientation": [
             0,
-            152,
+            150.02,
             0
           ],
           "Color": [
+            0.185,
             0.211,
-            0.256,
-            0.342
+            0.228
           ],
           "Material": "Metal"
         }
@@ -408,19 +420,19 @@
           "Position": [
             -8.5,
             3.36,
-            16
+            16.0
           ],
           "Orientation": [
             0,
-            152,
+            150.02,
             0
           ],
           "Color": [
-            0.107,
-            0.144,
-            0.258
+            0.963,
+            0.93,
+            0.855
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -429,7 +441,7 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 0.15
+            "LightInfluence": 1
           },
           "Text": {
             "$className": "TextLabel",
@@ -447,14 +459,20 @@
                 ]
               },
               "BackgroundTransparency": 1,
-              "Text": "ESTAÇÃO DE PETS",
+              "Text": "Estação de Pets",
               "TextColor3": [
-                0.78,
-                0.52,
-                1
+                0.102,
+                0.11,
+                0.118
               ],
-              "Font": "GothamBold",
-              "TextScaled": true
+              "TextScaled": true,
+              "FontFace": {
+                "Font": {
+                  "family": "rbxasset://fonts/families/Oswald.json",
+                  "weight": "Bold",
+                  "style": "Normal"
+                }
+              }
             }
           }
         }
@@ -475,19 +493,19 @@
           "Position": [
             -8.5,
             2.9,
-            16
+            16.0
           ],
           "Orientation": [
             0,
-            152,
+            150.02,
             0
           ],
           "Color": [
-            0.78,
-            0.52,
-            1
+            1.0,
+            0.443,
+            0.12
           ],
-          "Material": "Neon"
+          "Material": "SmoothPlastic"
         }
       }
     },
@@ -507,21 +525,21 @@
             1.05
           ],
           "Position": [
-            17,
+            17.0,
             0.65,
-            6
+            6.0
           ],
           "Orientation": [
             0,
-            -110,
+            -112.31,
             0
           ],
           "Color": [
-            0.146,
-            0.188,
-            0.27
+            0.459,
+            0.442,
+            0.413
           ],
-          "Material": "Metal"
+          "Material": "Concrete"
         }
       },
       "Stem": {
@@ -538,19 +556,19 @@
             0.3
           ],
           "Position": [
-            17,
+            17.0,
             2.17,
-            6
+            6.0
           ],
           "Orientation": [
             0,
-            -110,
+            -112.31,
             0
           ],
           "Color": [
-            0.211,
-            0.256,
-            0.342
+            0.185,
+            0.21,
+            0.227
           ],
           "Material": "Metal"
         }
@@ -569,21 +587,21 @@
             0.24
           ],
           "Position": [
-            17,
+            17.0,
             3.36,
-            6
+            6.0
           ],
           "Orientation": [
             0,
-            -110,
+            -112.31,
             0
           ],
           "Color": [
-            0.107,
-            0.144,
-            0.258
+            0.858,
+            0.829,
+            0.762
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -592,7 +610,7 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 0.15
+            "LightInfluence": 1
           },
           "Text": {
             "$className": "TextLabel",
@@ -610,14 +628,20 @@
                 ]
               },
               "BackgroundTransparency": 1,
-              "Text": "VENDA  /  HANGAR",
+              "Text": "Venda / Hangar",
               "TextColor3": [
-                0.98,
-                0.75,
-                0.3
+                0.102,
+                0.11,
+                0.118
               ],
-              "Font": "GothamBold",
-              "TextScaled": true
+              "TextScaled": true,
+              "FontFace": {
+                "Font": {
+                  "family": "rbxasset://fonts/families/Oswald.json",
+                  "weight": "Bold",
+                  "style": "Normal"
+                }
+              }
             }
           }
         }
@@ -636,21 +660,21 @@
             0.25
           ],
           "Position": [
-            17,
+            17.0,
             2.9,
-            6
+            6.0
           ],
           "Orientation": [
             0,
-            -110,
+            -112.31,
             0
           ],
           "Color": [
-            0.98,
-            0.75,
-            0.3
+            0.882,
+            0.39,
+            0.106
           ],
-          "Material": "Neon"
+          "Material": "SmoothPlastic"
         }
       }
     },
@@ -670,21 +694,21 @@
             1.05
           ],
           "Position": [
-            39,
+            39.0,
             0.65,
             -7.4
           ],
           "Orientation": [
             0,
-            -90,
+            -88.25,
             0
           ],
           "Color": [
-            0.146,
-            0.188,
-            0.27
+            0.464,
+            0.447,
+            0.417
           ],
-          "Material": "Metal"
+          "Material": "Concrete"
         }
       },
       "Stem": {
@@ -701,19 +725,19 @@
             0.3
           ],
           "Position": [
-            39,
+            39.0,
             2.17,
             -7.4
           ],
           "Orientation": [
             0,
-            -90,
+            -88.25,
             0
           ],
           "Color": [
-            0.211,
-            0.256,
-            0.342
+            0.183,
+            0.208,
+            0.224
           ],
           "Material": "Metal"
         }
@@ -732,21 +756,21 @@
             0.24
           ],
           "Position": [
-            39,
+            39.0,
             3.36,
             -7.4
           ],
           "Orientation": [
             0,
-            -90,
+            -88.25,
             0
           ],
           "Color": [
-            0.107,
-            0.144,
-            0.258
+            0.962,
+            0.929,
+            0.855
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -755,7 +779,7 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 0.15
+            "LightInfluence": 1
           },
           "Text": {
             "$className": "TextLabel",
@@ -775,12 +799,18 @@
               "BackgroundTransparency": 1,
               "Text": "↖  VENDA",
               "TextColor3": [
-                0.3,
-                0.96,
-                0.68
+                0.102,
+                0.11,
+                0.118
               ],
-              "Font": "GothamBold",
-              "TextScaled": true
+              "TextScaled": true,
+              "FontFace": {
+                "Font": {
+                  "family": "rbxasset://fonts/families/Oswald.json",
+                  "weight": "Bold",
+                  "style": "Normal"
+                }
+              }
             }
           }
         }
@@ -799,21 +829,21 @@
             0.25
           ],
           "Position": [
-            39,
+            39.0,
             2.9,
             -7.4
           ],
           "Orientation": [
             0,
-            -90,
+            -88.25,
             0
           ],
           "Color": [
-            0.3,
-            0.96,
-            0.68
+            0.892,
+            0.395,
+            0.107
           ],
-          "Material": "Neon"
+          "Material": "SmoothPlastic"
         }
       }
     },
@@ -843,11 +873,11 @@
             0
           ],
           "Color": [
-            0.107,
-            0.144,
-            0.258
+            0.97,
+            0.937,
+            0.862
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -856,7 +886,7 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 0.15
+            "LightInfluence": 1
           },
           "Text": {
             "$className": "TextLabel",
@@ -876,12 +906,18 @@
               "BackgroundTransparency": 1,
               "Text": "→  HANGAR",
               "TextColor3": [
-                1,
-                0.78,
-                0.34
+                0.102,
+                0.11,
+                0.118
               ],
-              "Font": "GothamBold",
-              "TextScaled": true
+              "TextScaled": true,
+              "FontFace": {
+                "Font": {
+                  "family": "rbxasset://fonts/families/Oswald.json",
+                  "weight": "Bold",
+                  "style": "Normal"
+                }
+              }
             }
           }
         }
@@ -910,11 +946,11 @@
             0
           ],
           "Color": [
-            1,
-            0.78,
-            0.34
+            0.998,
+            0.441,
+            0.12
           ],
-          "Material": "Neon"
+          "Material": "SmoothPlastic"
         }
       }
     }

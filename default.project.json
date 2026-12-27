@@ -58,63 +58,63 @@
       "$properties": {
         "ClockTime": 0,
         "GeographicLatitude": 23,
-        "Brightness": 2,
-        "ExposureCompensation": 0.2,
+        "Brightness": 2.2,
+        "ExposureCompensation": 0.05,
         "Ambient": [
-          0.3,
-          0.28,
-          0.46
+          0.27,
+          0.24,
+          0.21
         ],
         "OutdoorAmbient": [
-          0.46,
           0.45,
-          0.68
+          0.41,
+          0.37
         ],
-        "EnvironmentDiffuseScale": 0.45,
-        "EnvironmentSpecularScale": 0.85,
+        "EnvironmentDiffuseScale": 0.35,
+        "EnvironmentSpecularScale": 0.45,
         "ColorShift_Top": [
-          0.7,
-          0.86,
-          1.0
+          0.8,
+          0.87,
+          0.98
         ],
         "ColorShift_Bottom": [
-          0.22,
-          0.16,
-          0.42
+          0.32,
+          0.24,
+          0.16
         ]
       },
       "TerraNovaAtmosphere": {
         "$className": "Atmosphere",
         "$properties": {
-          "Density": 0.28,
-          "Haze": 1.2,
-          "Offset": 0.05,
+          "Density": 0.22,
+          "Haze": 0.6,
+          "Offset": 0.1,
           "Glare": 0,
           "Color": [
-            0.12,
-            0.12,
-            0.32
+            0.24,
+            0.26,
+            0.3
           ],
           "Decay": [
-            0.32,
-            0.22,
-            0.6
+            0.42,
+            0.36,
+            0.3
           ]
         }
       },
       "TerraNovaBloom": {
         "$className": "BloomEffect",
         "$properties": {
-          "Intensity": 0.6,
-          "Size": 24,
-          "Threshold": 1.5
+          "Intensity": 0.22,
+          "Size": 14,
+          "Threshold": 2.4
         }
       },
       "TerraNovaSunRays": {
         "$className": "SunRaysEffect",
         "$properties": {
-          "Intensity": 0.04,
-          "Spread": 0.6
+          "Intensity": 0.015,
+          "Spread": 0.5
         }
       },
       "TerraNovaDepth": {
@@ -129,7 +129,7 @@
       "TerraNovaSky": {
         "$className": "Sky",
         "$properties": {
-          "StarCount": 5000,
+          "StarCount": 3000,
           "SunAngularSize": 0,
           "MoonAngularSize": 0,
           "CelestialBodiesShown": false
@@ -138,13 +138,13 @@
       "TerraNovaColor": {
         "$className": "ColorCorrectionEffect",
         "$properties": {
-          "Contrast": 0.18,
-          "Saturation": 0.1,
-          "Brightness": 0.02,
+          "Contrast": 0.06,
+          "Saturation": -0.04,
+          "Brightness": 0.01,
           "TintColor": [
-            0.92,
-            0.95,
-            1.0
+            1.0,
+            0.985,
+            0.96
           ]
         }
       }

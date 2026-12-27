@@ -1,3 +1,7 @@
+-- Mineração por cliques: painel do alvo, placas dos depósitos e números de dano.
+-- Visual "Companhia de Mineração Orion": chapas opacas, placas osso com texto
+-- tinta, dano em fonte de instrumento e nenhum brilho pulsante. As regras de
+-- clique (tolerância em volta do depósito e bloqueio pela HUD) não mudam.
 local Theme = require(script.Parent.VisualTheme)
 local Sound = require(script.Parent.Sound)
 local ArtStyle = require(script.Parent.ArtStyle)
@@ -21,6 +25,59 @@ gui.Parent = playerGui
 
 local C = Theme.Color
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+-- Paleta "Companhia de Mineração Orion" (chaves novas do tema, com reserva).
+local P = {
+	Charcoal = C.Charcoal or Color3.fromHex("#1F2326"),
+	Graphite = C.Graphite or Color3.fromHex("#2C3236"),
+	Bone = C.Bone or Color3.fromHex("#E9E1CF"),
+	Ink = C.Ink,
+	Chalk = C.Chalk or Color3.fromHex("#F2EDE3"),
+	Dust = C.Dust or Color3.fromHex("#A39E92"),
+	Orange = C.Orange,
+	Mustard = C.Gold,
+	Moss = C.Moss or Color3.fromHex("#6BA34A"),
+	Teal = C.Teal or Color3.fromHex("#2F7F86"),
+	Brick = C.Brick or Color3.fromHex("#C2412D"),
+	Plum = C.Plum,
+	Shadow = C.Shadow or Color3.fromHex("#121416"),
+}
+local function pickFont(name: string, fallback: Enum.Font): Enum.Font
+	local ok, font = pcall(function()
+		return (Enum.Font :: any)[name]
+	end)
+	return ok and font or fallback
+end
+local MONO = Theme.Font.Mono or pickFont("RobotoMono", Enum.Font.Code)
+
+local function edge(object, color, thickness)
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color or P.Shadow
+	stroke.Thickness = thickness or 1
+	stroke.Parent = object
+	return stroke
+end
+
+-- Chapa opaca com cantos pouco arredondados e contorno fino escuro.
+local function plate(object, color, radius)
+	object.BackgroundColor3 = color or P.Graphite
+	object.BackgroundTransparency = 0
+	object.BorderSizePixel = 0
+	Theme.round(object, radius or 4)
+	return edge(object, P.Shadow, 1)
+end
+
+local function text(parent, value, size, color, font)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = font or Theme.Font.Label
+	label.Text = value
+	label.TextColor3 = color or P.Chalk
+	label.TextSize = size
+	label.TextWrapped = true
+	label.Parent = parent
+	return label
+end
 
 local panel = Instance.new("Frame")
 panel.Name = "MiningPanel"
@@ -29,7 +86,8 @@ panel.Visible = false
 panel.AnchorPoint = Vector2.new(0.5, 1)
 panel.Position = UDim2.new(0.5, 0, 1, -16)
 panel.Size = UDim2.new(0.8, 0, 0, 96)
-Theme.panel(panel, C.Cyan, 24)
+local panelStroke = plate(panel, P.Graphite, 4)
+panelStroke.Thickness = 2
 panel.Parent = gui
 local constraint = Instance.new("UISizeConstraint")
 constraint.MaxSize = Vector2.new(420, 156)
@@ -37,7 +95,6 @@ constraint.Parent = panel
 local panelPadding = Instance.new("UIPadding")
 panelPadding.PaddingLeft = UDim.new(0, 0)
 panelPadding.Parent = panel
-local panelStroke = panel:FindFirstChildOfClass("UIStroke")
 
 -- Distintivo grande com a cor do minério, saindo pela borda esquerda.
 local oreBadge
@@ -46,14 +103,14 @@ local function setBadge(color, kind)
 	if badgeColor == color and oreBadge then return end
 	badgeColor = color
 	if oreBadge then oreBadge:Destroy() end
-	oreBadge = Theme.badge(panel, kind or "gem", color, 78)
+	oreBadge = Theme.badge(panel, kind or "gem", color, 64)
 	oreBadge.AnchorPoint = Vector2.new(0, 0)
-	oreBadge.Position = UDim2.fromOffset(-16, 9)
+	oreBadge.Position = UDim2.fromOffset(-10, 12)
 	oreBadge.ZIndex = 4
 end
 setBadge(C.Gray)
 
-local title = Theme.title(panel, "Selecione um minério", 20, C.Cyan)
+local title = text(panel, "Nenhum alvo", 20, P.Chalk)
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Position = UDim2.fromOffset(72, 8)
 title.Size = UDim2.new(1, -84, 0, 24)
@@ -65,14 +122,16 @@ track.Size = UDim2.new(1, -86, 0, 22)
 track.Parent = panel
 local fill = Instance.new("Frame")
 fill.Size = UDim2.fromScale(0, 1)
-fill.BackgroundColor3 = C.Cyan
+fill.BackgroundColor3 = P.Bone
 fill.Parent = track
 Theme.meter(track, fill)
-local hpText = Theme.title(track, "", 14, C.White)
+local hpText = text(track, "", 14, P.Chalk, MONO)
+hpText.TextStrokeColor3 = P.Shadow
+hpText.TextStrokeTransparency = 0.3
 hpText.Size = UDim2.fromScale(1, 1)
 hpText.ZIndex = 3
 
-local tool = Theme.title(panel, "", 12, C.Gold)
+local tool = text(panel, "", 12, P.Dust, MONO)
 tool.TextXAlignment = Enum.TextXAlignment.Left
 tool.Position = UDim2.fromOffset(72, 58)
 tool.Size = UDim2.new(1, -84, 0, 15)
@@ -80,29 +139,28 @@ Theme.fitText(tool, 13, 8)
 local currentHits = ""
 local function updateTool()
 	local name = playerGui:GetAttribute("GalaxyToolName")
-	tool.Text = (name or "Carregando ferramenta…") .. currentHits
+	tool.Text = (name or "Carregando ferramenta") .. currentHits
 end
 playerGui:GetAttributeChangedSignal("GalaxyToolName"):Connect(updateTool)
 updateTool()
 
-local status = Theme.label(panel, "Mire em um depósito", 12, C.Frost)
-status.Font = Theme.Font.Body
+local status = text(panel, "Mire em um depósito.", 12, P.Chalk, Theme.Font.Body)
 status.TextXAlignment = Enum.TextXAlignment.Left
 status.Position = UDim2.fromOffset(72, 74)
 status.Size = UDim2.new(1, -84, 0, 15)
 Theme.fitText(status, 12, 8)
 
 -- Contador de combo (só visual): golpes aceitos em sequência, sem bônus.
-local comboChip = Theme.title(panel, "", 18, C.Ink)
+-- Só texto com contorno tinta (sem fundo): não bloqueia cliques no mundo.
+local comboChip = text(panel, "", 18, P.Bone, MONO)
 comboChip.Name = "Combo"
-comboChip.TextStrokeTransparency = 1
+comboChip.TextStrokeColor3 = P.Shadow
+comboChip.TextStrokeTransparency = 0
 comboChip.AnchorPoint = Vector2.new(0.5, 1)
 comboChip.Position = UDim2.new(0.5, 0, 0, -8)
 comboChip.Size = UDim2.fromOffset(150, 30)
 comboChip.Visible = false
 comboChip.ZIndex = 6
-Theme.round(comboChip, 15)
-Theme.stroke(comboChip, C.Ink, 3)
 local combo = 0
 local lastComboHit = 0
 local function bumpCombo()
@@ -111,9 +169,9 @@ local function bumpCombo()
 	lastComboHit = now
 	if combo < 3 then return end
 	comboChip.Visible = true
-	comboChip.Text = "COMBO ×" .. combo
-	comboChip.BackgroundColor3 = combo >= 25 and C.Pink or combo >= 10 and C.Gold or C.Cyan
-	Theme.pop(comboChip, combo % 10 == 0 and 0.35 or 0.12)
+	comboChip.Text = "Combo " .. combo
+	comboChip.TextColor3 = combo >= 25 and P.Orange or combo >= 10 and P.Mustard or P.Bone
+	Theme.pop(comboChip, combo % 10 == 0 and 0.15 or 0.05)
 	task.delay(1.25, function()
 		if os.clock() - lastComboHit >= 1.2 then
 			comboChip.Visible = false
@@ -122,8 +180,8 @@ local function bumpCombo()
 	end)
 end
 
-local touchButton = Theme.action(panel, "MINERAR", C.Blue,
-	{ Size = UDim2.new(1, -24, 0, 50), Icon = "drill", TextSize = 22, Silent = true })
+local touchButton = Theme.action(panel, "Minerar", P.Orange,
+	{ Size = UDim2.new(1, -24, 0, 50), Icon = "drill", TextSize = 22, Silent = true, Radius = 6 })
 touchButton.AnchorPoint = Vector2.new(0.5, 1)
 touchButton.Position = UDim2.new(0.5, 0, 1, -8)
 local function layout()
@@ -145,11 +203,12 @@ plateFolder.Name = "GalaxyOrePlates"
 plateFolder.Parent = playerGui
 local plates = {}
 
+-- Etiqueta de dificuldade: cor da tinta e cor do texto sobre ela.
 local function difficulty(hits)
-	if hits <= 3 then return "FÁCIL", C.Mint end
-	if hits <= 12 then return "MÉDIO", C.Gold end
-	if hits <= 40 then return "DIFÍCIL", C.Orange end
-	return "EXTREMO", C.Red
+	if hits <= 3 then return "FÁCIL", P.Moss, P.Ink end
+	if hits <= 12 then return "MÉDIO", P.Mustard, P.Ink end
+	if hits <= 40 then return "DIFÍCIL", P.Orange, P.Ink end
+	return "EXTREMO", P.Brick, P.Chalk
 end
 
 -- Área de cada minério (Config.Zones) e áreas liberadas (atributo publicado pelo servidor).
@@ -166,12 +225,13 @@ end
 
 local function refreshPlate(entry)
 	local hits = hitsFor(entry.ore.Resistance)
-	local tag, color = difficulty(hits)
+	local tag, color, ink = difficulty(hits)
 	if oreLocked(entry.oreType) then
-		tag, color = "BLOQUEADA", C.Gray
+		tag, color, ink = "BLOQUEADA", C.Gray, P.Chalk
 	end
 	entry.hits.Text = Theme.format(hits) .. (hits == 1 and " golpe" or " golpes")
 	entry.chip.BackgroundColor3 = color
+	entry.chip.TextColor3 = ink
 	entry.chip.Text = tag
 	entry.gui.Enabled = not playerGui:GetAttribute("GalaxyHideOrePlates")
 end
@@ -190,39 +250,48 @@ local function makePlate(anchor, oreType)
 	billboard.LightInfluence = 0
 	billboard.ResetOnSpawn = false
 	billboard.Parent = plateFolder
+	-- Placa de mina: chapa osso com contorno tinta, faixa na cor do minério.
 	local card = Instance.new("Frame")
 	card.Position = UDim2.fromOffset(26, 8)
 	card.Size = UDim2.new(1, -30, 1, -12)
-	Theme.panel(card, color, 20)
+	local cardEdge = plate(card, P.Bone, 3)
+	cardEdge.Color = P.Ink
+	cardEdge.Thickness = 2
 	card.Parent = billboard
-	local badge = Theme.badge(card, ArtStyle.oreIcon(oreType), color, 60)
+	local band = Instance.new("Frame")
+	band.Size = UDim2.new(0, 8, 1, 0)
+	band.Position = UDim2.fromOffset(0, 0)
+	band.BackgroundColor3 = color:Lerp(P.Graphite, 0.2)
+	band.BorderSizePixel = 0
+	band.Parent = card
+	local badge = Theme.badge(card, ArtStyle.oreIcon(oreType), color, 52)
 	badge.AnchorPoint = Vector2.new(0, 0.5)
-	badge.Position = UDim2.new(0, -24, 0.5, 0)
+	badge.Position = UDim2.new(0, -22, 0.5, 0)
 	badge.ZIndex = 3
-	local name = Theme.title(card, ore.Name, 18, color:Lerp(C.White, 0.35))
+	local name = text(card, ore.Name, 18, P.Ink)
 	name.TextXAlignment = Enum.TextXAlignment.Left
-	name.Position = UDim2.fromOffset(42, 5)
-	name.Size = UDim2.new(1, -50, 0, 22)
+	name.Position = UDim2.fromOffset(38, 4)
+	name.Size = UDim2.new(1, -46, 0, 22)
 	Theme.fitText(name, 18, 10)
-	local resistance = Theme.label(card, "Resistência " .. Theme.format(ore.Resistance), 12, C.Muted)
-	resistance.Font = Theme.Font.Display
+	local resistance = text(card, "Resist. " .. Theme.format(ore.Resistance), 12, P.Graphite, MONO)
 	resistance.TextXAlignment = Enum.TextXAlignment.Left
-	resistance.Position = UDim2.fromOffset(42, 28)
-	resistance.Size = UDim2.new(0.55, -30, 0, 14)
+	resistance.Position = UDim2.fromOffset(38, 28)
+	resistance.Size = UDim2.new(0.55, -26, 0, 14)
 	Theme.fitText(resistance, 12, 7)
-	local hits = Theme.title(card, "", 12, C.White)
+	local hits = text(card, "", 12, P.Ink, MONO)
 	hits.TextXAlignment = Enum.TextXAlignment.Left
-	hits.Position = UDim2.fromOffset(42, 42)
-	hits.Size = UDim2.new(0.55, -30, 0, 14)
+	hits.Position = UDim2.fromOffset(38, 42)
+	hits.Size = UDim2.new(0.55, -26, 0, 14)
 	Theme.fitText(hits, 12, 7)
-	local chip = Theme.title(card, "", 12, C.Ink)
-	chip.TextStrokeTransparency = 1
+	local chip = text(card, "", 12, P.Ink)
+	chip.BackgroundTransparency = 0
 	chip.AnchorPoint = Vector2.new(1, 1)
 	chip.Position = UDim2.new(1, -8, 1, -6)
-	chip.Size = UDim2.fromOffset(70, 22)
+	chip.Size = UDim2.fromOffset(70, 20)
+	chip.Rotation = -3
 	Theme.fitText(chip, 12, 7)
-	Theme.round(chip, 11)
-	Theme.stroke(chip, C.Ink, 2)
+	Theme.round(chip, 2)
+	edge(chip, P.Ink, 1.5)
 	local entry = { gui = billboard, ore = ore, oreType = oreType, hits = hits, chip = chip }
 	plates[anchor] = entry
 	refreshPlate(entry)
@@ -286,20 +355,20 @@ for _, spec in ipairs({ { 0.5, 0, 4, 10 }, { 0.5, 1, 4, 10 }, { 0, 0.5, 10, 4 },
 	tick.AnchorPoint = Vector2.new(spec[1], spec[2])
 	tick.Position = UDim2.fromScale(spec[1], spec[2])
 	tick.Size = UDim2.fromOffset(spec[3], spec[4])
-	tick.BackgroundColor3 = C.White
+	tick.BackgroundColor3 = P.Chalk
 	tick.BorderSizePixel = 0
-	Theme.round(tick, 2)
-	Theme.stroke(tick, C.Ink, 1.5)
+	Theme.round(tick, 1)
+	edge(tick, P.Shadow, 1.5)
 	tick.Parent = crosshair
 end
 local dot = Instance.new("Frame")
 dot.AnchorPoint = Vector2.new(0.5, 0.5)
 dot.Position = UDim2.fromScale(0.5, 0.5)
 dot.Size = UDim2.fromOffset(6, 6)
-dot.BackgroundColor3 = C.Cyan
+dot.BackgroundColor3 = P.Orange
 dot.BorderSizePixel = 0
 Theme.round(dot, 3)
-Theme.stroke(dot, C.Ink, 1.5)
+edge(dot, P.Shadow, 1.5)
 dot.Parent = crosshair
 UserInputService.LastInputTypeChanged:Connect(function(inputType)
 	crosshair.Visible = inputType.Name:match("^Gamepad") ~= nil
@@ -321,8 +390,8 @@ local activePiece
 local remainingByBase = {}
 local messageUntil = 0
 local barTween
-local cyan = Theme.Color.Cyan
-local orange = Theme.Color.Amber
+local steady = P.Bone -- barra de resistência normal
+local orange = P.Orange -- pouca resistência restante / fora de alcance
 
 local function setBar(remaining, maximum)
 	if barTween then
@@ -331,9 +400,9 @@ local function setBar(remaining, maximum)
 	local ratio = maximum > 0 and math.clamp(remaining / maximum, 0, 1) or 0
 	hpText.Text = maximum > 1 and (Theme.format(remaining) .. " / " .. Theme.format(maximum)) or ""
 	local hits = maximum > 1 and hitsFor(remaining) or nil
-	currentHits = hits and ("  ·  faltam " .. Theme.format(hits) .. (hits == 1 and " golpe" or " golpes")) or ""
+	currentHits = hits and ("   faltam " .. Theme.format(hits) .. (hits == 1 and " golpe" or " golpes")) or ""
 	updateTool()
-	local color = ratio <= 0.3 and orange or cyan
+	local color = ratio <= 0.3 and orange or steady
 	if playerGui:GetAttribute("GalaxyReduceMotion") then
 		fill.Size = UDim2.fromScale(ratio, 1)
 		fill.BackgroundColor3 = color
@@ -370,13 +439,13 @@ local function selectPiece(piece)
 			outline.Enabled = false
 		end
 		if changed then
-			title.Text = "Selecione um minério"
-			title.TextColor3 = cyan
+			title.Text = "Nenhum alvo"
+			title.TextColor3 = P.Chalk
 			setBadge(C.Gray)
 			setBar(0, 1)
 		end
 		if os.clock() > messageUntil then
-			status.Text = "Mire em um depósito"
+			status.Text = "Mire em um depósito."
 		end
 		return
 	end
@@ -396,14 +465,14 @@ local function selectPiece(piece)
 		local remaining = remainingByBase[base] or definition.Resistance
 		local oreColor = Color3.fromHex(definition.Color or "#FFFFFF")
 		title.Text = definition.Name
-		title.TextColor3 = oreColor:Lerp(Color3.new(1, 1, 1), 0.25)
+		title.TextColor3 = oreColor:Lerp(P.Chalk, 0.5)
 		setBadge(oreColor, ArtStyle.oreIcon(piece:GetAttribute("OreType")))
 		setBar(remaining, definition.Resistance)
 	end
-	panelStroke.Color = inRange and C.Cyan or orange
+	panelStroke.Color = inRange and P.Shadow or orange
 	if os.clock() > messageUntil then
-		status.Text = inRange and "Clique, toque ou use R2 para minerar"
-			or "Fora de alcance • aproxime-se"
+		status.Text = inRange and "Clique, toque ou R2 para minerar."
+			or "Fora de alcance. Chegue mais perto."
 	end
 end
 
@@ -562,7 +631,8 @@ local function overHud(position)
 		local decorative = layer and passThrough[layer.Name]
 		-- Só botões e painéis com fundo visível bloqueiam o clique no mundo; textos e
 		-- ícones soltos (números de dano, títulos de área, avisos) deixam passar.
-		local blocks = object:IsA("GuiButton") or object.BackgroundTransparency < 0.95
+		local blocks = (object:IsA("GuiButton") or object.BackgroundTransparency < 0.95)
+			and not object:GetAttribute("ClickThrough") -- etiquetas só de leitura
 		if not decorative and blocks and object ~= crosshair and not object:IsDescendantOf(crosshair) then
 			return true
 		end
@@ -644,19 +714,19 @@ remote.OnClientEvent:Connect(function(result)
 			local text = Instance.new("TextLabel")
 			text.Size = UDim2.fromScale(1, 1)
 			text.BackgroundTransparency = 1
-			text.Font = Theme.Font.Display
-			text.TextSize = broke and 30 or 24
+			-- Dano em fonte de instrumento; a quebra em letreiro mostarda. Contorno tinta.
+			text.Font = broke and Theme.Font.Label or MONO
+			text.TextSize = broke and 28 or 22
 			text.TextStrokeTransparency = 0
-			text.TextStrokeColor3 = C.Deep
-			local oreColor = target.Color
-			text.TextColor3 = broke and C.Gold or oreColor:Lerp(Color3.new(1, 1, 1), 0.45)
+			text.TextStrokeColor3 = P.Shadow
+			text.TextColor3 = broke and P.Mustard or P.Chalk
 			text.Text = broke and ("+1 " .. result.Name) or ("-" .. Theme.format(result.Damage))
 			text.Parent = popup
 			local pop = Instance.new("UIScale")
 			pop.Parent = text
 			if not playerGui:GetAttribute("GalaxyReduceMotion") then
-				pop.Scale = 1.5
-				TweenService:Create(pop, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+				pop.Scale = 1.2
+				TweenService:Create(pop, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 				TweenService:Create(popup, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 					StudsOffsetWorldSpace = Vector3.new(drift, broke and 9 or 7.5, 0),
 				}):Play()

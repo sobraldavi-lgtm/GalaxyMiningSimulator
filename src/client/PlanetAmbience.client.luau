@@ -1,6 +1,9 @@
 -- Ambientação por planeta (só neste cliente): luz, névoa, cor e partículas
 -- mudam com transição suave quando o jogador chega a outro planeta.
--- Terra Nova usa os valores originais do Lighting (lidos e guardados ao iniciar).
+-- Terra Nova usa os valores originais do Lighting (lidos e guardados ao iniciar,
+-- nunca fixados aqui: o default.project.json pode mudar).
+-- Direção de arte (docs/DIRECAO-DE-ARTE.md): cada planeta tem UMA cor dominante e
+-- neutros; pouco bloom e partículas discretas.
 -- Só apresentação: nada aqui altera regras, colisão ou cliques.
 -- Respeita GalaxyLowGraphics (sem partículas/aurora), GalaxyReduceMotion
 -- (sem tween e sem partículas em movimento) e GalaxyHideDust (sem partículas).
@@ -40,13 +43,24 @@ local function currentPlanet()
 end
 
 -- ---------- Efeitos do Lighting (os de Terra Nova, do default.project.json) ----------
-local function effect(name, className)
-	return Lighting:WaitForChild(name, 5) or Lighting:FindFirstChildOfClass(className)
+-- Pelo nome; sem ele, pela classe. Se o efeito não existir, cria um neutro (não muda
+-- Terra Nova) para os planetas poderem usá-lo. A Atmosphere nunca é criada aqui.
+local function effect(name, className, neutral)
+	local found = Lighting:FindFirstChild(name) or Lighting:FindFirstChildOfClass(className)
+		or Lighting:WaitForChild(name, 3)
+	if found or not neutral then return found end
+	local created = Instance.new(className)
+	created.Name = "PlanetAmbience" .. className
+	for property, value in pairs(neutral) do
+		(created :: any)[property] = value
+	end
+	created.Parent = Lighting
+	return created
 end
 local atmosphere = effect("TerraNovaAtmosphere", "Atmosphere")
-local bloom = effect("TerraNovaBloom", "BloomEffect")
-local colorFx = effect("TerraNovaColor", "ColorCorrectionEffect")
-local sunRays = effect("TerraNovaSunRays", "SunRaysEffect")
+local bloom = effect("TerraNovaBloom", "BloomEffect", { Intensity = 0, Size = 24, Threshold = 2 })
+local colorFx = effect("TerraNovaColor", "ColorCorrectionEffect", {})
+local sunRays = effect("TerraNovaSunRays", "SunRaysEffect", { Intensity = 0 })
 local sky = Lighting:FindFirstChild("TerraNovaSky") or Lighting:FindFirstChildOfClass("Sky")
 
 -- Propriedades controladas por objeto (as mesmas são lidas para restaurar Terra Nova).
@@ -77,37 +91,40 @@ local originalStars = sky and sky.StarCount or nil
 local function rgb(r, g, b) return Color3.new(r, g, b) end
 
 -- Perfis dos planetas novos. Terra Nova = valores originais.
+-- Vulkar: laranja de brasa; Cryon: azul-gelo pálido; Nebulon: violeta. O resto é neutro
+-- (cinzas quentes/frios), com saturação contida e bloom baixo: só lava, cristais e
+-- lâmpadas chegam ao limiar do brilho.
 local profiles = {
 	Vulkar = {
-		Lighting = { Ambient = rgb(0.42, 0.22, 0.16), OutdoorAmbient = rgb(0.62, 0.36, 0.24), Brightness = 2.2,
-			ExposureCompensation = 0.15, ColorShift_Top = rgb(1, 0.66, 0.4), ColorShift_Bottom = rgb(0.42, 0.12, 0.06) },
-		Atmosphere = { Density = 0.38, Haze = 2.2, Offset = 0.1, Glare = 0.35, Color = rgb(0.55, 0.2, 0.08),
-			Decay = rgb(0.36, 0.08, 0.04) },
-		Bloom = { Intensity = 0.8, Size = 28, Threshold = 1.3 },
-		Color = { Contrast = 0.2, Saturation = 0.15, Brightness = 0.02, TintColor = rgb(1, 0.9, 0.82) },
-		SunRays = { Intensity = 0.06 },
-		Stars = 1200,
+		Lighting = { Ambient = rgb(0.34, 0.25, 0.21), OutdoorAmbient = rgb(0.5, 0.4, 0.34), Brightness = 2,
+			ExposureCompensation = 0.05, ColorShift_Top = rgb(1, 0.8, 0.62), ColorShift_Bottom = rgb(0.3, 0.19, 0.15) },
+		Atmosphere = { Density = 0.36, Haze = 1.8, Offset = 0.1, Glare = 0.12, Color = rgb(0.5, 0.34, 0.25),
+			Decay = rgb(0.32, 0.21, 0.16) },
+		Bloom = { Intensity = 0.35, Size = 18, Threshold = 1.8 },
+		Color = { Contrast = 0.1, Saturation = -0.08, Brightness = 0, TintColor = rgb(1, 0.95, 0.9) },
+		SunRays = { Intensity = 0.03 },
+		Stars = 800,
 	},
 	Cryon = {
-		Lighting = { Ambient = rgb(0.34, 0.4, 0.52), OutdoorAmbient = rgb(0.55, 0.66, 0.82), Brightness = 2.3,
-			ExposureCompensation = 0.25, ColorShift_Top = rgb(0.82, 0.95, 1), ColorShift_Bottom = rgb(0.2, 0.32, 0.45) },
-		Atmosphere = { Density = 0.4, Haze = 1.8, Offset = 0.08, Glare = 0.2, Color = rgb(0.55, 0.72, 0.88),
-			Decay = rgb(0.3, 0.5, 0.7) },
-		Bloom = { Intensity = 0.7, Size = 26, Threshold = 1.4 },
-		Color = { Contrast = 0.12, Saturation = -0.05, Brightness = 0.04, TintColor = rgb(0.9, 0.97, 1) },
-		SunRays = { Intensity = 0.05 },
-		Stars = 3000,
+		Lighting = { Ambient = rgb(0.36, 0.4, 0.46), OutdoorAmbient = rgb(0.56, 0.62, 0.7), Brightness = 2.2,
+			ExposureCompensation = 0.12, ColorShift_Top = rgb(0.9, 0.95, 1), ColorShift_Bottom = rgb(0.24, 0.29, 0.35) },
+		Atmosphere = { Density = 0.38, Haze = 1.6, Offset = 0.08, Glare = 0.08, Color = rgb(0.66, 0.73, 0.8),
+			Decay = rgb(0.46, 0.53, 0.61) },
+		Bloom = { Intensity = 0.3, Size = 16, Threshold = 1.9 },
+		Color = { Contrast = 0.08, Saturation = -0.15, Brightness = 0.02, TintColor = rgb(0.95, 0.98, 1) },
+		SunRays = { Intensity = 0.03 },
+		Stars = 2000,
 	},
 	Nebulon = {
-		Lighting = { Ambient = rgb(0.36, 0.24, 0.5), OutdoorAmbient = rgb(0.5, 0.36, 0.7), Brightness = 1.8,
-			ExposureCompensation = 0.2, ColorShift_Top = rgb(0.9, 0.6, 1), ColorShift_Bottom = rgb(0.3, 0.12, 0.45) },
-		-- Névoa violeta mais rala: as estrelas aparecem com força.
-		Atmosphere = { Density = 0.24, Haze = 0.8, Offset = 0.03, Glare = 0.3, Color = rgb(0.32, 0.14, 0.5),
-			Decay = rgb(0.5, 0.2, 0.65) },
-		Bloom = { Intensity = 0.9, Size = 30, Threshold = 1.25 },
-		Color = { Contrast = 0.22, Saturation = 0.25, Brightness = 0.02, TintColor = rgb(0.96, 0.9, 1) },
-		SunRays = { Intensity = 0.03 },
-		Stars = 5000,
+		Lighting = { Ambient = rgb(0.3, 0.26, 0.37), OutdoorAmbient = rgb(0.44, 0.39, 0.53), Brightness = 1.7,
+			ExposureCompensation = 0.08, ColorShift_Top = rgb(0.86, 0.78, 0.97), ColorShift_Bottom = rgb(0.22, 0.17, 0.29) },
+		-- Névoa violeta rala: as estrelas continuam visíveis.
+		Atmosphere = { Density = 0.26, Haze = 0.8, Offset = 0.03, Glare = 0.08, Color = rgb(0.33, 0.26, 0.42),
+			Decay = rgb(0.38, 0.29, 0.47) },
+		Bloom = { Intensity = 0.4, Size = 18, Threshold = 1.75 },
+		Color = { Contrast = 0.12, Saturation = -0.05, Brightness = 0, TintColor = rgb(0.97, 0.94, 1) },
+		SunRays = { Intensity = 0.02 },
+		Stars = 3500,
 	},
 }
 
@@ -171,43 +188,40 @@ local function fade(peak)
 	})
 end
 
--- Taxas baixas (celular): poucas dezenas de partículas vivas por emissor.
+-- Taxas baixas (celular) e partículas pequenas: ambiente, não efeito especial.
 local planetParticles = {
 	Vulkar = {
-		-- Brasas subindo.
-		emitter({ Texture = FIRE, Rate = 6, Lifetime = NumberRange.new(3, 5), Speed = NumberRange.new(1, 3),
+		-- Poucas brasas subindo.
+		emitter({ Texture = FIRE, Rate = 3, Lifetime = NumberRange.new(3, 5), Speed = NumberRange.new(1, 2.5),
 			SpreadAngle = Vector2.new(25, 25), EmissionDirection = Enum.NormalId.Top,
-			Acceleration = Vector3.new(0.6, 2, 0), Size = fade(0.35), LightEmission = 1,
-			Color = ColorSequence.new(Color3.fromHex("#FFC04A"), Color3.fromHex("#FF3B1F")),
-			Transparency = NumberSequence.new(0.15) }),
-		-- Cinzas flutuando devagar.
-		emitter({ Texture = SPARKLE, Rate = 5, Lifetime = NumberRange.new(5, 8), Speed = NumberRange.new(0.3, 1),
-			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0.3, 0.4, 0), Size = fade(0.3),
-			LightEmission = 0, Color = ColorSequence.new(Color3.fromHex("#5A4A48"), Color3.fromHex("#2B2222")),
-			Transparency = NumberSequence.new(0.35) }),
+			Acceleration = Vector3.new(0.5, 1.6, 0), Size = fade(0.22), LightEmission = 0.6,
+			Color = ColorSequence.new(Color3.fromHex("#FFB36B"), Color3.fromHex("#C2412D")),
+			Transparency = NumberSequence.new(0.3) }),
+		-- Cinza fina flutuando devagar.
+		emitter({ Texture = SPARKLE, Rate = 4, Lifetime = NumberRange.new(5, 8), Speed = NumberRange.new(0.3, 1),
+			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0.3, 0.3, 0), Size = fade(0.25),
+			LightEmission = 0, Color = ColorSequence.new(Color3.fromHex("#6A625E"), Color3.fromHex("#3A3533")),
+			Transparency = NumberSequence.new(0.45) }),
 	},
 	Cryon = {
 		-- Neve caindo.
-		emitter({ Texture = SPARKLE, Rate = 14, Lifetime = NumberRange.new(6, 8), Speed = NumberRange.new(1.5, 2.5),
+		emitter({ Texture = SPARKLE, Rate = 10, Lifetime = NumberRange.new(6, 8), Speed = NumberRange.new(1.5, 2.5),
 			SpreadAngle = Vector2.new(15, 15), EmissionDirection = Enum.NormalId.Bottom,
-			Acceleration = Vector3.new(0.4, -0.6, 0.2), Size = fade(0.3), LightEmission = 0.3,
-			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromHex("#CFEFFF")),
-			Transparency = NumberSequence.new(0.1) }),
+			Acceleration = Vector3.new(0.4, -0.6, 0.2), Size = fade(0.25), LightEmission = 0,
+			Color = ColorSequence.new(Color3.fromHex("#F2EDE3"), Color3.fromHex("#DCE4EA")),
+			Transparency = NumberSequence.new(0.25) }),
 	},
 	Nebulon = {
-		-- Partículas prismáticas flutuando.
-		emitter({ Texture = SPARKLE, Rate = 9, Lifetime = NumberRange.new(4, 7), Speed = NumberRange.new(0.3, 1.2),
-			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, 0.2, 0), Size = fade(0.4),
-			LightEmission = 1, Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromHex("#FF7BF2")),
-				ColorSequenceKeypoint.new(0.5, Color3.fromHex("#7CE8FF")),
-				ColorSequenceKeypoint.new(1, Color3.fromHex("#9B6BFF")),
-			}), Transparency = NumberSequence.new(0.25) }),
+		-- Poeira violeta pálida flutuando.
+		emitter({ Texture = SPARKLE, Rate = 4, Lifetime = NumberRange.new(4, 7), Speed = NumberRange.new(0.3, 1),
+			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, 0.15, 0), Size = fade(0.25),
+			LightEmission = 0.4, Color = ColorSequence.new(Color3.fromHex("#B79BE0"), Color3.fromHex("#E4DCEF")),
+			Transparency = NumberSequence.new(0.45) }),
 	},
 }
 
 -- ---------- Aurora discreta de Cryon ----------
--- Cortina de faixas verdes muito translúcidas ao longe, presa à origem do planeta.
+-- Cortina de faixas verde-água pálidas e muito translúcidas ao longe, presa à origem do planeta.
 local aurora = Instance.new("Folder")
 aurora.Name = "CryonAurora"
 local auroraBands = {}
@@ -215,9 +229,9 @@ do
 	local cryon = planetById.Cryon
 	if cryon then
 		local center = Vector3.new(cryon.Origin[1], 0, cryon.Origin[2])
-		local colors = { Color3.fromHex("#3DFFC2"), Color3.fromHex("#5BFF9E"), Color3.fromHex("#4FE3FF") }
-		for step = 0, 17 do
-			local angle = -2.2 + step * 0.06
+		local colors = { Color3.fromHex("#7FD9C4"), Color3.fromHex("#8FCFD6") }
+		for step = 0, 9 do
+			local angle = -2.1 + step * 0.09
 			local radius = 520 + math.sin(step * 0.7) * 30
 			local position = center + Vector3.new(math.cos(angle) * radius, 230 + math.sin(step * 0.9) * 16,
 				math.sin(angle) * radius)
@@ -228,8 +242,8 @@ do
 			band.CanTouch = false
 			band.CastShadow = false
 			band.Material = Enum.Material.Neon
-			band.Color = colors[step // 4 % #colors + 1]
-			band.Transparency = 0.9
+			band.Color = colors[step // 3 % #colors + 1]
+			band.Transparency = 0.93
 			band.Size = Vector3.new(30, 80 + math.sin(step * 1.3) * 24, 1)
 			band.CFrame = CFrame.lookAt(position, Vector3.new(center.X, position.Y, center.Z))
 			band.Parent = aurora
@@ -296,7 +310,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if aurora.Parent and not playerGui:GetAttribute("GalaxyReduceMotion") then
 		local t = os.clock()
 		for _, band in ipairs(auroraBands) do
-			band.part.Transparency = 0.86 + (math.sin(t * 0.6 + band.phase) + 1) * 0.045
+			band.part.Transparency = 0.9 + (math.sin(t * 0.5 + band.phase) + 1) * 0.03
 		end
 	end
 end)

@@ -220,9 +220,9 @@ sh tools/run_clientstate_test.sh
 python3 tools/check_mining_sight.py   # linha de visão da mineração no mapa
 ```
 
-O visual espacial do mapa foi aplicado uma vez com `python3 tools/restyle_space.py`
-(recusa rodar de novo para não escurecer em dobro). O estilo da interface fica em
-`src/client/VisualTheme.luau` ("Holograma Orbital").
+O visual do mapa foi aplicado uma vez com `python3 tools/restyle_retro.py` (recusa rodar
+de novo). O estilo da interface fica em `src/client/VisualTheme.luau` e a direção de arte
+("Companhia de Mineração Orion") em `docs/DIRECAO-DE-ARTE.md`.
 
 Missões de ORBI aparecem no rastreador da HUD e no menu Missões (tecla M). O
 transmissor da missão 5 fica na Caverna Azul. Os placares ficam perto do ponto

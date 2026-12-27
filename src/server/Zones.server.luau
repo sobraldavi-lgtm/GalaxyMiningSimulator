@@ -47,11 +47,11 @@ local function sign(parent, face, zone)
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 0.45)
 	label.Position = UDim2.fromScale(0, 0.18)
-	label.Font = Enum.Font.FredokaOne
+	label.Font = Enum.Font.Oswald
 	label.TextScaled = true
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0.2
-	label.Text = "🔒 " .. string.upper(zone.Name) .. "\nNível " .. zone.Level .. " · " .. format(zone.Price) .. " Créditos"
+	label.Text = zone.Name .. "\nNível " .. zone.Level .. " e " .. format(zone.Price) .. " Cr"
 	label.Parent = surface
 end
 
@@ -105,7 +105,7 @@ for _, zone in ipairs(Config.Zones) do
 	terminal.Name = "AccessTerminal"
 	terminal.Anchored = true
 	terminal.CanCollide = true
-	terminal.Material = Enum.Material.Neon
+	terminal.Material = Enum.Material.Metal
 	terminal.Color = color
 	terminal.Size = Vector3.new(2.4, 3.4, 2.4)
 	terminal.Position = Vector3.new(exitX, 2.4, exitZ + 6)

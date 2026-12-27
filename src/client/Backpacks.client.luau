@@ -1,13 +1,17 @@
 -- Mochila de Poeira Cósmica visível nas costas de cada jogador (só apresentação).
 -- Cada cliente desenha a mochila de todos a partir do atributo EquippedBackpack.
--- O visual evolui com o nível da mochila, e o tamanho cresce de leve (90% → 125%):
---   1–3   lona com bolso;            4–7   + cápsulas laterais de poeira;
---   8–11  corpo metálico e antena;   12–15 + propulsores;   16–20 lendária com halo.
+-- Direção de arte 8.0: equipamento usado da Companhia Orion — lona e chapa,
+-- tinta laranja lascada, plaqueta de identificação, rebites. Neon só no LED de
+-- carga (verde → mostarda → tijolo conforme enche) e na lâmpada da antena.
+-- O visual evolui com o nível em engenharia, não em brilho (tamanho 90% → 125%):
+--   1–3   lona com bolsos;               4–7   + cápsulas de amostra laterais;
+--   8–11  armação metálica e antena;     12–15 + bocais de propulsão;
+--   16–20 chapa reforçada com cantoneiras e plaqueta de série.
 -- Mochilas de planeta (campo Planet), detalhe crescendo dentro do planeta:
---   Vulkar  = tanque de basalto com janela de magma e aletas de calor;
+--   Vulkar  = tanque de basalto com janela de magma (material, sem luz) e aletas;
 --   Cryon   = cápsula de gelo com tampa de neve, cristais e pingentes;
---   Nebulon = placa do vazio com núcleo prismático flutuante, anel e luas.
--- A cápsula/janela/núcleo mostra a carga real do jogador local (outros: meia carga).
+--   Nebulon = placa de ardósia com prisma de vidro flutuante e lascas.
+-- A cápsula/janela/prisma mostra a carga real do jogador local (outros: meia carga).
 -- Peças locais sem colisão/consulta/toque e sem massa; no máximo 25 por mochila.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,13 +26,20 @@ folder.Name = "GalaxyBackpacks"
 folder.Parent = workspace
 
 local MAX_PARTS = 25
-local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local WHITE = Color3.new(1, 1, 1)
-local STRAP = Color3.fromHex("#1C1430")
-local GOLD = Color3.fromHex("#FFC531")
+local STRAP = Color3.fromHex("#1F2326")
+local GRAPHITE = Color3.fromHex("#2C3236")
+local STEEL = Color3.fromHex("#8E9296")
+local BONE = Color3.fromHex("#E9E1CF")
+local ORION = Color3.fromHex("#F26B1D")
+local DUST = Color3.fromHex("#8C8478")
+local CANVAS = Color3.fromHex("#6B6656")
+-- LED de carga: Musgo (folga), Mostarda (quase cheia), Tijolo (cheia).
+local LED_OK, LED_WARN, LED_FULL = Color3.fromHex("#7FD05A"), Color3.fromHex("#E8B42C"), Color3.fromHex("#C2412D")
 local VERTICAL = CFrame.Angles(0, 0, math.rad(90)) -- eixo do cilindro na vertical
 local FACING = CFrame.Angles(0, math.rad(90), 0) -- eixo do cilindro para fora das costas
 local cylinder, ball, block = Enum.PartType.Cylinder, Enum.PartType.Ball, Enum.PartType.Block
+local METAL, SMOOTH, FABRIC = Enum.Material.Metal, Enum.Material.SmoothPlastic, Enum.Material.Fabric
 
 local function lowGraphics()
 	return playerGui:GetAttribute("GalaxyLowGraphics") == true
@@ -50,15 +61,16 @@ for index, backpack in ipairs(Config.Backpacks) do
 end
 
 -- Peças em coordenadas das costas: +Z para fora, +Y para cima (sem escala).
--- Campos extras: fill (indicador de carga), role (animação), emit (partículas).
+-- Campos extras: fill (indicador de carga), role (animação: blink, float, led).
 local function design(info)
 	local parts = {}
-	local color = info.Color
+	-- Cor da mochila como tinta/lona chapada (sem saturação de neon).
+	local color = info.Color:Lerp(DUST, 0.35)
 	local tier = info.Index
 	local rank = info.Rank
 	local function add(name, cframe, size, partColor, material, shape, transparency, extra)
 		local spec = { name = name, cframe = cframe, size = size, color = partColor,
-			material = material or Enum.Material.SmoothPlastic, shape = shape or block,
+			material = material or SMOOTH, shape = shape or block,
 			transparency = transparency or 0 }
 		if extra then
 			for key, value in pairs(extra) do spec[key] = value end
@@ -66,172 +78,156 @@ local function design(info)
 		table.insert(parts, spec)
 	end
 
-	-- Alças por cima dos ombros e chaveiro em todas.
+	-- Alças por cima dos ombros e plaqueta de identificação Orion em todas.
 	for _, side in ipairs({ -1, 1 }) do
-		add("Strap", CFrame.new(side * 0.5, 0.95, -0.05), Vector3.new(0.2, 0.18, 0.75), STRAP, Enum.Material.Fabric)
+		add("Strap", CFrame.new(side * 0.5, 0.95, -0.05) * CFrame.Angles(0, 0, math.rad(side * 3)), Vector3.new(0.2, 0.18, 0.75),
+			STRAP, FABRIC)
 	end
-	add("Charm", CFrame.new(-0.6, -0.8, 0.9) * CFrame.Angles(0, 0, math.rad(45)), Vector3.new(0.2, 0.2, 0.06),
-		info.Planet and color:Lerp(WHITE, 0.3) or GOLD, Enum.Material.Neon)
+	add("Tag", CFrame.new(-0.62, -0.78, 0.9) * CFrame.Angles(0, 0, math.rad(11)), Vector3.new(0.22, 0.3, 0.04), BONE)
+	add("TagStripe", CFrame.new(-0.6, -0.69, 0.925) * CFrame.Angles(0, 0, math.rad(11)), Vector3.new(0.22, 0.06, 0.02), ORION)
+	-- LED de carga (único neon fixo): muda de cor conforme a mochila enche.
+	add("ChargeLED", info.Planet and CFrame.new(0.45, -0.78, info.Planet == "Nebulon" and 0.24 or 0.14)
+		or CFrame.new(0.62, 0.95, 0.82), Vector3.new(0.08, 0.08, 0.04), LED_OK,
+		Enum.Material.Neon, block, 0, { role = "led" })
 
 	if info.Planet == "Vulkar" then
-		local basalt, iron = Color3.fromHex("#2B1F1C"), Color3.fromHex("#45302A")
-		add("Plate", CFrame.new(0, 0, 0.06), Vector3.new(1.3, 1.7, 0.12), Color3.fromHex("#241A18"), Enum.Material.Metal)
+		local basalt, iron = Color3.fromHex("#2B211D"), Color3.fromHex("#45302A")
+		add("Plate", CFrame.new(0, 0, 0.06), Vector3.new(1.3, 1.7, 0.12), GRAPHITE, METAL)
 		add("Tank", CFrame.new(0, 0, 0.68) * VERTICAL, Vector3.new(1.8, 1.15, 1.15), basalt, Enum.Material.Basalt, cylinder)
 		for _, y in ipairs({ -0.92, 0.92 }) do
-			add("TankCap", CFrame.new(0, y, 0.68) * VERTICAL, Vector3.new(0.16, 1.27, 1.27), iron, Enum.Material.Metal, cylinder)
+			add("TankCap", CFrame.new(0, y, 0.68) * VERTICAL, Vector3.new(0.16, 1.27, 1.27), iron, METAL, cylinder)
 		end
-		-- Chaminé com brasa acesa (solta faíscas para cima).
-		add("Vent", CFrame.new(0.3, 1.15, 0.68) * VERTICAL, Vector3.new(0.4, 0.4, 0.4), iron, Enum.Material.Metal, cylinder)
-		add("Flame", CFrame.new(0.3, 1.38, 0.68), Vector3.new(0.3, 0.3, 0.3), color, Enum.Material.Neon, ball, 0.15,
-			{ role = "flame", emit = "ember" })
-		-- Janela de magma: o nível do magma é a carga.
+		add("Vent", CFrame.new(0.3, 1.15, 0.68) * VERTICAL, Vector3.new(0.4, 0.4, 0.4), iron, METAL, cylinder)
+		add("VentSoot", CFrame.new(0.3, 1.36, 0.68) * VERTICAL, Vector3.new(0.04, 0.3, 0.3), Color3.fromHex("#141110"), SMOOTH,
+			cylinder)
+		-- Janela de magma: o nível da lava solidificada (material, sem luz) é a carga.
 		for _, side in ipairs({ -1, 1 }) do
-			add("WindowRail", CFrame.new(side * 0.27, 0, 1.25), Vector3.new(0.08, 1.45, 0.1), Color3.fromHex("#1A1210"),
-				Enum.Material.Metal)
+			add("WindowRail", CFrame.new(side * 0.27, 0, 1.25), Vector3.new(0.08, 1.45, 0.1), Color3.fromHex("#1A1210"), METAL)
 		end
-		add("Magma", CFrame.new(0, -0.65, 1.26), Vector3.new(0.42, 0.6, 0.05), color, Enum.Material.Neon, nil, 0,
-			{ fill = { kind = "block", min = 0.06, max = 1.3 } })
-		add("WindowGlass", CFrame.new(0, 0, 1.3), Vector3.new(0.46, 1.3, 0.04), Color3.fromHex("#FFB070"),
-			Enum.Material.Glass, nil, 0.6)
-		-- Veios incandescentes nas laterais do tanque.
-		for _, side in ipairs({ -1, 1 }) do
-			add("Vein", CFrame.new(side * 0.5, 0, 0.98) * CFrame.Angles(0, math.rad(side * 60), 0),
-				Vector3.new(0.06, 1.5, 0.06), color:Lerp(Color3.fromHex("#FF3B1F"), 0.4), Enum.Material.Neon)
-		end
-		-- Aletas de calor: mais aletas nas melhores; pontas aquecidas.
-		local finColor = iron:Lerp(color, 0.15 * rank)
+		add("Magma", CFrame.new(0, -0.65, 1.26), Vector3.new(0.42, 0.6, 0.05), Color3.fromHex("#8A3A14"),
+			Enum.Material.CrackedLava, nil, 0, { fill = { kind = "block", min = 0.06, max = 1.3 } })
+		add("WindowGlass", CFrame.new(0, 0, 1.3), Vector3.new(0.46, 1.3, 0.04), Color3.fromHex("#B08A6A"), Enum.Material.Glass,
+			nil, 0.65)
+		-- Faixa laranja Orion no tanque, lascada.
+		add("Paint", CFrame.new(0, 0.62, 0.68) * VERTICAL, Vector3.new(0.18, 1.17, 1.17), ORION, SMOOTH, cylinder)
+		add("Chip", CFrame.new(-0.3, 0.63, 1.22) * CFrame.Angles(0, math.rad(-15), 0), Vector3.new(0.16, 0.12, 0.04), basalt,
+			Enum.Material.Basalt)
+		-- Aletas de calor: mais aletas nas melhores, pontas escurecidas de calor.
 		for _, side in ipairs({ -1, 1 }) do
 			for fin = 1, rank + 1 do
-				add("Fin", CFrame.new(side * 0.72, 0.6 - (fin - 1) * 0.32, 0.68), Vector3.new(0.45, 0.07, 0.7), finColor,
-					Enum.Material.Metal)
-			end
-		end
-		if rank >= 2 then
-			for _, side in ipairs({ -1, 1 }) do
-				add("Flame", CFrame.new(side * 0.3, -1.12, 0.68), Vector3.new(0.24, 0.24, 0.24), Color3.fromHex("#FFB03A"),
-					Enum.Material.Neon, ball, 0.2, { role = "flame" })
+				add("Fin", CFrame.new(side * 0.72, 0.5 - (fin - 1) * 0.3, 0.68) * CFrame.Angles(0, 0, math.rad(side * fin * 2)),
+					Vector3.new(0.45, 0.07, 0.7), iron:Lerp(Color3.fromHex("#6A4A3A"), 0.15 * rank), METAL)
 			end
 		end
 	elseif info.Planet == "Cryon" then
-		local steel = Color3.fromHex("#7FA6C8")
-		add("Plate", CFrame.new(0, 0, 0.06), Vector3.new(1.2, 1.7, 0.12), Color3.fromHex("#2D4A66"), Enum.Material.Metal)
-		add("Capsule", CFrame.new(0, 0, 0.66) * VERTICAL, Vector3.new(1.6, 1.1, 1.1), Color3.fromHex("#CFF3FF"),
+		local steel = Color3.fromHex("#6E7F8C")
+		add("Plate", CFrame.new(0, 0, 0.06), Vector3.new(1.2, 1.7, 0.12), GRAPHITE, METAL)
+		add("Capsule", CFrame.new(0, 0, 0.66) * VERTICAL, Vector3.new(1.6, 1.1, 1.1), Color3.fromHex("#C9D8E0"),
 			Enum.Material.Ice, cylinder, 0.45)
-		add("Frost", CFrame.new(0, 0.85, 0.66) * VERTICAL, Vector3.new(0.22, 1.2, 1.2), Color3.fromHex("#F4FBFF"),
-			Enum.Material.Snow, cylinder, 0, { emit = "snow" })
-		add("BottomCap", CFrame.new(0, -0.85, 0.66) * VERTICAL, Vector3.new(0.18, 1.18, 1.18), steel, Enum.Material.Metal,
-			cylinder)
-		-- Poeira gelada brilhando dentro da cápsula.
-		add("Dust", CFrame.new(0, -0.74, 0.66), Vector3.new(0.6, 0.8, 0.8), color:Lerp(WHITE, 0.2), Enum.Material.Neon,
-			cylinder, 0.2, { fill = { kind = "cylinder", min = 0.08, max = 1.48 } })
-		for _, y in ipairs({ -0.35, 0.35 }) do
-			add("Band", CFrame.new(0, y, 0.66) * VERTICAL, Vector3.new(0.08, 1.16, 1.16), steel, Enum.Material.Metal, cylinder)
-		end
+		add("Frost", CFrame.new(0, 0.85, 0.66) * VERTICAL, Vector3.new(0.22, 1.2, 1.2), Color3.fromHex("#E4ECF0"),
+			Enum.Material.Snow, cylinder)
+		add("BottomCap", CFrame.new(0, -0.85, 0.66) * VERTICAL, Vector3.new(0.18, 1.18, 1.18), steel, METAL, cylinder)
+		-- Poeira gelada dentro da cápsula (material, sem luz).
+		add("Dust", CFrame.new(0, -0.74, 0.66), Vector3.new(0.6, 0.8, 0.8), color:Lerp(WHITE, 0.2), Enum.Material.Glacier,
+			cylinder, 0, { fill = { kind = "cylinder", min = 0.08, max = 1.48 } })
+		add("Band", CFrame.new(0, -0.35, 0.66) * VERTICAL, Vector3.new(0.08, 1.16, 1.16), steel, METAL, cylinder)
+		add("Band", CFrame.new(0, 0.35, 0.66) * VERTICAL, Vector3.new(0.1, 1.16, 1.16), ORION, SMOOTH, cylinder)
 		-- Cristais de gelo saindo da tampa e das laterais (mais nas melhores).
 		local crystals = {
-			{ Vector3.new(-0.25, 1.15, 0.6), -20, 0.8 }, { Vector3.new(0.2, 1.1, 0.75), 25, 0.6 },
-			{ Vector3.new(0.62, 0.55, 0.66), 55, 0.55 }, { Vector3.new(-0.62, 0.3, 0.66), -55, 0.5 },
-			{ Vector3.new(0.02, 1.2, 0.45), 5, 0.9 }, { Vector3.new(0.6, -0.2, 0.7), 70, 0.45 },
+			{ Vector3.new(-0.25, 1.15, 0.6), -20, 0.8 }, { Vector3.new(0.2, 1.1, 0.75), 25, 0.55 },
+			{ Vector3.new(0.62, 0.55, 0.66), 55, 0.5 }, { Vector3.new(-0.62, 0.3, 0.66), -62, 0.42 },
+			{ Vector3.new(0.02, 1.2, 0.45), 8, 0.9 }, { Vector3.new(0.6, -0.2, 0.7), 70, 0.38 },
 		}
 		for index = 1, rank + 3 do
 			local spot = crystals[index]
-			add("Crystal", CFrame.new(spot[1]) * CFrame.Angles(0, math.rad(45), math.rad(-spot[2])),
-				Vector3.new(0.2, spot[3], 0.2), color:Lerp(WHITE, 0.45), Enum.Material.Glass, nil, 0.2)
+			add("Crystal", CFrame.new(spot[1]) * CFrame.Angles(0, math.rad(40), math.rad(-spot[2])),
+				Vector3.new(0.2, spot[3], 0.2), Color3.fromHex("#C4DCE6"), Enum.Material.Glass, nil, 0.2)
 		end
-		-- Pingentes de gelo sob a cápsula.
-		for _, x in ipairs({ -0.3, 0.05, 0.35 }) do
-			add("Icicle", CFrame.new(x, -1.1, 0.7) * CFrame.Angles(0, math.rad(45), 0), Vector3.new(0.1, 0.35, 0.1),
-				Color3.fromHex("#BFF0FF"), Enum.Material.Ice, nil, 0.15)
+		for _, spec in ipairs({ { -0.3, 0.3 }, { 0.05, 0.45 }, { 0.35, 0.22 } }) do
+			add("Icicle", CFrame.new(spec[1], -1.05 - spec[2] / 2 + 0.17, 0.7) * CFrame.Angles(0, math.rad(45), 0),
+				Vector3.new(0.1, spec[2], 0.1), Color3.fromHex("#C4DCE6"), Enum.Material.Ice, nil, 0.15)
 		end
 	elseif info.Planet == "Nebulon" then
-		local pink, violet = Color3.fromHex("#FF7BF2"), Color3.fromHex("#8A5CFF")
-		add("Plate", CFrame.new(0, 0, 0.11), Vector3.new(1.35, 1.7, 0.22), Color3.fromHex("#1A1030"), Enum.Material.Slate)
+		local slate, glass = Color3.fromHex("#2E2838"), Color3.fromHex("#B9A6D6")
+		add("Plate", CFrame.new(0, 0, 0.11), Vector3.new(1.35, 1.7, 0.22), slate, Enum.Material.Slate)
 		for _, side in ipairs({ -1, 1 }) do
-			add("Trim", CFrame.new(side * 0.6, 0, 0.23), Vector3.new(0.06, 1.5, 0.04), pink, Enum.Material.Neon)
+			add("Trim", CFrame.new(side * 0.6, 0, 0.23), Vector3.new(0.08, 1.5, 0.05), STEEL, METAL)
 		end
-		add("Projector", CFrame.new(0, 0.1, 0.28) * FACING, Vector3.new(0.12, 0.6, 0.6), violet, Enum.Material.Neon, cylinder, 0.2)
-		-- Núcleo prismático flutuando na frente da placa (sem tocar o corpo).
+		add("Paint", CFrame.new(0, 0.72, 0.235), Vector3.new(1.1, 0.16, 0.03), ORION, SMOOTH)
+		add("Chip", CFrame.new(0.32, 0.74, 0.25), Vector3.new(0.14, 0.1, 0.02), slate, Enum.Material.Slate)
+		add("Projector", CFrame.new(0, 0.1, 0.28) * FACING, Vector3.new(0.12, 0.6, 0.6), GRAPHITE, METAL, cylinder)
+		-- Prisma de vidro flutuando na frente da placa; o miolo cresce com a carga.
 		local center = CFrame.new(0, 0.1, 1.05)
-		add("PrismOuter", center * CFrame.Angles(math.rad(45), math.rad(45), 0), Vector3.new(0.75, 0.75, 0.75), pink,
-			Enum.Material.Glass, nil, 0.35, { role = "float" })
-		add("PrismInner", center * CFrame.Angles(0, math.rad(45), math.rad(45)), Vector3.new(0.55, 0.55, 0.55), violet,
-			Enum.Material.Glass, nil, 0.3, { role = "float" })
-		add("Core", center, Vector3.new(0.35, 0.35, 0.35), color:Lerp(WHITE, 0.35), Enum.Material.Neon, ball, 0,
-			{ role = "float", fill = { kind = "grow", min = 0.18, max = 0.52 }, emit = "prism" })
-		local ringSize = 1.6 + 0.1 * rank
-		local tilt = center * CFrame.Angles(math.rad(70), math.rad(15), 0)
-		add("Ring", tilt * VERTICAL, Vector3.new(0.05, ringSize, ringSize), Color3.fromHex("#C08CFF"), Enum.Material.Neon,
-			cylinder, 0.65, { role = "float" })
-		-- Luas em órbita no plano do anel.
+		add("PrismOuter", center * CFrame.Angles(math.rad(45), math.rad(45), 0), Vector3.new(0.75, 0.75, 0.75), color,
+			Enum.Material.Glass, nil, 0.4, { role = "float" })
+		add("Core", center, Vector3.new(0.35, 0.35, 0.35), glass, Enum.Material.Glass, ball, 0.1,
+			{ role = "float", fill = { kind = "grow", min = 0.18, max = 0.52 } })
+		-- Lascas prismáticas presas na placa (tortas, de tamanhos diferentes).
+		local shards = { { Vector3.new(-0.62, 0.7, 0.35), 0.34 }, { Vector3.new(0.6, -0.55, 0.35), 0.26 },
+			{ Vector3.new(0.58, 0.45, 0.35), 0.4 }, { Vector3.new(-0.6, -0.5, 0.35), 0.22 } }
 		for index = 1, rank + 1 do
-			local phase = (index - 1) * 2 * math.pi / (rank + 1)
-			add("Moon", tilt * CFrame.new(math.cos(phase) * ringSize / 2, 0, math.sin(phase) * ringSize / 2),
-				Vector3.new(0.16, 0.16, 0.16), index % 2 == 0 and violet or Color3.fromHex("#FFF4B0"), Enum.Material.Neon, ball,
-				0, { role = "orbit", orbit = { center = tilt, radius = ringSize / 2, phase = phase } })
-		end
-		-- Lascas prismáticas soltas.
-		local shards = { Vector3.new(-0.75, 0.75, 0.75), Vector3.new(0.75, -0.55, 0.8), Vector3.new(0.7, 0.85, 0.6),
-			Vector3.new(-0.7, -0.6, 0.7) }
-		for index = 1, rank + 1 do
-			add("Shard", CFrame.new(shards[index]) * CFrame.Angles(math.rad(30 * index), math.rad(45), 0),
-				Vector3.new(0.16, 0.34, 0.16), index % 2 == 0 and violet or pink, Enum.Material.Glass, nil, 0.25,
-				{ role = "float" })
+			add("Shard", CFrame.new(shards[index][1]) * CFrame.Angles(math.rad(25 * index), math.rad(40), math.rad(-15 * index)),
+				Vector3.new(0.16, shards[index][2], 0.16), index % 2 == 0 and glass or color, Enum.Material.Glass, nil, 0.2)
 		end
 	else
 		-- Terra Nova (1–20).
 		local metal = tier >= 8
-		local bodyMaterial = metal and Enum.Material.Metal or tier >= 4 and Enum.Material.SmoothPlastic or Enum.Material.Fabric
-		add("Body", CFrame.new(0, 0, 0.35), Vector3.new(1.6, 1.9, 0.7), color:Lerp(STRAP, 0.15), bodyMaterial)
-		add("Flap", CFrame.new(0, 0.82, 0.4), Vector3.new(1.68, 0.42, 0.8), color:Lerp(STRAP, 0.4), bodyMaterial)
-		add("Pocket", CFrame.new(0, -0.35, 0.8), Vector3.new(1.05, 0.7, 0.22), color:Lerp(WHITE, 0.15), bodyMaterial)
-		add("Buckle", CFrame.new(0, 0.55, 0.83), Vector3.new(0.28, 0.2, 0.06), GOLD, Enum.Material.Metal)
+		local bodyMaterial = metal and METAL or FABRIC
+		local body = metal and color:Lerp(GRAPHITE, 0.55) or color:Lerp(CANVAS, 0.45)
+		add("Body", CFrame.new(0, 0, 0.35), Vector3.new(1.6, 1.9, 0.7), body, bodyMaterial)
+		add("Flap", CFrame.new(0.02, 0.82, 0.4) * CFrame.Angles(0, 0, math.rad(-2)), Vector3.new(1.68, 0.42, 0.8),
+			tier >= 4 and ORION or color:Lerp(CANVAS, 0.6), tier >= 4 and SMOOTH or FABRIC)
+		if tier >= 4 then
+			-- Tinta da aba lascada: mostra o material por baixo.
+			add("Chip", CFrame.new(0.5, 0.88, 0.81), Vector3.new(0.22, 0.14, 0.02), body, bodyMaterial)
+		end
+		add("Pocket", CFrame.new(-0.04, -0.35, 0.8) * CFrame.Angles(0, 0, math.rad(2)), Vector3.new(1.05, 0.7, 0.22),
+			color:Lerp(CANVAS, 0.6), FABRIC)
+		add("Buckle", CFrame.new(0, 0.55, 0.83), Vector3.new(0.28, 0.2, 0.06), STEEL, METAL)
 		if tier < 8 then
-			-- Mochilas de tecido: saco de dormir enrolado no topo e zíper.
-			add("Bedroll", CFrame.new(0, 1.2, 0.4), Vector3.new(1.5, 0.48, 0.48), color:Lerp(WHITE, 0.35),
-				Enum.Material.Fabric, cylinder)
+			add("Bedroll", CFrame.new(0, 1.2, 0.4) * CFrame.Angles(0, math.rad(3), math.rad(-2)),
+				Vector3.new(1.5, 0.48, 0.48), color:Lerp(BONE, 0.3), FABRIC, cylinder)
 			for _, side in ipairs({ -1, 1 }) do
-				add("BedrollStrap", CFrame.new(side * 0.45, 1.2, 0.4), Vector3.new(0.1, 0.52, 0.52), STRAP,
-					Enum.Material.Fabric, cylinder)
+				add("BedrollStrap", CFrame.new(side * 0.45, 1.2, 0.4), Vector3.new(0.1, 0.52, 0.52), STRAP, FABRIC, cylinder)
 			end
-			add("Zipper", CFrame.new(0, 0.22, 0.715), Vector3.new(1.3, 0.05, 0.04), Color3.fromHex("#C9D4E8"), Enum.Material.Metal)
 		end
 		if tier < 4 then
-			-- Bolsos laterais (nas seguintes, o lugar é das cápsulas de poeira).
 			for _, side in ipairs({ -1, 1 }) do
-				add("SidePocket", CFrame.new(side * 0.88, -0.4, 0.35), Vector3.new(0.22, 0.8, 0.55), color:Lerp(STRAP, 0.3),
-					bodyMaterial)
+				add("SidePocket", CFrame.new(side * 0.88, -0.4, 0.35), Vector3.new(0.22, side < 0 and 0.8 or 0.65, 0.55),
+					color:Lerp(CANVAS, 0.5), FABRIC)
 			end
 		else
-			-- Cápsulas de poeira cósmica: vidro com o enchimento colorido dentro.
+			-- Cápsulas de amostra: vidro com a poeira (cor chapada) dentro.
 			for _, side in ipairs({ -1, 1 }) do
 				add("Capsule", CFrame.new(side * 0.98, -0.05, 0.4) * VERTICAL, Vector3.new(1.4, 0.48, 0.48),
-					WHITE, Enum.Material.Glass, cylinder, 0.55)
-				add("CapsuleCap", CFrame.new(side * 0.98, 0.72, 0.4) * VERTICAL, Vector3.new(0.12, 0.56, 0.56),
-					color:Lerp(STRAP, 0.3), Enum.Material.Metal, cylinder)
+					WHITE, Enum.Material.Glass, cylinder, 0.6)
+				add("CapsuleCap", CFrame.new(side * 0.98, 0.72, 0.4) * VERTICAL, Vector3.new(0.12, 0.56, 0.56), GRAPHITE, METAL, cylinder)
 				add("Dust", CFrame.new(side * 0.98, -0.7, 0.4), Vector3.new(1.3, 0.38, 0.38),
-					color:Lerp(WHITE, 0.25), Enum.Material.Neon, cylinder, 0.15,
-					{ fill = { kind = "cylinder", min = 0.08, max = 1.3 } })
+					info.Color:Lerp(DUST, 0.2), SMOOTH, cylinder, 0, { fill = { kind = "cylinder", min = 0.08, max = 1.3 } })
 			end
 		end
 		if tier >= 8 then
-			add("Antenna", CFrame.new(0.55, 1.45, 0.3), Vector3.new(0.08, 0.9, 0.08), Color3.fromHex("#C9D4E8"), Enum.Material.Metal)
-			add("AntennaTip", CFrame.new(0.55, 1.95, 0.3), Vector3.new(0.2, 0.2, 0.2), color:Lerp(WHITE, 0.3), Enum.Material.Neon,
-				ball, 0, { role = "blink" })
-			add("Panel", CFrame.new(0, 0.15, 0.715), Vector3.new(1.2, 0.08, 0.04), color:Lerp(WHITE, 0.4), Enum.Material.Neon)
+			-- Armação metálica e antena com lâmpada piscando (pequena).
+			for _, side in ipairs({ -1, 1 }) do
+				add("Frame", CFrame.new(side * 0.78, 0, 0.74), Vector3.new(0.08, 1.85, 0.06), STEEL, METAL)
+			end
+			add("Antenna", CFrame.new(0.55, 1.45, 0.3) * CFrame.Angles(0, 0, math.rad(-6)), Vector3.new(0.06, 0.9, 0.06), STEEL, METAL)
+			add("AntennaTip", CFrame.new(0.6, 1.92, 0.3), Vector3.new(0.12, 0.12, 0.12), Color3.fromHex("#C2412D"),
+				Enum.Material.Neon, ball, 0, { role = "blink" })
 		end
 		if tier >= 12 then
 			for _, side in ipairs({ -1, 1 }) do
-				add("Thruster", CFrame.new(side * 0.45, -1.15, 0.4) * VERTICAL, Vector3.new(0.45, 0.42, 0.42),
-					Color3.fromHex("#3A3550"), Enum.Material.Metal, cylinder)
-				add("Flame", CFrame.new(side * 0.45, -1.45, 0.4), Vector3.new(0.28, 0.28, 0.28),
-					Color3.fromHex("#FFB03A"), Enum.Material.Neon, ball, 0.2, { role = "flame" })
+				-- Bocal de propulsão de metal escurecido pelo calor (sem chama).
+				add("Thruster", CFrame.new(side * 0.45, -1.2, 0.4) * VERTICAL, Vector3.new(0.5, 0.42, 0.42),
+					GRAPHITE:Lerp(Color3.fromHex("#4A3226"), 0.4), METAL, cylinder)
 			end
 		end
 		if tier >= 16 then
-			add("Halo", CFrame.new(0, 0.2, 0.4) * CFrame.Angles(math.rad(90), 0, 0) * VERTICAL,
-				Vector3.new(0.06, 2.6, 2.6), color:Lerp(WHITE, 0.4), Enum.Material.Neon, cylinder, 0.35)
-			add("Gem", CFrame.new(0, -0.35, 0.93) * CFrame.Angles(0, 0, math.rad(45)), Vector3.new(0.3, 0.3, 0.1),
-				Color3.fromHex("#FFE066"), Enum.Material.Neon)
+			-- Chapa reforçada: cantoneiras e plaqueta de série.
+			for _, corner in ipairs({ { -1, 1 }, { 1, 1 } }) do
+				add("Corner", CFrame.new(corner[1] * 0.74, corner[2] * 0.88, 0.71), Vector3.new(0.18, 0.18, 0.06), STEEL, METAL)
+			end
+			add("SerialPlate", CFrame.new(0.42, -0.35, 0.92) * CFrame.Angles(0, 0, math.rad(-4)), Vector3.new(0.34, 0.16, 0.02), BONE)
 		end
 	end
 	-- Segurança: nunca passa do limite de peças.
@@ -275,38 +271,9 @@ local function setFill(rig, ratio)
 			entry.weld.C0 = entry.base * CFrame.new(0, length / 2, 0) * VERTICAL
 		end
 	end
-end
-
-local function addEmitter(part, kind, color)
-	local particles = Instance.new("ParticleEmitter")
-	particles.Texture = SPARKLE
-	particles.LightEmission = 1
-	particles.SpreadAngle = Vector2.new(30, 30)
-	if kind == "ember" then
-		particles.Color = ColorSequence.new(Color3.fromHex("#FFD23F"), Color3.fromHex("#FF3B1F"))
-		particles.Rate = 6
-		particles.Speed = NumberRange.new(1, 2)
-		particles.Acceleration = Vector3.new(0, 2, 0)
-		particles.Lifetime = NumberRange.new(0.5, 1)
-		particles.Size = NumberSequence.new(0.2, 0)
-	elseif kind == "snow" then
-		particles.Color = ColorSequence.new(WHITE, Color3.fromHex("#9FE8FF"))
-		particles.LightEmission = 0.4
-		particles.Rate = 4
-		particles.Speed = NumberRange.new(0.2, 0.5)
-		particles.Acceleration = Vector3.new(0, -1.5, 0)
-		particles.Lifetime = NumberRange.new(0.8, 1.4)
-		particles.Size = NumberSequence.new(0.15, 0.05)
-		particles.SpreadAngle = Vector2.new(180, 180)
-	else
-		particles.Color = ColorSequence.new(color, Color3.fromHex("#8A5CFF"))
-		particles.Rate = 6
-		particles.Speed = NumberRange.new(0.3, 0.8)
-		particles.Lifetime = NumberRange.new(0.4, 0.9)
-		particles.Size = NumberSequence.new(0.2, 0)
-		particles.SpreadAngle = Vector2.new(180, 180)
+	if rig.led then
+		rig.led.Color = ratio >= 0.98 and LED_FULL or ratio >= 0.75 and LED_WARN or LED_OK
 	end
-	particles.Parent = part
 end
 
 local function attach(player)
@@ -323,12 +290,11 @@ local function attach(player)
 		specs = design(info)
 	end
 	local scale = info.Scale
-	local low = lowGraphics()
 	local model = Instance.new("Model")
 	model.Name = player.Name .. "_Backpack"
 	local root = CFrame.new(0, 0.1, torso.Size.Z / 2)
 	local back = torso.CFrame * root
-	local rig = { model = model, scale = scale, dust = {}, flames = {}, tips = {}, floaters = {}, orbiters = {} }
+	local rig = { model = model, scale = scale, dust = {}, tips = {}, floaters = {}, led = nil }
 	for _, spec in ipairs(specs) do
 		local part = Instance.new("Part")
 		part.Name = spec.name
@@ -346,7 +312,7 @@ local function attach(player)
 		part.TopSurface = Enum.SurfaceType.Smooth
 		part.BottomSurface = Enum.SurfaceType.Smooth
 		part.Parent = model
-		-- Weld manual: permite mover poeira, núcleo e luas depois.
+		-- Weld manual: permite mover poeira e prisma depois.
 		local localCFrame = scaled(spec.cframe, scale)
 		local weld = Instance.new("Weld")
 		weld.Part0 = torso
@@ -359,26 +325,15 @@ local function attach(player)
 			table.insert(rig.dust, { part = part, weld = weld, fill = spec.fill,
 				base = root * CFrame.new(localCFrame.Position) })
 		end
-		if spec.role == "flame" then
-			table.insert(rig.flames, part)
-		elseif spec.role == "blink" then
+		if spec.role == "blink" then
 			table.insert(rig.tips, part)
 		elseif spec.role == "float" then
 			table.insert(rig.floaters, { weld = weld, base = weld.C0 })
-		elseif spec.role == "orbit" then
-			table.insert(rig.orbiters, { weld = weld, center = root * scaled(spec.orbit.center, scale),
-				radius = spec.orbit.radius * scale, phase = spec.orbit.phase })
+		elseif spec.role == "led" then
+			rig.led = part
 		end
-		if spec.emit and not low then addEmitter(part, spec.emit, info.Color) end
 	end
-	if info.Planet and not low then
-		-- Brilho suave do tema (magma, gelo ou prisma).
-		local light = Instance.new("PointLight")
-		light.Color = info.Color
-		light.Range = 6
-		light.Brightness = 0.8
-		light.Parent = model:FindFirstChild("Magma") or model:FindFirstChild("Dust") or model:FindFirstChild("Core")
-	end
+	-- Sem luzes nem partículas: o tema do planeta está no material.
 	model.Parent = folder
 	rigs[player] = rig
 	setFill(rig, player == localPlayer and localRatio or 0.5)
@@ -399,7 +354,7 @@ for _, player in ipairs(Players:GetPlayers()) do track(player) end
 Players.PlayerAdded:Connect(track)
 Players.PlayerRemoving:Connect(clear)
 
--- Gráficos reduzidos liga/desliga luzes e partículas: redesenha todas.
+-- Gráficos reduzidos para a lâmpada e o prisma: redesenha todas.
 playerGui:GetAttributeChangedSignal("GalaxyLowGraphics"):Connect(function()
 	for player in pairs(rigs) do
 		if player.Parent then attach(player) end
@@ -414,7 +369,8 @@ ClientState.Subscribe(function(snapshot)
 	if rig then setFill(rig, localRatio) end
 end)
 
--- Chamas tremulam, antena pisca, núcleo flutua e luas orbitam (leve, 15 Hz).
+-- Lâmpada da antena pisca devagar e o prisma flutua (leve, 15 Hz); parados com
+-- movimento reduzido ou gráficos reduzidos.
 local elapsed = 0
 RunService.Heartbeat:Connect(function(dt)
 	elapsed += dt
@@ -422,21 +378,13 @@ RunService.Heartbeat:Connect(function(dt)
 	elapsed = 0
 	if playerGui:GetAttribute("GalaxyReduceMotion") or lowGraphics() then return end
 	local t = os.clock()
-	local bob = CFrame.new(0, math.sin(t * 2) * 0.08, 0)
+	local bob = CFrame.new(0, math.sin(t * 2) * 0.06, 0)
 	for _, rig in pairs(rigs) do
-		for _, flame in ipairs(rig.flames) do
-			flame.Transparency = 0.1 + math.random() * 0.4
-		end
 		for _, tip in ipairs(rig.tips) do
-			tip.Transparency = (math.floor(t * 2) % 2 == 0) and 0 or 0.7
+			tip.Transparency = (math.floor(t) % 3 == 0) and 0 or 0.6
 		end
 		for _, floater in ipairs(rig.floaters) do
 			floater.weld.C0 = bob * floater.base
-		end
-		for _, orbiter in ipairs(rig.orbiters) do
-			local angle = orbiter.phase + t * 1.2
-			orbiter.weld.C0 = bob * orbiter.center
-				* CFrame.new(math.cos(angle) * orbiter.radius, 0, math.sin(angle) * orbiter.radius)
 		end
 	end
 end)

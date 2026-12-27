@@ -233,7 +233,7 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		Maximum = deposit.Definition.Resistance,
 		Message = state.Remaining == 0
 			and "Extração concluída! +1 minério. Pode continuar minerando."
-			or "Golpe aceito • poder " .. power,
+			or "Golpe aceito: poder " .. power,
 	})
 end)
 

@@ -384,7 +384,7 @@ function InventoryModel:HatchEggs(eggId, count, roll)
 	local cost = egg.Price * count
 	if self.credits < cost then
 		return false, "Faltam " .. (cost - self.credits) .. " Créditos para abrir "
-			.. (count > 1 and (count .. "× ") or "o ") .. egg.Name .. "."
+			.. (count > 1 and (count .. "x ") or "o ") .. egg.Name .. "."
 	end
 	self.credits -= cost
 	local results, names = {}, {}
@@ -429,7 +429,7 @@ function InventoryModel:EquipPet(id)
 	end
 	table.insert(self.equippedPets, id)
 	self.savedPets = nil
-	return true, pet.Name .. " equipado • +" .. math.round(pet.Bonus * 100) .. "% de poder."
+	return true, pet.Name .. " equipado: +" .. math.round(pet.Bonus * 100) .. "% de poder."
 end
 
 -- id = nil guarda todos os pets.
@@ -462,7 +462,7 @@ function InventoryModel:EquipBest()
 	for index = 1, math.min(#owned, self:GetPetSlots()) do
 		table.insert(self.equippedPets, owned[index].Id)
 	end
-	return true, "Melhores pets equipados • +" .. math.round(self:GetPetBonus() * 100) .. "% de poder."
+	return true, "Melhores pets equipados: +" .. math.round(self:GetPetBonus() * 100) .. "% de poder."
 end
 
 -- ---------- Áreas de mineração ----------
@@ -935,7 +935,7 @@ function InventoryModel:GrantProduct(key, purchaseId, now)
 		message = "Compra confirmada: +" .. product.Amount .. " Fragmentos Estelares!"
 	elseif product.Kind == "Boost" then
 		self:AddBoost(product.Boost, product.Duration)
-		message = string.format("Compra confirmada: %s ×%d por +%d min (tempo corre só com você no jogo).",
+		message = string.format("Compra confirmada: %s x%d por +%d min (tempo corre só com você no jogo).",
 			product.Name, product.Multiplier, product.Duration // 60)
 	else
 		return false, "Produto sem efeito configurado."

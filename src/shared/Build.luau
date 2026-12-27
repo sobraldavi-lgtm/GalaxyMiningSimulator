@@ -2,6 +2,6 @@
 -- Se o Output mostrar outra versão (ou nenhuma linha "[Galaxy] Versão"), o Studio
 -- está rodando um lugar antigo: abra o .rbxlx novo ou conecte o `rojo serve`.
 return table.freeze({
-	Version = "2026.12.17-1",
-	Label = "Planetas Vulkar, Cryon e Nebulon",
+	Version = "2026.12.27-1",
+	Label = "Novo visual: Companhia de Mineração Orion",
 })

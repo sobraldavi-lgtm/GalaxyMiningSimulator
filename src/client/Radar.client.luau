@@ -1,11 +1,65 @@
 -- Radar da HUD: mostra a direção e a distância relativa dos pontos principais
 -- do planeta atual (Terra Nova ou Workspace.Planets.<Id>), girando com a câmera.
--- Só apresentação.
+-- Visual de instrumento de painel: mostrador carvão, aro grafite, marcas de
+-- escala e legenda em fonte de instrumento. Só apresentação.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Theme = require(script.Parent:WaitForChild("VisualTheme"))
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local C = Theme.Color
+-- Paleta "Companhia de Mineração Orion" (chaves novas do tema, com reserva).
+local P = {
+	Charcoal = C.Charcoal or Color3.fromHex("#1F2326"),
+	Graphite = C.Graphite or Color3.fromHex("#2C3236"),
+	Bone = C.Bone or Color3.fromHex("#E9E1CF"),
+	Ink = C.Ink,
+	Chalk = C.Chalk or Color3.fromHex("#F2EDE3"),
+	Dust = C.Dust or Color3.fromHex("#A39E92"),
+	Orange = C.Orange,
+	Mustard = C.Gold,
+	Moss = C.Moss or Color3.fromHex("#6BA34A"),
+	Teal = C.Teal or Color3.fromHex("#2F7F86"),
+	Brick = C.Brick or Color3.fromHex("#C2412D"),
+	Plum = C.Plum,
+	Shadow = C.Shadow or Color3.fromHex("#121416"),
+}
+local function pickFont(name: string, fallback: Enum.Font): Enum.Font
+	local ok, font = pcall(function()
+		return (Enum.Font :: any)[name]
+	end)
+	return ok and font or fallback
+end
+local MONO = Theme.Font.Mono or pickFont("RobotoMono", Enum.Font.Code)
+
+local function edge(object, color, thickness)
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color or P.Shadow
+	stroke.Thickness = thickness or 1
+	stroke.Parent = object
+	return stroke
+end
+
+-- Chapa opaca com cantos pouco arredondados e contorno fino escuro.
+local function plate(object, color, radius)
+	object.BackgroundColor3 = color or P.Graphite
+	object.BackgroundTransparency = 0
+	object.BorderSizePixel = 0
+	Theme.round(object, radius or 4)
+	return edge(object, P.Shadow, 1)
+end
+
+local function text(parent, value, size, color, font)
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Font = font or Theme.Font.Label
+	label.Text = value
+	label.TextColor3 = color or P.Chalk
+	label.TextSize = size
+	label.TextWrapped = true
+	label.Parent = parent
+	return label
+end
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -14,17 +68,17 @@ local RANGE = 170 -- studs até a borda do radar
 
 -- Caminhos a partir de TerraNova; ou, nos outros planetas, a partir de Planets.<Id>.
 local terraPoints = {
-	{ "Mina", { "MiningAreas", "MiningPlatform" }, C.Cyan, "pickaxe" },
-	{ "Loja", { "Shop", "Floor" }, C.Gold, "shop" },
-	{ "Venda", { "SaleStation", "Counter" }, C.Mint, "coin" },
-	{ "Pets", { "PetShop", "Terminal" }, C.Pink, "egg" },
-	{ "Hangar", { "Hangar", "LandingPad" }, C.Violet, "rocket" },
+	{ "Mina", { "MiningAreas", "MiningPlatform" }, P.Orange, "pickaxe" },
+	{ "Loja", { "Shop", "Floor" }, P.Bone, "shop" },
+	{ "Venda", { "SaleStation", "Counter" }, P.Mustard, "coin" },
+	{ "Pets", { "PetShop", "Terminal" }, P.Moss, "egg" },
+	{ "Hangar", { "Hangar", "LandingPad" }, P.Teal, "rocket" },
 }
 local planetPoints = {
-	{ "Mina", { "MiningPlatform" }, C.Cyan, "pickaxe" },
-	{ "Loja", { "ShopTerminal" }, C.Gold, "shop" },
-	{ "Venda", { "SaleStation", "Counter" }, C.Mint, "coin" },
-	{ "Nave", { "ShipTerminal" }, C.Violet, "rocket" },
+	{ "Mina", { "MiningPlatform" }, P.Orange, "pickaxe" },
+	{ "Loja", { "ShopTerminal" }, P.Bone, "shop" },
+	{ "Venda", { "SaleStation", "Counter" }, P.Mustard, "coin" },
+	{ "Nave", { "ShipTerminal" }, P.Teal, "rocket" },
 }
 
 -- Planeta atual (atributo do servidor; sem ele, pela posição do personagem).
@@ -52,9 +106,32 @@ dial.Name = "Radar"
 dial.AnchorPoint = Vector2.new(1, 1)
 dial.Position = UDim2.new(1, -14, 1, -42)
 dial.Size = UDim2.fromOffset(RADIUS * 2 + 16, RADIUS * 2 + 16)
-Theme.panel(dial, C.Cyan, 999)
-dial.BackgroundTransparency = 0.15
+local bezel = plate(dial, P.Charcoal, 999)
+bezel.Color = P.Graphite
+bezel.Thickness = 4
 dial.Parent = gui
+local rim = Instance.new("Frame")
+rim.Name = "Rim"
+rim.Size = UDim2.fromScale(1, 1)
+rim.BackgroundTransparency = 1
+Theme.round(rim, 999)
+edge(rim, P.Shadow, 1)
+rim.Parent = dial
+-- Marcas de escala a cada 30°, mais longas nos pontos cardeais.
+for step = 0, 11 do
+	local major = step % 3 == 0
+	local angle = math.rad(step * 30)
+	local reach = RADIUS + 3
+	local mark = Instance.new("Frame")
+	mark.AnchorPoint = Vector2.new(0.5, 0.5)
+	mark.Position = UDim2.new(0.5, math.sin(angle) * reach, 0.5, -math.cos(angle) * reach)
+	mark.Size = UDim2.fromOffset(2, major and 7 or 4)
+	mark.Rotation = step * 30
+	mark.BackgroundColor3 = major and P.Chalk or P.Dust
+	mark.BorderSizePixel = 0
+	mark.ZIndex = 2
+	mark.Parent = dial
+end
 
 -- Anéis de distância e marcador do jogador (aponta para onde a câmera olha).
 for _, scale in ipairs({ 0.5, 1 }) do
@@ -64,7 +141,7 @@ for _, scale in ipairs({ 0.5, 1 }) do
 	ring.Size = UDim2.fromOffset(RADIUS * 2 * scale, RADIUS * 2 * scale)
 	ring.BackgroundTransparency = 1
 	Theme.round(ring, 999)
-	Theme.stroke(ring, C.White, 1, 0.85)
+	edge(ring, P.Dust, 1).Transparency = scale < 1 and 0.55 or 0.3
 	ring.Parent = dial
 end
 local me = Instance.new("Frame")
@@ -72,16 +149,18 @@ me.AnchorPoint = Vector2.new(0.5, 0.5)
 me.Position = UDim2.fromScale(0.5, 0.5)
 me.Size = UDim2.fromOffset(10, 10)
 me.Rotation = 45
-me.BackgroundColor3 = C.White
+me.BackgroundColor3 = P.Orange
 me.BorderSizePixel = 0
 me.ZIndex = 4
-Theme.round(me, 2)
-Theme.stroke(me, C.Ink, 2)
+Theme.round(me, 1)
+edge(me, P.Shadow, 2)
 me.Parent = dial
-local north = Theme.title(dial, "▲", 10, C.White)
+-- "F" = frente (o mostrador gira com a câmera).
+local north = text(dial, "F", 10, P.Chalk, MONO)
 north.AnchorPoint = Vector2.new(0.5, 0)
-north.Position = UDim2.new(0.5, 0, 0, 2)
+north.Position = UDim2.new(0.5, 0, 0, 9)
 north.Size = UDim2.fromOffset(14, 12)
+north.ZIndex = 3
 
 local dots = {}
 for _, list in ipairs({ terraPoints, planetPoints }) do
@@ -95,10 +174,13 @@ for _, list in ipairs({ terraPoints, planetPoints }) do
 end
 
 -- Legenda do ponto mais próximo, abaixo do radar.
-local caption = Theme.title(gui, "", 12, C.White)
+local caption = text(gui, "", 12, P.Chalk, MONO)
 caption.AnchorPoint = Vector2.new(1, 1)
-caption.Position = UDim2.new(1, -14, 1, -42 - (RADIUS * 2 + 16) - 2)
-caption.Size = UDim2.fromOffset(RADIUS * 2 + 16, 16)
+caption.Position = UDim2.new(1, -14, 1, -42 - (RADIUS * 2 + 16) - 6)
+caption.Size = UDim2.fromOffset(RADIUS * 2 + 16, 18)
+caption.TextWrapped = false
+plate(caption, P.Charcoal, 3)
+caption:SetAttribute("ClickThrough", true) -- não bloqueia o golpe no mundo
 
 local function visible()
 	local size = gui.AbsoluteSize
@@ -156,8 +238,9 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 	if not nearest then
 		caption.Text = ""
+		caption.Visible = false
 	else
-		caption.Text = nearest[1] .. " · " .. math.floor(nearestDistance) .. " m"
-		caption.TextColor3 = nearest[3]:Lerp(C.White, 0.3)
+		caption.Text = nearest[1] .. "  " .. math.floor(nearestDistance) .. " m"
+		caption.TextColor3 = nearest[3]:Lerp(P.Chalk, 0.4)
 	end
 end)

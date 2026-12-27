@@ -23,9 +23,9 @@
             0
           ],
           "Color": [
-            0.136,
-            0.202,
-            0.387
+            0.185,
+            0.21,
+            0.227
           ],
           "Material": "Metal"
         }
@@ -49,9 +49,9 @@
             -13.6
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.98,
+            0.946,
+            0.87
           ],
           "Material": "Metal"
         }
@@ -75,11 +75,11 @@
             -13.8
           ],
           "Color": [
-            0.136,
-            0.202,
-            0.387
+            0.584,
+            0.568,
+            0.534
           ],
-          "Material": "Metal"
+          "Material": "Concrete"
         }
       },
       "EndCap-1": {
@@ -101,9 +101,9 @@
             -13.2
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.896,
+            0.396,
+            0.107
           ],
           "Material": "Metal",
           "Orientation": [
@@ -132,9 +132,9 @@
             -5.65
           ],
           "Color": [
-            0.41,
-            0.312,
-            0.184
+            0.159,
+            0.181,
+            0.196
           ],
           "Material": "Metal",
           "Orientation": [
@@ -191,9 +191,9 @@
             -9.6
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.182,
+            0.207,
+            0.224
           ],
           "Material": "Metal"
         }
@@ -217,9 +217,9 @@
             -9.6
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.873,
+            0.386,
+            0.105
           ],
           "Material": "Metal"
         }
@@ -243,11 +243,11 @@
             -5.65
           ],
           "Color": [
-            1,
-            0.73,
-            0.27
+            0.888,
+            0.393,
+            0.106
           ],
-          "Material": "Neon"
+          "Material": "SmoothPlastic"
         }
       },
       "Foundation1": {
@@ -269,11 +269,11 @@
             13.8
           ],
           "Color": [
-            0.136,
-            0.202,
-            0.387
+            0.505,
+            0.491,
+            0.462
           ],
-          "Material": "Metal"
+          "Material": "Concrete"
         }
       },
       "EndCap1": {
@@ -295,9 +295,9 @@
             13.2
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            1.0,
+            0.447,
+            0.121
           ],
           "Material": "Metal",
           "Orientation": [
@@ -326,9 +326,9 @@
             5.65
           ],
           "Color": [
-            0.41,
-            0.312,
-            0.184
+            0.185,
+            0.21,
+            0.227
           ],
           "Material": "Metal",
           "Orientation": [
@@ -385,9 +385,9 @@
             9.6
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.16,
+            0.181,
+            0.196
           ],
           "Material": "Metal"
         }
@@ -411,9 +411,9 @@
             9.6
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            1.0,
+            0.449,
+            0.122
           ],
           "Material": "Metal"
         }
@@ -437,11 +437,11 @@
             5.65
           ],
           "Color": [
-            1,
-            0.73,
-            0.27
+            0.882,
+            0.39,
+            0.106
           ],
-          "Material": "Neon"
+          "Material": "SmoothPlastic"
         }
       },
       "SouthWindow": {
@@ -491,8 +491,8 @@
           ],
           "Color": [
             0.164,
-            0.317,
-            0.517
+            0.186,
+            0.201
           ],
           "Material": "Metal"
         }
@@ -516,9 +516,9 @@
             13.5
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.181,
+            0.205,
+            0.222
           ],
           "Material": "Metal"
         }
@@ -542,9 +542,9 @@
             13.5
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.184,
+            0.209,
+            0.226
           ],
           "Material": "Metal"
         }
@@ -568,9 +568,9 @@
             13.5
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.164,
+            0.186,
+            0.201
           ],
           "Material": "Metal"
         }
@@ -594,9 +594,9 @@
             13.5
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.164,
+            0.187,
+            0.202
           ],
           "Material": "Metal"
         }
@@ -623,9 +623,9 @@
             -11.3
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.856,
+            0.827,
+            0.761
           ],
           "Material": "Metal",
           "Orientation": [
@@ -654,9 +654,9 @@
             -11.3
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.885,
+            0.391,
+            0.106
           ],
           "Material": "Metal",
           "Orientation": [
@@ -685,9 +685,9 @@
             -5.65
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.877,
+            0.847,
+            0.779
           ],
           "Material": "Metal",
           "Orientation": [
@@ -701,11 +701,11 @@
           "$properties": {
             "Range": 13,
             "Color": [
-              0.655,
-              0.796,
-              1.0
+              1.0,
+              0.702,
+              0.42
             ],
-            "Brightness": 0.9,
+            "Brightness": 0.81,
             "Face": "Bottom",
             "Angle": 100,
             "Shadows": false
@@ -731,9 +731,9 @@
             -5.65
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.894,
+            0.395,
+            0.107
           ],
           "Material": "Metal",
           "Orientation": [
@@ -762,9 +762,9 @@
             0
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.961,
+            0.928,
+            0.853
           ],
           "Material": "Metal",
           "Orientation": [
@@ -793,9 +793,9 @@
             0
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            1.0,
+            0.444,
+            0.12
           ],
           "Material": "Metal",
           "Orientation": [
@@ -824,9 +824,9 @@
             5.65
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.981,
+            0.947,
+            0.871
           ],
           "Material": "Metal",
           "Orientation": [
@@ -840,11 +840,11 @@
           "$properties": {
             "Range": 13,
             "Color": [
-              0.655,
-              0.796,
-              1.0
+              1.0,
+              0.702,
+              0.42
             ],
-            "Brightness": 0.9,
+            "Brightness": 0.81,
             "Face": "Bottom",
             "Angle": 100,
             "Shadows": false
@@ -870,9 +870,9 @@
             5.65
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.882,
+            0.39,
+            0.106
           ],
           "Material": "Metal",
           "Orientation": [
@@ -901,9 +901,9 @@
             11.3
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.863,
+            0.834,
+            0.767
           ],
           "Material": "Metal",
           "Orientation": [
@@ -932,9 +932,9 @@
             11.3
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.999,
+            0.442,
+            0.12
           ],
           "Material": "Metal",
           "Orientation": [
@@ -963,9 +963,9 @@
             0
           ],
           "Color": [
-            0.127,
-            0.202,
-            0.396
+            0.987,
+            0.436,
+            0.118
           ],
           "Material": "Metal"
         }
@@ -989,11 +989,11 @@
             0
           ],
           "Color": [
-            0.113,
-            0.149,
-            0.265
+            0.964,
+            0.931,
+            0.857
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         },
         "Type": {
           "$className": "SurfaceGui",
@@ -1002,7 +1002,7 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 36,
             "MaxDistance": 58,
-            "LightInfluence": 0.2
+            "LightInfluence": 1
           },
           "Label": {
             "$className": "TextLabel",
@@ -1020,15 +1020,21 @@
                 ]
               },
               "BackgroundTransparency": 1,
-              "Text": "LOJA ORION",
+              "Text": "Loja Orion",
               "TextColor3": [
-                1,
-                0.79,
-                0.34
+                0.102,
+                0.11,
+                0.118
               ],
-              "Font": "GothamBold",
               "TextScaled": true,
-              "TextWrapped": true
+              "TextWrapped": true,
+              "FontFace": {
+                "Font": {
+                  "family": "rbxasset://fonts/families/Oswald.json",
+                  "weight": "Bold",
+                  "style": "Normal"
+                }
+              }
             },
             "Margin": {
               "$className": "UIPadding",
@@ -1081,11 +1087,11 @@
             0
           ],
           "Color": [
-            1,
-            0.68,
-            0.21
+            0.903,
+            0.399,
+            0.108
           ],
-          "Material": "Neon"
+          "Material": "SmoothPlastic"
         }
       }
     },
@@ -1110,9 +1116,9 @@
             -12.95
           ],
           "Color": [
-            0.136,
-            0.202,
-            0.387
+            0.18,
+            0.204,
+            0.221
           ],
           "Material": "Metal"
         }
@@ -1136,11 +1142,11 @@
             -2.91
           ],
           "Color": [
-            0.113,
-            0.149,
-            0.265
+            0.862,
+            0.832,
+            0.766
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         },
         "Type": {
           "$className": "SurfaceGui",
@@ -1149,7 +1155,7 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 36,
             "MaxDistance": 58,
-            "LightInfluence": 0.2
+            "LightInfluence": 1
           },
           "Label": {
             "$className": "TextLabel",
@@ -1169,13 +1175,19 @@
               "BackgroundTransparency": 1,
               "Text": "BROCA",
               "TextColor3": [
-                0.08,
-                0.78,
-                0.88
+                0.102,
+                0.11,
+                0.118
               ],
-              "Font": "GothamBold",
               "TextScaled": true,
-              "TextWrapped": true
+              "TextWrapped": true,
+              "FontFace": {
+                "Font": {
+                  "family": "rbxasset://fonts/families/Oswald.json",
+                  "weight": "Bold",
+                  "style": "Normal"
+                }
+              }
             },
             "Margin": {
               "$className": "UIPadding",
@@ -1228,11 +1240,11 @@
             -2.91
           ],
           "Color": [
-            0.113,
-            0.149,
-            0.265
+            0.974,
+            0.94,
+            0.865
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         },
         "Type": {
           "$className": "SurfaceGui",
@@ -1241,7 +1253,7 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 36,
             "MaxDistance": 58,
-            "LightInfluence": 0.2
+            "LightInfluence": 1
           },
           "Label": {
             "$className": "TextLabel",
@@ -1261,13 +1273,19 @@
               "BackgroundTransparency": 1,
               "Text": "MOCHILA",
               "TextColor3": [
-                0.6,
-                0.35,
-                0.85
+                0.102,
+                0.11,
+                0.118
               ],
-              "Font": "GothamBold",
               "TextScaled": true,
-              "TextWrapped": true
+              "TextWrapped": true,
+              "FontFace": {
+                "Font": {
+                  "family": "rbxasset://fonts/families/Oswald.json",
+                  "weight": "Bold",
+                  "style": "Normal"
+                }
+              }
             },
             "Margin": {
               "$className": "UIPadding",
@@ -1320,11 +1338,11 @@
             -6.6
           ],
           "Color": [
-            0.08,
-            0.78,
-            0.88
+            0.183,
+            0.208,
+            0.225
           ],
-          "Material": "Neon"
+          "Material": "Metal"
         }
       },
       "CaseBack-74": {
@@ -1373,9 +1391,9 @@
             -6.07
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.163,
+            0.185,
+            0.2
           ],
           "Material": "Metal"
         }
@@ -1399,11 +1417,11 @@
             -6.6
           ],
           "Color": [
-            0.6,
-            0.35,
-            0.85
+            0.159,
+            0.181,
+            0.195
           ],
-          "Material": "Neon"
+          "Material": "Metal"
         }
       },
       "CaseBack-62": {
@@ -1452,9 +1470,9 @@
             -6.07
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.182,
+            0.207,
+            0.224
           ],
           "Material": "Metal"
         }
@@ -1478,9 +1496,9 @@
             -5.55
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            1.0,
+            0.446,
+            0.121
           ],
           "Material": "Metal",
           "Shape": "Cylinder"
@@ -1505,9 +1523,9 @@
             -5.55
           ],
           "Color": [
-            0.129,
-            0.336,
-            0.403
+            0.165,
+            0.188,
+            0.203
           ],
           "Material": "Metal",
           "Shape": "Cylinder"
@@ -1532,9 +1550,9 @@
             -5.55
           ],
           "Color": [
-            0.136,
-            0.202,
-            0.387
+            0.163,
+            0.185,
+            0.2
           ],
           "Material": "Metal",
           "Orientation": [
@@ -1563,9 +1581,9 @@
             -5.45
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.197,
+            0.531,
+            0.561
           ],
           "Material": "Metal",
           "Shape": "Ball"
@@ -1590,9 +1608,9 @@
             -4.89
           ],
           "Color": [
-            0.281,
-            0.149,
-            0.457
+            0.382,
+            0.402,
+            0.423
           ],
           "Material": "Metal"
         }
@@ -1616,9 +1634,9 @@
             -5.47
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.342,
+            0.36,
+            0.379
           ],
           "Material": "Metal",
           "Orientation": [
@@ -1648,9 +1666,9 @@
             -5.47
           ],
           "Color": [
-            0.164,
-            0.317,
-            0.517
+            0.338,
+            0.357,
+            0.375
           ],
           "Material": "Metal",
           "Orientation": [
@@ -1680,14 +1698,13 @@
             0.1
           ],
           "Color": [
-            0.147,
-            0.231,
-            0.43
+            0.858,
+            0.666,
+            0.163
           ],
-          "Material": "Metal"
+          "Material": "SmoothPlastic"
         }
       }
     }
   }
 }
-

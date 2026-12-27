@@ -39,8 +39,9 @@ local function setBarrier(part, open)
 	end
 end
 
--- Feedback de desbloqueio: as paredes brilham e se dissolvem, com faíscas no
--- terminal. Curto (≈1 s) e reduzido com "Gráficos leves"/"Reduzir movimento".
+-- Feedback de desbloqueio: as paredes ficam opacas por um instante e somem, com
+-- poeira de obra no terminal (sem faíscas brilhantes). Curto (cerca de 1 s) e
+-- reduzido com "Gráficos leves"/"Reduzir movimento".
 local function celebrate(model)
 	local lite = playerGui:GetAttribute("GalaxyLowGraphics") == true
 		or playerGui:GetAttribute("GalaxyReduceMotion") == true
@@ -64,16 +65,17 @@ local function celebrate(model)
 	local terminal = model:FindFirstChild("AccessTerminal")
 	if terminal and not lite then
 		local burst = Instance.new("ParticleEmitter")
-		burst.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		burst.Color = ColorSequence.new(terminal.Color, Color3.new(1, 1, 1))
-		burst.LightEmission = 0.8
-		burst.Size = NumberSequence.new(0.6, 0)
-		burst.Speed = NumberRange.new(10, 18)
-		burst.SpreadAngle = Vector2.new(180, 180)
+		burst.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		burst.Color = ColorSequence.new(Color3.fromHex("#A39E92"), Color3.fromHex("#E9E1CF"))
+		burst.LightEmission = 0
+		burst.Transparency = NumberSequence.new(0.35, 1)
+		burst.Size = NumberSequence.new(0.8, 2.2)
+		burst.Speed = NumberRange.new(4, 9)
+		burst.SpreadAngle = Vector2.new(70, 70)
 		burst.Lifetime = NumberRange.new(0.6, 1.1)
 		burst.Enabled = false
 		burst.Parent = terminal
-		burst:Emit(36)
+		burst:Emit(16)
 		Debris:AddItem(burst, 2)
 	end
 end

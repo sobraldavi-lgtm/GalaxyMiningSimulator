@@ -1,4 +1,29 @@
-# Relatório de testes — versão 2026.12.17-1 (4ª entrega)
+# Relatório de testes — versão 2026.12.27-1 (5ª entrega)
+
+## 5ª entrega: novo visual "Companhia de Mineração Orion"
+
+Redesenho completo por 6 agentes seguindo `docs/DIRECAO-DE-ARTE.md`: equipamento
+industrial retrô no lugar do holograma neon. Regras, preços, remotes, nomes de
+instâncias e posições do mapa não mudaram.
+
+- **Interface:** painéis opacos com sombra sólida, laranja/osso/carvão/mostarda, Oswald
+  nos títulos e RobotoMono nos números, 56 ícones em estilo adesivo, textos curtos e sem
+  símbolos decorativos.
+- **Terra Nova:** neon do cenário de 541 para 80 peças; metal pintado, concreto e luz de
+  sódio; menos bloom. **Planetas:** neon de 370 para 123 peças; postos e acampamentos.
+- **Objetos 3D:** minérios com brilho só no veio; pets sem auras, com coleira e plaqueta;
+  ferramentas e mochilas com fita, tinta lascada e número de série.
+- **Correções na integração:** etiquetas do radar e do modo de teste não bloqueiam o
+  clique de mineração; a descrição do passe de espaços de pet dizia teto de +100% e o
+  teto real é +500%; `tools/restyle_space.py` removido (repintaria o mapa novo).
+
+| Verificação desta entrega | Tipo | Resultado |
+| --- | --- | --- |
+| Compilação, lint, `check_blocks`, JSON e `rojo build` | Executado | OK |
+| 8 suítes de testes e simulação da economia | Executado / Simulado | PASS |
+| API do tema: 38 funções, 25 cores e 56 ícones antigos continuam existindo | Executado (comparação com a versão anterior) | OK |
+| Linha de visão: Terra Nova igual à anterior; planetas 720/720 livres | Simulado (geometria dos arquivos) | OK |
+| Aparência no Roblox, fontes, celular, encaixe das peças 3D | **Não executado** (sem Studio) | Pendente: passos 23–26 abaixo |
 
 ## 4ª entrega: planetas Vulkar, Cryon e Nebulon
 
@@ -78,7 +103,7 @@ do código · **Pendente** = precisa ser feito por você no Studio/servidor publ
 
 | Erro | Causa encontrada | Correção |
 | --- | --- | --- |
-| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.17-1` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
+| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.27-1` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
 | `ContentId: rbxassetid://203785492 failed … Asset type does not match` | O ID **não existe em nenhum arquivo nem em nenhum commit** do projeto: o jogo usa só recursos internos `rbxasset://`. Ele vem de um objeto antigo do seu lugar no Studio (o projeto usa `$ignoreUnknownInstances`, que preserva objetos fora do Rojo), de um modelo importado ou de um plugin. | Novo `AssetAudit.server.luau` (só no Studio): lista no Output cada `rbxassetid` com o caminho do objeto e a propriedade, destaca o `203785492` e aponta scripts fora das pastas do projeto. Abrindo o `.rbxlx` novo o objeto antigo não existe. Nenhum ID foi inventado. |
 | `[DataService] DataStore indisponível…` | Aviso esperado no Studio sem permissão de API, mas qualquer falha momentânea também caía no "modo memória". | O DataService agora distingue **permissão do Studio** (403/"publish") de **falha real**, usa um armazenamento separado no Studio (`GalaxyMiningPlayers_v1_Studio`) e, em produção, **nunca** joga em memória: sem DataStore o carregamento falha e o jogador é avisado, sem perfil vazio. |
 
@@ -140,7 +165,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 
 ## Pendente — roteiro para você no Studio
 
-0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.17-1`.
+0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.27-1`.
    Se não mostrar, o Studio está com um lugar antigo. Confira também as linhas
    `[AssetAudit]` (nenhum script fora do projeto e nenhum `203785492`).
 1. **Jogador novo:** Play → tela de carregamento, vinheta, cartão "Como jogar", ORBI.
@@ -195,3 +220,13 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     `sparkles_main.dds` aparecendo (se ficarem quadradas/brancas, o caminho está errado).
 22. **Desempenho no celular:** em cada planeta, FPS estável no *Device Emulator* e no
     aparelho real; Hangar em celular em pé sem sobreposição.
+23. **Novo visual, interface (5ª entrega):** fontes Oswald, Nunito e RobotoMono aparecem;
+    faixas de segurança cortadas dentro dos cabeçalhos; sombras certas dentro de listas
+    com rolagem; botões afundam ao tocar. Abrir todas as janelas, no PC e no celular.
+24. **Novo visual, mundo:** placas legíveis e viradas para o jogador (inclusive "VK-01
+    POUSO"); Terra Nova não ficou escura demais com menos neon e bloom.
+25. **Novo visual, objetos:** coleiras e anéis no lugar certo em cada pet; LED e plaqueta
+    da mochila; número de série da ferramenta; cada minério reconhecível à distância.
+    (Os halos dos Lendários citados no passo 19 não existem mais.)
+26. **Clique:** com o modo de teste ativo, clicar num minério atrás da etiqueta "Modo de
+    teste" e atrás da legenda do radar deve minerar normalmente.
