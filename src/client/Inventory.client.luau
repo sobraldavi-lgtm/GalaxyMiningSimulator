@@ -1730,6 +1730,7 @@ local function clear(parts)
 end
 
 local function openMenu(name)
+	if playerGui:GetAttribute("GalaxyCutscene") then return end
 	if name == "Loja" then
 		-- A loja tem interface própria (Shop.client.luau).
 		closeMenu(function()
@@ -2109,6 +2110,9 @@ local tutorialShown = false
 local function showTutorial()
 	if tutorialShown then return end
 	tutorialShown = true
+	-- Só depois da cena de entrada (o contador de fechar sozinho começa aqui).
+	while playerGui:GetAttribute("GalaxyCutscene") do task.wait(0.2) end
+	task.wait(4) -- a placa de chegada aparece primeiro, sozinha
 	local sheet = Instance.new("Frame")
 	sheet.Name = "Tutorial"
 	sheet.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -2158,6 +2162,9 @@ local function showTutorial()
 	ok.AnchorPoint = Vector2.new(0.5, 1)
 	ok.Position = UDim2.new(0.5, 0, 1, -12)
 	ok.Activated:Connect(function() sheet:Destroy() end)
+	-- O rádio do ORBI espera esta folha ser fechada.
+	playerGui:SetAttribute("GalaxyTutorialOpen", true)
+	sheet.Destroying:Connect(function() playerGui:SetAttribute("GalaxyTutorialOpen", false) end)
 	Theme.pop(sheet, 0.05)
 	task.delay(40, function() if sheet.Parent then sheet:Destroy() end end)
 end
@@ -2465,6 +2472,8 @@ ClientState.Subscribe(function(snapshot)
 	if not dailyPrompted and snapshot.DailyAvailable then
 		dailyPrompted = true
 		task.delay(6, function()
+			while playerGui:GetAttribute("GalaxyCutscene") do task.wait(0.25) end
+			task.wait(6) -- deixa o jogador se situar depois da cena de entrada
 			if state and state.DailyAvailable and not currentMenu and not playerGui:GetAttribute("GalaxyMenuOpen")
 				and not stage:FindFirstChild("Tutorial") then
 				openMenu("Prêmio")
@@ -2478,6 +2487,7 @@ ClientState.Subscribe(function(snapshot)
 	local previous = state
 	state = snapshot
 	if not previous and snapshot.MissionIndex == 1 and snapshot.Xp == 0 then
+		playerGui:SetAttribute("GalaxyTutorialOpen", true)
 		task.delay(5, showTutorial) -- depois da placa de Terra Nova
 	end
 	-- Primeira mensagem: aplica as preferências salvas (só chaves conhecidas).

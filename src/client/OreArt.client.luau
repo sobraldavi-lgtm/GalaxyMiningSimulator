@@ -10,7 +10,7 @@
 -- flame (Vulkar), frost, icicle, aurora (Cryon), prism, void, star (Nebulon).
 -- As peças decorativas não colidem e não recebem cliques (CanQuery = false):
 -- o alvo da mineração continua sendo a Base/Sample validada pelo servidor.
--- Orçamento: até ~25 peças por depósito (11 de rocha + até 13 do kit).
+-- Orçamento: até ~40 peças por depósito (11 de rocha, até 16 do coração, até 13 do kit).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -37,7 +37,7 @@ local CYLINDER = Enum.PartType.Cylinder
 
 -- Rocha da base, pedregulhos e veios por planeta. Terra Nova = rocha poeirenta
 -- cinza-parda (antes violeta). Só Vulkar tem veios acesos (lava).
-local DEFAULT_ROCK = { Color = Color3.fromHex("#4A443E"), Material = Enum.Material.Rock, Pebble = Enum.Material.Rock }
+local DEFAULT_ROCK = { Color = Color3.fromHex("#6A5040"), Material = Enum.Material.Rock, Pebble = Enum.Material.Rock }
 local PLANET_ROCK = {
 	-- Vulkar: basalto quase preto; dois veios de lava acesos por depósito.
 	Vulkar = { Color = Color3.fromHex("#231A16"), Material = Enum.Material.Basalt, Pebble = Enum.Material.Basalt,
@@ -80,10 +80,15 @@ end
 -- Modo de desempenho: a decoração dos depósitos sai da cena (a base continua mineral).
 local function applyQuality()
 	-- (não usar "cond and nil or x": nil faz a expressão cair sempre em x)
-	if playerGui:GetAttribute("GalaxyLowGraphics") then
+	local low = playerGui:GetAttribute("GalaxyLowGraphics") == true
+	if low then
 		folder.Parent = nil
 	else
 		folder.Parent = workspace
+	end
+	-- Sem a decoração, a amostra original volta a aparecer.
+	for _, entry in pairs(decor) do
+		if entry.sample then entry.sample.LocalTransparencyModifier = low and 0 or 1 end
 	end
 end
 playerGui:GetAttributeChangedSignal("GalaxyLowGraphics"):Connect(applyQuality)
@@ -539,6 +544,43 @@ function kits.star(ctx)
 	end
 end
 
+-- Coração do depósito: ocupa o lugar da amostra do servidor (uma caixa simples),
+-- que fica invisível só neste cliente e continua recebendo o clique. Minério de
+-- vidro/gelo vira um feixe de cristais facetados; os outros, um bloco bruto rachado.
+local FACETED = { [GLASS] = true, [Enum.Material.Ice] = true, [Enum.Material.Glacier] = true }
+local function heart(top, rng, add, look)
+	local tone, material = look.Color, look.Material
+	if FACETED[material] then
+		local tall = rng:NextNumber(4.4, 5.2)
+		for index, spec in ipairs({ { 0, 0, 1, 1.35 }, { 0.75, 0.35, 0.68, 1.05 }, { -0.7, 0.45, 0.78, 1.1 }, { 0.05, -0.85, 0.52, 0.95 } }) do
+			local height, width = tall * spec[3], spec[4]
+			local lean = CFrame.Angles(math.rad(spec[2] * 16 + rng:NextNumber(-3, 3)), 0, math.rad(-spec[1] * 17 + rng:NextNumber(-3, 3)))
+			local frame = top * CFrame.new(spec[1], -0.3, spec[2]) * lean * CFrame.Angles(0, rng:NextNumber(0, 1.5), 0)
+			local shade = tone:Lerp(WHITE, index == 1 and 0.12 or rng:NextNumber(0, 0.2))
+			-- Duas caixas a 45° = prisma de oito faces; a ponta afina em dois degraus.
+			for turn = 0, 1 do
+				local prism = add(frame * CFrame.new(0, height / 2, 0) * CFrame.Angles(0, math.rad(45 * turn), 0),
+					Vector3.new(width, height - turn * 0.12, width), turn == 0 and shade or shade:Lerp(Color3.new(0, 0, 0), 0.12),
+					material, nil, turn == 0 and look.Transparency or 0)
+				prism.Reflectance = 0.15
+			end
+			add(frame * CFrame.new(0, height + width * 0.12, 0) * CFrame.Angles(0, math.rad(22), 0),
+				Vector3.new(width * 0.8, width * 0.5, width * 0.8), shade:Lerp(WHITE, 0.15), material)
+			add(frame * CFrame.new(0, height + width * 0.36, 0) * ON_VERTEX, Vector3.new(width, width, width) * 0.5,
+				shade:Lerp(WHITE, 0.3), material)
+		end
+		return
+	end
+	-- Bloco bruto: um matacão alto e lascas encostadas, cada uma com seu giro.
+	for index, spec in ipairs({ { 0, 1.2, 0, 2.3, 3.2, 2 }, { 0.95, 0.7, 0.5, 1.7, 2.1, 1.6 }, { -1, 0.75, 0.3, 1.6, 2.3, 1.7 },
+		{ 0.1, 0.5, -1.05, 1.9, 1.5, 1.3 }, { 0.25, 2.7, 0.1, 1.4, 1.5, 1.3 }, { -0.75, 2, -0.35, 1.1, 1.4, 1.1 } }) do
+		local frame = top * CFrame.new(spec[1], spec[2], spec[3]) * CFrame.Angles(0, rng:NextNumber(0, 3.1), 0) * wobble(rng, 26)
+		local shade = tone:Lerp(index % 2 == 0 and Color3.new(0, 0, 0) or WHITE, rng:NextNumber(0.03, 0.2))
+		local block = add(frame, Vector3.new(spec[4], spec[5], spec[6]), shade, material)
+		block.Reflectance = look.Reflectance
+	end
+end
+
 local function build(base, oreType)
 	if decor[base] then return end
 	local ore = Config.Ores[oreType]
@@ -622,6 +664,13 @@ local function build(base, oreType)
 			table.insert(pulsers, { part = part, base = baseTransparency, amount = amount, speed = speed, phase = phase or 0 })
 		end,
 	}
+	local sample = base.Parent and base.Parent:FindFirstChild("Sample" .. base.Name:match("%d+$"))
+	if sample and sample:IsA("BasePart") then
+		heart(top, rng, add, { Color = sample.Color, Material = sample.Material, Transparency = sample.Transparency,
+			Reflectance = sample.Reflectance })
+		entry.sample = sample
+		sample.LocalTransparencyModifier = playerGui:GetAttribute("GalaxyLowGraphics") and 0 or 1
+	end
 	kit(ctx)
 
 	-- Só os mais valiosos de cada planeta: um emissor fraco e uma luz fraca e curta.

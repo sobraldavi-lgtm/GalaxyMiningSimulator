@@ -19,9 +19,9 @@
             0.0
           ],
           "Color": [
-            0.17,
-            0.14,
-            0.22
+            0.325,
+            0.267,
+            0.42
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -49,9 +49,9 @@
             0.566
           ],
           "Color": [
-            0.13,
-            0.1,
-            0.19
+            0.277,
+            0.213,
+            0.405
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -83,9 +83,9 @@
             -0.936
           ],
           "Color": [
-            0.19,
-            0.13,
-            0.27
+            0.313,
+            0.214,
+            0.445
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -185,9 +185,9 @@
             1.322
           ],
           "Color": [
-            0.202,
-            0.164,
-            0.269
+            0.334,
+            0.271,
+            0.445
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -216,9 +216,9 @@
             36.661
           ],
           "Color": [
-            0.204,
-            0.165,
-            0.27
+            0.336,
+            0.272,
+            0.445
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -247,9 +247,9 @@
             61.659
           ],
           "Color": [
-            0.203,
-            0.165,
-            0.27
+            0.335,
+            0.272,
+            0.445
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -278,9 +278,9 @@
             97.069
           ],
           "Color": [
-            0.206,
-            0.167,
-            0.274
+            0.336,
+            0.272,
+            0.447
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -309,9 +309,9 @@
             118.739
           ],
           "Color": [
-            0.209,
-            0.169,
-            0.279
+            0.337,
+            0.272,
+            0.45
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -340,9 +340,9 @@
             138.006
           ],
           "Color": [
-            0.191,
-            0.156,
-            0.251
+            0.331,
+            0.271,
+            0.435
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -371,9 +371,9 @@
             146.959
           ],
           "Color": [
-            0.19,
-            0.155,
-            0.25
+            0.331,
+            0.27,
+            0.435
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -402,9 +402,9 @@
             155.315
           ],
           "Color": [
-            0.21,
-            0.17,
-            0.28
+            0.337,
+            0.273,
+            0.45
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -433,9 +433,9 @@
             157.489
           ],
           "Color": [
-            0.208,
-            0.168,
-            0.276
+            0.338,
+            0.273,
+            0.448
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -464,9 +464,9 @@
             149.76
           ],
           "Color": [
-            0.207,
-            0.168,
-            0.275
+            0.337,
+            0.273,
+            0.448
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -495,9 +495,9 @@
             134.067
           ],
           "Color": [
-            0.207,
-            0.167,
-            0.275
+            0.337,
+            0.272,
+            0.448
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -526,9 +526,9 @@
             120.022
           ],
           "Color": [
-            0.193,
-            0.158,
-            0.255
+            0.331,
+            0.271,
+            0.438
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -557,9 +557,9 @@
             91.491
           ],
           "Color": [
-            0.198,
-            0.161,
-            0.262
+            0.333,
+            0.271,
+            0.441
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -588,9 +588,9 @@
             62.151
           ],
           "Color": [
-            0.209,
-            0.17,
-            0.279
+            0.337,
+            0.274,
+            0.45
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -619,9 +619,9 @@
             34.923
           ],
           "Color": [
-            0.199,
-            0.162,
-            0.264
+            0.333,
+            0.271,
+            0.442
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -650,9 +650,9 @@
             1.532
           ],
           "Color": [
-            0.205,
-            0.166,
-            0.273
+            0.335,
+            0.271,
+            0.447
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -681,9 +681,9 @@
             -39.222
           ],
           "Color": [
-            0.192,
-            0.157,
-            0.254
+            0.33,
+            0.27,
+            0.437
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -712,9 +712,9 @@
             -67.088
           ],
           "Color": [
-            0.208,
-            0.168,
-            0.277
+            0.337,
+            0.272,
+            0.449
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -743,9 +743,9 @@
             -93.559
           ],
           "Color": [
-            0.204,
-            0.166,
-            0.271
+            0.335,
+            0.273,
+            0.446
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -774,9 +774,9 @@
             -114.902
           ],
           "Color": [
-            0.207,
-            0.168,
-            0.276
+            0.336,
+            0.273,
+            0.448
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -805,9 +805,9 @@
             -137.152
           ],
           "Color": [
-            0.196,
-            0.16,
-            0.259
+            0.333,
+            0.272,
+            0.44
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -836,9 +836,9 @@
             -146.289
           ],
           "Color": [
-            0.196,
-            0.16,
-            0.259
+            0.333,
+            0.272,
+            0.44
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -867,9 +867,9 @@
             -157.324
           ],
           "Color": [
-            0.203,
-            0.165,
-            0.27
+            0.335,
+            0.272,
+            0.445
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -898,9 +898,9 @@
             -158.5
           ],
           "Color": [
-            0.2,
-            0.162,
-            0.265
+            0.334,
+            0.271,
+            0.443
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -929,9 +929,9 @@
             -148.231
           ],
           "Color": [
-            0.207,
-            0.168,
-            0.276
+            0.336,
+            0.273,
+            0.448
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -960,9 +960,9 @@
             -134.099
           ],
           "Color": [
-            0.205,
-            0.166,
-            0.272
+            0.336,
+            0.272,
+            0.446
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -991,9 +991,9 @@
             -113.167
           ],
           "Color": [
-            0.197,
-            0.16,
-            0.26
+            0.333,
+            0.271,
+            0.44
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -1022,9 +1022,9 @@
             -97.233
           ],
           "Color": [
-            0.193,
-            0.157,
-            0.254
+            0.332,
+            0.27,
+            0.437
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -1053,9 +1053,9 @@
             -61.806
           ],
           "Color": [
-            0.195,
-            0.158,
-            0.257
+            0.333,
+            0.27,
+            0.439
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -1084,9 +1084,9 @@
             -38.619
           ],
           "Color": [
-            0.198,
-            0.161,
-            0.263
+            0.332,
+            0.27,
+            0.442
           ],
           "Material": "Slate",
           "TopSurface": "Smooth",
@@ -6268,17 +6268,17 @@
               "Size": {
                 "UDim2": [
                   [
-                    0,
-                    250
+                    7.5,
+                    0
                   ],
                   [
-                    0,
-                    56
+                    1.68,
+                    0
                   ]
                 ]
               },
               "AlwaysOnTop": false,
-              "MaxDistance": 110,
+              "MaxDistance": 70,
               "LightInfluence": 0
             },
             "Shadow": {
@@ -6760,17 +6760,17 @@
               "Size": {
                 "UDim2": [
                   [
-                    0,
-                    250
+                    7.5,
+                    0
                   ],
                   [
-                    0,
-                    56
+                    1.68,
+                    0
                   ]
                 ]
               },
               "AlwaysOnTop": false,
-              "MaxDistance": 110,
+              "MaxDistance": 70,
               "LightInfluence": 0
             },
             "Shadow": {
@@ -7252,17 +7252,17 @@
               "Size": {
                 "UDim2": [
                   [
-                    0,
-                    250
+                    7.5,
+                    0
                   ],
                   [
-                    0,
-                    56
+                    1.68,
+                    0
                   ]
                 ]
               },
               "AlwaysOnTop": false,
-              "MaxDistance": 110,
+              "MaxDistance": 70,
               "LightInfluence": 0
             },
             "Shadow": {

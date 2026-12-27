@@ -3,7 +3,7 @@
 -- aparece ao entrar em cada área. Nada colide (exceto estátua e agulhas, só
 -- localmente) nem recebe cliques.
 -- Direção de arte 8.0 ("Companhia de Mineração Orion"): cores chapadas e
--- foscas, neon só em luzes pequenas; holofotes quentes e discretos.
+-- foscas, neon só em luzes pequenas.
 -- Respeita "Efeitos do cenário" (modo de desempenho) e "Movimento reduzido".
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -29,7 +29,7 @@ local PAL = {
 	Plate = Color3.fromHex("#5C6166"),
 	Sodium = Color3.fromHex("#FFB36B"),
 	Concrete = Color3.fromHex("#8C8880"),
-	Rock = Color3.fromHex("#4E4740"),
+	Rock = Color3.fromHex("#6A5040"),
 	Wood = Color3.fromHex("#6E5039"),
 }
 
@@ -431,7 +431,6 @@ local function planetCode(planet)
 	return string.upper(string.sub(planet.Id, 1, 2))
 end
 
-local planetZones = {} -- [planetId] = lista de zonas do planeta
 for _, planet in ipairs(Config.Planets) do
 	if planet.Id ~= "TerraNova" then
 		local color = paint(planet.Color)
@@ -456,7 +455,6 @@ for _, planet in ipairs(Config.Planets) do
 			zone.Code = string.format("%s-%02d", planetCode(planet), number)
 			table.insert(zones, zone)
 		end
-		planetZones[planet.Id] = list
 	end
 end
 
@@ -481,51 +479,6 @@ local function currentPlanet(position)
 	end
 	return "TerraNova"
 end
-
--- ---------- Holofotes sobre os prédios ----------
--- Um holofote de sódio por instalação: caixa de lâmpada e um facho quente,
--- fino e muito translúcido, levemente inclinado (cada um para um lado).
-local function searchlight(anchor, faint, seed)
-	local rng = Random.new(seed)
-	local base = anchor.Position + Vector3.new(0, 24, 0)
-	local tilt = CFrame.Angles(math.rad(rng:NextNumber(3, 7)), rng:NextNumber(0, math.pi * 2), 0)
-	local frame = CFrame.new(base) * tilt
-	piece(frame * CFrame.new(0, 0.6, 0), Vector3.new(1.6, 1.2, 1.6), PAL.Graphite, Enum.Material.Metal)
-	piece(frame * CFrame.new(0, 1.25, 0), Vector3.new(1.3, 0.1, 1.3), PAL.Sodium, Enum.Material.Neon)
-	piece(frame * CFrame.new(0, 31.3, 0) * VERTICAL, Vector3.new(60, 1.3, 1.3), PAL.Sodium,
-		Enum.Material.Neon, Enum.PartType.Cylinder, faint and 0.96 or 0.93)
-end
-
-task.spawn(function()
-	task.wait(3)
-	for number, zone in ipairs(zones) do
-		local anchor = not zone[6] and anchorOf(zone)
-		if anchor and anchor:IsA("BasePart") and zone[1] ~= "Praça Orion" and zone[1] ~= "Caverna Azul" then
-			searchlight(anchor, false, number)
-		end
-	end
-	-- Planetas: reavalia a cada 5 s (o mapa pode chegar depois) até todas as
-	-- instalações terem o holofote.
-	local lit = {}
-	while true do
-		local pending = false
-		for planetId, list in pairs(planetZones) do
-			for number, zone in ipairs(list) do
-				local anchor = anchorOf(zone)
-				if anchor and anchor:IsA("BasePart") then
-					if not lit[anchor] then
-						lit[anchor] = true
-						searchlight(anchor, number == 1, #planetId * 10 + number) -- pouso: facho mais discreto
-					end
-				else
-					pending = true
-				end
-			end
-		end
-		if not pending then break end
-		task.wait(5)
-	end
-end)
 
 -- ---------- Placa de zona (na tela) ----------
 -- Placa pintada: fundo osso, contorno escuro de 1 px, sombra sólida deslocada,

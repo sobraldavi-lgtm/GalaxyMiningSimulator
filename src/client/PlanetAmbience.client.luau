@@ -96,8 +96,8 @@ local function rgb(r, g, b) return Color3.new(r, g, b) end
 -- lâmpadas chegam ao limiar do brilho.
 local profiles = {
 	Vulkar = {
-		Lighting = { Ambient = rgb(0.34, 0.25, 0.21), OutdoorAmbient = rgb(0.5, 0.4, 0.34), Brightness = 2,
-			ExposureCompensation = 0.05, ColorShift_Top = rgb(1, 0.8, 0.62), ColorShift_Bottom = rgb(0.3, 0.19, 0.15) },
+		Lighting = { Ambient = rgb(0.4, 0.3, 0.25), OutdoorAmbient = rgb(0.6, 0.47, 0.4), Brightness = 3,
+			ExposureCompensation = 0.25, ColorShift_Top = rgb(1, 0.8, 0.62), ColorShift_Bottom = rgb(0.3, 0.19, 0.15) },
 		Atmosphere = { Density = 0.36, Haze = 1.8, Offset = 0.1, Glare = 0.12, Color = rgb(0.5, 0.34, 0.25),
 			Decay = rgb(0.32, 0.21, 0.16) },
 		Bloom = { Intensity = 0.35, Size = 18, Threshold = 1.8 },
@@ -116,8 +116,8 @@ local profiles = {
 		Stars = 2000,
 	},
 	Nebulon = {
-		Lighting = { Ambient = rgb(0.3, 0.26, 0.37), OutdoorAmbient = rgb(0.44, 0.39, 0.53), Brightness = 1.7,
-			ExposureCompensation = 0.08, ColorShift_Top = rgb(0.86, 0.78, 0.97), ColorShift_Bottom = rgb(0.22, 0.17, 0.29) },
+		Lighting = { Ambient = rgb(0.38, 0.33, 0.47), OutdoorAmbient = rgb(0.56, 0.5, 0.68), Brightness = 2.8,
+			ExposureCompensation = 0.28, ColorShift_Top = rgb(0.86, 0.78, 0.97), ColorShift_Bottom = rgb(0.22, 0.17, 0.29) },
 		-- Névoa violeta rala: as estrelas continuam visíveis.
 		Atmosphere = { Density = 0.26, Haze = 0.8, Offset = 0.03, Glare = 0.08, Color = rgb(0.33, 0.26, 0.42),
 			Decay = rgb(0.38, 0.29, 0.47) },

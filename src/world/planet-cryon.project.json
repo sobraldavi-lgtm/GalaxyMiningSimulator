@@ -6608,17 +6608,17 @@
               "Size": {
                 "UDim2": [
                   [
-                    0,
-                    250
+                    7.5,
+                    0
                   ],
                   [
-                    0,
-                    56
+                    1.68,
+                    0
                   ]
                 ]
               },
               "AlwaysOnTop": false,
-              "MaxDistance": 110,
+              "MaxDistance": 70,
               "LightInfluence": 0
             },
             "Shadow": {
@@ -7100,17 +7100,17 @@
               "Size": {
                 "UDim2": [
                   [
-                    0,
-                    250
+                    7.5,
+                    0
                   ],
                   [
-                    0,
-                    56
+                    1.68,
+                    0
                   ]
                 ]
               },
               "AlwaysOnTop": false,
-              "MaxDistance": 110,
+              "MaxDistance": 70,
               "LightInfluence": 0
             },
             "Shadow": {
@@ -7592,17 +7592,17 @@
               "Size": {
                 "UDim2": [
                   [
-                    0,
-                    250
+                    7.5,
+                    0
                   ],
                   [
-                    0,
-                    56
+                    1.68,
+                    0
                   ]
                 ]
               },
               "AlwaysOnTop": false,
-              "MaxDistance": 110,
+              "MaxDistance": 70,
               "LightInfluence": 0
             },
             "Shadow": {

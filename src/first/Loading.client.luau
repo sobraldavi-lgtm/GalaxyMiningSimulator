@@ -10,6 +10,9 @@ local ContentProvider = game:GetService("ContentProvider")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+-- A cena de entrada (Cutscene.client) vem logo depois desta tela: tutorial e avisos
+-- esperam este atributo voltar a false. O limite evita espera eterna se ela falhar.
+playerGui:SetAttribute("GalaxyCutscene", true)
 
 local SHADOW = Color3.fromHex("#0B0C0D")
 local EDGE = Color3.fromHex("#121416")
@@ -319,8 +322,10 @@ while not game:IsLoaded() or os.clock() - started < 2.5 do
 	task.wait()
 end
 paintProgress(1)
-status.Text = "Pronto. Bom turno, minerador."
+status.Text = "Pronto. Preparando a descida."
 task.wait(0.4)
+playerGui:SetAttribute("GalaxyLoaded", true) -- a cena de entrada começa a contar
+task.delay(45, function() playerGui:SetAttribute("GalaxyCutscene", false) end)
 
 local reduceMotion = playerGui:GetAttribute("GalaxyReduceMotion") == true
 local fade = TweenService:Create(root, TweenInfo.new(reduceMotion and 0.15 or 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {

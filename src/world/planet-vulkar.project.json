@@ -19,9 +19,9 @@
             0.0
           ],
           "Color": [
-            0.15,
-            0.12,
-            0.12
+            0.385,
+            0.259,
+            0.234
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -49,9 +49,9 @@
             2.039
           ],
           "Color": [
-            0.11,
-            0.08,
-            0.08
+            0.365,
+            0.223,
+            0.202
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -83,9 +83,9 @@
             2.99
           ],
           "Color": [
-            0.18,
-            0.09,
-            0.06
+            0.4,
+            0.168,
+            0.101
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -117,9 +117,9 @@
             1.025
           ],
           "Color": [
-            0.27,
-            0.1,
-            0.05
+            0.445,
+            0.138,
+            0.063
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -151,9 +151,9 @@
             1.546
           ],
           "Color": [
-            0.27,
-            0.1,
-            0.05
+            0.445,
+            0.138,
+            0.063
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -185,9 +185,9 @@
             -4.63
           ],
           "Color": [
-            0.127,
-            0.104,
-            0.104
+            0.373,
+            0.257,
+            0.232
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -216,9 +216,9 @@
             33.444
           ],
           "Color": [
-            0.125,
-            0.103,
-            0.103
+            0.372,
+            0.258,
+            0.233
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -247,9 +247,9 @@
             67.431
           ],
           "Color": [
-            0.128,
-            0.105,
-            0.105
+            0.374,
+            0.258,
+            0.233
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -278,9 +278,9 @@
             91.738
           ],
           "Color": [
-            0.13,
-            0.107,
-            0.107
+            0.375,
+            0.259,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -309,9 +309,9 @@
             119.277
           ],
           "Color": [
-            0.121,
-            0.101,
-            0.101
+            0.37,
+            0.26,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -340,9 +340,9 @@
             137.001
           ],
           "Color": [
-            0.128,
-            0.105,
-            0.105
+            0.374,
+            0.258,
+            0.233
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -371,9 +371,9 @@
             149.325
           ],
           "Color": [
-            0.13,
-            0.106,
-            0.106
+            0.375,
+            0.257,
+            0.232
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -402,9 +402,9 @@
             158.242
           ],
           "Color": [
-            0.129,
-            0.106,
-            0.106
+            0.374,
+            0.258,
+            0.234
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -433,9 +433,9 @@
             154.604
           ],
           "Color": [
-            0.127,
-            0.104,
-            0.104
+            0.373,
+            0.257,
+            0.232
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -464,9 +464,9 @@
             150.377
           ],
           "Color": [
-            0.126,
-            0.104,
-            0.104
+            0.373,
+            0.259,
+            0.234
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -495,9 +495,9 @@
             137.022
           ],
           "Color": [
-            0.13,
-            0.106,
-            0.106
+            0.375,
+            0.257,
+            0.232
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -526,9 +526,9 @@
             115.039
           ],
           "Color": [
-            0.124,
-            0.103,
-            0.103
+            0.372,
+            0.26,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -557,9 +557,9 @@
             89.903
           ],
           "Color": [
-            0.121,
-            0.101,
-            0.101
+            0.37,
+            0.26,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -588,9 +588,9 @@
             58.673
           ],
           "Color": [
-            0.121,
-            0.1,
-            0.1
+            0.37,
+            0.257,
+            0.233
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -619,9 +619,9 @@
             32.217
           ],
           "Color": [
-            0.132,
-            0.108,
-            0.108
+            0.376,
+            0.258,
+            0.234
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -650,9 +650,9 @@
             -0.053
           ],
           "Color": [
-            0.131,
-            0.107,
-            0.107
+            0.376,
+            0.258,
+            0.233
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -681,9 +681,9 @@
             -34.56
           ],
           "Color": [
-            0.132,
-            0.108,
-            0.108
+            0.376,
+            0.258,
+            0.234
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -712,9 +712,9 @@
             -60.475
           ],
           "Color": [
-            0.123,
-            0.102,
-            0.102
+            0.371,
+            0.259,
+            0.234
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -743,9 +743,9 @@
             -95.527
           ],
           "Color": [
-            0.124,
-            0.103,
-            0.103
+            0.372,
+            0.26,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -774,9 +774,9 @@
             -117.516
           ],
           "Color": [
-            0.13,
-            0.107,
-            0.107
+            0.375,
+            0.259,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -805,9 +805,9 @@
             -139.466
           ],
           "Color": [
-            0.125,
-            0.103,
-            0.103
+            0.372,
+            0.258,
+            0.233
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -836,9 +836,9 @@
             -147.835
           ],
           "Color": [
-            0.134,
-            0.109,
-            0.109
+            0.377,
+            0.258,
+            0.233
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -867,9 +867,9 @@
             -156.454
           ],
           "Color": [
-            0.134,
-            0.11,
-            0.11
+            0.377,
+            0.26,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -898,9 +898,9 @@
             -158.827
           ],
           "Color": [
-            0.128,
-            0.106,
-            0.106
+            0.374,
+            0.26,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -929,9 +929,9 @@
             -149.517
           ],
           "Color": [
-            0.132,
-            0.108,
-            0.108
+            0.376,
+            0.258,
+            0.234
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -960,9 +960,9 @@
             -135.835
           ],
           "Color": [
-            0.122,
-            0.101,
-            0.101
+            0.371,
+            0.258,
+            0.233
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -991,9 +991,9 @@
             -116.825
           ],
           "Color": [
-            0.127,
-            0.104,
-            0.104
+            0.373,
+            0.257,
+            0.232
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -1022,9 +1022,9 @@
             -96.691
           ],
           "Color": [
-            0.127,
-            0.105,
-            0.105
+            0.373,
+            0.259,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -1053,9 +1053,9 @@
             -58.448
           ],
           "Color": [
-            0.133,
-            0.108,
-            0.108
+            0.377,
+            0.257,
+            0.232
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -1084,9 +1084,9 @@
             -37.883
           ],
           "Color": [
-            0.131,
-            0.108,
-            0.108
+            0.376,
+            0.26,
+            0.235
           ],
           "Material": "Basalt",
           "TopSurface": "Smooth",
@@ -6268,17 +6268,17 @@
               "Size": {
                 "UDim2": [
                   [
-                    0,
-                    250
+                    7.5,
+                    0
                   ],
                   [
-                    0,
-                    56
+                    1.68,
+                    0
                   ]
                 ]
               },
               "AlwaysOnTop": false,
-              "MaxDistance": 110,
+              "MaxDistance": 70,
               "LightInfluence": 0
             },
             "Shadow": {
@@ -6760,17 +6760,17 @@
               "Size": {
                 "UDim2": [
                   [
-                    0,
-                    250
+                    7.5,
+                    0
                   ],
                   [
-                    0,
-                    56
+                    1.68,
+                    0
                   ]
                 ]
               },
               "AlwaysOnTop": false,
-              "MaxDistance": 110,
+              "MaxDistance": 70,
               "LightInfluence": 0
             },
             "Shadow": {
@@ -7252,17 +7252,17 @@
               "Size": {
                 "UDim2": [
                   [
-                    0,
-                    250
+                    7.5,
+                    0
                   ],
                   [
-                    0,
-                    56
+                    1.68,
+                    0
                   ]
                 ]
               },
               "AlwaysOnTop": false,
-              "MaxDistance": 110,
+              "MaxDistance": 70,
               "LightInfluence": 0
             },
             "Shadow": {

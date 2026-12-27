@@ -44,11 +44,11 @@
           "Neutral": true,
           "Duration": 0,
           "Color": [
-            0.15,
-            0.85,
-            0.95
+            0.42,
+            0.44,
+            0.45
           ],
-          "Material": "Metal"
+          "Material": "DiamondPlate"
         }
       }
     },
@@ -56,58 +56,58 @@
       "$className": "Lighting",
       "$ignoreUnknownInstances": true,
       "$properties": {
-        "ClockTime": 0,
+        "ClockTime": 3.3,
         "GeographicLatitude": 23,
-        "Brightness": 2.2,
-        "ExposureCompensation": 0.05,
+        "Brightness": 3,
+        "ExposureCompensation": 0.12,
         "Ambient": [
-          0.27,
-          0.24,
-          0.21
+          0.25,
+          0.25,
+          0.31
         ],
         "OutdoorAmbient": [
-          0.45,
-          0.41,
-          0.37
+          0.44,
+          0.44,
+          0.53
         ],
-        "EnvironmentDiffuseScale": 0.35,
-        "EnvironmentSpecularScale": 0.45,
+        "EnvironmentDiffuseScale": 0.4,
+        "EnvironmentSpecularScale": 0.5,
         "ColorShift_Top": [
-          0.8,
-          0.87,
-          0.98
+          0.95,
+          0.9,
+          0.82
         ],
         "ColorShift_Bottom": [
-          0.32,
+          0.3,
           0.24,
-          0.16
+          0.22
         ]
       },
       "TerraNovaAtmosphere": {
         "$className": "Atmosphere",
         "$properties": {
-          "Density": 0.22,
-          "Haze": 0.6,
-          "Offset": 0.1,
+          "Density": 0.27,
+          "Haze": 1.5,
+          "Offset": 0.15,
           "Glare": 0,
           "Color": [
-            0.24,
-            0.26,
-            0.3
+            0.5,
+            0.4,
+            0.38
           ],
           "Decay": [
-            0.42,
-            0.36,
-            0.3
+            0.4,
+            0.29,
+            0.27
           ]
         }
       },
       "TerraNovaBloom": {
         "$className": "BloomEffect",
         "$properties": {
-          "Intensity": 0.22,
-          "Size": 14,
-          "Threshold": 2.4
+          "Intensity": 0.4,
+          "Size": 20,
+          "Threshold": 1.9
         }
       },
       "TerraNovaSunRays": {
@@ -138,13 +138,13 @@
       "TerraNovaColor": {
         "$className": "ColorCorrectionEffect",
         "$properties": {
-          "Contrast": 0.06,
-          "Saturation": -0.04,
-          "Brightness": 0.01,
+          "Contrast": 0.1,
+          "Saturation": 0.08,
+          "Brightness": 0.02,
           "TintColor": [
-            1.0,
+            1,
             0.985,
-            0.96
+            0.965
           ]
         }
       }

@@ -1,4 +1,20 @@
-# Relatório de testes — versão 2026.12.27-1 (5ª entrega)
+# Relatório de testes — versão 2026.12.27-2 (6ª entrega)
+
+## 6ª entrega: turno da noite na fronteira e cena de entrada
+
+Detalhes do visual em `docs/DIRECAO-DE-ARTE.md` (direção 9.0). Regras, preços e remotes
+não mudaram. Uma árvore da praça foi movida para abrir a área de pouso da cena.
+
+| Verificação desta entrega | Tipo | Resultado |
+| --- | --- | --- |
+| Compilação, lint, `check_blocks`, JSON e `rojo build` | Executado | OK |
+| 8 suítes de testes e simulação da economia | Executado / Simulado | PASS |
+| Jogo inteiro no Roblox simulado (`tools/simulador`), sem erro de execução | Simulado | OK |
+| Cena completa: câmera, personagem, HUD e prompts devolvidos; nave e tela removidas | Simulado | OK |
+| "Pular" com movimento reduzido: câmera parada e tudo devolvido na hora | Simulado | OK |
+| Imagens do mundo, dos planetas, do HUD e da cena | Simulado (desenho aproximado em three.js) | Revisado |
+| Luz, partículas, fontes, som, celular, controle e desempenho reais | **Não executado** (sem Studio) | Pendente: passos 27–30 |
+
 
 ## 5ª entrega: novo visual "Companhia de Mineração Orion"
 
@@ -103,7 +119,7 @@ do código · **Pendente** = precisa ser feito por você no Studio/servidor publ
 
 | Erro | Causa encontrada | Correção |
 | --- | --- | --- |
-| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.27-1` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
+| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.27-2` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
 | `ContentId: rbxassetid://203785492 failed … Asset type does not match` | O ID **não existe em nenhum arquivo nem em nenhum commit** do projeto: o jogo usa só recursos internos `rbxasset://`. Ele vem de um objeto antigo do seu lugar no Studio (o projeto usa `$ignoreUnknownInstances`, que preserva objetos fora do Rojo), de um modelo importado ou de um plugin. | Novo `AssetAudit.server.luau` (só no Studio): lista no Output cada `rbxassetid` com o caminho do objeto e a propriedade, destaca o `203785492` e aponta scripts fora das pastas do projeto. Abrindo o `.rbxlx` novo o objeto antigo não existe. Nenhum ID foi inventado. |
 | `[DataService] DataStore indisponível…` | Aviso esperado no Studio sem permissão de API, mas qualquer falha momentânea também caía no "modo memória". | O DataService agora distingue **permissão do Studio** (403/"publish") de **falha real**, usa um armazenamento separado no Studio (`GalaxyMiningPlayers_v1_Studio`) e, em produção, **nunca** joga em memória: sem DataStore o carregamento falha e o jogador é avisado, sem perfil vazio. |
 
@@ -230,3 +246,12 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     (Os halos dos Lendários citados no passo 19 não existem mais.)
 26. **Clique:** com o modo de teste ativo, clicar num minério atrás da etiqueta "Modo de
     teste" e atrás da legenda do radar deve minerar normalmente.
+27. **Cena de entrada:** Play → a cena começa quando o carregamento some; a nave não
+    atravessa nada, a poeira do pouso fica baixa e a câmera termina atrás do personagem.
+28. **Pular:** botão no mouse e no toque, Espaço, Enter e B do controle. Depois de pular em
+    cada plano: andar, minerar e abrir menus funcionam. Repetir com "Movimento reduzido".
+29. **Primeiros segundos:** faixa da zona, depois "Seu primeiro turno", depois o rádio do
+    ORBI, sem sobreposição.
+30. **Visual e desempenho:** Lighting.Technology em "Future" ou "ShadowMap" (o Rojo não
+    define); áreas bloqueadas com cerca, que some ao liberar; clicar no minério novo;
+    Vulkar e Nebulon legíveis; FPS no celular com e sem "Efeitos do cenário".

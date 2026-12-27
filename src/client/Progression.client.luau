@@ -486,7 +486,12 @@ ClientState.Subscribe(function(s)
 		local text = mission and mission.Orbi
 			or (not first and "Campanha encerrada. Bom trabalho, minerador. Os contratos seguem abertos.")
 		if text then
-			task.delay(first and 4 or 2.8, function() say(text) end)
+			task.delay(first and 4 or 2.8, function()
+				while playerGui:GetAttribute("GalaxyCutscene") or playerGui:GetAttribute("GalaxyTutorialOpen") do
+					task.wait(0.25)
+				end
+				say(text)
+			end)
 		end
 	end
 end)

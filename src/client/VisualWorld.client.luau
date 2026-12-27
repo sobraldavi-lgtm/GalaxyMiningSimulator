@@ -1,6 +1,6 @@
 -- Atmosfera do mundo no cliente: poeira fina no ar, cenário vivo e céu.
--- Direção de arte 8.0 ("Companhia de Mineração Orion"): céu espacial frio e
--- sóbrio, sem nebulosas neon; neon só em luzes pequenas do cenário.
+-- Direção de arte 9 ("turno da noite na fronteira"): o gigante gasoso Asterion
+-- domina o céu; neon só em luzes pequenas do cenário.
 -- Só apresentação; respeita "Movimento reduzido" e o modo de desempenho.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -156,11 +156,9 @@ end)
 
 -- ---------- Cenário vivo ----------
 -- Só peças decorativas sem colisão da Expansion se movem, e apenas neste
--- cliente: planetas giram, ilhas e boias flutuam, nuvens de poeira derivam e
--- as estrelas pintadas dos postes giram devagar, como cata-ventos.
+-- cliente: os planetas distantes giram e as ilhas flutuam.
 -- Minérios, balcões e terminais nunca são movidos.
 local movers = {}
-local flickers = {}
 
 local function bobOffset(t, amplitude, speed, phase)
 	return Vector3.new(0, math.sin(t * speed + phase) * amplitude, 0)
@@ -184,17 +182,6 @@ local function classify(part, folderName)
 			local phase = tonumber(index) - 100
 			return function(base, t) return base + bobOffset(t, 2.5, 0.5, phase) end
 		end
-		index = name:match("^Cloud(%d+)_%d+$")
-		if index then
-			local phase = tonumber(index)
-			-- Nuvens de poeira alta: cinza-areia e cinza-azulado, bem translúcidas.
-			local haze = { Color3.fromHex("#8D8478"), Color3.fromHex("#6F7478"), Color3.fromHex("#7E766B"),
-				Color3.fromHex("#5F666C") }
-			part.Color = haze[phase % #haze + 1]
-			part.Material = Enum.Material.SmoothPlastic
-			part.Transparency = 0.62
-			return function(base, t) return base + Vector3.new(math.sin(t * 0.04 + phase) * 14, 0, 0) end
-		end
 		if name:match("^PlanetRing%d+$") then
 			return function(base, t) return spinY(base, t * 0.05) end
 		end
@@ -208,41 +195,6 @@ local function classify(part, folderName)
 					return CFrame.new(center) * CFrame.Angles(0, t * 0.06, 0) * (CFrame.new(-center) * base)
 				end
 			end
-		end
-	elseif folderName == "Props" then
-		index = name:match("^PlanetBall(%d+)$")
-		if index then
-			local phase = tonumber(index)
-			return function(base, t) return base + bobOffset(t, 0.5, 1.2, phase) end
-		end
-		index = name:match("^PlanetRing(%d+)$")
-		if index then
-			local phase = tonumber(index)
-			return function(base, t) return spinY(base, t * 0.6) + bobOffset(t, 0.5, 1.2, phase) end
-		end
-		if name:match("^StarTop") then
-			return function(base, t) return spinY(base, t * 0.35) end
-		end
-		if name:match("^RocketFlame%d+$") then
-			table.insert(flickers, part)
-		end
-	elseif folderName == "PlazaOrbs" then
-		index = name:match("^Orb(%d+)$")
-		if index then
-			local phase = tonumber(index)
-			return function(base, t)
-				local position = base.Position
-				local radius = Vector2.new(position.X, position.Z).Magnitude
-				local angle = math.atan2(position.Z, position.X) + t * 0.25
-				return CFrame.new(math.cos(angle) * radius, position.Y + math.sin(t * 1.5 + phase) * 0.8,
-					math.sin(angle) * radius) * base.Rotation
-			end
-		end
-	elseif folderName == "Rim" then
-		index = name:match("^PylonOrb(%d+)$")
-		if index then
-			local phase = tonumber(index)
-			return function(base, t) return base + bobOffset(t, 0.6, 1.4, phase) end
 		end
 	end
 	return nil
@@ -300,91 +252,76 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
-	for _, flame in ipairs(flickers) do
-		flame.Transparency = 0.1 + math.random() * 0.35
-	end
 end)
 
 -- ---------- Céu espacial (só neste cliente) ----------
--- Céu frio e sóbrio: uma galáxia distante e pálida girando devagar, poeira
--- interestelar escura no horizonte, uma faixa estelar fraca e estrelas
--- cadentes raras. Nada de rosa/violeta/ciano saturado.
+-- Um protagonista em vez de muitos pontos: Asterion, o gigante gasoso com anel que
+-- domina o horizonte, duas luas e o tráfego de cargueiros da Companhia.
 -- Peças locais, sem colisão e sem consulta: não interferem na mineração.
 local skyFolder = Instance.new("Folder")
 skyFolder.Name = "GalaxySky"
 skyFolder.Parent = workspace
 
-local function skyPart(position, size, color, transparency, material)
+local STARLIGHT = Color3.fromHex("#F2EDE3") -- giz
+local COLD_ARM = Color3.fromHex("#AFC0D4")
+local random = Random.new(42)
+
+local function skyPart(cframe, size, color, material, shape, transparency)
 	local part = Instance.new("Part")
-	part.Shape = Enum.PartType.Ball
+	part.Shape = shape or Enum.PartType.Ball
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanQuery = false
 	part.CanTouch = false
 	part.CastShadow = false
-	part.Material = material or Enum.Material.Neon
-	part.Size = Vector3.new(size, size, size)
-	part.Position = position
+	part.Material = material or Enum.Material.SmoothPlastic
+	part.Size = size
+	part.CFrame = cframe
 	part.Color = color
-	part.Transparency = transparency
+	part.Transparency = transparency or 0
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
 	part.Parent = skyFolder
 	return part
 end
 
-local random = Random.new(42)
-local STARLIGHT = Color3.fromHex("#F2EDE3") -- giz
-local WARM_CORE = Color3.fromHex("#E9D6B0")
-local COLD_ARM = Color3.fromHex("#AFC0D4")
-local DEEP_ARM = Color3.fromHex("#7F8EA3")
-local DUST_DARK = Color3.fromHex("#1C2128")
-local DUST_WARM = Color3.fromHex("#2E2A27")
-
--- Galáxia espiral voltada para o centro do mapa (núcleo morno, braços frios).
-local galaxyCenter = Vector3.new(-620, 540, -860)
-local normal = (Vector3.new(0, 120, 0) - galaxyCenter).Unit
-local axisA = normal:Cross(Vector3.yAxis).Unit
-local axisB = normal:Cross(axisA).Unit
-local galaxy = {}
-local function addStar(offset, size, color, transparency)
-	local part = skyPart(galaxyCenter + offset, size, color, transparency)
-	table.insert(galaxy, { part = part, offset = offset })
+-- Asterion: discos empilhados formam a esfera; cada faixa de latitude tem uma cor.
+local ASTERION = CFrame.new(-560, 330, -980) * CFrame.Angles(math.rad(14), 0, math.rad(-19))
+local ASTERION_RADIUS = 270
+local BANDS = { "#C98F62", "#E0B384", "#B8744C", "#EBCBA0", "#D39A6A", "#9C5A3E", "#E3B98C", "#C07F55", "#F0D6B0", "#A9694A" }
+local SLICES = 44
+for slice = 0, SLICES - 1 do
+	local from = -1 + slice * 2 / SLICES
+	local middle = from + 1 / SLICES
+	local radius = math.sqrt(math.max(0.004, 1 - middle * middle)) * ASTERION_RADIUS
+	-- Faixas de larguras diferentes: o índice avança em passos irregulares.
+	local band = math.floor(slice * 0.43 + math.sin(slice * 1.7) * 0.7) % #BANDS + 1
+	local color = Color3.fromHex(BANDS[band]):Lerp(Color3.fromHex("#8A5A46"), math.abs(middle) * 0.45)
+	skyPart(ASTERION * CFrame.new(0, middle * ASTERION_RADIUS, 0) * CFrame.Angles(0, 0, math.rad(90)),
+		Vector3.new(ASTERION_RADIUS * 2 / SLICES + 0.6, radius * 2, radius * 2), color, nil, Enum.PartType.Cylinder)
 end
-for _ = 1, 18 do
-	local angle = random:NextNumber(0, math.pi * 2)
-	local radius = random:NextNumber(0, 40)
-	addStar(axisA * math.cos(angle) * radius + axisB * math.sin(angle) * radius,
-		random:NextNumber(18, 30), WARM_CORE:Lerp(STARLIGHT, random:NextNumber(0, 0.5)), random:NextNumber(0.68, 0.82))
-end
-for arm = 0, 1 do
-	for k = 1, 80 do
-		local progress = k / 80
-		local angle = arm * math.pi + progress * math.pi * 3.2
-		local radius = 45 + progress * 380
-		local jitter = (1 - progress * 0.4) * 34
-		local offset = axisA * (math.cos(angle) * radius + random:NextNumber(-jitter, jitter))
-			+ axisB * (math.sin(angle) * radius + random:NextNumber(-jitter, jitter))
-			+ normal * random:NextNumber(-12, 12)
-		local color = WARM_CORE:Lerp(COLD_ARM, math.min(progress * 2, 1)):Lerp(DEEP_ARM, math.max(progress - 0.5, 0))
-		addStar(offset, random:NextNumber(6, 14) * (1.2 - progress * 0.5), color, random:NextNumber(0.72, 0.9))
+-- Anel: três faixas de placas, com um vão entre elas.
+for _, ring in ipairs({ { 372, 44, "#CDB798", 0.25 }, { 428, 40, "#A98F76", 0.4 }, { 492, 26, "#DCCBB0", 0.55 } }) do
+	local count = 56
+	local length = 2 * math.pi * ring[1] / count + 3
+	for index = 1, count do
+		local angle = index / count * math.pi * 2
+		skyPart(ASTERION * CFrame.Angles(0, angle, 0) * CFrame.new(ring[1], 0, 0),
+			Vector3.new(ring[2], 1.5, length),
+			Color3.fromHex(ring[3]):Lerp(Color3.fromHex("#6E5A4C"), random:NextNumber(0, 0.3)), nil,
+			Enum.PartType.Block, ring[4])
 	end
 end
-
--- Poeira interestelar escura ao redor do horizonte (fosca, sem brilho).
-for index = 1, 6 do
-	local angle = index / 6 * math.pi * 2 + random:NextNumber(-0.3, 0.3)
-	local distance = random:NextNumber(950, 1300)
-	skyPart(Vector3.new(math.cos(angle) * distance, random:NextNumber(220, 520), math.sin(angle) * distance),
-		random:NextNumber(380, 600), index % 2 == 0 and DUST_DARK or DUST_WARM, 0.94, Enum.Material.SmoothPlastic)
-end
-
--- Faixa estelar fraca cruzando o céu.
-for k = 0, 50 do
-	local progress = k / 50
-	local angle = progress * math.pi
-	local position = Vector3.new(math.cos(angle) * 1100, 380 + math.sin(angle) * 520, 300 - progress * 600)
-		+ Vector3.new(random:NextNumber(-60, 60), random:NextNumber(-40, 40), random:NextNumber(-60, 60))
-	skyPart(position, random:NextNumber(40, 80), STARLIGHT:Lerp(COLD_ARM, random:NextNumber(0.2, 0.7)),
-		random:NextNumber(0.95, 0.975))
+-- Duas luas, com crateras chapadas.
+for _, moon in ipairs({ { Vector3.new(420, 360, -900), 92, "#A8A39A" }, { Vector3.new(-1080, 250, 180), 58, "#8FA3AD" } }) do
+	local color = Color3.fromHex(moon[3])
+	skyPart(CFrame.new(moon[1]), Vector3.one * moon[2], color)
+	for _ = 1, 6 do
+		local direction = (-moon[1].Unit + Vector3.new(random:NextNumber(-0.8, 0.8), random:NextNumber(-0.8, 0.8),
+			random:NextNumber(-0.8, 0.8))).Unit
+		skyPart(CFrame.new(moon[1] + direction * moon[2] * 0.41), Vector3.one * moon[2] * random:NextNumber(0.14, 0.26),
+			color:Lerp(Color3.fromHex("#3A3F44"), 0.3))
+	end
 end
 
 -- Em Nebulon (vazio estrelado) o céu é levado para a origem do planeta; em
@@ -436,17 +373,44 @@ task.spawn(function()
 	end
 end)
 
-local galaxyClock = 0
+-- Cargueiros da Companhia cruzando o céu, bem alto, com luzes de navegação.
+local HULL = { Color3.fromHex("#E2D8C3"), Color3.fromHex("#6B7176"), Color3.fromHex("#E8641A") }
+local freighters = {}
+for index, route in ipairs({ { 330, 150, 0.021 }, { 420, 205, -0.014 }, { 260, 240, 0.017 } }) do
+	local parts = {}
+	local function add(offset, size, color, material, shape)
+		table.insert(parts, { part = skyPart(CFrame.new(0, route[2], 0), size, color, material, shape), offset = offset })
+	end
+	add(CFrame.new(0, 0, 0), Vector3.new(7, 5, 34), HULL[2], Enum.Material.Metal, Enum.PartType.Block)
+	for box = 0, 3 do
+		add(CFrame.new(0, 4.5, -10 + box * 7.5), Vector3.new(8, 5, 6.6), HULL[(box + index) % 3 + 1], Enum.Material.Metal,
+			Enum.PartType.Block)
+	end
+	add(CFrame.new(0, 3, -19), Vector3.new(6, 7, 6), HULL[1], Enum.Material.Metal, Enum.PartType.Block)
+	add(CFrame.new(0, 5, -22.1), Vector3.new(4.6, 1.4, 0.3), Color3.fromHex("#FFB36B"), Enum.Material.Neon, Enum.PartType.Block)
+	for side = -1, 1, 2 do
+		add(CFrame.new(side * 3, 0, 17.6) * CFrame.Angles(0, math.rad(90), 0), Vector3.new(1, 3.6, 3.6),
+			Color3.fromHex("#FFC58A"), Enum.Material.Neon, Enum.PartType.Cylinder)
+	end
+	table.insert(freighters, { parts = parts, radius = route[1], height = route[2], speed = route[3], phase = index * 2.1 })
+end
+
+local trafficClock = 0
 RunService.Heartbeat:Connect(function(dt)
-	galaxyClock += dt
-	if galaxyClock < 1 / 20 or playerGui:GetAttribute("GalaxyReduceMotion")
+	trafficClock += dt
+	if trafficClock < 1 / 30 or playerGui:GetAttribute("GalaxyReduceMotion")
 		or playerGui:GetAttribute("GalaxyLowGraphics") or not skyFolder.Parent then return end
-	galaxyClock = 0
-	local rotation = CFrame.fromAxisAngle(normal, os.clock() * 0.015)
+	trafficClock = 0
 	local parts, frames = {}, {}
-	for _, star in ipairs(galaxy) do
-		table.insert(parts, star.part)
-		table.insert(frames, CFrame.new(galaxyCenter + skyOffset + rotation:VectorToWorldSpace(star.offset)))
+	for _, ship in ipairs(freighters) do
+		local angle = os.clock() * ship.speed + ship.phase
+		local heading = ship.speed > 0 and 0 or math.pi
+		local base = CFrame.new(skyOffset) * CFrame.Angles(0, -angle, 0) * CFrame.new(ship.radius, ship.height, 0)
+			* CFrame.Angles(0, math.pi + heading, 0)
+		for _, entry in ipairs(ship.parts) do
+			table.insert(parts, entry.part)
+			table.insert(frames, base * entry.offset)
+		end
 	end
 	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
 end)
@@ -458,7 +422,7 @@ local function shootingStar()
 	local origin = camera.CFrame.Position
 	local start = origin + Vector3.new(random:NextNumber(-500, 500), random:NextNumber(260, 420), random:NextNumber(-500, 500))
 	local heading = Vector3.new(random:NextNumber(-1, 1), -0.35, random:NextNumber(-1, 1)).Unit
-	local star = skyPart(start, 3, STARLIGHT, 0.1)
+	local star = skyPart(CFrame.new(start), Vector3.one * 3, STARLIGHT, Enum.Material.Neon, nil, 0.1)
 	local head = Instance.new("Attachment")
 	head.Position = Vector3.new(0, 1.5, 0)
 	head.Parent = star

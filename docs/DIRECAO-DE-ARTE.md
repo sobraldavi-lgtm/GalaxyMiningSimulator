@@ -93,6 +93,28 @@ rara, luzes reais do cenário. Nada de bordas brilhantes em painéis.
 - Ferramentas e mochilas: equipamento usado — cabo enrolado em fita, plaquetas,
   número de série, tinta laranja lascada (peça de cor diferente), menos neon.
 
+## Direção 9.0: turno da noite na fronteira
+
+Mesma identidade da Companhia, com o mundo refeito em volta dela:
+
+- **Céu:** quase preto, com um só protagonista, o gigante gasoso Asterion e seus anéis;
+  duas luas e cargueiros distantes. Sem nuvens nem galáxia de pontinhos.
+- **Chão e luz:** regolito ocre, luz baixa e inclinada com sombra longa, sódio nas instalações.
+- **Marcos:** torre do Poço 01, serra atrás da mina, tanques, guindaste, britadores e
+  contêineres. De qualquer ponto há algo industrial no horizonte.
+- **Minérios:** o centro do depósito é um feixe de cristais facetados (cristal, gemas, gelo)
+  ou um bloco bruto rachado (metais), nunca uma caixa.
+- **Área bloqueada:** cerca de obra com régua listrada e placa, não parede de luz.
+- **Letreiros flutuantes:** medidos em studs, encolhem com a distância e não cobrem o HUD.
+- **Vulkar e Nebulon:** basalto cor de ferrugem e ardósia violeta, claros o bastante à noite.
+
+### Cena de entrada
+
+Cinco planos, cerca de 26 s, em `src/client/Cutscene.client.luau`: órbita, sobrevoo, mina,
+pouso e o minerador com o título. Os cortes são uma comporta que fecha e abre. Toca para
+todos, sempre pode ser pulada (botão, Espaço, Enter ou B) e respeita "Movimento reduzido"
+(planos parados). Não mostra HUD, prompts nem letreiros até devolver o controle.
+
 ## Regras de convivência (iguais às da expansão)
 
 - Não mudar regras de jogo, balanceamento, nomes de instâncias usados por scripts

@@ -88,6 +88,13 @@ jobs:
           rojo build default.project.json -o build/GalaxyMiningSimulator.rbxlx
           ls -la build
 
+      # O jogo inteiro (servidor + cliente) num Roblox simulado: cena de entrada completa e pulada.
+      - name: Simulação do jogo (cena de entrada)
+        if: always()
+        run: |
+          python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
+
       # Arquivo do lugar para abrir direto no Studio (aba Actions > execução > Artifacts).
       - name: Publicar o .rbxlx como artefato da execução
         uses: actions/upload-artifact@v4
