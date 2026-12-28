@@ -1,0 +1,105 @@
+"""Planta de cada planeta: onde ficam pouso, nave, venda, loja, cratera e depósitos.
+
+Fonte única para build_planets.py (mapa jogável) e build_planet_art.py (cenário).
+Coordenadas relativas ao centro do planeta, em studs (x, z).
+
+- Vulkar: três frentes de lavra em leque no pé do vulcão, venda no meio.
+- Cryon: um lago congelado com os nove depósitos em anel.
+- Nebulon: uma avenida em diagonal, com os depósitos dos dois lados.
+
+floors: ("disc", (x, z), raio) ou ("strip", (x, z), comprimento, largura, giro em graus).
+deposits: três minérios (ordem de Config.Zones) × três posições.
+gate: (x, z, giro) do portão com o nome da mina. face: ponto para onde o balcão olha.
+"""
+import math
+
+
+def polar(center, radius, degrees):
+    a = math.radians(degrees)
+    return round(center[0] + radius * math.cos(a), 2), round(center[1] + radius * math.sin(a), 2)
+
+
+def _vulkar():
+    fronts = [((-46, -30), 213), ((46, -30), -33), ((0, -62), 270)]  # centro e lado oposto à entrada
+    return dict(
+        pad=(0, 70), ship=(0, 92), sale=(0, -14), sale_face=(0, -62), shop=(-46, 36), shop_face=(0, 60),
+        meteor=(58, 36), floors=[("disc", c, 19) for c, _ in fronts], main_floor=2,
+        deposits=[[polar(c, 11, back + turn) for turn in (0, 118, -118)] for c, back in fronts],
+        gate=(0, 12, 0),
+        paths=[((0, 70), (0, -4)), ((0, 62), (-46, 36)), ((-6, -16), (-34, -25)), ((6, -16), (34, -25)),
+               ((0, -20), (0, -46))])
+
+
+def _cryon():
+    center = (-32, -26)
+    way = 36.7  # lado da entrada, de frente para o pouso
+    ring = [polar(center, 26, way + 30 + 37.5 * k) for k in range(9)]
+    return dict(
+        pad=(70, 50), ship=(87.9, 62.8), sale=(24, -26), sale_face=(-8, -14), shop=(16, 58), shop_face=(60, 50),
+        meteor=(-38, 60), floors=[("disc", center, 36)], main_floor=0,
+        deposits=[ring[0:3], ring[3:6], ring[6:9]],
+        gate=(4, 1, 53.3),
+        paths=[((70, 50), (-1, -3)), ((62, 52), (16, 58)), ((8, 0), (22, -18))])
+
+
+def _nebulon():
+    center, turn = (0, -15), 42.0
+    dx, dz = math.cos(math.radians(turn)), -math.sin(math.radians(turn))  # sentido da avenida
+    side = (-dz, dx)
+    spots = [(round(center[0] + dx * s + side[0] * lado, 2), round(center[1] + dz * s + side[1] * lado, 2))
+             for s, lado in ((-52 + 13 * k, 9.5 if k % 2 else -9.5) for k in range(9))]
+    sale = (round(side[0] * 31, 2), round(-15 + side[1] * 31, 2))
+    return dict(
+        pad=(-76, 54), ship=(-94, 66.7), sale=sale, sale_face=center, shop=(-16, 64), shop_face=(-60, 52),
+        meteor=(74, 46), floors=[("strip", center, 134, 31, turn)], main_floor=0,
+        deposits=[spots[0:3], spots[3:6], spots[6:9]],
+        gate=(-53, 32.7, turn + 90),
+        paths=[((-76, 54), (-49, 29)), ((-68, 56), (-16, 64))])
+
+
+LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon()}
+METEOR_RADIUS = 13
+
+
+def seg_dist(p, a, b):
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    length = dx * dx + dz * dz
+    t = 0 if length == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / length))
+    return math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t)
+
+
+def reserved_shapes(pid):
+    """Áreas em que o cenário não entra: (nome, [pontos], folga). Um ponto = círculo; dois = faixa."""
+    lay = LAYOUT[pid]
+    px, pz = lay["pad"]
+    sx, sz = lay["ship"]
+    out = [("pouso", [((px + sx) / 2, (pz + sz) / 2)], 26), ("venda", [lay["sale"]], 18), ("loja", [lay["shop"]], 18),
+           ("cratera", [lay["meteor"]], METEOR_RADIUS + 7)]
+    for i, floor in enumerate(lay["floors"]):
+        if floor[0] == "disc":
+            out.append((f"mina {i}", [floor[1]], floor[2] + 9))
+        else:
+            (x, z), length, width, turn = floor[1:]
+            ux, uz = math.cos(math.radians(turn)) * length / 2, -math.sin(math.radians(turn)) * length / 2
+            out.append((f"mina {i}", [(x - ux, z - uz), (x + ux, z + uz)], width / 2 + 9))
+    return out + [(f"caminho {i}", [a, b], 6) for i, (a, b) in enumerate(lay["paths"])]
+
+
+def clearance(pid, x, z):
+    """Distância até a área reservada mais próxima (negativa = dentro)."""
+    return min(seg_dist((x, z), pts[0], pts[-1]) - r for _, pts, r in reserved_shapes(pid))
+
+
+def on_floor(pid, x, z):
+    for floor in LAYOUT[pid]["floors"]:
+        if floor[0] == "disc":
+            if math.hypot(x - floor[1][0], z - floor[1][1]) <= floor[2]:
+                return True
+        else:
+            (cx, cz), length, width, turn = floor[1:]
+            a = math.radians(turn)
+            u = (x - cx) * math.cos(a) - (z - cz) * math.sin(a)
+            w = (x - cx) * math.sin(a) + (z - cz) * math.cos(a)
+            if abs(u) <= length / 2 and abs(w) <= width / 2:
+                return True
+    return False

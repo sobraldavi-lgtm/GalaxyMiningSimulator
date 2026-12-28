@@ -78,4 +78,20 @@ def discos():
     d = abre("terra-nova-expansion"); tira(d["tree"], ("Rim",)); grava("terra-nova-expansion", d)
     d = abre("terra-nova-frontier"); tira(d["tree"], ("Borda",)); grava("terra-nova-frontier", d)
 
-vulkar(); cryon(); nebulon(); discos()
+def clareia():
+    """Rocha quase preta vira cinza-avermelhada (Vulkar) ou violeta (Nebulon) legível à noite."""
+    tons = {"planet-vulkar": ("Basalt", (1, 0.84, 0.76)), "planet-nebulon": ("Slate", (1, 1, 1))}
+    for base, (material, matiz) in tons.items():
+        for n in (base, base + "-art"):
+            d = abre(n)
+            def anda(no):
+                p = no.get("$properties", {})
+                c = p.get("Color")
+                if c and p.get("Material") == material and 0 < max(c) < 0.3:
+                    k = (0.31 + max(c) / 2) / max(c)
+                    p["Color"] = [round(v * k * m, 3) for v, m in zip(c, matiz)]
+                for f, v in no.items():
+                    if not f.startswith("$") and isinstance(v, dict): anda(v)
+            anda(d["tree"]); grava(n, d)
+
+vulkar(); cryon(); nebulon(); discos(); clareia()

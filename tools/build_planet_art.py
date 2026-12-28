@@ -22,45 +22,27 @@ Só cores e materiais nativos; nenhum asset externo.
 """
 import argparse, json, math, os, random, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import planet_layout as layout
+
+CURRENT = "Vulkar"  # planeta em construção
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 WORLD = os.path.join(ROOT, "src", "world")
 GROUND_Y = 0.5
 ISLAND_R = 160
 HORIZON_R = 165
 PART_BUDGET = 350
-PATH_HALF = 6  # caminhos de 12 studs
 
-# ------------------------------------------------------------ áreas reservadas (relativas)
-RES_RECT = (-45, 45, -95, -25)  # mina: x, z
-RES_CIRCLES = [((0, 80), 26), ((60, 40), 18), ((-60, 40), 18)]
-RES_PATHS = [((0, 70), (0, -25)), ((0, 70), (60, 40)), ((0, 70), (-60, 40))]
-
-
-def seg_point_dist(p, a, b):
-    ax, az = a
-    bx, bz = b
-    dx, dz = bx - ax, bz - az
-    L = dx * dx + dz * dz
-    t = 0 if L == 0 else max(0, min(1, ((p[0] - ax) * dx + (p[1] - az) * dz) / L))
-    return math.hypot(p[0] - (ax + t * dx), p[1] - (az + t * dz))
-
-
+# ------------------------------------------------------------ áreas reservadas (planet_layout)
 def clearance(x, z):
-    """Distância de um ponto (relativo) até a área reservada mais próxima (<0 = dentro)."""
-    x0, x1, z0, z1 = RES_RECT
-    dx, dz = max(x0 - x, 0, x - x1), max(z0 - z, 0, z - z1)
-    if dx == 0 and dz == 0:
-        d = -min(x - x0, x1 - x, z - z0, z1 - z)
-    else:
-        d = math.hypot(dx, dz)
-    for (cx, cz), r in RES_CIRCLES:
-        d = min(d, math.hypot(x - cx, z - cz) - r)
-    for a, b in RES_PATHS:
-        d = min(d, seg_point_dist((x, z), a, b) - PATH_HALF)
-    return d
+    """Distância até a área reservada mais próxima do planeta em construção (<0 = dentro)."""
+    return layout.clearance(CURRENT, x, z)
 
 
-# ------------------------------------------------------------ geometria do footprint
+seg_point_dist = layout.seg_dist
+
+
 def rot_matrix(o):
     """CFrame.fromOrientation(x, y, z) = Ry * Rx * Rz (graus)."""
     rx, ry, rz = (math.radians(v) for v in o)
@@ -150,13 +132,6 @@ def poly_dist(P, Q):
     return min(seg_seg_dist(a, b, c, d) for a, b in ep for c, d in eq)
 
 
-RES_SHAPES = (
-    [("mina", [(RES_RECT[0], RES_RECT[2]), (RES_RECT[1], RES_RECT[2]), (RES_RECT[1], RES_RECT[3]), (RES_RECT[0], RES_RECT[3])], 0)]
-    + [(f"círculo {c}", [c], r) for c, r in RES_CIRCLES]
-    + [(f"caminho {a}->{b}", [a, b], PATH_HALF) for a, b in RES_PATHS]
-)
-
-
 # ------------------------------------------------------------ peças do D2 (planet-<id>.project.json)
 def d2_obstacles(pid, origin_x):
     """Footprints (nome, polígono relativo) das peças do mundo do planeta que têm volume:
@@ -192,6 +167,8 @@ def d2_obstacles(pid, origin_x):
 # ------------------------------------------------------------ construtor
 class Planet:
     def __init__(self, pid, origin_x, seed):
+        global CURRENT
+        CURRENT = pid
         self.pid, self.ox = pid, origin_x
         self.rng = random.Random(seed)
         self.tree = {"$className": "Model"}
@@ -320,7 +297,7 @@ class Planet:
                 for oname, opoly, (oy0, oy1) in self.obstacles:
                     if pos[1] - half < oy1 and pos[1] + half > oy0 and poly_dist(poly, opoly) < 1e-6:
                         errors.append(f"{name} sobrepõe a peça do mundo {oname}")
-            for label, shape, r in RES_SHAPES:
+            for label, shape, r in layout.reserved_shapes(self.pid):
                 d = poly_dist(poly, shape)
                 if d < r - 1e-6:
                     errors.append(f"{name} em {tuple(round(v, 1) for v in pos)} invade {label} (folga {d - r:.2f})")
@@ -985,12 +962,11 @@ def preview(P, folder):
 
     circ(0, 0, ISLAND_R, fill=(40, 40, 52))
     circ(0, 0, HORIZON_R, outline=(90, 90, 110))
-    x0, x1, z0, z1 = RES_RECT
-    d.rectangle([tp(x0, z0), tp(x1, z1)], fill=(60, 70, 60))
-    for (cx, cz), r in RES_CIRCLES:
-        circ(cx, cz, r, fill=(60, 70, 60))
-    for a, b in RES_PATHS:
-        d.line([tp(*a), tp(*b)], fill=(60, 70, 60), width=int(12 * SCALE))
+    for _, pts, r in layout.reserved_shapes(P.pid):
+        for x, z in pts:
+            circ(x, z, r, fill=(60, 70, 60))
+        if len(pts) == 2:
+            d.line([tp(*pts[0]), tp(*pts[1])], fill=(60, 70, 60), width=int(2 * r * SCALE))
     for name, pos, size, orient, solid, color, shape in sorted(P.records, key=lambda r: r[1][1] + r[2][1] / 2):
         poly = [tp(x, z) for x, z in footprint(pos, size, orient, shape)]
         col = tuple(int(c * 255) for c in color)

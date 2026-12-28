@@ -7144,6 +7144,12 @@
     },
     "Frontier": {
       "$path": "terra-nova-frontier.project.json"
+    },
+    "SalePosts": {
+      "$path": "terra-nova-outposts.project.json"
+    },
+    "MeteorSite": {
+      "$path": "terra-nova-meteor.project.json"
     }
   }
 }
