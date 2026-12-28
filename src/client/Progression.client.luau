@@ -246,6 +246,13 @@ local function hideDialog()
 	tween:Play()
 end
 dialog.Activated:Connect(hideDialog)
+-- No celular o rádio sai da frente da gaveta de menus e dos botões do mundo.
+playerGui:GetAttributeChangedSignal("GalaxyDrawerOpen"):Connect(function()
+	if playerGui:GetAttribute("GalaxyDrawerOpen") then hideDialog() end
+end)
+game:GetService("ProximityPromptService").PromptShown:Connect(function()
+	if gui.AbsoluteSize.X < 900 or gui.AbsoluteSize.Y < 520 then hideDialog() end
+end)
 
 -- Texto aparece letra a letra (máquina de escrever), como uma transmissão.
 local function say(text)
@@ -415,6 +422,12 @@ layout()
 local lastMission
 local cargoFull = false
 
+local testMode = false
+local function updateChip()
+	testChip.Visible = testMode and not playerGui:GetAttribute("GalaxyDrawerOpen")
+end
+playerGui:GetAttributeChangedSignal("GalaxyDrawerOpen"):Connect(updateChip)
+
 ClientState.Subscribe(function(s)
 	-- Barra de XP
 	local span = math.max(s.NextLevelXp - s.LevelFloorXp, 1)
@@ -423,7 +436,8 @@ ClientState.Subscribe(function(s)
 	levelNumber.Text = tostring(s.Level)
 	xpText.Text = string.format("Nível %d   %s/%s XP", s.Level, Theme.format(s.Xp - s.LevelFloorXp), Theme.format(span))
 	fragments.Text = Theme.format(s.Fragments) .. " frag."
-	testChip.Visible = s.SaveMode == "memory"
+	testMode = s.SaveMode == "memory"
+	updateChip()
 
 	-- Rastreador de missão (some com a mochila cheia em telas estreitas)
 	cargoFull = s.Full == true

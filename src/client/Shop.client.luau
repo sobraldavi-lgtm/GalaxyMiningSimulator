@@ -430,7 +430,7 @@ local function makeCard(item)
 	price.TextTruncate = Enum.TextTruncate.None
 	if isEgg then
 		price.TextYAlignment = Enum.TextYAlignment.Top
-		Theme.fitText(price, 13, 10)
+		Theme.fitText(price, 16, 11)
 	else
 		Theme.fitText(price, 15, 9)
 	end

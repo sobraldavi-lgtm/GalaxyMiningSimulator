@@ -598,6 +598,32 @@ local function mine(screenPosition, fromTouch)
 	requestAction(piece and "Hit" or "Practice", piece)
 end
 
+local function inReach(piece)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	return root ~= nil and piece:IsDescendantOf(workspace) and (piece.Position - root.Position).Magnitude <= Config.Reach
+end
+
+local function nearestPiece()
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not root then return nil end
+	local best, bestDistance = nil, Config.Reach
+	local worlds = { workspace:FindFirstChild("TerraNova") }
+	local planets = workspace:FindFirstChild("Planets")
+	for _, planet in ipairs(planets and planets:GetChildren() or {}) do table.insert(worlds, planet) end
+	for _, world in ipairs(worlds) do
+		local ores = world:FindFirstChild("OreDeposits")
+		for _, folder in ipairs(ores and ores:GetChildren() or {}) do
+			for _, piece in ipairs(folder:GetChildren()) do
+				if piece:IsA("BasePart") and piece:GetAttribute("Mineable") then
+					local distance = (piece.Position - root.Position).Magnitude
+					if distance <= bestDistance then best, bestDistance = piece, distance end
+				end
+			end
+		end
+	end
+	return best
+end
+
 touchButton.Activated:Connect(function()
 	if activePiece and activePiece:IsDescendantOf(workspace) then
 		requestAction("HitOnly", activePiece)
@@ -631,8 +657,13 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	elseif inputType == Enum.UserInputType.MouseMovement or inputType == Enum.UserInputType.MouseButton1 then
 		selectPiece(findTarget(UserInputService:GetMouseLocation()))
-	elseif activePiece and activePiece.Parent then
+	elseif playerGui:GetAttribute("GalaxyShopOpen") then
+		return
+	elseif activePiece and inReach(activePiece) then
 		selectPiece(activePiece)
+	else
+		-- No toque não há mouse para mirar: vale o depósito mais perto ao alcance.
+		selectPiece(inputType == Enum.UserInputType.Touch and nearestPiece() or nil)
 	end
 end)
 

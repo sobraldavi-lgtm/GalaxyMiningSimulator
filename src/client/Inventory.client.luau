@@ -304,7 +304,7 @@ goalFill.Parent = goalTrack
 Theme.meter(goalTrack, goalFill)
 local goalAmount = text(goalTrack, "", 12, CHALK, MONO)
 goalAmount.TextStrokeColor3 = SHADOW
-goalAmount.TextStrokeTransparency = 0.3
+goalAmount.TextStrokeTransparency = 0
 goalAmount.Size = UDim2.fromScale(1, 1)
 goalAmount.ZIndex = 3
 local goalButton = Theme.action(goalCard, "Abrir loja", ORANGE, { Size = UDim2.new(1, -24, 0, 40), TextSize = 16 })
@@ -1889,6 +1889,7 @@ drawerDot.ZIndex = 11
 drawerDot.Visible = false
 local function setDrawer(open)
 	drawerOpen = open
+	playerGui:SetAttribute("GalaxyDrawerOpen", open) -- rádio e avisos saem da frente
 	layout()
 end
 drawerButton.Activated:Connect(function() setDrawer(not drawerOpen) end)
@@ -1972,6 +1973,7 @@ function layout()
 	drawerButton.Position = UDim2.fromOffset(split and 8 or 12, drawerTop)
 	Theme.setText(drawerButton, drawerOpen and "Fechar" or "Menu")
 	navigation.Visible = wide or drawerOpen
+	toasts.Visible = wide or not drawerOpen -- avisos não cobrem a gaveta
 	navigation.ZIndex = 4
 	navigation.AnchorPoint = wide and Vector2.new(0, 0.5) or Vector2.zero
 	navigation.Position = wide and UDim2.new(0, 12, 0.5, 16) or UDim2.fromOffset(split and 8 or 12, drawerTop + 54)
@@ -2202,7 +2204,8 @@ local function showTutorial()
 	header.Size = UDim2.new(1, -32, 1, 0)
 	Theme.fitText(header, 20, 12)
 	local steps = {
-		{ "gem", TEAL, "Siga a linha laranja até a mina e clique nos minérios." },
+		{ "gem", TEAL, UserInputService.TouchEnabled and "Siga a linha laranja até a mina e toque nos minérios."
+			or "Siga a linha laranja até a mina e clique nos minérios." },
 		{ "coin", MUSTARD, "Mochila cheia? A linha leva você até a venda." },
 		{ "shop", ORANGE, "Gaste na Loja Orion: ferramenta e mochila melhores." },
 		{ "egg", PLUM, "Abra um ovo no OVNI. O primeiro pet já dá bônus." },
@@ -2532,7 +2535,9 @@ local function updateAlerts(s)
 			fresh = fresh or goal
 		end
 	end
-	if fresh and alertsReady then
+	-- Só fala do mesmo item que o cartão "Próxima compra": um conselho por vez.
+	local goal = nextGoal(s)
+	if fresh and alertsReady and goal and goal.Id == fresh.Id then
 		notify("Já dá para comprar: " .. fresh.Name .. "!", "success")
 	end
 	alertsReady = true

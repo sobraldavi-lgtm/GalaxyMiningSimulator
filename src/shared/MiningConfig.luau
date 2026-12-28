@@ -76,7 +76,7 @@ return table.freeze({
 	Missions = table.freeze({
 		table.freeze({ Id = "FirstContact", Title = "Primeiro contato", Kind = "Mine", Target = "Iron", Count = 5,
 			Goal = "Minere 5 ferro espacial", Credits = 50, Fragments = 1,
-			Orbi = "Olá, explorador! Sou ORBI. Clique nos depósitos de ferro espacial e extraia cinco unidades." }),
+			Orbi = "Olá, explorador! Sou ORBI. Quebre os depósitos de ferro espacial e traga cinco pedras." }),
 		table.freeze({ Id = "FirstSale", Title = "Primeira venda", Kind = "Sell", Count = 1,
 			Goal = "Venda minérios na Estação de Venda", Credits = 75, Fragments = 1,
 			Orbi = "Ótimo trabalho! Leve sua carga até a Estação de Venda e troque por Créditos." }),
