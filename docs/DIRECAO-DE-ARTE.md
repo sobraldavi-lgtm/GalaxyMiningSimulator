@@ -127,6 +127,11 @@ todos, sempre pode ser pulada (botão, Espaço, Enter ou B) e respeita "Moviment
 - **Brainrot** (`BrainrotModels.luau`): rosa-chiclete com banana de acento. Um mesmo bicho aparece
   em pet, ferramenta, mochila e estátua. Mistura de duas coisas que não combinam (pombo + tênis,
   sapo + torradeira, polvo + macarrão, vaca + foguete) e nome italiano de mentira. Sempre original.
+- **Mundos-piada:** Lanchônia amarelo-queijo com vermelho; Banhônia água com espuma branca e amarelo-pato;
+  Recreio verde-lousa com papel e cores primárias. Uma cor manda, o resto é acento.
+- **Rosto em tudo:** todo minério tem olhos e faz careta ao levar um golpe; ferramentas e mochilas dos mundos
+  antigos levam o bicho do planeta. O rosto olha para a câmera e nunca some no veio dourado.
+- **Coleção por mundo:** loja, minérios e pets agrupados em faixas com a cor e o ícone do planeta.
 - **Retratos** (`Portrait.luau`): a interface mostra o modelo 3D do item, nunca ícone genérico.
 - **Janelas:** cabeçalho na cor da janela; sem códigos decorativos ("LJ-01").
 - **Topo da tela livre:** nível junto dos créditos; um cartão de comemoração por vez, nunca

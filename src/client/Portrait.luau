@@ -21,7 +21,7 @@ local v, cf, rad = Vector3.new, CFrame.new, math.rad
 -- ---------- Ovo ----------
 local EGG_STYLE = {
 	StarEgg = "pintas", CometEgg = "faixas", NovaEgg = "pintas", MagmaEgg = "faixas", FrostEgg = "faixas", PrismEgg = "pintas",
-	BrainrotEgg = "pintas",
+	LancheEgg = "lanche", BanhoEgg = "espuma", RecreioEgg = "caderno", BrainrotEgg = "pintas",
 }
 local function eggModel(egg)
 	local model = Instance.new("Model")
@@ -45,6 +45,34 @@ local function eggModel(egg)
 	if EGG_STYLE[egg.Id] == "faixas" then
 		oval(v(2.04, 0.5, 2.04), cf(0, -0.22, 0), light)
 		oval(v(1.86, 0.3, 1.86), cf(0, 0.42, 0), deep)
+	elseif EGG_STYLE[egg.Id] == "lanche" then
+		-- Ovo-hambúrguer: alface, queijo, carne e gergelim.
+		oval(v(2.3, 0.4, 2.3), cf(0, -0.02, 0), Color3.fromHex("#7CC247"))
+		oval(v(2.12, 0.5, 2.12), cf(0, -0.28, 0), Color3.fromHex("#6B3A22"))
+		oval(v(2.2, 0.26, 2.2), cf(0, -0.52, 0), Color3.fromHex("#E2453C"))
+		for _, spot in ipairs({ { 0, 44 }, { 34, 30 }, { -34, 32 }, { 12, 20 }, { -14, 62 }, { 62, 46 }, { -66, 50 } }) do
+			local direction = (CFrame.Angles(0, rad(spot[1]), 0) * CFrame.Angles(rad(spot[2]), 0, 0)).LookVector
+			local at = v(direction.X * 0.88, direction.Y * 1.3 + 0.14, direction.Z * 0.88)
+			oval(v(0.16, 0.26, 0.1), CFrame.lookAt(at, at + direction), Color3.fromHex("#FFF1D0"))
+		end
+	elseif EGG_STYLE[egg.Id] == "espuma" then
+		-- Touca de espuma no topo e um laguinho embaixo.
+		for index = 0, 6 do
+			local turn = rad(index * 51)
+			oval(v(0.86, 0.8, 0.86), cf(math.sin(turn) * 0.56, 0.86 + index % 2 * 0.12, math.cos(turn) * 0.56), Color3.fromHex("#FAFEFF"))
+		end
+		oval(v(1.1, 0.96, 1.1), cf(0, 1.24, 0), Color3.fromHex("#FAFEFF"))
+		oval(v(0.5, 0.5, 0.5), cf(-0.9, 1.5, -0.3), Color3.fromHex("#BFF1FB"))
+		oval(v(2.04, 0.34, 2.04), cf(0, -0.4, 0), light)
+	elseif EGG_STYLE[egg.Id] == "caderno" then
+		-- Folha pautada: linhas azuis, margem vermelha.
+		oval(v(1.84, 2.66, 1.84), cf(0, 0.14, 0), Color3.fromHex("#FDFBF2"))
+		for index = -2, 2 do
+			local y = index * 0.42
+			local wide = 2.06 * math.sqrt(math.max(0.1, 1 - ((y - 0.02) / 1.5) ^ 2))
+			oval(v(wide, 0.09, wide), cf(0, y, 0), color)
+		end
+		oval(v(0.09, 2.7, 1.9), cf(0.42, 0.14, -0.03), Color3.fromHex("#E2453C"))
 	else
 		for _, spot in ipairs({ { -18, 8, 0.62 }, { 26, 28, 0.44 }, { 22, -24, 0.5 }, { -34, -30, 0.36 }, { -22, 48, 0.32 }, { 62, 2, 0.5 }, { -66, 14, 0.46 } }) do
 			local direction = (CFrame.Angles(0, rad(spot[1]), 0) * CFrame.Angles(rad(spot[2]), 0, 0)).LookVector

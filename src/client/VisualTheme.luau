@@ -154,13 +154,20 @@ function Theme.format(value): string
 end
 
 -- Versão curta: 1,25 mi a partir de um milhão, 1,25 bi a partir de um bilhão.
+-- Maiúsculas com acento: string.upper só conhece ASCII ("Lendário" viraria "LENDáRIO").
+local ACCENTS = { ["á"] = "Á", ["à"] = "À", ["â"] = "Â", ["ã"] = "Ã", ["é"] = "É", ["ê"] = "Ê", ["í"] = "Í", ["ó"] = "Ó", ["ô"] = "Ô", ["õ"] = "Õ",
+	["ú"] = "Ú", ["ç"] = "Ç" }
+function Theme.upper(text: string): string
+	return (string.gsub(string.upper(text), "[\xC2-\xC3][\x80-\xBF]", ACCENTS))
+end
+
 function Theme.compact(value): string
 	local number = tonumber(value) or 0
 	if math.abs(number) < 1000000 then
 		return Theme.format(number)
 	end
 	local unit, suffix = 1e6, " mi"
-	if math.abs(number) >= 1e12 then unit, suffix = 1e12, " tri" elseif math.abs(number) >= 1e9 then unit, suffix = 1e9, " bi" end
+	if math.abs(number) >= 1e15 then unit, suffix = 1e15, " qua" elseif math.abs(number) >= 1e12 then unit, suffix = 1e12, " tri" elseif math.abs(number) >= 1e9 then unit, suffix = 1e9, " bi" end
 	local text = string.format("%.2f", number / unit)
 	text = string.gsub(text, "0+$", "")
 	text = string.gsub(text, "%.$", "")
@@ -1160,6 +1167,117 @@ iconDrawers.planetBrainrot = function(p, accent, ink, light)
 	p:mark(13, 23, 8, 2, ink, 1, -6)
 end
 
+-- Minérios e planetas de Lanchônia, Banhônia e Recreio
+local function gaze(p, x, y, gap, size, ink, light)
+	for side = 0, 1 do
+		p:mark(x + side * gap, y, size, size * 1.15, light, size / 2)
+		p:mark(x + side * gap + size * 0.3, y + size * 0.35, size * 0.5, size * 0.6, ink, size * 0.25)
+	end
+end
+iconDrawers.cheeseOre = function(p, accent, ink, light)
+	p:fill(3, 9, 26, 19, accent, 3)
+	p:fill(3, 5, 26, 6, C.Orange, 2)
+	p:mark(5, 22, 5, 4, shade(accent, 0.25), 2)
+	p:mark(22, 20, 5, 5, shade(accent, 0.25), 2.5)
+	p:mark(24, 12, 3, 3, shade(accent, 0.25), 1.5)
+	gaze(p, 9, 13, 8, 6, ink, light)
+	p:mark(13, 23, 7, 1.8, ink, 0.9)
+end
+iconDrawers.ketchupOre = function(p, accent, ink, light)
+	p:fill(14, 0, 4, 6, light, 1)
+	p:fill(10, 4, 12, 6, light, 1.5)
+	p:layer()
+	p:fill(6, 9, 20, 21, accent, 4)
+	p:mark(6, 21, 20, 6, light, 0)
+	p:mark(13, 22, 6, 4, accent, 2)
+	gaze(p, 9.5, 12, 7, 6, ink, light)
+end
+iconDrawers.baconOre = function(p, accent, ink, light)
+	for step = 0, 3 do
+		p:fill(4 + step % 2 * 3, 2 + step * 7, 21, 8, accent, 2, step % 2 == 0 and -8 or 8)
+	end
+	for step = 0, 3 do
+		p:mark(8 + step % 2 * 3, 3 + step * 7, 3, 7, tint(accent, 0.75), 0, step % 2 == 0 and -8 or 8)
+		p:mark(19 + step % 2 * 3, 3 + step * 7, 2, 7, tint(accent, 0.75), 0, step % 2 == 0 and -8 or 8)
+	end
+	gaze(p, 11, 11, 7, 6, ink, light)
+end
+iconDrawers.soapOre = function(p, accent, ink, light)
+	p:fill(2, 9, 28, 19, accent, 8, -6)
+	p:mark(6, 12, 20, 12, tint(accent, 0.35), 5, -6)
+	gaze(p, 9.5, 12, 8, 6, ink, light)
+	p:mark(14, 21, 6, 1.8, ink, 0.9, -6)
+	p:fill(21, 1, 8, 8, tint(C.Teal, 0.6), 4)
+	p:fill(15, 3, 5, 5, tint(C.Teal, 0.6), 2.5)
+end
+iconDrawers.sudsOre = function(p, accent, ink, light)
+	p:fill(2, 15, 14, 14, accent, 7)
+	p:fill(16, 15, 14, 14, accent, 7)
+	p:fill(7, 5, 18, 18, light, 9)
+	p:mark(5, 22, 6, 4, light, 2)
+	p:mark(21, 22, 6, 4, light, 2)
+	gaze(p, 9.5, 10, 7.5, 6, ink, light)
+	p:mark(14, 19, 4, 4, ink, 2)
+end
+iconDrawers.duckOre = function(p, accent, ink, light)
+	p:fill(3, 15, 25, 14, accent, 7)
+	p:fill(8, 3, 17, 16, accent, 8)
+	p:fill(12, 13, 12, 5, C.Orange, 2)
+	p:mark(5, 19, 9, 6, shade(accent, 0.18), 3)
+	gaze(p, 10.5, 6, 7, 5.5, ink, light)
+end
+iconDrawers.eraserOre = function(p, accent, ink, light)
+	p:fill(6, 2, 20, 16, accent, 5, 8)
+	p:fill(4, 21, 20, 8, C.Blue or C.Teal, 2, 8)
+	p:layer()
+	p:fill(4, 15, 22, 9, light, 1, 8)
+	p:mark(6, 18, 17, 2, C.Orange, 0, 8)
+	gaze(p, 10, 5, 7.5, 6, ink, light)
+end
+iconDrawers.chalkOre = function(p, accent, ink, light)
+	p:fill(3, 9, 7, 20, C.Pink, 2, -8)
+	p:fill(22, 8, 7, 21, C.Gold, 2, 8)
+	p:layer()
+	p:fill(10, 2, 12, 28, light, 3)
+	p:mark(10, 21, 12, 6, C.Moss, 0)
+	gaze(p, 10.8, 7, 5.4, 4.8, ink, light)
+	p:mark(14, 16, 4, 1.6, ink, 0.8)
+end
+iconDrawers.gradeOre = function(p, accent, ink, light)
+	p:fill(3, 2, 26, 28, light, 1, -4)
+	for line = 0, 4 do p:mark(4, 7 + line * 5, 24, 1, tint(C.Teal, 0.5), 0, -4) end
+	p:mark(7, 8, 4.5, 16, accent, 1)
+	p:mark(5, 10, 4, 3.5, accent, 1, -30)
+	p:ring(14, 8, 12, 16, accent, 4.2, 0)
+end
+iconDrawers.planetLanchonia = function(p, accent, ink, light)
+	p:fill(3, 3, 26, 13, C.Gold, 8)
+	p:fill(2, 14, 28, 4, C.Moss, 2)
+	p:fill(3, 17, 26, 5, shade(C.Orange, 0.55), 2)
+	p:fill(3, 21, 26, 8, C.Gold, 4)
+	p:mark(6, 17, 9, 3, C.Orange, 0)
+	gaze(p, 9, 6, 8, 6, ink, light)
+	p:mark(6, 6, 2, 1.5, light, 0.7, 20)
+	p:mark(25, 7, 2, 1.5, light, 0.7, -20)
+end
+iconDrawers.planetBanhonia = function(p, accent, ink, light)
+	p:fill(3, 4, 26, 26, accent, 13)
+	p:mark(3, 20, 26, 7, light, 3.5)
+	p:mark(5, 17, 8, 7, light, 3.5)
+	p:mark(17, 17, 9, 7, light, 4)
+	gaze(p, 9, 9, 8, 6, ink, light)
+	p:fill(12, 0, 9, 7, C.Gold, 3.5)
+	p:mark(20, 2, 4, 2, C.Orange, 1)
+end
+iconDrawers.planetRecreio = function(p, accent, ink, light)
+	p:fill(3, 4, 26, 26, light, 13)
+	for line = 0, 3 do p:mark(line == 0 and 7 or 4, 10 + line * 5, line == 0 and 18 or 24, 1.2, tint(accent, 0.3), 0) end
+	p:mark(9, 6, 1.4, 21, C.Orange, 0)
+	gaze(p, 10.5, 10, 8, 6, ink, light)
+	p:fill(21, -1, 5, 17, C.Gold, 1, 32)
+	p:mark(13, 21, 7, 2, ink, 1)
+end
+
 -- Pets de Terra Nova: corpo chapado, acessório e rosto simples
 iconDrawers.pet = function(p, accent, ink, light)
 	p:fill(8, 3, 4, 9, accent, 2, -22)
@@ -1872,6 +1990,78 @@ function Theme.closeWindow(parts, onClosed)
 	TweenService:Create(parts.Overlay, Theme.Motion.Exit, { BackgroundTransparency = 1 }):Play()
 	tween.Completed:Once(finish)
 	tween:Play()
+end
+
+-- Faixa de mundo: separa listas longas (loja, pets, minérios) por planeta. Devolve
+-- a moldura e a etiqueta da direita, para "3/5" ou "você está aqui".
+function Theme.worldBanner(parent, name: string, icon: string, color: Color3)
+	local banner = Instance.new("Frame")
+	banner.Name = "WorldBanner"
+	banner.Size = UDim2.new(1, 0, 0, 40)
+	banner.BackgroundColor3 = color
+	banner.BorderSizePixel = 0
+	Theme.round(banner, 6)
+	-- Degradê da cor do planeta para o grafite, com três listras inclinadas.
+	local fade = Instance.new("UIGradient")
+	fade.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(74, 78, 92))
+	fade.Parent = banner
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color:Lerp(Color3.new(0, 0, 0), 0.55)
+	stroke.Thickness = 2
+	stroke.Parent = banner
+	local badge = Theme.badge(banner, icon, color, 34)
+	badge.AnchorPoint = Vector2.new(0, 0.5)
+	badge.Position = UDim2.new(0, 6, 0.5, 0)
+	badge.ZIndex = 3
+	local title = Instance.new("TextLabel")
+	title.Name = "Title"
+	title.BackgroundTransparency = 1
+	title.Font = Theme.Font.Label
+	title.Text = Theme.upper(name)
+	title.TextSize = 19
+	title.TextColor3 = Color3.new(1, 1, 1)
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Position = UDim2.fromOffset(50, 0)
+	title.Size = UDim2.new(1, -186, 1, 0)
+	title.ZIndex = 3
+	local ink = Instance.new("UIStroke")
+	ink.Color = Color3.fromHex("#16131C")
+	ink.Thickness = 2
+	ink.Parent = title
+	title.Parent = banner
+	local note = Instance.new("TextLabel")
+	note.Name = "Note"
+	note.AnchorPoint = Vector2.new(1, 0.5)
+	note.Position = UDim2.new(1, -8, 0.5, 0)
+	note.Size = UDim2.fromOffset(120, 24)
+	note.BackgroundColor3 = Color3.fromHex("#16131C")
+	note.BackgroundTransparency = 0.25
+	note.BorderSizePixel = 0
+	note.Font = Theme.Font.Label
+	note.Text = ""
+	note.TextSize = 13
+	note.TextColor3 = Color3.new(1, 1, 1)
+	note.ZIndex = 3
+	Theme.round(note, 12)
+	note.Parent = banner
+	banner.Parent = parent
+	-- Faixa estreita (celular em pé): nome em cima, contagem embaixo.
+	local function arrange()
+		if banner.AbsoluteSize.X <= 0 then return end
+		local zoom = math.max(badge.AbsoluteSize.X, 1) / 34
+		local narrow = banner.AbsoluteSize.X / zoom < 270
+		title.TextSize = narrow and 16 or 19
+		title.Position = UDim2.fromOffset(narrow and 46 or 50, narrow and 2 or 0)
+		title.Size = narrow and UDim2.new(1, -50, 0, 20) or UDim2.new(1, -186, 1, 0)
+		note.AnchorPoint = narrow and Vector2.zero or Vector2.new(1, 0.5)
+		note.Position = narrow and UDim2.fromOffset(46, 23) or UDim2.new(1, -8, 0.5, 0)
+		note.Size = narrow and UDim2.fromOffset(92, 15) or UDim2.fromOffset(120, 24)
+		note.TextSize = narrow and 11 or 13
+	end
+	banner:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+	arrange()
+	return banner, note
 end
 
 return Theme

@@ -563,6 +563,9 @@ function methods.PivotTo(self, target)
 	table.insert(list, self)
 	Sim.moving = true
 	for _, p in ipairs(list) do if isA(data[p].class, "BasePart") then p.CFrame = offset * p.CFrame end end
+	-- A peça do pivô recebe o alvo exato: sem isso o arredondamento dobra a cada teleporte.
+	local primary = data[self].props.PrimaryPart
+	if primary then primary.CFrame = target end
 	Sim.moving = false
 end
 -- Peça soldada não ancorada acompanha quem a carrega (só Weld/WeldConstraint).
@@ -620,6 +623,7 @@ methods.FireClient = function(self, player, ...)
 end
 methods.FireAllClients = function(self, ...) methods.FireClient(self, LocalPlayer, ...) end
 methods.Fire = function(self, ...) fire(getSig(self, "Event"), ...) end
+methods.ChangeState = function(self, state) data[self].state = state end
 methods.InputHoldBegin = function(self) end
 methods.InputHoldEnd = function(self) end
 

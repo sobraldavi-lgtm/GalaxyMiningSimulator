@@ -17,7 +17,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local ArtStyle = require(script.Parent:WaitForChild("ArtStyle"))
-local BrainrotModels = require(script.Parent:WaitForChild("BrainrotModels"))
+local Characters = require(script.Parent:WaitForChild("CharacterModels"))
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local hitSignal = Instance.new("BindableEvent")
@@ -49,6 +49,12 @@ local PLANET_ROCK = {
 	-- Nebulon: ardósia escura levemente arroxeada.
 	Nebulon = { Color = Color3.fromHex("#2E2838"), Material = Enum.Material.Slate, Pebble = Enum.Material.Slate },
 	-- Brainrot: bolo de chocolate com cobertura.
+	-- Lanchônia: casca de pão com alface; Banhônia: azulejo com espuma;
+	-- Recreio: tampo de carteira com bolinhas de papel.
+	Lanchonia = { Color = Color3.fromHex("#C98A45"), Material = Enum.Material.Sandstone, Pebble = SMOOTH,
+		PebbleColor = Color3.fromHex("#7CC247") },
+	Banhonia = { Color = Color3.fromHex("#8FD6E0"), Material = SMOOTH, Pebble = SMOOTH, PebbleColor = Color3.fromHex("#F4FCFF") },
+	Recreio = { Color = Color3.fromHex("#B9804A"), Material = Enum.Material.Wood, Pebble = SMOOTH, PebbleColor = Color3.fromHex("#FBF7EA") },
 	Brainrot = { Color = Color3.fromHex("#6B4334"), Material = Enum.Material.Sandstone, Pebble = Enum.Material.Sandstone,
 		PebbleColor = Color3.fromHex("#F6DCE6") },
 }
@@ -56,7 +62,8 @@ local PLANET_ROCK = {
 local FALLBACK_STYLE = { Kit = "crystal", Material = GLASS }
 
 -- Os mais valiosos de cada planeta: os únicos com emissor (fraco) e luz (fraca).
-local SHOWPIECE = { Diamond = true, Pyronium = true, Aurorium = true, Asterite = true, SixSevenium = true }
+local SHOWPIECE = { Diamond = true, Pyronium = true, Aurorium = true, Asterite = true, Baconio = true, Patolita = true, Notadez = true,
+	SixSevenium = true }
 
 -- Ajustes por minério de Terra Nova para que kits iguais não fiquem idênticos:
 -- Ferro = blocos foscos cinza-aço com ferrugem; Cobre = pepitas com pátina;
@@ -548,10 +555,14 @@ function kits.star(ctx)
 	end
 end
 
--- Pincel de BrainrotModels sobre um depósito (y = 0 no topo da rocha, frente +Z).
+-- Pincel dos personagens sobre um depósito (y = 0 no topo da rocha, frente +Z).
+-- As peças do rosto não viram ouro no veio dourado, e cada par de olhos ganha um
+-- "> <" escondido, que aparece por um instante quando o depósito leva um golpe.
+local FACE = { Branco = "open", Olho = "open", Brilho = "open", Aperto = "shut", Boca = "face", Sobrancelha = "face", Bochecha = "face" }
 local function cartoon(ctx, frame, scale)
-	return BrainrotModels.brush(function(_, size, at, color, material, shape, extra)
+	local b = Characters.brush(function(name, size, at, color, material, shape, extra)
 		local part = ctx.add(at, size, color, material, shape, extra and extra.transparency)
+		if FACE[name] then ctx.mark(part, FACE[name]) end
 		if extra and extra.oval then
 			local mesh = Instance.new("SpecialMesh")
 			mesh.MeshType = Enum.MeshType.Sphere
@@ -559,6 +570,50 @@ local function cartoon(ctx, frame, scale)
 		end
 		return part
 	end, ctx.top * frame, scale)
+	local look = b.look
+	function b.look(p, spread, size, aim)
+		look(p, spread, size, aim)
+		for _, side in ipairs({ -1, 1 }) do
+			for _, half in ipairs({ -1, 1 }) do
+				b.box("Aperto", { p[1] + side * spread, p[2] + half * size * 0.16, p[3] + size * 0.14 }, { size * 0.72, size * 0.17, size * 0.12 },
+					Color3.fromHex("#1B1A20"), CFrame.Angles(0, 0, math.rad(side * half * 28)), SMOOTH, { transparency = 1 })
+			end
+		end
+	end
+	return b
+end
+local function smile(b, y, z, width, mood)
+	local ink = Color3.fromHex("#1B1A20")
+	if mood == "oh" then
+		b.oval("Boca", { 0, y, z }, { width * 0.55, width * 0.7, 0.14 }, ink)
+	else
+		b.box("Boca", { 0, y, z }, { width, 0.13, 0.12 }, ink)
+		for _, side in ipairs({ -1, 1 }) do
+			b.box("Boca", { side * width * 0.58, y + (mood == "sad" and -0.07 or 0.07), z }, { width * 0.36, 0.13, 0.12 }, ink,
+				CFrame.Angles(0, 0, math.rad(side * (mood == "sad" and -40 or 40))))
+		end
+	end
+end
+
+-- Rosto dos minérios de Terra Nova, Vulkar, Cryon e Nebulon: altura, distância,
+-- escala e humor. Quanto mais valioso, mais convencido.
+local ORE_FACE = {
+	Iron = { 1.55, 1.75, 1, "sad" }, Copper = { 1.55, 1.75, 1 }, Crystal = { 2.3, 1.15, 0.86, "oh" }, Silver = { 1.6, 1.75, 1 }, Gold = { 1.6, 1.75, 1.05 },
+	Emerald = { 2.3, 1.15, 0.86 }, Ruby = { 2.3, 1.15, 0.86, "sad" }, Obsidian = { 1.7, 1.75, 1, "brava" }, Diamond = { 2.4, 1.2, 0.95, "brava" },
+	Emberite = { 1.95, 2.0, 1, "brava" }, Magmite = { 1.7, 1.8, 1.05, "oh" }, Pyronium = { 2.4, 1.25, 0.95, "brava" },
+	Frostite = { 2.3, 1.15, 0.9, "oh" }, Cryolite = { 2.3, 1.15, 0.9, "sad" }, Aurorium = { 2.4, 1.2, 0.95 },
+	Prismite = { 2.3, 1.15, 0.9 }, Voidstone = { 1.95, 2.0, 1.05, "oh" }, Asterite = { 2.4, 1.2, 0.95, "brava" },
+}
+local function oreFace(ctx, spec)
+	local b = cartoon(ctx, CFrame.new(0, 0, 0), 1)
+	local s, y, z = spec[3], spec[1], spec[2]
+	b.look({ 0, y, z }, 0.46 * s, 0.82 * s, 0)
+	smile(b, y - 0.72 * s, z + 0.04, 0.44 * s, spec[4])
+	if spec[4] == "brava" then
+		for _, side in ipairs({ -1, 1 }) do
+			b.box("Sobrancelha", { side * 0.46 * s, y + 0.52 * s, z + 0.12 }, { 0.72 * s, 0.17, 0.2 }, Color3.fromHex("#1B1A20"), CFrame.Angles(0, 0, math.rad(side * 18)))
+		end
+	end
 end
 
 -- Brainrot 1 — Bananita: um cacho de bananas em pé, todas olhando para você.
@@ -611,7 +666,7 @@ function kits.sixseven(ctx)
 	local gold, ink = Color3.fromHex("#FFC93C"), Color3.fromHex("#1B1A20")
 	for index, side in ipairs({ -1, 1 }) do
 		local b = cartoon(ctx, CFrame.new(side * 1.5, -0.5, 0.2) * CFrame.Angles(0, 0, math.rad(side * -7)), 4.6)
-		BrainrotModels.digit(b, index == 1 and 6 or 7, 0, 0.26, index == 1 and gold or ctx.color, ink)
+		Characters.digit(b, index == 1 and 6 or 7, 0, 0.26, index == 1 and gold or ctx.color, ink)
 		b.look({ 0, index == 1 and 0.36 or 0.88, 0.16 }, 0.11, 0.21, -side)
 	end
 	for index = 1, 4 do -- moedas de cristal em volta
@@ -619,6 +674,192 @@ function kits.sixseven(ctx)
 		local size = ctx.rng:NextNumber(0.5, 0.8)
 		local gem = ctx.add(at * ON_VERTEX, Vector3.new(size, size, size), index % 2 == 0 and gold or ctx.color, GLASS)
 		if index == 1 then ctx.focus = gem end
+	end
+end
+
+-- Lanchônia 1 — Queijita: fatia de queijo suíço suando.
+function kits.cheese(ctx)
+	local cheese, rind, hole = ctx.color, Color3.fromHex("#F08A1E"), Color3.fromHex("#D98A12")
+	local b = cartoon(ctx, CFrame.new(0, -0.2, 0) * CFrame.Angles(0, 0, math.rad(-4)))
+	b.soft("Queijo", { 0, 1.5, 0 }, { 3.4, 2.7, 2.0 }, cheese, nil, 0.26)
+	b.soft("Casca", { 0, 2.9, -0.04 }, { 3.5, 0.34, 2.1 }, rind, nil, 0.1)
+	for _, spec in ipairs({ { -1.2, 2.3, 0.5 }, { 1.24, 0.7, 0.66 }, { 1.3, 2.2, 0.36 }, { -1.1, 0.6, 0.42 }, { 0.5, 0.42, 0.32 } }) do
+		b.oval("Furo", { spec[1], spec[2], 0.98 }, { spec[3], spec[3], 0.16 }, hole)
+	end
+	for _, spec in ipairs({ { -1.74, 1.9, 0.2, 0.6 }, { 1.74, 1.4, -0.3, 0.7 } }) do b.oval("Furo", { spec[1], spec[2], spec[3] }, { 0.14, spec[4], spec[4] }, hole) end
+	b.look({ 0, 1.86, 1.02 }, 0.46, 0.86, 0)
+	smile(b, 1.06, 1.06, 0.6)
+	-- Queijo derretido escorrendo e uma lasca ao lado.
+	for index, spec in ipairs({ { -1.3, 0.6 }, { -0.7, 0.36 }, { 0.8, 0.5 }, { 1.4, 0.3 } }) do b.soft("Fio", { spec[1], 2.7 - spec[2] / 2, 1.02 }, { 0.34, spec[2], 0.2 }, index % 2 == 0 and cheese or cheese:Lerp(WHITE, 0.3), nil, 0.05) end
+	local chunk = cartoon(ctx, CFrame.new(2.1, -0.1, 1.2) * CFrame.Angles(0, math.rad(34), math.rad(12)))
+	chunk.soft("Lasca", { 0, 0.5, 0 }, { 1.1, 0.9, 0.9 }, cheese:Lerp(WHITE, 0.15), nil, 0.12)
+	chunk.oval("Furo", { 0.1, 0.5, 0.45 }, { 0.36, 0.36, 0.1 }, hole)
+end
+
+-- Lanchônia 2 — Ketchupita: frasco espremido, poça e batatinhas.
+function kits.ketchup(ctx)
+	local red, dark, white = ctx.color, Color3.fromHex("#A81F1A"), Color3.fromHex("#FFF6E6")
+	local b = cartoon(ctx, CFrame.new(0, -0.2, 0) * CFrame.Angles(0, 0, math.rad(5)))
+	b.rod("Frasco", { 0, 1.2, 0 }, 2.5, 2.1, red)
+	b.rod("Frasco", { 0, 2.62, 0 }, 0.36, 1.76, red)
+	b.rod("Frasco", { 0, 2.9, 0 }, 0.26, 1.26, dark)
+	b.rod("Tampa", { 0, 3.3, 0 }, 0.6, 1.0, white)
+	b.rod("Tampa", { 0, 3.76, 0 }, 0.4, 0.62, white)
+	b.rod("Bico", { 0, 4.2, 0 }, 0.6, 0.32, white)
+	b.oval("Gota", { 0.06, 4.6, 0 }, { 0.36, 0.5, 0.36 }, red:Lerp(WHITE, 0.15))
+	b.rod("Rotulo", { 0, 0.62, 0 }, 0.86, 2.16, white)
+	b.oval("Tomate", { 0, 0.62, 1.06 }, { 0.6, 0.54, 0.16 }, red)
+	b.box("Tomate", { 0, 0.92, 1.1 }, { 0.36, 0.12, 0.1 }, Color3.fromHex("#5BA83A"))
+	b.look({ 0, 1.98, 0.98 }, 0.42, 0.76, 0)
+	smile(b, 1.3, 1.06, 0.42, "oh")
+	for index, spec in ipairs({ { -1.6, 0.9, 1.7 }, { 1.5, 1.3, 1.3 }, { 0.2, 1.9, 1.2 } }) do
+		local pool = cartoon(ctx, CFrame.new(spec[1], 0, spec[2]))
+		pool.rod("Poca", { 0, 0.06, 0 }, 0.16 + index * 0.02, spec[3], red)
+		pool.box("Batata", { 0.1, 0.5, 0 }, { 0.3, 1.2, 0.3 }, Color3.fromHex("#FFD25A"), CFrame.Angles(math.rad(20 * index), 0, math.rad(30 - index * 26)))
+	end
+end
+
+-- Lanchônia 3 — Bacônio: tiras onduladas em pé, crocantes nas pontas.
+function kits.bacon(ctx)
+	local meat, fat = ctx.color, Color3.fromHex("#FFE3C4")
+	for strip, spec in ipairs({ { 0, 0.35, 1, 0 }, { -1.35, -0.2, 0.84, 14 }, { 1.35, -0.25, 0.9, -13 } }) do
+		local b = cartoon(ctx, CFrame.new(spec[1], -0.3, spec[2]) * CFrame.Angles(0, 0, math.rad(spec[4])), spec[3])
+		for step = 0, 6 do
+			local lean, y = step % 2 == 0 and 15 or -15, 0.4 + step * 0.72
+			local turn = CFrame.Angles(math.rad(lean), 0, 0)
+			b.box("Bacon", { 0, y, 0 }, { 1.7, 0.84, 0.36 }, step == 6 and meat:Lerp(Color3.new(), 0.3) or meat, turn)
+			b.box("Gordura", { -0.42, y, 0.03 }, { 0.26, 0.82, 0.38 }, fat, turn)
+			b.box("Gordura", { 0.5, y, 0.03 }, { 0.16, 0.82, 0.38 }, fat, turn)
+			b.box("Borda", { 0.9, y, 0 }, { 0.16, 0.84, 0.4 }, meat:Lerp(Color3.new(), 0.35), turn)
+			b.box("Borda", { -0.9, y, 0 }, { 0.16, 0.84, 0.4 }, meat:Lerp(Color3.new(), 0.35), turn)
+		end
+		if strip == 1 then
+			b.look({ 0, 3.0, 0.4 }, 0.44, 0.8, 0)
+			smile(b, 2.26, 0.44, 0.5)
+		end
+	end
+end
+
+-- Banhônia 1 — Sabonita: sabonete escorregadio cercado de bolhas.
+local function bubbles(ctx, list)
+	for _, spec in ipairs(list) do
+		local ball = ctx.add(ctx.top * CFrame.new(spec[1], spec[2], spec[3]), Vector3.new(spec[4], spec[4], spec[4]), Color3.fromHex("#BFF1FB"), GLASS, BALL, 0.5)
+		ball.Reflectance = 0.2
+	end
+end
+local function suds(ctx, list)
+	local b = cartoon(ctx, CFrame.new())
+	for index, spec in ipairs(list) do b.oval("Espuma", { spec[1], spec[2], spec[3] }, { spec[4], spec[4] * 0.8, spec[4] }, index % 3 == 0 and Color3.fromHex("#DDF4FB") or Color3.fromHex("#F8FDFF")) end
+end
+function kits.soap(ctx)
+	local tone = ctx.color
+	local b = cartoon(ctx, CFrame.new(0, 0.1, 0) * CFrame.Angles(math.rad(-8), 0, math.rad(-7)))
+	b.soft("Sabonete", { 0, 1.5, 0 }, { 3.6, 2.4, 1.5 }, tone, nil, 0.42)
+	b.soft("Sabonete", { 0, 1.5, 0 }, { 3.0, 1.9, 1.62 }, tone:Lerp(WHITE, 0.25), nil, 0.34)
+	b.look({ 0, 1.78, 0.84 }, 0.46, 0.84, 0)
+	smile(b, 1.02, 0.88, 0.5)
+	for _, side in ipairs({ -1, 1 }) do b.oval("Bochecha", { side * 1.0, 1.24, 0.84 }, { 0.42, 0.26, 0.1 }, Color3.fromHex("#E56A9E")) end
+	suds(ctx, { { -1.5, 0.3, 0.9, 1.3 }, { -0.6, 0.2, 1.3, 1.0 }, { 0.5, 0.25, 1.2, 1.2 }, { 1.5, 0.35, 0.8, 1.4 }, { 1.2, 2.9, 0.1, 0.9 }, { 0.6, 3.1, 0.2, 0.7 } })
+	bubbles(ctx, { { -1.7, 3.3, 0.3, 0.8 }, { -1.1, 4.1, 0, 0.5 }, { 2.0, 3.7, 0.3, 0.6 } })
+end
+
+-- Banhônia 2 — Espumita: monte de espuma com cara de quem não quer sair do banho.
+function kits.suds(ctx)
+	local b = cartoon(ctx, CFrame.new())
+	for index, spec in ipairs({ { 0, 1.3, 0, 3.3 }, { 0, 2.7, -0.1, 2.3 }, { 0.2, 3.8, -0.1, 1.4 }, { 0.42, 4.5, -0.1, 0.8 }, { -1.5, 0.7, 0.4, 1.9 }, { 1.5, 0.7, 0.4, 2 }, { -0.7, 0.5, 1.4, 1.5 }, { 0.8, 0.5, 1.4, 1.6 }, { -1.1, 2.2, 0.4, 1.2 }, { 1.2, 2.3, 0.3, 1.2 } }) do
+		b.oval("Espuma", { spec[1], spec[2], spec[3] }, { spec[4], spec[4] * 0.88, spec[4] * 0.92 }, index % 3 == 0 and ctx.color or ctx.color:Lerp(WHITE, 0.7))
+	end
+	b.look({ 0, 2.3, 1.2 }, 0.46, 0.86, 0)
+	smile(b, 1.5, 1.56, 0.44, "oh")
+	-- Patinho náufrago no alto.
+	b.oval("Pato", { 0.5, 5.05, -0.1 }, { 0.8, 0.56, 1.0 }, Color3.fromHex("#FFD028"))
+	b.oval("Pato", { 0.5, 5.46, 0.2 }, { 0.54, 0.52, 0.52 }, Color3.fromHex("#FFD028"))
+	b.box("Pato", { 0.5, 5.4, 0.52 }, { 0.28, 0.12, 0.24 }, Color3.fromHex("#FF8A2B"))
+	bubbles(ctx, { { -1.8, 3.2, 0.5, 0.7 }, { 1.9, 3.5, 0.4, 0.9 }, { -1.3, 4.2, 0, 0.4 } })
+end
+
+-- Banhônia 3 — Patolita: pato de borracha maciço, tão pesado que afundou a pedra.
+function kits.ducky(ctx)
+	local tone, deep = ctx.color, Color3.fromHex("#F2A90F")
+	local b = cartoon(ctx, CFrame.new(0, -0.2, 0))
+	b.oval("Pato", { 0, 1.1, -0.2 }, { 3.7, 2.4, 3.3 }, tone).Reflectance = 0.12
+	for _, side in ipairs({ -1, 1 }) do b.oval("Asa", { side * 1.6, 1.3, -0.4 }, { 0.8, 1.2, 2.0 }, deep, CFrame.Angles(math.rad(-16), 0, math.rad(side * -14))) end
+	b.oval("Pato", { 0, 3.2, 0.36 }, { 2.4, 2.3, 2.2 }, tone).Reflectance = 0.12
+	b.soft("Bico", { 0, 2.86, 1.62 }, { 1.2, 0.26, 0.8 }, Color3.fromHex("#FF8A2B"), CFrame.Angles(math.rad(-10), 0, 0), 0.08)
+	b.soft("Bico", { 0, 2.6, 1.5 }, { 0.92, 0.2, 0.6 }, Color3.fromHex("#E06A1C"), CFrame.Angles(math.rad(8), 0, 0), 0.06)
+	b.look({ 0, 3.5, 1.3 }, 0.5, 0.8, 0)
+	-- Coroa: é o minério mais caro do banheiro.
+	b.rod("Coroa", { 0, 4.34, 0.2 }, 0.26, 1.0, Color3.fromHex("#FFF0A8"), nil, METAL)
+	for index = 0, 4 do
+		local at = CFrame.Angles(0, math.rad(index * 72), 0) * Vector3.new(0, 0, 0.44)
+		b.box("Coroa", { at.X, 4.6, at.Z + 0.2 }, { 0.3, 0.3, 0.1 }, Color3.fromHex("#FFF0A8"), CFrame.Angles(0, math.rad(index * 72), 0) * CFrame.Angles(0, 0, math.rad(45)), METAL)
+	end
+	suds(ctx, { { -1.9, 0.3, 1.0, 1.1 }, { 1.9, 0.3, 1.0, 1.2 }, { -0.9, 0.2, 1.7, 0.9 }, { 0.9, 0.2, 1.7, 1.0 } })
+	ctx.focus = ctx.add(ctx.top * CFrame.new(0, 4.5, 0.2), Vector3.new(0.3, 0.3, 0.3), Color3.fromHex("#E2352E"), GLASS)
+end
+
+-- Recreio 1 — Borrachita: borracha de duas cores com capa de papel e farelos.
+function kits.eraser(ctx)
+	local pink, blue, paper = ctx.color, Color3.fromHex("#4F8FE8"), Color3.fromHex("#FBF7EA")
+	local b = cartoon(ctx, CFrame.new(0, -0.2, 0) * CFrame.Angles(0, 0, math.rad(9)))
+	b.soft("Borracha", { 0, 2.9, 0 }, { 2.4, 1.9, 1.5 }, pink, nil, 0.3)
+	b.soft("Borracha", { 0, 0.5, 0 }, { 2.4, 1.0, 1.5 }, blue, nil, 0.16)
+	b.box("Capa", { 0, 1.36, 0 }, { 2.5, 1.3, 1.6 }, paper)
+	b.box("Capa", { 0, 1.8, 0 }, { 2.52, 0.18, 1.62 }, blue)
+	b.box("Capa", { 0, 0.92, 0 }, { 2.52, 0.18, 1.62 }, Color3.fromHex("#E2352E"))
+	b.stroke("Letra", { { -0.7, 1.2 }, { -0.4, 1.52 }, { -0.1, 1.2 }, { 0.2, 1.52 }, { 0.5, 1.2 }, { 0.74, 1.46 } }, 0.82, 0.12, 0.06, blue)
+	b.look({ 0, 3.0, 0.78 }, 0.46, 0.82, 0)
+	smile(b, 2.3, 0.82, 0.44, "sad")
+	for index = 1, 7 do -- farelo de borracha
+		local at = spot(ctx.top, ctx.rng, 1.9, 2.7, index, 7)
+		ctx.add(at * CFrame.new(0, 0.12, 0) * wobble(ctx.rng, 40), Vector3.new(0.7, 0.2, 0.22), index % 2 == 0 and pink or pink:Lerp(blue, 0.5), SMOOTH)
+	end
+end
+
+-- Recreio 2 — Gizita: caixa de giz colorido; o branco é o líder.
+function kits.chalk(ctx)
+	for index, spec in ipairs({ { 0, 0.3, 4.3, 1.5, 0, "#FAFAF4" }, { -1.3, -0.2, 3.2, 1.0, 13, "#FF9FB6" }, { 1.3, -0.1, 3.5, 1.05, -12, "#FFE27A" }, { 0.75, -1.2, 3.0, 0.95, -4, "#8FD3F5" }, { -0.8, -1.2, 2.6, 0.95, 5, "#A6E08C" } }) do
+		local b = cartoon(ctx, CFrame.new(spec[1], -0.3, spec[2]) * CFrame.Angles(0, 0, math.rad(spec[5])))
+		local tone = Color3.fromHex(spec[6])
+		b.rod("Giz", { 0, spec[3] / 2, 0 }, spec[3], spec[4], tone, nil, Enum.Material.Plaster)
+		b.rod("Giz", { 0, spec[3] + 0.1, 0 }, 0.24, spec[4] * 0.8, tone:Lerp(WHITE, 0.4), nil, Enum.Material.Plaster)
+		b.rod("Papel", { 0, 0.7, 0 }, 1.0, spec[4] + 0.1, index == 1 and Color3.fromHex("#2F6B4F") or tone:Lerp(Color3.new(), 0.3))
+		if index == 1 then
+			b.look({ 0, 3.0, 0.66 }, 0.38, 0.72, 0)
+			smile(b, 2.34, 0.74, 0.4)
+			b.box("Rabisco", { 0, 0.72, 0.8 }, { 0.7, 0.1, 0.06 }, WHITE, CFrame.Angles(0, 0, math.rad(12)))
+		end
+	end
+	for index = 1, 4 do
+		local at = spot(ctx.top, ctx.rng, 2.1, 2.6, index, 4)
+		ctx.add(at * CFrame.new(0, 0.14, 0) * CFrame.Angles(0, ctx.rng:NextNumber(0, 3), 0), Vector3.new(0.9, 0.34, 0.34), Color3.fromHex(({ "#FF9FB6", "#FAFAF4", "#8FD3F5", "#FFE27A" })[index]), Enum.Material.Plaster, CYLINDER)
+	end
+end
+
+-- Recreio 3 — Notadezita: um 10 vermelho brotando da prova, com estrelinhas.
+function kits.grade(ctx)
+	local red, ink, gold = ctx.color, Color3.fromHex("#6E1414"), Color3.fromHex("#FFC93C")
+	local sheet = cartoon(ctx, CFrame.new(0, -0.3, -0.8) * CFrame.Angles(math.rad(-10), 0, math.rad(-4)))
+	sheet.box("Folha", { 0, 2.3, 0 }, { 4.2, 4.8, 0.16 }, Color3.fromHex("#FDFBF2"))
+	for index = 0, 6 do sheet.box("Pauta", { 0, 0.7 + index * 0.6, 0.09 }, { 4.1, 0.07, 0.04 }, Color3.fromHex("#9CC3EA")) end
+	sheet.box("Margem", { -1.6, 2.3, 0.1 }, { 0.08, 4.7, 0.05 }, Color3.fromHex("#F08A8A"))
+	local one = cartoon(ctx, CFrame.new(-1.15, -0.3, 0.3) * CFrame.Angles(0, 0, math.rad(6)), 4.4)
+	local zero = cartoon(ctx, CFrame.new(0.95, -0.3, 0.3) * CFrame.Angles(0, 0, math.rad(-6)), 4.4)
+	local ONE = { { -0.16, 0.7 }, { 0.02, 0.88 }, { 0.02, 0.5 }, { 0.02, 0.08 } }
+	local ZERO = {}
+	for step = 0, 10 do local a = math.rad(step * 36) table.insert(ZERO, { math.cos(a) * 0.23, 0.48 + math.sin(a) * 0.38 }) end
+	for _, layer in ipairs({ { 0.29, 0.16, ink }, { 0.2, 0.25, red } }) do
+		one.stroke("Numero", ONE, 0, layer[1], layer[2], layer[3])
+		zero.stroke("Numero", ZERO, 0, layer[1], layer[2], layer[3])
+	end
+	one.look({ 0.02, 0.62, 0.15 }, 0.095, 0.18, 1)
+	zero.look({ 0, 0.78, 0.15 }, 0.12, 0.2, -1)
+	zero.box("Boca", { 0, 0.16, 0.15 }, { 0.17, 0.04, 0.03 }, ink)
+	for index, spec in ipairs({ { -2.0, 3.9, 0.4 }, { 2.1, 3.6, 0.3 }, { 0.1, 4.5, 0 } }) do
+		for turn = 0, 1 do
+			local star = ctx.add(ctx.top * CFrame.new(spec[1], spec[2], spec[3]) * CFrame.Angles(0, 0, math.rad(45 * turn + 12 * index)), Vector3.new(0.62, 0.62, 0.16 + turn * 0.03), gold, SMOOTH)
+			ctx.focus = star
+		end
 	end
 end
 
@@ -737,6 +978,13 @@ local function build(base, oreType)
 		detail = DETAIL[oreType] or NO_DETAIL,
 		add = add,
 		focus = nil,
+		-- Peças do rosto: ficam fora do dourado e trocam de olhar com os golpes.
+		mark = function(part, kind)
+			local item = entry.parts[#entry.parts]
+			item.face = true
+			entry[kind] = entry[kind] or {}
+			table.insert(entry[kind], part)
+		end,
 		-- Brilho pulsante lento: transparência entre base e base + amount (só lava).
 		pulse = function(part, baseTransparency, amount, speed, phase)
 			table.insert(pulsers, { part = part, base = baseTransparency, amount = amount, speed = speed, phase = phase or 0 })
@@ -750,6 +998,7 @@ local function build(base, oreType)
 		sample.LocalTransparencyModifier = playerGui:GetAttribute("GalaxyLowGraphics") and 0 or 1
 	end
 	kit(ctx)
+	if ORE_FACE[oreType] then oreFace(ctx, ORE_FACE[oreType]) end
 
 	-- Só os mais valiosos de cada planeta: um emissor fraco e uma luz fraca e curta.
 	local focus = ctx.focus or (entry.parts[#entry.parts] and entry.parts[#entry.parts].part)
@@ -865,7 +1114,7 @@ local function setGold(entry, on)
 	end
 	local saved = { color = entry.color, items = {} }
 	for index, item in ipairs(entry.parts) do
-		if not item.rock then
+		if not item.rock and not item.face then
 			saved.items[item] = { color = item.color, material = item.part.Material, reflectance = item.part.Reflectance }
 			item.color = index % 3 == 0 and GOLD:Lerp(WHITE, 0.35) or index % 3 == 1 and GOLD or GOLD:Lerp(Color3.fromHex("#B8740F"), 0.35)
 			item.part.Color, item.part.Material, item.part.Reflectance = item.color, SMOOTH, 0.25
@@ -891,6 +1140,20 @@ local function setGold(entry, on)
 	entry.gold = saved
 end
 
+-- Olhos apertados (> <) por um instante depois de cada golpe.
+local function wince(entry)
+	if not entry.shut then return end
+	local token = {}
+	entry.wince = token
+	for _, part in ipairs(entry.open) do part.Transparency = 1 end
+	for _, part in ipairs(entry.shut) do part.Transparency = 0 end
+	task.delay(0.28, function()
+		if entry.wince ~= token then return end
+		for _, part in ipairs(entry.open) do part.Transparency = 0 end
+		for _, part in ipairs(entry.shut) do part.Transparency = 1 end
+	end)
+end
+
 -- Reação aos golpes: tremor e lascas; na quebra, o minério "renasce" (renovação
 -- imediata) e sobe um anel de poeira da cor da rocha (sem neon).
 hitSignal.Event:Connect(function(base, broke, gold)
@@ -904,6 +1167,7 @@ hitSignal.Event:Connect(function(base, broke, gold)
 	chips(entry, broke and (entry.gold and 16 or 8) or 3)
 	if broke then collect(entry) end
 	setGold(entry, gold == true)
+	wince(entry)
 	if not broke then
 		for _, item in ipairs(entry.parts) do
 			local jolt = Vector3.new(math.random() - 0.5, math.random() * 0.4, math.random() - 0.5) * 0.3

@@ -300,7 +300,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     passagem; minerar os nove depósitos de cada um e vender no balcão.
 40. **Save antigo:** entrar com uma conta que terminou as cinco missões: a campanha continua em
     "Pedra que cai" e os contratos seguem abertos.
-41. **Brainrot:** comprar a licença (Nebulon, nível 20, 670 mi) e viajar. O chão é rosa, a mina
+41. **Brainrot:** comprar a licença (Recreio, nível 32, 450 bi) e viajar. O chão é rosa, a mina
     forma um 67 vista do alto e as cinco estátuas ficam sobre os pedestais, mexendo devagar.
     Ligar "Movimento reduzido" e "Gráficos leves": as estátuas param. FPS no celular.
 42. **Equipamento Brainrot:** equipar cada ferramenta e mochila em avatar R15 e R6: em pé na mão,
@@ -308,7 +308,33 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 43. **Ovo Brainrot:** abrir 1 e 3 no OVNI; cartão com cinco bichos, inclusive com o celular em pé.
     Conferir o Don Sessentassete (Secreto, 1%): revelação, mochila e bônus.
 
+44. **Lanchônia, Banhônia e Recreio:** comprar cada licença no Hangar, viajar, minerar os nove
+    depósitos, vender e comprar no terminal. Conferir cor do chão, exposição e FPS no celular.
+45. **Estátuas e pula-pulas:** chegar perto de uma estátua: ela pula e o balão aparece na altura da
+    câmera. Subir num pula-pula: o boneco sobe e cai sem dano nem travar; testar com ping alto.
+46. **Equipamento novo:** as 12 ferramentas e 12 mochilas em avatar R15 e R6, sem atravessar o corpo.
+47. **Rostos dos minérios:** todos têm olhos virados para a câmera e fazem careta no golpe.
+48. **Loja por mundo:** tocar nos oito planetas do topo da loja rola a lista até a faixa certa, no PC e
+    com o celular deitado e em pé.
+49. **Hangar com oito mundos:** nomes e carimbos legíveis; tocar no planeta leva à linha dele.
+
+## Entrega: Lanchônia, Banhônia e Recreio (28/12/2026)
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Regras (licenças, ovos, equipamento, missões 13 a 17, teto, salvamento) | `tests/*.spec.luau` executados | Passou |
+| Economia | `tools/simulate_economy.py` | 30 a 33 min por planeta novo; última compra às 3h43 (hipótese) |
+| Linha de visão dos depósitos | `tools/check_mining_sight.py` | Passou |
+| Minerar os nove depósitos e vender em cada um dos sete planetas | simulador, `cenario_planetas` | Passou |
+| Pets, equipamento, mundos, rostos, estátuas, loja, mochila e hangar | imagens do simulador (PC, celular deitado e em pé) | Conferido na imagem |
+| Execução no Roblox Studio | passos 41 a 49 | **Não executado** |
+
+O simulador tinha um defeito próprio, corrigido: cada teleporte do boneco dobrava um erro de
+arredondamento e, depois de dezenas deles, a cabeça se afastava do corpo.
+
 ## Entrega: planeta Brainrot (28/12/2026)
+
+Os números desta seção são os da entrega anterior; os atuais estão em `docs/BALANCEAMENTO.md`.
 
 | Verificação | Como | Resultado |
 | --- | --- | --- |

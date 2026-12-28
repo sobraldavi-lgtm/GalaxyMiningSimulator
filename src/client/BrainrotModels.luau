@@ -82,6 +82,12 @@ local function brush(sink, at, s)
 	return b
 end
 BrainrotModels.brush = brush
+-- Pincel filho: mesmo destino, quadro deslocado e escala própria.
+function BrainrotModels.child(b, x, y, z, turn, s)
+	local inner = brush(b.sink, b.frame(x, y, z, turn), b.scale * (s or 1))
+	inner.eyes = b.eyes
+	return inner
+end
 
 -- ---------- O 6 e o 7 ----------
 -- Altura 1, base em y = 0, centro em x = 0. edge = contorno escuro, visível dos dois lados.
@@ -206,6 +212,8 @@ local function handle(b, long, accent)
 	end
 end
 
+BrainrotModels.handle = handle
+
 -- Martelo Sapoleone: a torradeira é a marreta, com as torradas saindo por cima.
 function tools.toaster(b)
 	handle(b, true, FROG)
@@ -326,6 +334,8 @@ local function straps(b, color)
 	for _, side in ipairs({ -1, 1 }) do b.box("Alca", { side * 0.5, 0.98, -0.08 }, { 0.24, 0.16, 0.8 }, color, rot(0, 0, side * 3), Fabric) end
 end
 
+BrainrotModels.gauge, BrainrotModels.straps = gauge, straps
+
 -- Pombo gordo agarrado às costas, de corrente de ouro e tênis pendurado.
 function packs.pigeon(b)
 	straps(b, PLUME_DARK)
@@ -421,16 +431,9 @@ function packs.sixseven(b)
 	b.box("Bone", { 0.98, 2.1, 0.98 }, { 0.64, 0.08, 0.42 }, hex("#3F6FE0"), rot(8, 0, -8))
 end
 
-function BrainrotModels.tool(look, sink)
-	-- A face visível da ferramenta é -Z.
-	local b = brush(sink, rot(0, 180, 0), 1)
-	local height, tip, trailA, trailB = tools[look](b)
-	local function back(point) return v(-point.X, point.Y, -point.Z) end
-	return { tip = back(tip), head = v(0, height, 0), trailA = back(trailA), trailB = back(trailB) }
-end
-function BrainrotModels.pack(look, sink)
-	packs[look](brush(sink, CFrame.identity, 1))
-end
-BrainrotModels.Tools, BrainrotModels.Packs = tools, packs
+BrainrotModels.tools, BrainrotModels.packs = tools, packs
+-- Olhos de cada cabeça (os pets desenham os seus, que piscam): x, y, z, afastamento, tamanho.
+BrainrotModels.eyes = { pigeon = { 0, 0.1, 0.46, 0.25, 0.42 }, toaster = { 0, 0.42, 0.45, 0.42, 0.48 },
+	octopus = { 0, 0.06, 0.66, 0.32, 0.52 }, cowrocket = { 0, 0.12, 0.54, 0.27, 0.42 } }
 
 return BrainrotModels

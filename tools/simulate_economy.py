@@ -46,7 +46,7 @@ def planet_walk(planet):
 
 
 DT = 1.0  # passo da simulação (s)
-PLANETS = ("Vulkar", "Cryon", "Nebulon", "Brainrot")
+PLANETS = ("Vulkar", "Cryon", "Nebulon", "Lanchonia", "Banhonia", "Recreio", "Brainrot")
 
 # Pets "típicos": ao comprar o ovo (Count aberturas), o bônus equipado passa a
 # ser Bonus (soma estimada dos melhores pets prováveis nos espaços do momento).
@@ -57,7 +57,10 @@ PET_PLAN = {
     "MagmaEgg": {"Count": 3, "Bonus": 1.47, "After": "Vulkar"},  # Pyrra + Magmor + Glacio
     "FrostEgg": {"Count": 3, "Bonus": 2.05, "After": "Cryon"},  # Pinguix + Yetin + Magmor
     "PrismEgg": {"Count": 3, "Bonus": 2.95, "After": "Nebulon"},  # Prismo + Vazix + Yetin
-    "BrainrotEgg": {"Count": 3, "Bonus": 4.9, "After": "Brainrot"},  # Pombolini + Sapoleone + Vazix
+    "LancheEgg": {"Count": 3, "Bonus": 4.8, "After": "Lanchonia"},  # Salsichau + Fritouriço + Astralis
+    "BanhoEgg": {"Count": 3, "Bonus": 7.7, "After": "Banhonia"},  # Patonildo + Papelúcio + Sashimiau
+    "RecreioEgg": {"Count": 3, "Bonus": 14, "After": "Recreio"},  # Lapirafa + Mochiluga + Desentupolvo
+    "BrainrotEgg": {"Count": 3, "Bonus": 42, "After": "Brainrot"},  # Pombolini + Sapoleone + Colacol
 }
 
 
@@ -140,7 +143,7 @@ def level_of(config, xp):
 
 
 def hits(resistance, power):
-    return math.ceil(resistance / max(power, 0.01) - 1e-9)
+    return max(1, math.ceil(resistance / max(power, 0.01) - 1e-9))
 
 
 # ---------------------------------------------------------------- simulação

@@ -1,4 +1,4 @@
--- Forma do terreno dos cinco mundos: só contas, sem tocar no Workspace.
+-- Forma do terreno dos oito mundos: só contas, sem tocar no Workspace.
 -- Recebe onde há construções e devolve altura, base e material de cada coluna de
 -- 4 studs. Terrain.server escreve o resultado no Terrain do Roblox.
 --
@@ -112,6 +112,47 @@ TerrainShape.Worlds = {
 			local step = 13
 			local level = math.floor(raw / step)
 			return (level + smooth(0.55, 1, raw / step - level)) * step
+		end,
+	},
+	{
+		Name = "Lanchonia", Cliff = 2.1, Path = { "Planets", "Lanchonia" }, X = 12000, Radius = 160, Outer = 262, Hill = 7, Seed = 120,
+		Top = "Sand", Steep = "Brick", Under = "Cobblestone", Peak = "Sand", PeakHeight = 999,
+		Relief = function(x, z, r)
+			-- Pilhas de pão de forma: blocos de topo plano, cada um com a sua altura.
+			local cell = 46
+			local i, j = math.floor(x / cell), math.floor(z / cell)
+			local height = 16 + 46 * (math.noise(i * 2.7, j * 3.1, 120) + 0.5)
+			local edge = math.min(x / cell - i, 1 - (x / cell - i), z / cell - j, 1 - (z / cell - j))
+			return 6 + height * smooth(0.02, 0.16, edge)
+		end,
+	},
+	{
+		Name = "Banhonia", Cliff = 1.15, Path = { "Planets", "Banhonia" }, X = 14400, Radius = 160, Outer = 262, Hill = 9, Seed = 144,
+		Top = "Concrete", Steep = "Pavement", Under = "Concrete", Peak = "Pavement", PeakHeight = 9,
+		Relief = function(x, z, r)
+			-- Espuma: bolhas de vários tamanhos amontoadas.
+			local best = 8
+			for size, cell in ipairs({ 74, 40, 24 }) do
+				for i = math.floor(x / cell) - 1, math.floor(x / cell) + 1 do
+					for j = math.floor(z / cell) - 1, math.floor(z / cell) + 1 do
+						local jitter = math.noise(i * 3.3 + size, j * 4.7, 144)
+						local radius = cell * (0.62 + jitter * 0.3)
+						local dx, dz = x - (i + 0.5 + jitter * 0.7) * cell, z - (j + 0.5 - jitter * 0.7) * cell
+						local dome = 1 - (dx * dx + dz * dz) / (radius * radius)
+						if dome > 0 then best = math.max(best, 8 + radius * 0.95 * math.sqrt(dome) + (3 - size) * 2) end
+					end
+				end
+			end
+			return best
+		end,
+	},
+	{
+		Name = "Recreio", Cliff = 1.3, Path = { "Planets", "Recreio" }, X = 16800, Radius = 160, Outer = 262, Hill = 9, Seed = 168,
+		Top = "Grass", Steep = "WoodPlanks", Under = "WoodPlanks", Peak = "Grass", PeakHeight = 999,
+		Relief = function(x, z, r)
+			-- Arquibancada do pátio: degraus largos subindo em ondas em volta da ilha.
+			local wave = 26 + 20 * math.sin(math.atan2(z, x) * 5) + 14 * fbm(x, z, 169, 60)
+			return 5 + math.floor(math.clamp((r - 158) / 11, 0, 7)) * wave / 7
 		end,
 	},
 	{

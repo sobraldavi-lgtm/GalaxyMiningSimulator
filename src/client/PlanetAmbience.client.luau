@@ -126,6 +126,39 @@ local profiles = {
 		SunRays = { Intensity = 0.02 },
 		Stars = 3500,
 	},
+	-- Lanchônia: meio-dia dourado de lanchonete.
+	Lanchonia = {
+		Lighting = { Ambient = rgb(0.56, 0.5, 0.44), OutdoorAmbient = rgb(0.84, 0.77, 0.68), Brightness = 3.1,
+			ExposureCompensation = 0.3, ColorShift_Top = rgb(1, 0.95, 0.82), ColorShift_Bottom = rgb(0.36, 0.26, 0.18) },
+		Atmosphere = { Density = 0.28, Haze = 1.5, Offset = 0.1, Glare = 0.1, Color = rgb(0.55, 0.76, 0.86),
+			Decay = rgb(0.86, 0.62, 0.36) },
+		Bloom = { Intensity = 0.25, Size = 16, Threshold = 1.95 },
+		Color = { Contrast = 0.08, Saturation = 0.08, Brightness = 0, TintColor = rgb(1, 0.985, 0.95) },
+		SunRays = { Intensity = 0.03 },
+		Stars = 400,
+	},
+	-- Banhônia: vapor de banho, tudo claro e limpo.
+	Banhonia = {
+		Lighting = { Ambient = rgb(0.5, 0.55, 0.58), OutdoorAmbient = rgb(0.74, 0.8, 0.83), Brightness = 2.7,
+			ExposureCompensation = 0, ColorShift_Top = rgb(1, 0.98, 0.92), ColorShift_Bottom = rgb(0.24, 0.36, 0.4) },
+		Atmosphere = { Density = 0.3, Haze = 1.8, Offset = 0.1, Glare = 0.08, Color = rgb(0.98, 0.72, 0.62),
+			Decay = rgb(0.5, 0.76, 0.84) },
+		Bloom = { Intensity = 0.25, Size = 16, Threshold = 2 },
+		Color = { Contrast = 0.1, Saturation = 0.08, Brightness = 0, TintColor = rgb(0.98, 1, 1) },
+		SunRays = { Intensity = 0.02 },
+		Stars = 600,
+	},
+	-- Recreio: manhã de recreio, céu azul de desenho.
+	Recreio = {
+		Lighting = { Ambient = rgb(0.52, 0.53, 0.56), OutdoorAmbient = rgb(0.8, 0.82, 0.84), Brightness = 3.1,
+			ExposureCompensation = 0.32, ColorShift_Top = rgb(1, 0.97, 0.88), ColorShift_Bottom = rgb(0.24, 0.3, 0.28) },
+		Atmosphere = { Density = 0.27, Haze = 1.4, Offset = 0.1, Glare = 0.08, Color = rgb(0.45, 0.66, 0.95),
+			Decay = rgb(0.72, 0.82, 0.94) },
+		Bloom = { Intensity = 0.25, Size = 16, Threshold = 1.95 },
+		Color = { Contrast = 0.09, Saturation = 0.08, Brightness = 0, TintColor = rgb(1, 1, 0.98) },
+		SunRays = { Intensity = 0.03 },
+		Stars = 300,
+	},
 	-- Brainrot: fim de tarde cor de chiclete, claro como nenhum outro mundo.
 	Brainrot = {
 		Lighting = { Ambient = rgb(0.56, 0.48, 0.55), OutdoorAmbient = rgb(0.86, 0.74, 0.82), Brightness = 3.2,
@@ -228,6 +261,27 @@ local planetParticles = {
 			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, 0.15, 0), Size = fade(0.25),
 			LightEmission = 0.4, Color = ColorSequence.new(Color3.fromHex("#B79BE0"), Color3.fromHex("#E4DCEF")),
 			Transparency = NumberSequence.new(0.45) }),
+	},
+	Lanchonia = {
+		-- Migalhas e gergelim flutuando no ar quente.
+		emitter({ Texture = SPARKLE, Rate = 3, Lifetime = NumberRange.new(5, 7), Speed = NumberRange.new(0.4, 1.1),
+			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0.2, 0.2, 0), Size = fade(0.24),
+			LightEmission = 0.1, Color = ColorSequence.new(Color3.fromHex("#FFF1D0"), Color3.fromHex("#F2A54A")),
+			Transparency = NumberSequence.new(0.25) }),
+	},
+	Banhonia = {
+		-- Bolhinhas de sabão subindo.
+		emitter({ Texture = SPARKLE, Rate = 6, Lifetime = NumberRange.new(5, 8), Speed = NumberRange.new(0.8, 1.8),
+			SpreadAngle = Vector2.new(30, 30), EmissionDirection = Enum.NormalId.Top, Acceleration = Vector3.new(0.2, 0.3, 0),
+			Size = fade(0.4), LightEmission = 0.3, Color = ColorSequence.new(Color3.fromHex("#FFFFFF"), Color3.fromHex("#9FE8F5")),
+			Transparency = NumberSequence.new(0.25) }),
+	},
+	Recreio = {
+		-- Pó de giz colorido.
+		emitter({ Texture = SPARKLE, Rate = 4, Lifetime = NumberRange.new(4, 7), Speed = NumberRange.new(0.4, 1.2),
+			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0.3, 0, 0), Size = fade(0.26),
+			LightEmission = 0.1, Color = ColorSequence.new(Color3.fromHex("#FFF6C8"), Color3.fromHex("#8FD3F5")),
+			Transparency = NumberSequence.new(0.3) }),
 	},
 	Brainrot = {
 		-- Confete amarelo e rosa caindo devagar: festa que ninguém sabe de quem é.

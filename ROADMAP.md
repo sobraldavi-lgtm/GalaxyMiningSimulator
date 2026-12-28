@@ -52,11 +52,16 @@
 11. Planeta Brainrot (28/12/2026), o último do mapa: 3 minérios, 4 ferramentas, 4 mochilas, 5 pets
    originais (1 Secreto), missões 13 e 14 e teto de bônus de +1.300%. Verificado no simulador;
    testes no Studio pendentes.
-12. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+12. Lanchônia, Banhônia e Recreio (28/12/2026), entre Nebulon e Brainrot: 9 minérios, 12 ferramentas,
+   12 mochilas, 15 pets originais (3 Secretos), 3 ovos e missões 13 a 15. Minérios com rosto, bichos nas
+   ferramentas e mochilas antigas, estátuas que falam, pula-pulas e coleção por mundo na loja e na
+   mochila. Brainrot continua o último; preços e poder dele subiram ≈ 1.000 vezes e o teto de bônus
+   foi a +15.000%. Verificado no simulador; testes no Studio pendentes.
+13. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 
-Planetas além de Terra Nova, Vulkar, Cryon, Nebulon e Brainrot, pilotagem livre, evolução de criaturas, incubação
+Planetas além de Terra Nova, os sete planetas atuais, pilotagem livre, evolução de criaturas, incubação
 e sistemas avançados. Unicórnio permanece no catálogo futuro.
 Os números do GDD são hipóteses para testes, não compromissos definitivos.
 

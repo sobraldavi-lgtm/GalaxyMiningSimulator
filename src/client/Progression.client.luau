@@ -601,12 +601,6 @@ mapTitle.Position = UDim2.fromOffset(12, 6)
 mapTitle.Size = UDim2.new(1, -24, 0, 22)
 mapTitle.ZIndex = 5
 Theme.fitText(mapTitle, 16, 9)
-local mapSheet = text(map, "FOLHA 01", 11, P.Graphite, MONO)
-mapSheet.AnchorPoint = Vector2.new(1, 1)
-mapSheet.Position = UDim2.new(1, -10, 1, -6)
-mapSheet.Size = UDim2.fromOffset(80, 14)
-mapSheet.TextXAlignment = Enum.TextXAlignment.Right
-mapSheet.ZIndex = 5
 
 local list = Instance.new("ScrollingFrame")
 list.Name = "Destinations"
@@ -668,9 +662,17 @@ end
 -- ----- Nós do mapa -----
 local planetCount = #Config.Planets
 local function nodeAnchor(index)
-	local x = planetCount > 1 and 0.16 + (index - 1) * (0.68 / (planetCount - 1)) or 0.5
-	local y = index % 2 == 1 and 0.64 or 0.38
-	return x, y
+	-- Rota em zigue-zague de baixo para cima: o último planeta fica no alto da carta.
+	-- Mapa em pé usa duas colunas; mapa deitado, duas linhas. Devolve pixels e escala.
+	local sizePx = map.AbsoluteSize
+	local tall = sizePx.Y > sizePx.X * 0.8
+	local columns = tall and 2 or math.ceil(planetCount / 2)
+	local rowCount = math.ceil(planetCount / columns)
+	local step, column = math.floor((index - 1) / columns), (index - 1) % columns
+	if step % 2 == 1 then column = columns - 1 - column end
+	local pitch = math.max(sizePx.Y - 34, 60) / rowCount
+	local scale = math.clamp(math.min(sizePx.X / (columns * 96), pitch / 122), 0.4, 1)
+	return (column + 0.5) * sizePx.X / columns, 32 + (rowCount - 1 - step) * pitch + 38 * scale, scale
 end
 
 local nodes = {}
@@ -719,11 +721,11 @@ local function drawRoute(path, length)
 	paintRoute(path)
 end
 local function placePaths()
-	local sizePx = map.AbsoluteSize
 	for index, path in ipairs(paths) do
-		local ax, ay = nodeAnchor(index)
+		local ax, ay, scale = nodeAnchor(index)
 		local bx, by = nodeAnchor(index + 1)
-		ax, ay, bx, by = ax * sizePx.X, ay * sizePx.Y, bx * sizePx.X, by * sizePx.Y
+		-- Subida entre fileiras: a linha para antes do nome e do carimbo do planeta de cima.
+		if ax == bx then by += 72 * scale end
 		local length = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
 		path.Position = UDim2.fromOffset((ax + bx) / 2, (ay + by) / 2)
 		path.Size = UDim2.fromOffset(length, 2)
@@ -737,7 +739,6 @@ local selectPlanet -- definida depois das linhas
 
 for index, planet in ipairs(Config.Planets) do
 	local color = Color3.fromHex(planet.Color)
-	local x, y = nodeAnchor(index)
 	-- Botão transparente: tocar no planeta destaca a linha correspondente.
 	local node = Instance.new("TextButton")
 	node.Name = planet.Id
@@ -745,7 +746,6 @@ for index, planet in ipairs(Config.Planets) do
 	node.AutoButtonColor = false
 	node.BackgroundTransparency = 1
 	node.AnchorPoint = Vector2.new(0.5, 0.5)
-	node.Position = UDim2.fromScale(x, y)
 	node.Size = UDim2.fromOffset(76, 76)
 	node.ZIndex = 3
 	node.Parent = map
@@ -792,11 +792,13 @@ for index, planet in ipairs(Config.Planets) do
 end
 
 local function layoutMap()
-	local sizePx = map.AbsoluteSize
-	if sizePx.X <= 0 then return end
+	if map.AbsoluteSize.X <= 0 then return end
 	-- Nós e rótulos encolhem juntos em mapas pequenos (celular em pé).
-	local scale = math.clamp(math.min(sizePx.X / (planetCount * 112), sizePx.Y / 300), 0.5, 1)
-	for _, entry in pairs(nodes) do entry.scale.Scale = scale end
+	for index, planet in ipairs(Config.Planets) do
+		local x, y, scale = nodeAnchor(index)
+		nodes[planet.Id].node.Position = UDim2.fromOffset(x, y)
+		nodes[planet.Id].scale.Scale = scale
+	end
 	placePaths()
 end
 map:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutMap)

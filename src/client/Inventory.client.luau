@@ -726,6 +726,20 @@ local function statBox(parent, order, caption, kind, accent, valueColor)
 	return value, cap
 end
 
+-- Uma faixa por mundo com a grade de cartões embaixo; o mundo atual abre a lista.
+local function worldGrids(body, order, list, planetOf, cell, make)
+	local notes = {}
+	for index, section in ipairs(ArtStyle.byWorld(list, planetOf, Players.LocalPlayer:GetAttribute("CurrentPlanet") or "TerraNova")) do
+		local planet = section.planet
+		local banner, note = Theme.worldBanner(body, planet.Name, ArtStyle.planetIcon(planet.Id), Color3.fromHex(planet.Color))
+		banner.LayoutOrder = order + index * 2
+		local holder = gridHolder(body, order + index * 2 + 1, cell)
+		for position, entry in ipairs(section.list) do make(holder, position, entry, planet) end
+		table.insert(notes, { label = note, list = section.list, here = section.here })
+	end
+	return notes
+end
+
 -- ----- Mochila: Minérios -----
 local function buildOres(body)
 	local summary = Instance.new("Frame")
@@ -742,9 +756,8 @@ local function buildOres(body)
 	local worthValue = statBox(summary, 2, "Vale na venda", "coin", MUSTARD, MUSTARD)
 	local gearValue = statBox(summary, 3, "Ferramenta", "drill", ORANGE)
 
-	local holder = gridHolder(body, 2, UDim2.fromOffset(112, 136))
 	local slots = {}
-	for index, entry in ipairs(oreList) do
+	local notes = worldGrids(body, 10, oreList, function(entry) return ArtStyle.orePlanet(entry.id) end, UDim2.fromOffset(112, 136), function(holder, index, entry)
 		local slot = Instance.new("Frame")
 		slot.Name = entry.id
 		slot.LayoutOrder = index
@@ -771,8 +784,8 @@ local function buildOres(body)
 		weight.Position = UDim2.fromOffset(4, 108)
 		weight.Size = UDim2.new(1, -8, 0, 16)
 		slots[entry.id] = { frame = slot, face = face, count = count, badge = badge, name = name }
-	end
-	wideAction(body, 3, "Ir vender", "pin", TEAL, function()
+	end)
+	wideAction(body, 2, "Ir vender", "pin", TEAL, function()
 		locate("SaleStation", "Counter", "a Estação de Venda")
 	end)
 
@@ -790,6 +803,11 @@ local function buildOres(body)
 			slot.face.BackgroundColor3 = amount > 0 and GRAPHITE or EMPTY
 			slot.name.TextColor3 = amount > 0 and CHALK or DUST
 			slot.badge.BackgroundTransparency = amount > 0 and 0 or 0.5
+		end
+		for _, note in ipairs(notes) do
+			local amount = 0
+			for _, entry in ipairs(note.list) do amount += s.Items[entry.id] or 0 end
+			note.label.Text = amount > 0 and Theme.compact(amount) .. " na carga" or note.here and "você está aqui" or "vazio"
 		end
 		worthValue.Text = credits(worth)
 		gearValue.Text = s.ToolName
@@ -820,14 +838,21 @@ local function buildPets(body)
 		remote:FireServer("EquipBestPets")
 	end)
 
-	local holder = gridHolder(body, 2, UDim2.fromOffset(160, 200))
 	local cards = {}
-	for index, pet in ipairs(Config.Pets) do
+	local notes = worldGrids(body, 10, Config.Pets, function(pet) return pet.Planet end, UDim2.fromOffset(150, 200), function(holder, index, pet)
 		local color = Color3.fromHex(pet.Color)
 		local petCard = Instance.new("Frame")
 		petCard.Name = pet.Id
 		petCard.LayoutOrder = index
-		local _, edge = card(petCard)
+		local face, edge = card(petCard)
+		-- Moldura da raridade: fundo tingido que escurece para baixo.
+		local rarityColor = Color3.fromHex(Config.Rarities[pet.Rarity] or "#E9E1CF")
+		face.BackgroundColor3 = GRAPHITE:Lerp(rarityColor, 0.42)
+		local shade = Instance.new("UIGradient")
+		shade.Rotation = 90
+		shade.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)), ColorSequenceKeypoint.new(0.6, Color3.fromRGB(130, 130, 145)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(105, 105, 120)) })
+		shade.Parent = face
 		petCard.Parent = holder
 		local portrait, look = Portrait.show(petCard, "Pet", pet.Id, { Size = 76, Color = color })
 		portrait.AnchorPoint = Vector2.new(0.5, 0)
@@ -845,8 +870,7 @@ local function buildPets(body)
 		local bonus = text(petCard, "+" .. math.round(pet.Bonus * 100) .. "% de poder", 13, MOSS, MONO)
 		bonus.Position = UDim2.fromOffset(4, 112)
 		bonus.Size = UDim2.new(1, -8, 0, 18)
-		local rarityColor = Color3.fromHex(Config.Rarities[pet.Rarity] or "#E9E1CF")
-		local rarity = stamp(petCard, string.upper(pet.Rarity), rarityColor, 10)
+		local rarity = stamp(petCard, Theme.upper(pet.Rarity), rarityColor, 10)
 		rarity.Position = UDim2.fromOffset(6, 6)
 		rarity.Size = UDim2.fromOffset(72, 16)
 		rarity.ZIndex = 4
@@ -870,9 +894,21 @@ local function buildPets(body)
 				remote:FireServer("EquipPet", pet.Id)
 			end
 		end)
-		cards[pet.Id] = { pet = pet, look = look, locked = locked, button = button, edge = edge, name = name, inUse = inUse }
-	end
-	wideAction(body, 3, "Ir ao OVNI de resgate", "pin", TEAL, function()
+		cards[pet.Id] = { pet = pet, look = look, locked = locked, button = button, edge = edge, name = name, inUse = inUse,
+			rim = rarityColor:Lerp(SHADOW, 0.35) }
+		if pet.Rarity == "Secreto" then
+			-- Secreto: brilho que dá a volta na moldura.
+			local shine = Instance.new("UIGradient")
+			shine.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromHex("#FF5FA8")), ColorSequenceKeypoint.new(0.35, Color3.fromHex("#FFD84A")),
+				ColorSequenceKeypoint.new(0.65, Color3.fromHex("#6FE3FF")), ColorSequenceKeypoint.new(1, Color3.fromHex("#FF5FA8")) })
+			shine.Parent = edge
+			cards[pet.Id].rim, cards[pet.Id].secret = Color3.new(1, 1, 1), true
+			if not playerGui:GetAttribute("GalaxyReduceMotion") then
+				TweenService:Create(shine, TweenInfo.new(5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1), { Rotation = 360 }):Play()
+			end
+		end
+	end)
+	wideAction(body, 2, "Ir ao OVNI de resgate", "pin", TEAL, function()
 		locate("PetShop", "Terminal", "o OVNI de resgate")
 	end)
 
@@ -885,6 +921,12 @@ local function buildPets(body)
 		introText.Text = string.format("Vagas %d/%d. Bônus +%d%% (teto %d%%).%s", used, slots,
 			math.round((s.PetBonus or 0) * 100), math.round(Config.PetSlots.BonusCap * 100),
 			nextSlot and string.format("\nNova vaga no nível %d.", nextSlot.Level) or "")
+		for _, note in ipairs(notes) do
+			local owned = 0
+			for _, pet in ipairs(note.list) do if s.OwnedPets[pet.Id] then owned += 1 end end
+			note.label.Text = owned == #note.list and "completo!" or owned .. "/" .. #note.list .. (note.here and " · aqui" or "")
+			note.label.TextColor3 = owned == #note.list and MUSTARD or CHALK
+		end
 		for id, entry in pairs(cards) do
 			local owned = s.OwnedPets[id] == true
 			local equipped = table.find(s.EquippedPets or {}, id) ~= nil
@@ -893,8 +935,8 @@ local function buildPets(body)
 			entry.inUse.Visible = equipped
 			entry.name.Text = owned and entry.pet.Name or "Não resgatado"
 			entry.name.TextColor3 = owned and CHALK or DUST
-			entry.edge.Color = equipped and ORANGE or SHADOW
-			entry.edge.Thickness = equipped and 2 or 1
+			entry.edge.Color = entry.secret and entry.rim or equipped and ORANGE or entry.rim
+			entry.edge.Thickness = (equipped or entry.secret) and 3 or 2
 			if equipped then
 				Theme.setText(entry.button, "Guardar")
 				Theme.setTint(entry.button, GRAPHITE)
@@ -2326,7 +2368,7 @@ local function revealOne(holder, hatch, x, size)
 		return label
 	end
 	local top = size * 0.56
-	line(string.upper(pet.Rarity), 18 * scale + 4, INK, top, 26 * scale + 4, rarityColor)
+	line(Theme.upper(pet.Rarity), 18 * scale + 4, INK, top, 26 * scale + 4, rarityColor)
 	line(pet.Name, 44 * scale + 6, CHALK, top + 32 * scale + 4, 48 * scale + 6)
 	local detail = hatch.Duplicate and ("Repetido. +" .. Theme.compact(hatch.Refund) .. " Cr")
 		or ("Novo. +" .. math.round(pet.Bonus * 100) .. "% de poder")

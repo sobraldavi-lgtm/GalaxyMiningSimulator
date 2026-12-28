@@ -73,7 +73,7 @@ def nebulon():
     grava("planet-nebulon-art", d)
 
 def discos():
-    for n in ("planet-vulkar", "planet-cryon", "planet-nebulon", "planet-brainrot"):
+    for n in ("planet-vulkar", "planet-cryon", "planet-nebulon", "planet-lanchonia", "planet-banhonia", "planet-recreio", "planet-brainrot"):
         d = abre(n); tira(d["tree"]["Ground"], prefixos=("Cliff",)); grava(n, d)
     d = abre("terra-nova-expansion"); tira(d["tree"], ("Rim",)); grava("terra-nova-expansion", d)
     d = abre("terra-nova-frontier"); tira(d["tree"], ("Borda",)); grava("terra-nova-frontier", d)

@@ -40,8 +40,8 @@ function ArtStyle.tool(id: string?)
 		Family = ArtStyle.toolFamily(upgrade.Name),
 		Tier = toolTier[id] or 1,
 		Color = Color3.fromHex(upgrade.Color or "#2F7F86"),
-		Planet = upgrade.Planet, -- nil em Terra Nova; "Vulkar"/"Cryon"/"Nebulon" dá o tema visual
-		Look = upgrade.Look, -- modelo próprio (Brainrot)
+		Planet = upgrade.Planet, -- nil em Terra Nova; nos planetas dá o tema visual
+		Look = upgrade.Look, -- modelo próprio (CharacterModels)
 	}
 end
 
@@ -73,6 +73,16 @@ ArtStyle.Ore = table.freeze({
 	Prismite = { Kit = "prism", Icon = "prism", Material = Enum.Material.Glass, Sparkle = true },
 	Voidstone = { Kit = "void", Icon = "void", Material = Enum.Material.Slate },
 	Asterite = { Kit = "star", Icon = "starOre", Material = Enum.Material.Glass, Sparkle = true },
+	-- Mundos divertidos: comida, banho e material escolar, todos com cara.
+	Queijita = { Kit = "cheese", Icon = "cheeseOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Ketchupita = { Kit = "ketchup", Icon = "ketchupOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Baconio = { Kit = "bacon", Icon = "baconOre", Material = Enum.Material.SmoothPlastic, Center = true, Sparkle = true },
+	Sabonita = { Kit = "soap", Icon = "soapOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Espumita = { Kit = "suds", Icon = "sudsOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Patolita = { Kit = "ducky", Icon = "duckOre", Material = Enum.Material.SmoothPlastic, Center = true, Sparkle = true },
+	Borrachita = { Kit = "eraser", Icon = "eraserOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Gizita = { Kit = "chalk", Icon = "chalkOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Notadez = { Kit = "grade", Icon = "gradeOre", Material = Enum.Material.SmoothPlastic, Center = true, Sparkle = true },
 	-- Brainrot: cacho de bananas de olhos arregalados, cristal com aura e o 67.
 	-- Center = o kit desenha também o centro do depósito.
 	Bananite = { Kit = "banana", Icon = "bananaOre", Material = Enum.Material.SmoothPlastic, Center = true },
@@ -83,12 +93,33 @@ ArtStyle.Ore = table.freeze({
 -- Planetas: cor e ícone (ícones desenhados em VisualTheme.illustration).
 ArtStyle.PlanetIcon = table.freeze({
 	TerraNova = "planetTerra", Vulkar = "planetVulkar", Cryon = "planetCryon", Nebulon = "planetNebulon",
-	Brainrot = "planetBrainrot",
+	Lanchonia = "planetLanchonia", Banhonia = "planetBanhonia", Recreio = "planetRecreio", Brainrot = "planetBrainrot",
 })
 local planetById = {}
 for _, planet in ipairs(Config.Planets) do planetById[planet.Id] = planet end
 function ArtStyle.planet(id: string?)
 	return id and planetById[id] or nil
+end
+-- Listas divididas por mundo: para cada planeta (na ordem da campanha) as entradas
+-- dele. O planeta onde o jogador está vem primeiro quando `here` é passado.
+function ArtStyle.byWorld(list, planetOf, here: string?)
+	local sections = {}
+	for index, planet in ipairs(Config.Planets) do
+		local section = { planet = planet, order = planet.Id == here and 0 or index, here = planet.Id == here, list = {} }
+		for _, entry in ipairs(list) do
+			if (planetOf(entry) or "TerraNova") == planet.Id then table.insert(section.list, entry) end
+		end
+		if #section.list > 0 then table.insert(sections, section) end
+	end
+	table.sort(sections, function(a, b) return a.order < b.order end)
+	return sections
+end
+local orePlanet = {}
+for _, zone in ipairs(Config.Zones) do
+	for _, ore in ipairs(zone.Ores) do orePlanet[ore] = zone.Planet end
+end
+function ArtStyle.orePlanet(oreId: string): string?
+	return orePlanet[oreId]
 end
 function ArtStyle.planetIcon(id: string?): string
 	return id and ArtStyle.PlanetIcon[id] or "rocket"
@@ -148,7 +179,7 @@ end
 local zoneById = {}
 for _, zone in ipairs(Config.Zones) do zoneById[zone.Id] = zone end
 local function short(n)
-	for _, unit in ipairs({ { 1e12, " tri" }, { 1e9, " bi" }, { 1e6, " mi" }, { 1e3, " mil" } }) do
+	for _, unit in ipairs({ { 1e15, " qua" }, { 1e12, " tri" }, { 1e9, " bi" }, { 1e6, " mi" }, { 1e3, " mil" } }) do
 		if n >= unit[1] then return (string.format("%.1f", math.floor(n / unit[1] * 10) / 10):gsub("%.0$", ""):gsub("%.", ",")) .. unit[2] end
 	end
 	return tostring(math.floor(n))

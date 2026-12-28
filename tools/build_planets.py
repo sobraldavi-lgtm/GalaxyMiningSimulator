@@ -28,7 +28,7 @@ import planet_layout as layout
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CONFIG = os.path.join(ROOT, "src", "shared", "MiningConfig.luau")
 WORLD = os.path.join(ROOT, "src", "world")
-PART_BUDGET = 250
+PART_BUDGET = 290  # por planeta, antes de o relevo substituir os 30 penhascos
 
 # ---------------------------------------------------------------- configuração
 config_text = open(CONFIG, encoding="utf-8").read()
@@ -98,6 +98,33 @@ THEMES = {
         crack=((0.27, 0.19, 0.36), "Slate"), dust=(0.3, 0.26, 0.36),
         patch=None, platform=(0.23, 0.21, 0.27), floor_mat="DiamondPlate",
     ),
+    "Lanchonia": dict(
+        name="Lanchônia", of="da", code="LA", seed=120,
+        ground=(0.98, 0.78, 0.36), ground_mat="Sand",
+        under=[(0.8, 0.52, 0.27), (0.7, 0.42, 0.2), (0.58, 0.33, 0.16)], under_mat="Sandstone",
+        rim=(0.8, 0.52, 0.27), rim_mat="Sandstone",
+        crack=((0.92, 0.62, 0.2), "Sand"), dust=(0.8, 0.6, 0.4),
+        patch=None, platform=(0.93, 0.46, 0.24), floor_mat="SmoothPlastic",
+    ),
+    "Banhonia": dict(
+        name="Banhônia", of="da", code="BH", seed=144,
+        ground=(0.5, 0.82, 0.87), ground_mat="Concrete",
+        under=[(0.42, 0.76, 0.82), (0.34, 0.64, 0.74), (0.26, 0.5, 0.62)], under_mat="Concrete",
+        rim=(0.42, 0.76, 0.82), rim_mat="Concrete",
+        crack=((0.98, 1, 1), "SmoothPlastic"), dust=(0.6, 0.78, 0.82),
+        patch=((0.99, 1, 1), "SmoothPlastic"), platform=(1.0, 0.83, 0.2), floor_mat="SmoothPlastic",
+        floor_colors=[(1.0, 0.83, 0.2), (1.0, 0.86, 0.3), (1.0, 0.55, 0.18), (0.96, 0.74, 0.14)],
+    ),
+    "Recreio": dict(
+        name="Recreio", of="do", code="RC", seed=168,
+        ground=(0.27, 0.5, 0.4), ground_mat="Grass",
+        under=[(0.72, 0.5, 0.3), (0.62, 0.42, 0.25), (0.5, 0.33, 0.2)], under_mat="WoodPlanks",
+        rim=(0.72, 0.5, 0.3), rim_mat="WoodPlanks",
+        crack=((0.8, 0.9, 0.84), "SmoothPlastic"), dust=(0.5, 0.56, 0.5),
+        patch=None, platform=(0.96, 0.74, 0.2), floor_mat="Concrete",
+        floor_colors=[(0.95, 0.42, 0.4), (0.98, 0.76, 0.26), (0.42, 0.72, 0.94), (0.52, 0.8, 0.46), (0.96, 0.58, 0.3),
+                      (0.76, 0.56, 0.92), (0.98, 0.76, 0.26), (0.42, 0.72, 0.94), (0.95, 0.42, 0.4)],
+    ),
     "Brainrot": dict(
         name="Brainrot", code="BR", seed=67,
         ground=(0.89, 0.5, 0.66), ground_mat="Grass",
@@ -109,6 +136,66 @@ THEMES = {
         floor_colors=[(0.96, 0.74, 0.2), (0.96, 0.74, 0.2), (0.78, 0.3, 0.62), (0.78, 0.3, 0.62)],
     ),
 }
+
+# ---------------------------------------------------------------- pintura dos pisos divertidos
+DIGITS = {  # traços em uma caixa de 2 x 4 (u para a direita, w para baixo)
+    1: [(-0.6, -1.2), (0.2, -2), (0.2, 2)], 2: [(-1, -2), (1, -2), (1, 0), (-1, 0), (-1, 2), (1, 2)],
+    3: [(-1, -2), (1, -2), (0, -0.3), (1, 0.7), (0.4, 2), (-1, 2)], 4: [(0.5, 2), (0.5, -2), (-1, 0.8), (1.2, 0.8)],
+    5: [(1, -2), (-1, -2), (-1, -0.2), (0.6, -0.2), (1, 0.9), (0.4, 2), (-1, 2)], 6: [(0.8, -2), (-1, 0.2), (-1, 2), (1, 2), (1, 0.2), (-1, 0.2)],
+    7: [(-1, -2), (1, -2), (-0.2, 2)], 8: [(-1, -2), (1, -2), (-1, 2), (1, 2), (-1, -2)],
+    9: [(1, 0), (-1, 0), (-1, -2), (1, -2), (1, 2)]}
+
+
+def floor_art(pl, pid, lay, out):
+    """Desenhos chapados sobre o piso da mina: pizza, pato de borracha e amarelinha."""
+    def flat(name, x, z, size, color, yaw=0, y=0.93, disc=False):
+        out[name] = pl.part(f"MineTrim/{name}", (x, y, z), (0.04, size[0], size[1]) if disc else (size[0], 0.04, size[1]), color, "SmoothPlastic",
+                            orient=(0, yaw, 90 if disc else 0), shape="Cylinder" if disc else None, solid=False, deco=True)
+    if pid == "Lanchonia":
+        c, radius = lay["floors"][0][1:]
+        out["Crust"] = pl.part("MineTrim/Crust", (c[0], 0.66, c[1]), (0.36, radius * 2 + 7, radius * 2 + 7), (0.84, 0.55, 0.26), "Sandstone",
+                               orient=(0, 0, 90), shape="Cylinder", solid=False, deco=True)
+        flat("Cheese", c[0], c[1], (radius * 2 - 4, radius * 2 - 4), (1.0, 0.82, 0.38), y=0.905, disc=True)
+        for k in range(6):  # cortes das fatias
+            x, z = layout.polar(c, radius / 2, 42 + 60 * k)
+            flat(f"Cut{k}", x, z, (radius, 0.45), (0.8, 0.5, 0.22), yaw=-(42 + 60 * k))
+        n = 0
+        for k in range(22):  # calabresa e azeitona fora dos depósitos
+            x, z = layout.polar(c, 7 + 27 * ((k * 0.618) % 1), k * 137.5)
+            if min(math.dist((x, z), d) for g in lay["deposits"] for d in g) < 6.4:
+                continue
+            flat(f"Topping{k}", x, z, (4.6, 4.6) if n % 3 else (2.6, 2.6), (0.78, 0.2, 0.15) if n % 3 else (0.3, 0.42, 0.2), y=0.935, disc=True)
+            if n % 3 == 0:
+                flat(f"Hole{k}", x, z, (1.1, 1.1), (1.0, 0.82, 0.38), y=0.95, disc=True)
+            n += 1
+    elif pid == "Banhonia":
+        head = lay["floors"][1][1]
+        body = lay["floors"][0][1]
+        flat("EyeWhite", head[0] + 4, head[1] - 3, (9, 9), (1, 1, 1), y=0.96, disc=True)
+        flat("EyeBlack", head[0] + 5, head[1] - 3.4, (5.4, 5.4), (0.1, 0.1, 0.13), y=0.98, disc=True)
+        flat("EyeShine", head[0] + 6, head[1] - 4.6, (1.8, 1.8), (1, 1, 1), y=1.0, disc=True)
+        flat("Cheek", head[0] + 9, head[1] + 7, (5, 5), (1.0, 0.62, 0.5), y=0.96, disc=True)
+        for k in range(7):  # asa
+            a = 20 + k * 26
+            x, z = layout.polar((body[0] - 3, body[1] + 1), 10, a)
+            flat(f"Wing{k}", x, z, (1.0, 5.2), (0.9, 0.62, 0.08), yaw=-a)
+    elif pid == "Recreio":
+        for i, floor in enumerate(lay["floors"]):
+            (x, z), length, width, turn = floor[1:]
+            c, sn = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            local = lambda u, w: (x + u * c + w * sn, z - u * sn + w * c)
+            y = 0.93 + lay.get("lift", 0) * i
+            for k, (u, w, su, sw) in enumerate(((0, 8.5, 17.4, 0.5), (0, -8.5, 17.4, 0.5), (8.5, 0, 0.5, 17.4), (-8.5, 0, 0.5, 17.4))):
+                px, pz = local(u, w)
+                flat(f"Line{i}_{k}", px, pz, (su, sw), (0.98, 0.98, 0.94), yaw=turn, y=y)
+            points = DIGITS[i + 1]
+            for k, (a, b) in enumerate(zip(points, points[1:])):  # lido por quem vem do pouso
+                q = lambda p_: (-5.6 - p_[1] * 0.95, -5.4 + p_[0] * 0.95)
+                (au, aw), (bu, bw) = q(a), q(b)
+                px, pz = local((au + bu) / 2, (aw + bw) / 2)
+                flat(f"Digit{i}_{k}", px, pz, (math.dist((au, aw), (bu, bw)) + 0.5, 0.6), (0.98, 0.98, 0.94),
+                     yaw=turn + math.degrees(math.atan2(-(bw - aw), bu - au)), y=y + 0.01)
+
 
 # ---------------------------------------------------------------- variação determinística
 def _hash01(key):
@@ -589,6 +676,7 @@ def build(pid):
             tree["MiningPlatform"] = part
         else:
             mine_trim[f"Floor{i}"] = part
+    floor_art(pl, pid, lay, mine_trim)
     tree["MineTrim"] = mine_trim
     tree["MeteorSite"] = meteor_site(pl, *lay["meteor"], th["rim"], th["rim_mat"], f"{code}-05", lay["pad"])
 
@@ -631,7 +719,7 @@ def build(pid):
         signs[f"MineLamp{tag}"] = pl.lamp(f"Signs/MineLamp{side}", (gx + ux * side * 6.5, 8.85, gz + uz * side * 6.5),
                                           (0.5, 0.3, 0.5), glow=(0.8, 14) if side > 0 else None)
     signs["MINA"], signs["MINAFrame"] = sign(pl, "Signs/MINA", (gx, 11, gz), (18, 3, 0.5), (0, gyaw, 0),
-                                             f"{code}-04", f"Mina de {th['name']}", faces=("Back", "Front"))
+                                             f"{code}-04", f"Mina {th.get('of', 'de')} {th['name']}", faces=("Back", "Front"))
     signs["MineBeam"] = pl.part("Signs/MineBeam", (gx, 9.25, gz), (17, 0.5, 0.6), ORANGE, "Metal", orient=(0, gyaw, 0),
                                 solid=False, deco=True, wear=0.06)
     tree["Signs"] = signs
@@ -730,7 +818,7 @@ def count_parts(node):
 
 def main():
     ok = True
-    for pid in ("Vulkar", "Cryon", "Nebulon", "Brainrot"):
+    for pid in THEMES:
         pl, data = build(pid)
         path = os.path.join(WORLD, f"planet-{pid.lower()}.project.json")
         with open(path, "w", encoding="utf-8") as fh:

@@ -6,6 +6,9 @@ Coordenadas relativas ao centro do planeta, em studs (x, z).
 - Vulkar: três frentes de lavra em leque no pé do vulcão, venda no meio.
 - Cryon: um lago congelado com os nove depósitos em anel.
 - Nebulon: uma avenida em diagonal, com os depósitos dos dois lados.
+- Lanchônia: uma pizza; cada minério ocupa a sua fatia.
+- Banhônia: um pato de borracha visto de cima (corpo, cabeça, bico e rabinho).
+- Recreio: uma amarelinha de nove casas, um depósito por casa.
 - Brainrot: a mina tem a forma de um 67 visto de cima (6 = disco + faixa; 7 = duas faixas).
 
 floors: ("disc", (x, z), raio) ou ("strip", (x, z), comprimento, largura, giro em graus).
@@ -58,6 +61,42 @@ def _nebulon():
         paths=[((-76, 54), (-49, 29)), ((-68, 56), (-16, 64))])
 
 
+def _lanchonia():
+    center = (-14, -22)
+    slices = [[polar(center, r, 12 + 120 * k + turn) for r, turn in ((12, 0), (27, -24), (27, 24))] for k in range(3)]
+    return dict(
+        pad=(84, 4), ship=(106, 8), sale=(38, -40), sale_face=center, shop=(48, 50), shop_face=(78, 16),
+        meteor=(-26, 68), lift=0.02, floors=[("disc", center, 37)], main_floor=0, deposits=slices,
+        gate=(44, -8, 78), paths=[((84, 4), (20, -14)), ((78, 14), (48, 50)), ((30, -14), (38, -40))])
+
+
+def _banhonia():
+    body, head = (-24, -26), (22, -64)
+    return dict(
+        pad=(30, 80), ship=(38, 101), sale=(30, -20), sale_face=body, shop=(-38, 54), shop_face=(16, 74),
+        meteor=(80, 28), lift=0.02, main_floor=0,
+        floors=[("disc", body, 31), ("disc", head, 21), ("strip", (45, -58), 16, 13, -14), ("strip", (-54, -50), 22, 15, -40)],
+        deposits=[[polar(body, 20, a) for a in (150, 205, 260)], [polar(body, 20, a) for a in (-45, 25, 88)],
+                  [polar(head, 12, a) for a in (30, 150, 270)]],
+        gate=(4, 21, 24), paths=[((30, 80), (-10, -2)), ((22, 74), (-38, 54)), ((12, 16), (30, -20))])
+
+
+def _recreio():
+    # Amarelinha: 1 | 2 3 | 4 | 5 6 | 7 | 8 9, avançando para o fundo à direita.
+    start, turn, step = (-38, -4), 20.0, 18.5
+    ux, uz = math.cos(math.radians(turn)), -math.sin(math.radians(turn))
+    floors, spots = [], []
+    for row, double in enumerate((False, True, False, True, False, True)):
+        for side in ((-9.4, 9.4) if double else (0,)):
+            at = (round(start[0] + ux * row * step - uz * side, 2), round(start[1] + uz * row * step + ux * side, 2))
+            floors.append(("strip", at, 17.6, 17.6, turn))
+            spots.append(at)
+    return dict(
+        pad=(-86, 14), ship=(-107, 21), sale=(22, 20), sale_face=(5, -20), shop=(-40, 60), shop_face=(-78, 24),
+        meteor=(68, 46), lift=0.02, floors=floors, main_floor=0, deposits=[spots[0:3], spots[3:6], spots[6:9]],
+        gate=(-58, 4, 110), paths=[((-86, 14), (-40, -3)), ((-78, 22), (-40, 60)), ((-36, 6), (22, 20))])
+
+
 def _brainrot():
     def strip(a, b, width):
         length = math.dist(a, b)
@@ -79,7 +118,8 @@ def _brainrot():
         paths=[((0, 84), (0, -24)), ((0, 40), (-30, 30)), ((2, 70), (38, 50))])
 
 
-LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon(), "Brainrot": _brainrot()}
+LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon(), "Lanchonia": _lanchonia(),
+          "Banhonia": _banhonia(), "Recreio": _recreio(), "Brainrot": _brainrot()}
 METEOR_RADIUS = 13
 
 

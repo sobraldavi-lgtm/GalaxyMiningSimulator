@@ -8,35 +8,43 @@ Tool20–28, `Backpacks` Dust21–29, `Pets`, `Eggs`, `Zones` Vulkar/Cryon/Nebul
 `Planets`, `TravelCooldown`) e em `src/client/ArtStyle.luau`.
 
 **Brainrot** (28/12/2026) segue o mesmo contrato, com 3 minérios, 4 ferramentas (Tool29–32),
-4 mochilas (Dust30–33), 5 pets e 1 ovo. Os modelos ficam em `src/client/BrainrotModels.luau`
-(cabeças reaproveitadas em ferramentas, mochilas, pets e minérios) e as estátuas em
-`BrainrotStatues.client.luau`, montadas sobre os pedestais `Art.Statues.<Id do pet>`.
+4 mochilas (Dust30–33), 5 pets e 1 ovo. Os modelos ficam em `src/client/BrainrotModels.luau`.
+
+**Lanchônia, Banhônia e Recreio** (28/12/2026) entram entre Nebulon e Brainrot, cada um com 3 minérios,
+4 ferramentas (Tool33–44), 4 mochilas (Dust34–45), 5 pets e 1 ovo. Ids `Lanchonia`, `Banhonia`,
+`Recreio`. A ordem do jogo é a de `Config.Planets`; os números dos itens só identificam.
+
+- Bichos: `SnackModels`, `BathModels`, `SchoolModels` e `ClassicModels` (bichos dos mundos antigos),
+  reunidos em `CharacterModels.luau`. Uma cabeça serve a pet, ferramenta, mochila e estátua.
+- `FunWorlds.client.luau`: estátuas sobre os pedestais `Art.Statues.<Id do pet>`, balão de fala e
+  pula-pulas (`Art.BouncePads.Pad<n>`). Só apresentação, só no planeta atual.
 
 ## Regras do jogo
 
 - Cada planeta é uma **área** (`Config.Zones`, campo `Planet`) liberada no Hangar com a
   mesma validação de `UnlockZone`: nível, Créditos e área anterior
-  (Vulkar ← Abismo do Oeste, Cryon ← Vulkar, Nebulon ← Cryon). `NoWalls = true`:
+  (Vulkar ← Abismo do Oeste, Cryon ← Vulkar, Nebulon ← Cryon, Lanchônia ← Nebulon, Banhônia ← Lanchônia, Recreio ← Banhônia, Brainrot ← Recreio). `NoWalls = true`:
   sem paredes; quem estiver na ilha sem licença volta para Terra Nova (`Exit`).
 - **Viagem:** ação `Travel` com o id do planeta. O servidor valida licença, vida,
   personagem e intervalo (`Config.TravelCooldown`) e teleporta para a `ArrivalPad` do
   planeta (Terra Nova: `TerraNova.Hangar.LandingPad`). Define o atributo do jogador
-  `CurrentPlanet` (`"TerraNova"`, `"Vulkar"`, `"Cryon"`, `"Nebulon"`, `"Brainrot"`), também ao renascer
+  `CurrentPlanet` (`"TerraNova"`, `"Vulkar"`, `"Cryon"`, `"Nebulon"`, `"Lanchonia"`, `"Banhonia"`, `"Recreio"`, `"Brainrot"`), também ao renascer
   (renasce em Terra Nova → `"TerraNova"`).
 - Minérios de planeta só podem ser minerados com o planeta liberado (mesma regra de
   `CanMine` das áreas).
 - Vender: o terminal de venda de cada planeta funciona como a Estação de Venda.
   Comprar ferramentas e mochilas: o terminal de loja de cada planeta funciona como a
   Loja Orion. Ovos: só no OVNI de Terra Nova; ovos com `Zone` exigem a área liberada.
-- Pets: bônus somados limitados a `PetSlots.BonusCap` (agora +500%). Raridade nova:
+- Pets: bônus somados limitados a `PetSlots.BonusCap` (agora +15.000%). Raridade nova:
   `Lendário`.
 - Tudo é validado no servidor; o cliente só pede e apresenta.
 
 ## Planetas no mundo
 
-`Workspace.Planets` (Folder) → `<Id>` (Model) para Vulkar, Cryon, Nebulon e Brainrot.
+`Workspace.Planets` (Folder) → `<Id>` (Model) para os sete planetas de `Config.Planets`.
 Origem `O = (Origin[1], 0, Origin[2])` de `Config.Planets` (Vulkar X=2400, Cryon
-X=4800, Nebulon X=7200, Brainrot X=9600; Z=0). Coordenadas abaixo são **relativas à origem**.
+X=4800, Nebulon X=7200, Brainrot X=9600, Lanchônia X=12000, Banhônia
+X=14400, Recreio X=16800; Z=0). Coordenadas abaixo são **relativas à origem**.
 Chão caminhável com topo em **y = 0,5** (como Terra Nova); ilha de raio 160.
 
 Desde 28/12/2026 cada planeta tem planta própria. As posições ficam em
@@ -48,6 +56,9 @@ Desde 28/12/2026 cada planeta tem planta própria. As posições ficam em
 | Vulkar | três discos de raio 19 em (-46, -30), (46, -30) e (0, -62), um minério em cada | (0, 70) | (0, 92) | (0, -14) | (-46, 36) | (58, 36) |
 | Cryon | lago congelado de raio 36 em (-32, -26), nove depósitos em anel | (70, 50) | (88, 63) | (24, -26) | (16, 58) | (-38, 60) |
 | Nebulon | avenida de 134×31 em (0, -15), girada 42°, depósitos dos dois lados | (-76, 54) | (-94, 67) | (21, 8) | (-16, 64) | (74, 46) |
+| Lanchônia | pizza vista de cima | (84, 4) | (106, 8) | (38, -40) | (48, 50) | (-26, 68) |
+| Banhônia | pato de borracha visto de cima | (30, 80) | (38, 101) | (30, -20) | (-38, 54) | (80, 28) |
+| Recreio | amarelinha de nove casas, uma por depósito | (-86, 14) | (-107, 21) | (22, 20) | (-40, 60) | (68, 46) |
 | Brainrot | um 67 visto de cima: Bananita no 6, Auralita no topo e Sessentassetita na perna do 7 | (0, 84) | (0, 106) | (-32, 28) | (38, 50) | (92, 22) |
 
 Filhos obrigatórios de cada planeta (nomes exatos, usados pelo servidor e cliente):

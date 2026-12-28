@@ -281,6 +281,24 @@ Implementado (expansão dos planetas, 16/12/2026)
 Cristais prismáticos, vazio escuro e estrelas. Minérios: prismita, pedra do vazio e
 asterita. Pets do Ovo Prismático: Coruja, Capivara e Dragão Galáctico (Lendário).
 
+**Lanchônia, Banhônia e Recreio — Mundos-piada**
+
+Implementados (28/12/2026, pedido do usuário: "mais mundos divertidos"), entre Nebulon e Brainrot.
+
+- **Lanchônia:** deserto de queijo, hambúrgueres do tamanho de casas e uma pizza como mina.
+  Minérios Queijita, Ketchupita e Bacônio. Pets do Ovo Lanche: Salsichau Quentini, Fritouriço
+  Croc, Sashimiau Arrozini, Hipoburger Duplo e Rei Coxinha I (Secreto).
+- **Banhônia:** azulejo cor de água, serra de espuma e a mina em forma de pato. Minérios
+  Sabonita, Espumita e Patolita. Pets do Ovo de Espuma: Patonildo Quaquá, Papelúcio Faraó,
+  Desentupolvo Glub, Banhossauro Rex e Dom Chuveirante (Secreto).
+- **Recreio:** pátio de escola com lousa, lápis gigantes e a mina numa amarelinha. Minérios
+  Borrachita, Gizita e Notadezita. Pets do Ovo de Caderno: Lapirafa Ponta Fina, Mochiluga
+  Zíper, Colacol Grudento, Dicionáguia Verbete e Prova Surpresa (Secreto).
+
+Cada bicho aparece em pet, ferramenta, mochila e estátua. As estátuas dão um pulo e contam uma
+piada quando alguém chega perto; há pula-pulas espalhados. Nada disso dá recompensa. Todos os
+personagens são criações nossas.
+
 **Brainrot — Planeta-piada, o último do mapa**
 
 Implementado (28/12/2026, pedido do usuário)
@@ -296,7 +314,8 @@ nome, desenho ou som dos brainrots famosos, que têm autores e disputas de direi
 
 Decisão implementada: cada planeta é uma área liberada com **nível + Créditos + área
 anterior** (Vulkar: nível 8, 2 mi e Abismo do Oeste; Cryon: nível 12, 25 mi e Vulkar;
-Nebulon: nível 16, 120 mi e Cryon; Brainrot: nível 20, 670 mi e Nebulon). A licença é comprada no **Hangar** (terminal da
+Nebulon: nível 16, 120 mi e Cryon; Lanchônia: nível 20, 570 mi e Nebulon; Banhônia: nível 24, 4,1 bi e Lanchônia;
+Recreio: nível 28, 34 bi e Banhônia; Brainrot: nível 32, 450 bi e Recreio). A licença é comprada no **Hangar** (terminal da
 Orion Scout em Terra Nova ou terminal da nave em cada planeta), que também abre o mapa
 galáctico para viajar. A viagem é validada no servidor (licença, personagem vivo e
 intervalo de 3 s) e leva à plataforma de chegada do planeta. Cada planeta tem terminal
@@ -353,7 +372,8 @@ Ajuda o jogador a aprender mineração, inventário, criaturas e viagens espacia
 8. **Pedra que cai:** ajudar a quebrar um meteoro.
 9. **Abismo:** liberar o Abismo do Oeste.
 10. **Rumo ao fogo, ao gelo e ao escuro (10 a 12):** comprar as licenças de Vulkar, Cryon e Nebulon.
-11. **Sinal sem sentido (13) e Seis sete (14):** comprar a licença de Brainrot e minerar 67 Sessentassetitas.
+11. **Fome de viagem, Lave as mãos e Bateu o sinal (13 a 15):** comprar as licenças de Lanchônia, Banhônia e Recreio.
+12. **Fora do mapa (16) e Seis sete (17):** comprar a licença de Brainrot e minerar 67 Sessentassetitas.
 
 Cada missão apresentará uma mecânica nova e oferecerá recompensas úteis.
 

@@ -53,7 +53,7 @@ terminal de acesso; o servidor também recusa mineração e devolve quem entra s
 
 ## Planetas e viagem
 
-Além de Terra Nova há quatro planetas, cada um uma ilha própria (`Workspace.Planets`) com
+Além de Terra Nova há sete planetas, cada um uma ilha própria (`Workspace.Planets`) com
 planta própria, 3 minérios, terminal de venda, terminal de loja, terminal da nave e cratera:
 
 | Planeta | Requisitos da licença | Minérios |
@@ -61,7 +61,10 @@ planta própria, 3 minérios, terminal de venda, terminal de loja, terminal da n
 | Vulkar (vulcânico) | Abismo do Oeste + nível 8 + 2.000.000 Créditos | brasa vulcânica, magmita, pirônio |
 | Cryon (congelado) | Vulkar + nível 12 + 25.000.000 Créditos | gelita, criolita, aurório |
 | Nebulon (misterioso) | Cryon + nível 16 + 120.000.000 Créditos | prismita, pedra do vazio, asterita |
-| Brainrot (o último) | Nebulon + nível 20 + 670.000.000 Créditos | bananita, auralita, sessentassetita |
+| Lanchônia (lanchonete) | Nebulon + nível 20 + 570.000.000 Créditos | queijita, ketchupita, bacônio |
+| Banhônia (banheiro) | Lanchônia + nível 24 + 4.100.000.000 Créditos | sabonita, espumita, patolita |
+| Recreio (escola) | Banhônia + nível 28 + 34.000.000.000 Créditos | borrachita, gizita, notadezita |
+| Brainrot (o último) | Recreio + nível 32 + 450.000.000.000 Créditos | bananita, auralita, sessentassetita |
 
 Como viajar: vá ao **Hangar** (leste de Terra Nova) ou ao terminal da nave de um
 planeta e use o prompt **Ver nave e destinos**. O mapa galáctico mostra os planetas;

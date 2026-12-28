@@ -272,7 +272,14 @@ local function zoneUnlocked(zoneId)
 	return state ~= nil and state.Zones ~= nil and state.Zones[zoneId] == true
 end
 local selected = "Backpacks"
-local cards = {}
+local cards, banners = {}, {}
+local rail = Instance.new("Frame")
+rail.Name = "Worlds"
+rail.BackgroundTransparency = 1
+rail.Position = UDim2.fromOffset(10, 6)
+rail.Size = UDim2.new(1, -20, 0, 40)
+rail.Parent = panel
+local railHeight = 48 -- 88 no celular em pé, com os planetas em duas fileiras
 local tabs = {}
 local toastId = 0
 local toneColors = { success = P.Moss, error = P.Brick, warning = P.Orange, sale = P.Mustard }
@@ -301,7 +308,7 @@ local function makeCard(item)
 	local isEgg = item.Kind == "Egg"
 	local card = Instance.new("Frame")
 	card.Name = item.Id
-	card.LayoutOrder = item.Order
+	card.LayoutOrder = item.Sort or item.Order
 	card.BackgroundTransparency = 1
 	card.Size = UDim2.new(1, -8, 0, isEgg and EGG_HEIGHT or 72)
 	local shadow = Instance.new("Frame")
@@ -315,10 +322,11 @@ local function makeCard(item)
 	local face = Instance.new("Frame")
 	face.Name = "Face"
 	face.Size = UDim2.new(1, -3, 1, -3)
-	face.BackgroundColor3 = P.Graphite
+	-- Tingida de leve com a cor do próprio item.
+	face.BackgroundColor3 = P.Graphite:Lerp(item.Color, 0.16)
 	face.BorderSizePixel = 0
 	face.ZIndex = 2
-	Theme.round(face, 4)
+	Theme.round(face, 6)
 	local rowEdge = edge(face, P.Shadow, 1)
 	face.Parent = card
 	-- Faixa lateral: musgo quando em uso, laranja na próxima meta.
@@ -719,6 +727,34 @@ local function refresh()
 			end
 		end
 	end
+	-- Faixas dos mundos: quantos itens de cada um já são do jogador.
+	local worlds = selected ~= "Perks"
+	rail.Visible = worlds
+	scroller.Position = UDim2.fromOffset(0, worlds and railHeight or 0)
+	scroller.Size = UDim2.new(1, 0, 1, worlds and -railHeight or 0)
+	for _, banner in ipairs(banners) do
+		banner.frame.Visible = banner.category == selected
+		if state and banner.frame.Visible then
+			local owned, total = 0, 0
+			if selected == "Pets" then
+				for _, pet in ipairs(Config.Pets) do
+					if (pet.Planet or "TerraNova") == banner.planet.Id then
+						total += 1
+						if state.OwnedPets[pet.Id] then owned += 1 end
+					end
+				end
+			else
+				for _, card in ipairs(cards) do
+					if card.item.Category == selected and (card.item.Planet or "TerraNova") == banner.planet.Id then
+						total += 1
+						if isOwned(card.item) then owned += 1 end
+					end
+				end
+			end
+			banner.note.Text = owned == total and "completo!" or owned .. "/" .. total .. (selected == "Pets" and " pets" or "")
+			banner.note.TextColor3 = owned == total and P.Mustard or P.Chalk
+		end
+	end
 	for id, tab in pairs(tabs) do
 		Theme.setTint(tab.button, id == selected and P.Teal or P.Graphite)
 		if state then
@@ -760,9 +796,66 @@ local function scrollToGoal()
 	end)
 end
 
+-- Mundos na ordem da campanha: uma faixa por planeta e, no alto da ficha, um botão
+-- redondo para pular direto para ele.
+do
+	local worldIndex = {}
+	for index, planet in ipairs(Config.Planets) do
+		worldIndex[planet.Id] = index
+		local color = Color3.fromHex(planet.Color)
+		for _, category in ipairs({ "Backpacks", "Tools", "Pets" }) do
+			local banner, note = Theme.worldBanner(scroller, planet.Name, ArtStyle.planetIcon(planet.Id), color)
+			banner.LayoutOrder = index * 100
+			banner.Size = UDim2.new(1, -8, 0, 40)
+			table.insert(banners, { frame = banner, note = note, category = category, planet = planet })
+		end
+		local jump = Instance.new("TextButton")
+		jump.Name = planet.Id
+		jump.Text = ""
+		jump.AutoButtonColor = false
+		jump.BackgroundTransparency = 1
+		jump.AnchorPoint = Vector2.new(0.5, 0.5)
+		jump.Position = UDim2.fromScale((index - 0.5) / #Config.Planets, 0.5)
+		jump.Size = UDim2.fromOffset(38, 38)
+		jump.Parent = rail
+		local badge = Theme.badge(jump, ArtStyle.planetIcon(planet.Id), color, 34)
+		badge.AnchorPoint = Vector2.new(0.5, 0.5)
+		badge.Position = UDim2.fromScale(0.5, 0.5)
+		jump.Activated:Connect(function()
+			for _, banner in ipairs(banners) do
+				if banner.category == selected and banner.planet == planet then
+					local offset = banner.frame.AbsolutePosition.Y - scroller.AbsolutePosition.Y + scroller.CanvasPosition.Y
+					scroller.CanvasPosition = Vector2.new(0, math.max(0, offset - 4))
+				end
+			end
+		end)
+	end
+	for _, item in ipairs(items) do
+		if item.Kind ~= "Perk" then item.Sort = worldIndex[item.Planet or "TerraNova"] * 100 + item.Order end
+	end
+end
 for _, item in ipairs(items) do
 	table.insert(cards, makeCard(item))
 end
+local function layoutRail()
+	local first = rail:FindFirstChild(Config.Planets[1].Id)
+	if rail.AbsoluteSize.X <= 0 or not first then return end
+	local zoom = math.max(first.AbsoluteSize.X, 1) / 38
+	local rows = rail.AbsoluteSize.X / zoom < #Config.Planets * 40 and 2 or 1
+	local columns = math.ceil(#Config.Planets / rows)
+	railHeight = 8 + rows * 40
+	rail.Size = UDim2.new(1, -20, 0, rows * 40)
+	for index, planet in ipairs(Config.Planets) do
+		local column, row = (index - 1) % columns, math.floor((index - 1) / columns)
+		rail[planet.Id].Position = UDim2.fromScale((column + 0.5) / columns, (row + 0.5) / rows)
+	end
+	if rail.Visible then
+		scroller.Position = UDim2.fromOffset(0, railHeight)
+		scroller.Size = UDim2.new(1, 0, 1, -railHeight)
+	end
+end
+rail:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutRail)
+layoutRail()
 for index, category in ipairs(categories) do
 	local button = Theme.navigationAction(sidebar, category.Name, category.Icon, category.Accent)
 	button.LayoutOrder = index

@@ -25,6 +25,15 @@
         "Nebulon": {
           "$path": "src/world/planet-nebulon.project.json"
         },
+        "Lanchonia": {
+          "$path": "src/world/planet-lanchonia.project.json"
+        },
+        "Banhonia": {
+          "$path": "src/world/planet-banhonia.project.json"
+        },
+        "Recreio": {
+          "$path": "src/world/planet-recreio.project.json"
+        },
         "Brainrot": {
           "$path": "src/world/planet-brainrot.project.json"
         }

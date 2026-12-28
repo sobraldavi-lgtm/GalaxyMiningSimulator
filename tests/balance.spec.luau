@@ -15,7 +15,7 @@ for id, upgrade in pairs(Config.Upgrades) do
 	end
 end
 table.sort(tools, function(a, b) return a.Price < b.Price end)
-check(#tools == 33, "33 ferramentas (Broca de Titânio + Tool01–Tool32), recebido " .. #tools)
+check(#tools == 45, "45 ferramentas (Broca de Titânio + Tool01–Tool44), recebido " .. #tools)
 check(tools[1].Power > Config.Power, "primeira ferramenta supera o poder inicial")
 for index = 2, #tools do
 	local previous, current = tools[index - 1], tools[index]
@@ -25,7 +25,7 @@ end
 print("PASS: " .. #tools .. " ferramentas com preço e poder crescentes.")
 
 -- Mochilas: na ordem da lista, preço, carga e limite de treino crescem.
-check(#Config.Backpacks == 33, "33 mochilas (Dust01–Dust33)")
+check(#Config.Backpacks == 45, "45 mochilas (Dust01–Dust45)")
 check(Config.Backpacks[1].Id == Config.StartingBackpack, "primeira mochila é a inicial")
 for index = 2, #Config.Backpacks do
 	local previous, current = Config.Backpacks[index - 1], Config.Backpacks[index]

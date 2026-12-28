@@ -14,6 +14,9 @@ for material, color in pairs({
 	Snow = Color3.new(0.9, 0.94, 0.98), Glacier = Color3.new(0.55, 0.74, 0.88), Ice = Color3.new(0.42, 0.58, 0.74),
 	Slate = Color3.new(0.33, 0.29, 0.52), Limestone = Color3.new(0.6, 0.43, 0.68),
 	LeafyGrass = Color3.new(0.89, 0.5, 0.66), Salt = Color3.new(0.97, 0.88, 0.74), Mud = Color3.new(0.42, 0.26, 0.2),
+	Sand = Color3.new(0.98, 0.78, 0.36), Brick = Color3.new(0.8, 0.52, 0.27), Cobblestone = Color3.new(0.6, 0.35, 0.18),
+	Pavement = Color3.new(0.86, 0.96, 0.98), Concrete = Color3.new(0.5, 0.82, 0.87),
+	Grass = Color3.new(0.27, 0.5, 0.4), WoodPlanks = Color3.new(0.72, 0.5, 0.3),
 }) do
 	terrain:SetMaterialColor(Enum.Material[material], color)
 end

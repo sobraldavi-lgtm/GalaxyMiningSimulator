@@ -8,11 +8,11 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local ArtStyle = require(script.Parent:WaitForChild("ArtStyle"))
-local BrainrotModels = require(script.Parent:WaitForChild("BrainrotModels"))
+local Characters = require(script.Parent:WaitForChild("CharacterModels"))
 
 local GearModels = {}
 
-local MAX_PARTS = 48
+local MAX_PARTS = 120
 local function hex(value) return Color3.fromHex(value) end
 local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
 local DARK, STEEL, BARE = hex("#2B2F36"), hex("#868D96"), hex("#D3D8DC")
@@ -52,7 +52,7 @@ local function kit()
 		k.add(name, frame, v(size.X, size.Y - 2 * b, size.Z - b), color, material)
 		k.add(name, frame, v(size.X - 2 * b, size.Y, size.Z), color, material)
 	end
-	-- Modelos de Brainrot: próprios, sem o limite de peças dos kits comuns.
+	-- Personagens (CharacterModels): próprios, sem o limite de peças dos kits comuns.
 	function k.sink(name, size, frame, color, material, shape, extra)
 		return k.add(name, frame, size, color, material, shape, extra and extra.transparency, extra)
 	end
@@ -61,6 +61,36 @@ local function kit()
 		return k.parts
 	end
 	return k
+end
+
+-- ---------- Carinhas ----------
+-- Todo item tem um bicho: nos planetas, um dos pets do lugar (o mais raro no item
+-- mais caro); em Terra Nova, olhos esbugalhados no próprio equipamento.
+local riders = {}
+for _, pet in ipairs(Config.Pets) do
+	if pet.Planet then
+		riders[pet.Planet] = riders[pet.Planet] or {}
+		table.insert(riders[pet.Planet], pet.Look)
+	end
+end
+local function rider(k, planet, rank, frame, scale)
+	local look = riders[planet] and riders[planet][rank]
+	if look then Characters.head(Characters.brush(k.sink, frame, scale), look) end
+end
+-- mood varia de item para item: sobrancelha brava, sono, susto ou sorriso.
+local function googly(k, frame, scale, mood)
+	local b = Characters.brush(k.sink, frame, scale)
+	b.look({ 0, 0, 0 }, 0.3, mood == 2 and 0.58 or 0.5, mood == 3 and 1 or 0)
+	for _, side in ipairs({ -1, 1 }) do
+		if mood == 0 then b.box("Sobrancelha", { side * 0.3, 0.32, 0.08 }, { 0.44, 0.12, 0.12 }, DARK, rot(0, 0, side * 18)) end
+		if mood == 1 then b.box("Palpebra", { side * 0.3, 0.17, 0.06 }, { 0.54, 0.24, 0.24 }, STEEL, rot(0, 0, side * -6)) end
+	end
+	if mood == 2 then
+		b.oval("Boca", { 0, -0.46, 0.04 }, { 0.2, 0.26, 0.1 }, DARK)
+	else
+		b.box("Boca", { 0, -0.42, 0.04 }, { 0.36, 0.08, 0.08 }, DARK)
+		b.box("Boca", { 0.21, -0.37, 0.04 }, { 0.14, 0.08, 0.08 }, DARK, rot(0, 0, 40))
+	end
 end
 
 -- ---------- Ferramentas ----------
@@ -184,10 +214,13 @@ function families.laser(k, s, tier)
 	return v(0, 4.0, 0), v(0, 2.4, 0), v(0, 4.0, 0)
 end
 
+-- Lugar da carinha: altura, distância do centro, escala do bicho e dos olhos.
+local FACE_SEAT = { pickaxe = { 2.5, 0.42, 0.78, 0.86 }, drill = { 1.6, 0.6, 0.74, 0.84 }, hammer = { 2.5, 0.56, 0.8, 0.96 },
+	blade = { 2.24, 0.36, 0.76, 0.84 }, laser = { 1.84, 0.56, 0.74, 0.84 } }
 function GearModels.tool(info)
 	local k = kit()
-	if info.Look and BrainrotModels.Tools[info.Look] then
-		local anchors = BrainrotModels.tool(info.Look, k.sink)
+	if info.Look and Characters.tools[info.Look] then
+		local anchors = Characters.tool(info.Look, k.sink)
 		return k.parts, anchors
 	end
 	local s = toolStyle(info)
@@ -231,7 +264,15 @@ function GearModels.tool(info)
 		k.rod("Celula", cf(0, powered and 0.62 or 1.2, 0.34), 0.62, 0.26, s.energy, Neon)
 		for _, y in ipairs({ -0.34, 0.34 }) do k.rod("Celula", cf(0, (powered and 0.62 or 1.2) + y, 0.34), 0.1, 0.34, s.trim, Metal) end
 	end
-	return k.done(), { tip = tip, head = head, trailA = trailA, trailB = trailB }
+	-- Carinha na frente visível (-Z) da cabeça da ferramenta.
+	local seat = FACE_SEAT[family]
+	local frame = cf(0, seat[1], -seat[2]) * rot(0, 180, 0)
+	if info.Planet then
+		rider(k, info.Planet, rank, frame, seat[3])
+	else
+		googly(k, frame, seat[4], tier % 4)
+	end
+	return k.done(), { tip = tip, head = head, trailA = trailA, trailB = trailB, face = true }
 end
 
 -- ---------- Mochilas ----------
@@ -240,8 +281,8 @@ local packs = {}
 for index, backpack in ipairs(Config.Backpacks) do
 	packs[backpack.Id] = { Id = backpack.Id, Index = index, Color = hex(backpack.Color or "#9AA3B5"), Name = backpack.Name,
 		Planet = backpack.Planet, Look = backpack.Look, Rank = rankInPlanet(Config.Backpacks, backpack),
-		-- As de Brainrot já são grandes no desenho: escala fixa, sem tapar a cabeça.
-		Scale = backpack.Look and 0.9 or 0.88 + 0.32 * (index - 1) / math.max(1, #Config.Backpacks - 1) }
+		-- As de personagem já são grandes no desenho: escala fixa, sem tapar a cabeça.
+		Scale = backpack.Look and 0.9 or backpack.Planet and 0.92 or 0.88 + 0.012 * index }
 end
 function GearModels.pack(id) return packs[id] or packs[Config.StartingBackpack] end
 
@@ -398,15 +439,24 @@ function packBuilders.Nebulon(k, info)
 	led(k, cf(0.5, -0.74, 0.57))
 end
 
+local CANVAS_FACE = { "cat", "corgi", "bunny", "axolotl", "panda" }
 function GearModels.backpack(info)
 	local k = kit()
-	if info.Look and BrainrotModels.Packs[info.Look] then
-		BrainrotModels.pack(info.Look, k.sink)
+	if info.Look and Characters.packs[info.Look] then
+		Characters.pack(info.Look, k.sink)
 		return k.parts
 	end
 	local builder = info.Planet and packBuilders[info.Planet]
 		or info.Index <= 5 and packBuilders.canvas or info.Index <= 12 and packBuilders.shell or packBuilders.jet
 	builder(k, info)
+	if info.Planet then
+		rider(k, info.Planet, info.Rank, cf(0, 1.36, 0.62), 0.98)
+	elseif builder == packBuilders.canvas then
+		-- Mochila escolar de bichinho: a aba vira a cara do pet.
+		Characters.head(Characters.brush(k.sink, cf(0, 0.62, 0.62), 1.02), CANVAS_FACE[info.Index])
+	else
+		googly(k, cf(0, 1.06, 0.92), 1.16, info.Index % 4)
+	end
 	local specs = k.done()
 	-- As lonas crescem com a carga (da mochilinha escolar à cargueira).
 	if builder == packBuilders.canvas then

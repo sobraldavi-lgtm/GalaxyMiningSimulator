@@ -9,7 +9,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 
-local BrainrotModels = require(script.Parent:WaitForChild("BrainrotModels"))
+local Characters = require(script.Parent:WaitForChild("CharacterModels"))
 
 local PetModels = {}
 
@@ -531,9 +531,12 @@ end
 -- ---------- Brainrot ----------
 -- Desenhados com o pincel de BrainrotModels (frente em +Z, por isso o giro de 180°).
 local FLIP = rot(0, 180, 0)
+local function gaze(k, b, x, y, z, spread, size, turn)
+	k.look(b.frame(x, y, z, turn) * FLIP, spread * b.scale, { size = size * 2 * b.scale, iris = WHITE })
+end
 local function brainrot(k, scale)
 	local recent = {}
-	local b = BrainrotModels.brush(function(name, size, frame, color, material, shape, extra)
+	local b = Characters.brush(function(name, size, frame, color, material, shape, extra)
 		local part = extra and extra.oval and k.oval(name, size, frame, color, material) or k.part(name, size, frame, color, material, shape)
 		if extra and extra.transparency then part.Transparency = extra.transparency end
 		table.insert(recent, part)
@@ -547,15 +550,19 @@ local function brainrot(k, scale)
 		return list
 	end
 	function b.child(x, y, z, turn, s)
-		local child = BrainrotModels.brush(b.sink, b.frame(x, y, z, turn), b.scale * (s or 1))
+		local child = Characters.brush(b.sink, b.frame(x, y, z, turn), b.scale * (s or 1))
 		child.eyes = false
 		return child
 	end
 	function b.at3(x, y, z) return b.frame(x, y, z).Position end
+	-- Cabeça de personagem com olhos que piscam.
+	function b.head(look, x, y, z, s)
+		local child, e = b.child(x, y, z, nil, s), Characters.eyes[look]
+		Characters.heads[look](child)
+		gaze(k, child, e[1], e[2], e[3], e[4], e[5])
+		return child
+	end
 	return b
-end
-local function gaze(k, b, x, y, z, spread, size, turn)
-	k.look(b.frame(x, y, z, turn) * FLIP, spread * b.scale, { size = size * 2 * b.scale, iris = WHITE })
 end
 
 -- Pombolini Tenisini: pombo de peito estufado, corrente de ouro e tênis de marca nenhuma.
@@ -566,7 +573,7 @@ function builders.pigeon(k)
 	b.oval("Peito", { 0, -0.06, 0.5 }, { 1.12, 1.12, 0.5 }, hex("#C9CEDC"))
 	for index = -2, 2 do b.box("Corrente", { index * 0.19, 0.24 - (4 - index * index) * 0.05, 0.72 }, { 0.17, 0.17, 0.1 }, GOLD, rot(0, 0, 45), Metal) end
 	local head = b.child(0, 1.06, 0.18, nil, 1.12)
-	BrainrotModels.heads.pigeon(head)
+	Characters.heads.pigeon(head)
 	gaze(k, head, 0, 0.1, 0.46, 0.25, 0.42)
 	for _, side in ipairs({ -1, 1 }) do
 		b.rod("Perna", { side * 0.32, -0.86, 0 }, 0.44, 0.12, hex("#F0808A"))
@@ -593,7 +600,7 @@ function builders.toaster(k)
 	b.rod("Botao", { 0.55, -0.46, 0.67 }, 0.08, 0.32, hex("#2B2F36"), rot(90, 0, 0))
 	b.box("Botao", { 0.55, -0.41, 0.72 }, { 0.05, 0.15, 0.04 }, WHITE, rot(0, 0, -30))
 	local head = b.child(0, 0.34, 0.24, nil, 0.98)
-	BrainrotModels.heads.toaster(head)
+	Characters.heads.toaster(head)
 	gaze(k, head, 0, 0.42, 0.45, 0.42, 0.48)
 	for _, side in ipairs({ -1, 1 }) do
 		b.soft("Mao", { side * 0.44, -0.02, 0.68 }, { 0.32, 0.22, 0.2 }, frog, nil, 0.05)
@@ -615,7 +622,7 @@ function builders.octopus(k)
 	local b = brainrot(k)
 	local skin, pasta = hex("#E2574C"), hex("#F5CF6B")
 	local head = b.child(0, 0.36, 0, nil, 1.12)
-	BrainrotModels.heads.octopus(head)
+	Characters.heads.octopus(head)
 	local root = k.model:GetChildren()[1]
 	gaze(k, head, 0, 0.06, 0.66, 0.32, 0.52)
 	b.take()
@@ -660,7 +667,7 @@ function builders.cowrocket(k)
 	b.box("Aleta", { 0, 0.68, -1.2 }, { 0.14, 0.66, 0.66 }, red, rot(-24, 0, 0))
 	b.rod("Bocal", { 0, -0.18, -1.6 }, 0.34, 0.92, hex("#2B2F36"), rot(90, 0, 0), Metal)
 	local head = b.child(0, 0.42, 0.62, nil, 1.12)
-	BrainrotModels.heads.cowrocket(head)
+	Characters.heads.cowrocket(head)
 	gaze(k, head, 0, 0.12, 0.54, 0.27, 0.42)
 	b.rod("Sino", { 0, -0.36, 0.72 }, 0.26, 0.3, GOLD, nil, Metal)
 	b.take()
@@ -680,7 +687,7 @@ function builders.sixseven(k)
 	b.take()
 	for index, side in ipairs({ -1, 1 }) do
 		local number = b.child(side * 0.62, -0.62, 0, rot(0, 0, side * -5), 1.9)
-		BrainrotModels.digit(number, index == 1 and 6 or 7, 0, 0.3, index == 1 and yellow or pink, INK, index == 1 and hex("#FFF6B8") or hex("#FFE0F0"))
+		Characters.digit(number, index == 1 and 6 or 7, 0, 0.3, index == 1 and yellow or pink, INK, index == 1 and hex("#FFF6B8") or hex("#FFE0F0"))
 		if index == 1 then
 			-- Chapéu de gângster no alto do 6.
 			number.box("Chapeu", { 0.03, 1.02, 0 }, { 0.56, 0.05, 0.46 }, hex("#5A4A8A"))
@@ -703,6 +710,12 @@ function builders.sixseven(k)
 		k.swing(b.take(), b.at3(side * 1.06, -0.2, 0.1), Vector3.zAxis, 0.42, 6)
 	end
 	return root
+end
+
+-- ---------- Mundos divertidos ----------
+-- Lanchônia, Banhônia e Recreio: o desenho mora no módulo de cada mundo.
+for look, draw in pairs(Characters.pets) do
+	builders[look] = function(k) return draw(k, brainrot(k)) end
 end
 
 -- ---------- Montagem ----------

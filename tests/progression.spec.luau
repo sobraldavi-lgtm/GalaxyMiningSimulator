@@ -101,8 +101,8 @@ equal(#meteorMissions, 1, "Meteoro conclui a missão 8")
 equal(player.fragments, fragmentsBefore + meteorFragments + meteorMissions[1].Fragments, "Fragmentos do meteoro e da missão")
 
 -- Missões de área em sequência: as já liberadas concluem na hora.
-player.zones.West, player.zones.Vulkar, player.zones.Cryon, player.zones.Nebulon, player.zones.Brainrot = true, true, true, true, true
-equal(#player:Progress(nil), 5, "Áreas já liberadas concluem juntas")
+for _, area in ipairs(Config.Zones) do player.zones[area.Id] = true end
+equal(#player:Progress(nil), 8, "Áreas já liberadas concluem juntas")
 equal(player:CurrentMission().Id, "SixSevenOre", "Última missão: Seis sete")
 for index = 1, 67 do
 	equal(#player:Progress("Mine", "SixSevenium"), index == 67 and 1 or 0, "Seis sete conclui na 67ª")

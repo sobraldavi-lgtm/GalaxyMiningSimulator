@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Gera o cenário decorativo dos planetas Vulkar, Cryon, Nebulon e Brainrot.
+"""Gera o cenário decorativo dos sete planetas.
 
 Saída: src/world/planet-<id>-art.project.json (um Model por planeta, montado pelo
 agente de mundo como filho "Art" de Workspace.Planets.<Id>).
 
-- Coordenadas ABSOLUTAS: origem do planeta (X = 2400, 4800, 7200, 9600; Z = 0) + posição
+- Coordenadas ABSOLUTAS: origem do planeta (Config.Planets) + posição
   relativa. Chão com topo em y = 0,5, ilha de raio 160 (docs/EXPANSAO-PLANETAS.md).
 - Determinístico: cada planeta usa um random.Random com semente fixa.
 - Checagem automática: o script falha (código 1) se alguma peça ocupar as áreas
@@ -1073,6 +1073,372 @@ def build_brainrot():
     return P
 
 
+# ============================================================ mundos divertidos
+def rod(P, f, name, x, y, z, h, d, color, material="SmoothPlastic", **kw):
+    """Cilindro em pé: centro em y, altura h, diâmetro d."""
+    return P.part(f, name, (x, y, z), (h, d, d), color, material, shape="Cylinder", orient=(0, 0, 90), **kw)
+
+
+def ball(P, f, name, x, y, z, d, color, material="SmoothPlastic", **kw):
+    return P.part(f, name, (x, y, z), (d, d, d), color, material, shape="Ball", **kw)
+
+
+def group(P, f, x, z, yaw, s, y0=GROUND_Y):
+    """Peças em coordenadas do objeto (u, y, v), giradas e ampliadas juntas."""
+    def put(name, u, y, v, size, color, material="SmoothPlastic", orient=(0, 0, 0), **kw):
+        wx, wz = to_world(x, z, yaw, u * s, v * s)
+        P.part(f, name, (wx, y0 + y * s, wz), tuple(k * s for k in size), color, material,
+               orient=(orient[0], yaw + orient[1], orient[2]), **kw)
+    return put
+
+
+def statues(P, big, small, tone, trim, behind):
+    """Pedestais (nome = Id do pet). O secreto fica atrás da mina, no eixo de quem chega."""
+    st = P.folder("Statues")
+    pad = layout.LAYOUT[P.pid]["pad"]
+    for pid in [big] + small:
+        grande = pid == big
+        w, h, body = (24, 5, (22, 28, 16)) if grande else (15, 3.2, (10, 13, 10))
+        x, z = P.spot(w * 0.72, 92 if grande else 60, 128, angles=behind if grande else None)
+        yaw = math.degrees(math.atan2(-(pad[0] * 0.5 - x), -(pad[1] * 0.5 - z)))
+        P.part(st, pid, (x, GROUND_Y + h / 2, z), (w, h, w), tone, "Concrete", orient=(0, yaw, 0), solid=True)
+        P.part(st, pid + "Filete", (x, GROUND_Y + h - 0.5, z), (w + 0.8, 0.6, w + 0.8), trim, orient=(0, yaw, 0))
+        node = P.part(st, pid + "Colisor", (x, GROUND_Y + h + body[1] / 2, z), body, trim, orient=(0, yaw, 0), solid=True, transparency=1)
+        node["$properties"]["CanQuery"] = node["$properties"]["CastShadow"] = False
+
+
+def pads(P, count, size, color, top, material, transparency=None):
+    """Pula-pulas: o cliente (FunWorlds) lança quem pisa na peça chamada Pad<n>."""
+    f = P.folder("BouncePads")
+    for i in range(count):
+        x, z = P.spot(size * 0.75, 34, 125)
+        yaw = P.rng.uniform(0, 90)
+        P.part(f, f"Pad{i}", (x, GROUND_Y + 1.1, z), (size, 2.2, size), color, material, orient=(0, yaw, 0), solid=True, transparency=transparency)
+        P.part(f, f"Top{i}", (x, GROUND_Y + 2.24, z), (size * 0.62, 0.1, size * 0.62), top, "SmoothPlastic", orient=(0, yaw + 45, 0))
+
+
+def outpost(P, serial):
+    x, z = place(P, 14, 50, 135)
+    camp(P, P.folder("OrionOutpost"), "Camp", x, z, P.rng.uniform(0, 360), colors=(ORANGE, BONE), serial=serial)
+
+
+def build_lanchonia():
+    """Planeta-lanche: hambúrgueres-mesa, floresta de brócolis, batatas gigantes e lagos de ketchup."""
+    P = Planet("Lanchonia", 12000, 12012)
+    rng = P.rng
+    BUN, CRUMB, MEAT, CHEESE = (0.9, 0.62, 0.3), (0.98, 0.9, 0.7), (0.36, 0.2, 0.14), (1.0, 0.76, 0.2)
+    LETTUCE, TOMATO, WHITE, MUST = (0.5, 0.78, 0.28), (0.88, 0.22, 0.17), (1, 0.98, 0.93), (1.0, 0.82, 0.16)
+    SAUSAGE, PINK, FRY = (0.78, 0.32, 0.22), (1.0, 0.56, 0.72), (1.0, 0.84, 0.38)
+    statues(P, "ReiCoxinha", ["Salsichau", "Fritourico", "Sashimiau", "Hipoburger"], WHITE, TOMATO, (150, 235))
+
+    def burger(f, n, x, y, z, s, solid=True):
+        rod(P, f, f"Bun{n}_", x, y + 1.6 * s, z, 3.2 * s, 17 * s, BUN, solid=solid)
+        rod(P, f, f"Lettuce{n}_", x, y + 3.6 * s, z, 0.9 * s, 19 * s, LETTUCE, "Grass")
+        rod(P, f, f"Patty{n}_", x, y + 5.2 * s, z, 2.6 * s, 17.6 * s, MEAT, "Slate", solid=solid)
+        P.part(f, f"Cheese{n}_", (x, y + 6.8 * s, z), (14.6 * s, 0.7 * s, 14.6 * s), CHEESE, orient=(0, rng.uniform(0, 90), 0))
+        rod(P, f, f"Tomato{n}_", x, y + 7.6 * s, z, 1.0 * s, 16.4 * s, TOMATO)
+        for k, (d, h) in enumerate(((17.4, 2.4), (15.6, 1.6), (12, 1.4), (7, 0.9))):
+            rod(P, f, f"Top{n}_", x, y + (9.3 + (0, 1.9, 3.3, 4.3)[k]) * s, z, h * s, d * s, shade(BUN, 1 + 0.04 * k), solid=solid and k < 3)
+        for k in range(5):
+            a = k * 1.26 + n
+            P.part(f, f"Seed{n}_", (x + math.cos(a) * 4.7 * s, y + 13.4 * s, z + math.sin(a) * 4.7 * s), (1.3 * s, 0.3 * s, 0.7 * s), CRUMB, orient=(0, k * 50, 0))
+    f = P.folder("BurgerMesas")
+    for i in range(3):
+        x, z = P.spot(12, 60, 140)
+        burger(f, i, x, GROUND_Y, z, rng.uniform(0.9, 1.2))
+
+    f = P.folder("BroccoliTrees")
+    for i in range(10):
+        x, z = P.spot(6, 34, 142)
+        s = rng.uniform(0.9, 1.4)
+        rod(P, f, f"Stem{i}", x, GROUND_Y + 3.2 * s, z, 7 * s, 2.6 * s, (0.66, 0.82, 0.42), solid=True)
+        for k, (u, y, v, d) in enumerate(((0, 9.4, 0, 6.4), (2.9, 7.4, 0.8, 4.8), (-2.4, 7.6, 1.8, 4.6), (-0.4, 7.3, -2.8, 4.9))):
+            ball(P, f, f"Floret{i}_", x + u * s, GROUND_Y + y * s, z + v * s, d * s, shade((0.3, 0.6, 0.24), 0.92 + 0.1 * k), "Grass")
+
+    f = P.folder("GiantFries")
+    for i in range(4):
+        x, z = P.spot(8, 44, 140)
+        put = group(P, f, x, z, rng.uniform(0, 360), rng.uniform(0.95, 1.25))
+        put(f"Box{i}", 0, 3.6, 0, (8, 7.2, 4.6), TOMATO, solid=True)
+        for u in (-2.6, 0, 2.6):
+            put(f"Stripe{i}_", u, 3.6, 0, (1.2, 7.24, 4.66), WHITE)
+        for k in range(7):
+            put(f"Fry{i}_", (k - 3) * 1.12, 8.6 + rng.uniform(-1, 1.6), (k % 3 - 1) * 1.1, (1.1, 7, 1.1), shade(FRY, rng.uniform(0.92, 1.06)),
+                orient=(rng.uniform(-8, 8), 0, (3 - k) * 4))
+
+    f = P.folder("HotDogs")
+    for i in range(3):
+        x, z = P.spot(10, 50, 138)
+        put = group(P, f, x, z, rng.uniform(0, 360), 1.0)
+        for v in (-1.9, 1.9):
+            put(f"Bread{i}_", 0, 1.7, v, (15, 3.6, 3.6), BUN, shape="Cylinder", solid=True)
+        put(f"Sausage{i}", 0, 3.3, 0, (17.5, 3.0, 3.0), SAUSAGE, shape="Cylinder", solid=True)
+        for k in range(6):
+            put(f"Mustard{i}_", (k - 2.5) * 2.4, 4.8, 0, (3.0, 0.5, 0.6), MUST, orient=(0, 40 if k % 2 else -40, 0))
+
+    f = P.folder("SodaCups")
+    for i in range(3):
+        x, z = P.spot(5, 40, 140)
+        tone, s = ((0.25, 0.55, 0.85), TOMATO, LETTUCE)[i], rng.uniform(1, 1.3)
+        rod(P, f, f"Cup{i}", x, GROUND_Y + 4 * s, z, 8 * s, 5.6 * s, tone, solid=True)
+        rod(P, f, f"Band{i}", x, GROUND_Y + 4 * s, z, 2.4 * s, 5.8 * s, WHITE)
+        rod(P, f, f"Lid{i}", x, GROUND_Y + 8.4 * s, z, 0.9 * s, 6.4 * s, WHITE)
+        P.part(f, f"Straw{i}", (x + 0.9 * s, GROUND_Y + 11 * s, z), (0.8 * s, 6 * s, 0.8 * s), TOMATO, orient=(0, i * 50, -10))
+        P.part(f, f"StrawTip{i}", (x + 2.6 * s, GROUND_Y + 14 * s, z), (3 * s, 0.8 * s, 0.8 * s), TOMATO, orient=(0, 0, 12))
+
+    f = P.folder("SauceLakes")
+    for i in range(4):
+        x, z = P.spot(9, 40, 138)
+        tone = TOMATO if i % 2 == 0 else MUST
+        for k, (u, v, d) in enumerate(((0, 0, 13), (5, 2.5, 8), (-4.4, 3.6, 7))):
+            rod(P, f, f"Sauce{i}_", x + u, GROUND_Y + 0.12 + k * 0.03, z + v, 0.24, d, tone)
+        for k in range(2):
+            P.part(f, f"Nacho{i}_", (x - 2 + k * 4.4, GROUND_Y + 1.7, z - 1 + k * 2), (4.6, 4.6, 0.5), FRY, "Sandstone", orient=(rng.uniform(-14, 14), rng.uniform(0, 180), 45))
+
+    def donut(f, n, x, y, z, yaw, r, tone, count=12):
+        P.arc(f, f"Dough{n}_", (x, y, z), r, yaw, r * 0.55, r * 0.5, BUN, "SmoothPlastic", start=0, stop=360, count=count)
+        P.arc(f, f"Icing{n}_", (x, y, z), r * 1.03, yaw, r * 0.5, r * 0.56, tone, "SmoothPlastic", start=0, stop=360, count=count)
+    f = P.folder("DonutArches")
+    x, z = P.spot(9, 70, 138)
+    donut(f, 0, x, GROUND_Y + 7.4, z, 30, 6.4, PINK)
+
+    pads(P, 4, 7, (0.45, 0.85, 0.4), (0.8, 1.0, 0.7), "Glass", 0.25)
+    outpost(P, "ORION FOME")
+
+    hor = P.folder("Horizon")
+    burger(hor, 90, -190, 88, -190, 3.6, solid=False)
+    donut(hor, 91, 250, 96, -120, -64, 34, PINK)
+    donut(hor, 92, -120, 120, 250, 26, 26, (0.5, 0.3, 0.2))
+    return P
+
+
+def build_banhonia():
+    """Planeta-banheiro: banheiras com pés de leão, chuveiros ligados, torres de papel e patos gigantes."""
+    P = Planet("Banhonia", 14400, 14414)
+    rng = P.rng
+    WHITE, CHINA, GOLD, WATER = (0.98, 1, 1), (0.93, 0.97, 0.98), (0.96, 0.76, 0.28), (0.4, 0.82, 0.93)
+    DUCK, BILL, PINK, NAVY, KRAFT = (1.0, 0.83, 0.18), (1.0, 0.52, 0.16), (1.0, 0.58, 0.74), (0.16, 0.36, 0.62), (0.68, 0.5, 0.34)
+    CHROME = (0.78, 0.83, 0.87)
+    statues(P, "Chuveirante", ["Patonildo", "Papelucio", "Desentupolvo", "Banhossauro"], CHINA, NAVY, (195, 280))
+
+    f = P.folder("Bathtubs")
+    for i in range(3):
+        x, z = P.spot(11, 55, 138)
+        put = group(P, f, x, z, rng.uniform(0, 360), 1.15)
+        for v in (-3.6, 3.6):
+            put(f"Side{i}_", 0, 3.6, v, (14, 5, 1), WHITE, solid=True)
+            for u in (-5.6, 5.6):
+                put(f"Foot{i}_", u, 0.6, v * 0.8, (1.4, 1.6, 1.4), GOLD, "Metal")
+        for u in (-6.6, 6.6):
+            put(f"End{i}_", u, 3.6, 0, (1, 5, 7), WHITE, solid=True)
+        put(f"Bottom{i}", 0, 1.6, 0, (13.4, 1, 7), CHINA, solid=True)
+        put(f"Rim{i}", 0, 6.2, -3.7, (15.2, 0.6, 1.5), CHINA)
+        put(f"RimFront{i}", 0, 6.2, 3.7, (15.2, 0.6, 1.5), CHINA)
+        put(f"Water{i}", 0, 5.2, 0, (12.4, 0.4, 6.4), WATER, "Glass", transparency=0.2)
+        put(f"Tap{i}", -7, 7.6, 0, (0.8, 3.4, 0.8), GOLD, "Metal")
+        put(f"Spout{i}", -5.9, 9.1, 0, (3, 0.8, 0.8), GOLD, "Metal")
+        for k in range(5):
+            put(f"Foam{i}_", -1 + k * 1.7, 5.9 + (k % 2) * 0.5, (k % 3 - 1) * 1.6, (2.6, 2.6, 2.6), WHITE, shape="Ball")
+
+    def duck(f, n, x, y, z, yaw, s, solid):
+        put = group(P, f, x, z, yaw, s, y)
+        put(f"Body{n}_", 0, 3.2, 1.2, (7.6, 7.6, 7.6), DUCK, shape="Ball", solid=solid)
+        put(f"Chest{n}_", 0, 2.9, -1.4, (6, 6, 6), DUCK, shape="Ball")
+        put(f"Tail{n}_", 0, 5.4, 5, (2.6, 2.6, 1.2), shade(DUCK, 0.93), orient=(-35, 0, 45))
+        put(f"Head{n}_", 0, 8.2, -1.8, (5.4, 5.4, 5.4), DUCK, shape="Ball", solid=solid)
+        put(f"Bill{n}_", 0, 7.7, -4.9, (3, 0.7, 2.2), BILL, orient=(6, 0, 0))
+        put(f"Bill{n}_", 0, 7.1, -4.6, (2.4, 0.6, 1.6), shade(BILL, 0.85), orient=(-6, 0, 0))
+        for side in (-1, 1):
+            put(f"Wing{n}_", side * 3.7, 3.6, 1.6, (1, 3, 4.4), shade(DUCK, 0.92), orient=(-14, side * -8, 0))
+            put(f"Eye{n}_", side * 1.4, 9.1, -3.9, (1.2, 1.2, 1.2), (0.1, 0.1, 0.12), shape="Ball")
+    f = P.folder("RubberDucks")
+    for i in range(4):
+        x, z = P.spot(7, 42, 138)
+        duck(f, i, x, GROUND_Y, z, rng.uniform(0, 360), rng.uniform(0.8, 1.35), True)
+
+    f = P.folder("Showers")
+    for i in range(4):
+        x, z = P.spot(6, 40, 140)
+        put = group(P, f, x, z, rng.uniform(0, 360), rng.uniform(1.0, 1.25))
+        put(f"Pole{i}", 0, 8, 3, (0.8, 16, 0.8), CHROME, "Metal", solid=True)
+        put(f"Arm{i}", 0, 15.8, 1.2, (0.8, 0.8, 4.4), CHROME, "Metal")
+        put(f"Head{i}", 0, 15, -1, (0.9, 5, 5), CHROME, "Metal", shape="Cylinder", orient=(0, 0, 90))
+        put(f"Knob{i}_", 0.9, 6.4, 2.7, (0.8, 1.4, 1.4), (0.88, 0.26, 0.24), shape="Cylinder", orient=(0, 90, 0))
+        put(f"Knob{i}_", -0.9, 6.4, 2.7, (0.8, 1.4, 1.4), (0.2, 0.5, 0.9), shape="Cylinder", orient=(0, 90, 0))
+        put(f"Puddle{i}", 0, 0.12, -1, (0.24, 8, 8), WATER, shape="Cylinder", orient=(0, 0, 90))
+        for u, v in ((-1.3, -1), (0, -2.2), (1.3, -1), (0, 0.2)):
+            put(f"Jet{i}_", u, 7.4, v, (0.28, 14.4, 0.28), (0.75, 0.95, 1), "Glass", transparency=0.4)
+
+    f = P.folder("PaperTowers")
+    for i in range(4):
+        x, z = P.spot(5, 40, 140)
+        n = 2 + i % 2
+        for k in range(n):
+            dx, dz = rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6)
+            rod(P, f, f"Roll{i}_", x + dx, GROUND_Y + 2.3 + k * 4.6, z + dz, 4.5, 6.2, shade(WHITE, 0.99 - 0.03 * (k % 2)), "Fabric", solid=True)
+            rod(P, f, f"Core{i}_", x + dx, GROUND_Y + 2.32 + k * 4.6, z + dz, 4.56, 2.2, KRAFT, "Cardboard")
+        P.part(f, f"Strip{i}_", (x + 3.2, GROUND_Y + n * 4.6 - 3.4, z), (0.2, 6, 3.8), WHITE, "Fabric", orient=(0, 0, 4))
+        P.part(f, f"Strip{i}_", (x + 5.6, GROUND_Y + 0.16, z), (6, 0.2, 3.8), WHITE, "Fabric", orient=(0, rng.uniform(-14, 14), 0))
+
+    f = P.folder("ToothbrushTrees")
+    for i in range(7):
+        x, z = P.spot(4, 34, 142)
+        tone = (PINK, NAVY, (0.4, 0.8, 0.5), BILL)[i % 4]
+        put = group(P, f, x, z, rng.uniform(0, 360), rng.uniform(1.0, 1.5))
+        put(f"Handle{i}", 0, 5, 0, (1.7, 11, 1.2), tone, solid=True)
+        put(f"Neck{i}", 0, 11.6, 0, (0.9, 3, 0.8), WHITE)
+        put(f"Head{i}", 0, 14.8, 0, (2.1, 4.6, 0.9), tone)
+        put(f"Bristle{i}", 0, 14.8, -1.1, (1.7, 4.2, 1.6), WHITE, "Fabric")
+        put(f"Paste{i}_", 0, 14.4, -2.2, (1.2, 3.2, 1.0), (0.5, 0.86, 0.9))
+        put(f"Paste{i}_", 0, 16.4, -2.2, (0.9, 0.9, 0.9), (0.98, 0.5, 0.56), shape="Ball")
+
+    f = P.folder("FoamHills")
+    for i in range(7):
+        x, z = P.spot(8, 36, 142)
+        for k in range(5):
+            a, r, d = k * 1.6 + i, (0 if k == 0 else 3.8), (7.5 if k == 0 else rng.uniform(3.6, 5.6))
+            ball(P, f, f"Foam{i}_", x + math.cos(a) * r, GROUND_Y + d * 0.24, z + math.sin(a) * r, d, WHITE if k % 2 == 0 else (0.86, 0.96, 1))
+    # azulejos soltos no chão, em xadrez
+    f = P.folder("Tiles")
+    for i in range(5):
+        x, z = P.spot(8, 34, 138)
+        put = group(P, f, x, z, rng.uniform(0, 90), 1.0)
+        for u, v in ((-4, -4), (4, -4), (0, 0), (-4, 4), (4, 4)):
+            put(f"Tile{i}_", u, 0.1, v, (3.9, 0.24, 3.9), WATER if i % 2 == 0 else PINK, "CeramicTiles")
+    f = P.folder("Bubbles")
+    for i in range(16):
+        x, z = P.spot(4, 50, 150, spacing=False)
+        ball(P, f, f"Bubble{i}", x, rng.uniform(18, 44), z, rng.uniform(3, 7.6), (0.76, 0.95, 1), "Glass", transparency=0.55, reflect=0.2)
+
+    pads(P, 4, 7.5, (1.0, 0.84, 0.3), PINK, "Fabric")
+    outpost(P, "ORION RALO")
+    hor = P.folder("Horizon")
+    duck(hor, 90, -205, 70, -170, 220, 8, False)
+    duck(hor, 91, 230, 96, 120, 60, 5.5, False)
+    for i in range(6):
+        a = i * 1.05 + 0.4
+        ball(P, hor, f"BigBubble{i}", math.cos(a) * 270, 80 + (i % 3) * 42, math.sin(a) * 270, 26 + (i % 2) * 18, (0.76, 0.95, 1), "Glass", transparency=0.6, reflect=0.2)
+    return P
+
+
+def build_recreio():
+    """Planeta-escola: lápis no lugar das árvores, carteiras, livros-montanha e a lousa que erra a conta."""
+    P = Planet("Recreio", 16800, 16810)
+    rng = P.rng
+    PENCILS = [(0.98, 0.76, 0.18), (0.9, 0.28, 0.26), (0.28, 0.54, 0.92), (0.34, 0.7, 0.4), (0.95, 0.5, 0.2)]
+    WOODY, LEAD, PINK, PAPER = (0.93, 0.76, 0.54), (0.16, 0.15, 0.18), (1.0, 0.58, 0.68), (0.99, 0.97, 0.9)
+    STEEL, BOARD, DESK = (0.72, 0.75, 0.78), (0.16, 0.36, 0.29), (0.78, 0.56, 0.34)
+    statues(P, "ProvaSurpresa", ["Lapirafa", "Mochiluga", "Colacol", "Dicionaguia"], PAPER, (0.28, 0.54, 0.92), (-70, 20))
+
+    f = P.folder("PencilTrees")
+    for i in range(11):
+        x, z = P.spot(4, 32, 142)
+        s, tone, tilt = rng.uniform(0.9, 1.5), PENCILS[i % 5], rng.uniform(-7, 7)
+        ux, uy = -math.sin(math.radians(tilt)), math.cos(math.radians(tilt))
+        for name, y, h, d, col, mat in (("Body", 6.4, 12.8, 3.0, tone, "SmoothPlastic"), ("Ring", 1.4, 1.2, 3.1, shade(tone, 0.78), "SmoothPlastic"),
+                                        ("Wood", 13.7, 1.8, 2.4, WOODY, "Wood"), ("Wood", 15.3, 1.5, 1.6, WOODY, "Wood"), ("Lead", 16.8, 1.7, 0.8, LEAD, "SmoothPlastic")):
+            P.part(f, f"{name}{i}_", (x + ux * y * s, GROUND_Y + (uy * y - 0.3) * s, z), (h * s, d * s, d * s), col, mat, shape="Cylinder",
+                   orient=(0, 0, 90 + tilt), solid=name == "Body")
+
+    f = P.folder("BookStacks")
+    for i in range(4):
+        x, z = P.spot(9, 46, 138)
+        y = GROUND_Y
+        for k in range(3 + i % 2):
+            h, w, yaw, tone = rng.uniform(2, 3), 12 - k * 1.6, rng.uniform(-18, 18) + i * 40, PENCILS[(i + k * 2) % 5]
+            P.part(f, f"Cover{i}_", (x, y + h / 2, z), (w, h, w * 0.76), tone, solid=True, orient=(0, yaw, 0))
+            wx, wz = to_world(x, z, yaw, 0.5, 0)
+            P.part(f, f"Pages{i}_", (wx, y + h / 2, wz), (w - 0.4, h * 0.7, w * 0.76 + 0.3), PAPER, orient=(0, yaw, 0))
+            y += h
+    f = P.folder("SchoolDesks")
+    for i in range(5):
+        x, z = P.spot(7, 40, 140)
+        put = group(P, f, x, z, rng.uniform(0, 360), 1.25)
+        put(f"Top{i}", 0, 5, -2, (7, 0.6, 4.6), DESK, "Wood", orient=(5, 0, 0), solid=True)
+        put(f"Seat{i}", 0, 3, 3.4, (3.6, 0.5, 3.4), DESK, "Wood", solid=True)
+        put(f"Back{i}", 0, 5.6, 5, (3.6, 2.4, 0.5), DESK, "Wood", orient=(8, 0, 0))
+        for u in (-3, 3):
+            put(f"Leg{i}_", u, 2.5, -2, (0.4, 5, 3.6), STEEL, "Metal")
+        put(f"Leg{i}_", 0, 1.5, 3.4, (2.8, 3, 0.4), STEEL, "Metal")
+        put(f"Sheet{i}", -1, 5.5, -2, (2.6, 0.1, 3.2), PAPER, orient=(5, 12, 0))
+        put(f"Pencil{i}", 2, 5.6, -2, (3, 0.36, 0.36), PENCILS[i], shape="Cylinder", orient=(0, 60, 0))
+
+    # --- a lousa: 2 + 2 = 5, e ninguém corrigiu
+    f = P.folder("Chalkboard")
+    x, z = P.spot(17, 80, 132, angles=(90, 200))
+    pad = layout.LAYOUT["Recreio"]["pad"]
+    yaw = math.degrees(math.atan2(-(pad[0] * 0.3 - x), -(pad[1] * 0.3 - z)))
+    put = group(P, f, x, z, yaw, 1.0)
+    put("Board", 0, 12, 0, (28, 14, 0.8), BOARD, solid=True)
+    for y in (4.8, 19.2):
+        put("Frame", 0, y, 0, (29.6, 1, 1.4), DESK, "Wood")
+    for u in (-14.4, 14.4):
+        put("Post", u, 10, 0, (1.2, 20, 1.4), DESK, "Wood", solid=True)
+    put("Tray", 0, 4.4, -1.4, (26, 0.4, 2), DESK, "Wood")
+    put("Eraser", 6, 5, -1.4, (3, 1, 1.4), PENCILS[2])
+    two = [(-1, 2.2), (0, 3), (1, 2.2), (1, 1), (-1, -2), (1.2, -2)]
+    five = [(1.1, 3), (-1, 3), (-1, 0.6), (0.6, 0.6), (1.1, -0.6), (0.6, -2), (-1, -2)]
+    lines = [(-10, two), (-6, [(-1, 0.4), (1, 0.4)]), (-6, [(0, 1.4), (0, -0.6)]), (-2, two), (2.4, [(-1, 1), (1, 1)]), (2.4, [(-1, -0.4), (1, -0.4)]), (7.4, five)]
+    for at, points in lines:  # -u porque a face visível é -Z
+        for a, b in zip(points, points[1:]):
+            put("Chalk", -(at + (a[0] + b[0]) / 2), 12 + (a[1] + b[1]) / 2, -0.5, (math.dist(a, b) + 0.4, 0.5, 0.2), PAPER,
+                orient=(0, 0, -math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))))
+
+    f = P.folder("Playground")
+    x, z = P.spot(11, 48, 138)
+    put = group(P, f, x, z, rng.uniform(0, 360), 1.2)  # escorregador-régua
+    put("Slide", 0, 5, -3, (4, 0.6, 16), PENCILS[0], orient=(36, 0, 0), solid=True)
+    for k in range(6):
+        put("Tick", -1.4, 5.36 + (k - 2.5) * 1.46, -3 + (k - 2.5) * 2.0, (1.2 if k % 2 else 2, 0.1, 0.3), LEAD, orient=(36, 0, 0))
+    put("Deck", 0, 9.6, 5.2, (4.4, 0.6, 4), PENCILS[2], solid=True)
+    for u in (-2, 2):
+        put("Leg", u, 6, 7, (0.6, 12, 0.6), PENCILS[1], solid=True)
+        put("Leg", u, 4.8, 3.6, (0.6, 9.6, 0.6), PENCILS[1])
+    for k in range(5):
+        put("Rung", 0, 1.6 + k * 1.8, 7.2, (4, 0.4, 0.5), STEEL, "Metal")
+    x, z = P.spot(10, 48, 138)
+    put = group(P, f, x, z, rng.uniform(0, 360), 1.2)  # balanço de borrachas
+    put("Bar", 0, 12, 0, (15, 0.9, 0.9), PENCILS[1], shape="Cylinder")
+    for u in (-7, 7):
+        for v in (-1, 1):
+            put("Stand", u, 6, v * 2.2, (0.8, 12.6, 0.8), PENCILS[3], orient=(v * -20, 0, 0), solid=v > 0)
+    for u, lean in ((-3, 12), (3, -16)):
+        for side in (-1.2, 1.2):
+            put("Rope", u + side, 7.6, math.sin(math.radians(lean)) * -4.4, (0.2, 9, 0.2), PAPER, orient=(lean, 0, 0))
+        put("Seat", u, 3.2, math.sin(math.radians(lean)) * -8.8, (3.4, 0.9, 1.8), PINK, orient=(lean, 0, 0))
+    x, z = P.spot(8, 48, 138)
+    put = group(P, f, x, z, rng.uniform(0, 360), 1.3)  # globo
+    put("Base", 0, 0.8, 0, (1.6, 7, 7), DESK, "Wood", shape="Cylinder", orient=(0, 0, 90), solid=True)
+    put("Stem", 0, 2.4, 0, (2.4, 1.4, 1.4), (0.96, 0.76, 0.28), "Metal", shape="Cylinder", orient=(0, 0, 90))
+    put("Globe", 0, 8, 0, (9, 9, 9), (0.3, 0.6, 0.92), shape="Ball", solid=True)
+    for u, y, v, d in ((2.4, 9.6, -2.2, 4), (-2.6, 7.2, -1.8, 4.4), (0.8, 6, -3, 3.2), (-0.6, 10.8, 1.6, 4)):
+        put("Land", u, y, v, (d, d, d), (0.42, 0.76, 0.4), "Grass", shape="Ball")
+
+    f = P.folder("PaperBalls")
+    for i in range(9):
+        x, z = P.spot(3, 30, 142)
+        d = rng.uniform(2.4, 4)
+        P.part(f, f"Ball{i}", (x, GROUND_Y + d * 0.36, z), (d, d, d), PAPER, orient=(rng.uniform(0, 90), rng.uniform(0, 90), rng.uniform(0, 90)))
+        P.part(f, f"Fold{i}", (x, GROUND_Y + d * 0.36, z), (d, d, d), shade(PAPER, 0.94), orient=(rng.uniform(0, 90), rng.uniform(0, 90), rng.uniform(0, 90)))
+
+    pads(P, 4, 7.5, PINK, (0.28, 0.54, 0.92), "SmoothPlastic")
+    outpost(P, "ORION 5a B")
+    hor = P.folder("Horizon")
+    for i in range(7):  # aviõezinhos de papel
+        a = i * 0.9 + 0.2
+        x, z, y, yaw, s = math.cos(a) * 262, math.sin(a) * 262, 70 + (i % 4) * 26, rng.uniform(0, 360), 13 + (i % 3) * 5
+        put = group(P, hor, x, z, yaw, s, y)
+        for side in (-1, 1):
+            put(f"Wing{i}_", side * 0.5, 0.16, 0.1, (1.1, 0.05, 2.0), PAPER, orient=(0, side * 14, side * 16))
+            put(f"Keel{i}_", side * 0.1, -0.3, 0.1, (0.05, 0.8, 2.1), shade(PAPER, 0.88), orient=(0, side * 3, side * -10))
+    for i, (deg, y, tone) in enumerate(((200, 60, 0), (330, 74, 2), (80, 66, 1))):  # lápis-foguete
+        cx, cz = 275 * math.cos(math.radians(deg)), 275 * math.sin(math.radians(deg))
+        for name, u, h, d, col in (("Body", 0, 60, 14, PENCILS[tone]), ("Wood", 34, 9, 11, WOODY), ("Wood", 41, 7, 7, WOODY), ("Lead", 47, 7, 3.4, LEAD), ("Metal", -33, 6, 14.6, STEEL), ("Rubber", -40, 9, 13, PINK)):
+            c, sn = math.cos(math.radians(58)), math.sin(math.radians(58))
+            P.part(hor, f"Far{name}{i}_", (cx + u * c, y + 40 + u * sn, cz), (h, d, d), col, shape="Cylinder", orient=(0, 0, 58))
+    return P
+
+
 # ============================================================ pré-visualização
 def preview(P, folder):
     from PIL import Image, ImageDraw
@@ -1112,7 +1478,7 @@ def main():
     ap.add_argument("--preview", help="pasta para gravar vistas de cima (PNG)")
     args = ap.parse_args()
     failed = False
-    for build in (build_vulkar, build_cryon, build_nebulon, build_brainrot):
+    for build in (build_vulkar, build_cryon, build_nebulon, build_lanchonia, build_banhonia, build_recreio, build_brainrot):
         P = build()
         errors = P.validate()
         solid = sum(1 for r in P.records if r[4])
