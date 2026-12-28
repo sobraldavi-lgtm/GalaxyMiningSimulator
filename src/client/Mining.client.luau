@@ -306,7 +306,7 @@ local function makePlate(anchor, oreType)
 	name.Position = UDim2.fromOffset(38, 4)
 	name.Size = UDim2.new(1, -46, 0, 22)
 	Theme.fitText(name, 18, 10)
-	local resistance = text(card, "Resist. " .. Theme.format(ore.Resistance), 12, P.Graphite, MONO)
+	local resistance = text(card, "Resist. " .. Theme.compact(ore.Resistance), 12, P.Graphite, MONO)
 	resistance.TextXAlignment = Enum.TextXAlignment.Left
 	resistance.Position = UDim2.fromOffset(38, 28)
 	resistance.Size = UDim2.new(0.55, -26, 0, 14)
@@ -441,7 +441,7 @@ local function setBar(remaining, maximum)
 		barTween:Cancel()
 	end
 	local ratio = maximum > 0 and math.clamp(remaining / maximum, 0, 1) or 0
-	hpText.Text = maximum > 1 and (Theme.format(remaining) .. " / " .. Theme.format(maximum)) or ""
+	hpText.Text = maximum > 1 and (Theme.compact(remaining) .. " / " .. Theme.compact(maximum)) or ""
 	local hits = maximum > 1 and (meteorTarget and remaining or hitsFor(remaining)) or nil
 	currentHits = hits and ("   faltam " .. Theme.format(hits) .. (hits == 1 and " golpe" or " golpes")) or ""
 	updateTool()
@@ -827,9 +827,9 @@ remote.OnClientEvent:Connect(function(result)
 			text.TextStrokeTransparency = 0
 			text.TextStrokeColor3 = P.Shadow
 			text.TextColor3 = broke and P.Mustard or P.Chalk
-			text.Text = result.GoldCredits and ("+" .. Theme.format(result.GoldCredits) .. " Cr")
+			text.Text = result.GoldCredits and ("+" .. Theme.compact(result.GoldCredits) .. " Cr")
 				or result.Meteor and broke and "Meteoro quebrado!"
-				or broke and ("+1 " .. result.Name) or ("-" .. Theme.format(result.Damage))
+				or broke and ("+1 " .. result.Name) or ("-" .. Theme.compact(result.Damage))
 			text.Parent = popup
 			local pop = Instance.new("UIScale")
 			pop.Parent = text

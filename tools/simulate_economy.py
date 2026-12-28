@@ -46,7 +46,7 @@ def planet_walk(planet):
 
 
 DT = 1.0  # passo da simulação (s)
-PLANETS = ("Vulkar", "Cryon", "Nebulon")
+PLANETS = ("Vulkar", "Cryon", "Nebulon", "Brainrot")
 
 # Pets "típicos": ao comprar o ovo (Count aberturas), o bônus equipado passa a
 # ser Bonus (soma estimada dos melhores pets prováveis nos espaços do momento).
@@ -57,6 +57,7 @@ PET_PLAN = {
     "MagmaEgg": {"Count": 3, "Bonus": 1.47, "After": "Vulkar"},  # Pyrra + Magmor + Glacio
     "FrostEgg": {"Count": 3, "Bonus": 2.05, "After": "Cryon"},  # Pinguix + Yetin + Magmor
     "PrismEgg": {"Count": 3, "Bonus": 2.95, "After": "Nebulon"},  # Prismo + Vazix + Yetin
+    "BrainrotEgg": {"Count": 3, "Bonus": 4.9, "After": "Brainrot"},  # Pombolini + Sapoleone + Vazix
 }
 
 
@@ -346,7 +347,7 @@ def run(verbose=False):
     # ---- metas
     print("\n-- Metas --")
     # Duração de cada fase de planeta: da licença do planeta até a licença do
-    # próximo (Nebulon: até a última compra). Terra Nova: até a licença de Vulkar.
+    # próximo (Brainrot: até a última compra). Terra Nova: até a licença de Vulkar.
     order = ["Starter"] + list(PLANETS)
     for index, planet in enumerate(PLANETS):
         start = unlock_time.get(planet)

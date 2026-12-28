@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera o layout jogável dos planetas Vulkar, Cryon e Nebulon.
+"""Gera o layout jogável dos planetas Vulkar, Cryon, Nebulon e Brainrot.
 
 Segue o contrato de docs/EXPANSAO-PLANETAS.md (nomes, coordenadas relativas e áreas
 reservadas). Lê origens, minérios e cores de src/shared/MiningConfig.luau e escreve
@@ -97,6 +97,16 @@ THEMES = {
         rim=(0.21, 0.17, 0.28), rim_mat="Slate",
         crack=((0.27, 0.19, 0.36), "Slate"), dust=(0.3, 0.26, 0.36),
         patch=None, platform=(0.23, 0.21, 0.27), floor_mat="DiamondPlate",
+    ),
+    "Brainrot": dict(
+        name="Brainrot", code="BR", seed=67,
+        ground=(0.89, 0.5, 0.66), ground_mat="Grass",
+        under=[(0.45, 0.28, 0.22), (0.38, 0.23, 0.18), (0.3, 0.18, 0.15)], under_mat="Slate",
+        rim=(0.95, 0.86, 0.72), rim_mat="Sandstone",
+        crack=((0.96, 0.66, 0.78), "Grass"), dust=(0.72, 0.6, 0.62),
+        patch=None, platform=(0.96, 0.74, 0.2), floor_mat="Concrete",
+        # o 6 amarelo e o 7 magenta, para o número ser lido de cima
+        floor_colors=[(0.96, 0.74, 0.2), (0.96, 0.74, 0.2), (0.78, 0.3, 0.62), (0.78, 0.3, 0.62)],
     ),
 }
 
@@ -539,11 +549,13 @@ def build(pid):
     for i, floor in enumerate(lay["floors"]):
         main = i == lay["main_floor"]
         path = "MiningPlatform" if main else f"MineTrim/Floor{i}"
+        tone = th.get("floor_colors", [th["platform"]] * 9)[i]
+        rise = lay.get("lift", 0) * i  # pisos que se cruzam: alturas diferentes, sem piscar
         if floor[0] == "disc":
             (fx_, fz_), radius = floor[1:]
-            part = pl.part(path, (fx_, 0.7, fz_), (0.4, radius * 2, radius * 2), th["platform"], th["floor_mat"],
+            part = pl.part(path, (fx_, 0.7, fz_), (0.4, radius * 2, radius * 2), tone, th["floor_mat"],
                            orient=(0, 0, 90), shape="Cylinder", wear=0.04)
-            n = 8 if radius < 25 else 24
+            n = 20 if lay.get("lift") else 8 if radius < 25 else 24
             for k in range(n):  # aro pintado em pedaços, com falhas de tinta gasta
                 if zlib.crc32(f"{pid}/{i}/{k}".encode()) % 6 == 0:
                     continue
@@ -557,11 +569,11 @@ def build(pid):
                 mine_trim[f"Lamp{i}_{k}"] = pl.lamp(f"MineTrim/Lamp{i}_{k}", (x, 1.05, z))
         else:
             (fx_, fz_), length, width, turn = floor[1:]
-            part = pl.part(path, (fx_, 0.7, fz_), (length, 0.4, width), th["platform"], th["floor_mat"],
+            part = pl.part(path, (fx_, 0.7 + rise, fz_), (length, 0.4, width), tone, th["floor_mat"],
                            orient=(0, turn, 0), wear=0.04)
             c, sn = math.cos(math.radians(turn)), math.sin(math.radians(turn))
             local = lambda u, w: (fx_ + u * c + w * sn, fz_ - u * sn + w * c)
-            for side in (-1, 1):
+            for side in (-1, 1) if not lay.get("lift") else ():
                 x, z = local(0, side * (width / 2 - 0.4))
                 mine_trim[f"Edge{i}_{side}"] = pl.part(f"MineTrim/Edge{i}_{side}", (x, 0.92, z), (length - 0.8, 0.04, 0.35),
                                                        MUSTARD, "SmoothPlastic", orient=(0, turn, 0), solid=False,
@@ -569,7 +581,7 @@ def build(pid):
                 for k in range(5):
                     x, z = local(length * (k / 4 - 0.5) * 0.97, side * (width / 2 - 0.8))
                     mine_trim[f"Lamp{i}_{side}_{k}"] = pl.lamp(f"MineTrim/Lamp{i}_{side}_{k}", (x, 1.05, z))
-            for k in range(8):  # tracejado no eixo da avenida
+            for k in range(8) if not lay.get("lift") else ():  # tracejado no eixo da avenida
                 x, z = local(-length / 2 + length / 8 * (k + 0.5), 0)
                 mine_trim[f"Dash{k}"] = pl.part(f"MineTrim/Dash{k}", (x, 0.92, z), (6, 0.04, 0.4), BONE, "SmoothPlastic",
                                                 orient=(0, turn, 0), solid=False, deco=True, wear=0.12)
@@ -718,7 +730,7 @@ def count_parts(node):
 
 def main():
     ok = True
-    for pid in ("Vulkar", "Cryon", "Nebulon"):
+    for pid in ("Vulkar", "Cryon", "Nebulon", "Brainrot"):
         pl, data = build(pid)
         path = os.path.join(WORLD, f"planet-{pid.lower()}.project.json")
         with open(path, "w", encoding="utf-8") as fh:

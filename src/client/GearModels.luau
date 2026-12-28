@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local ArtStyle = require(script.Parent:WaitForChild("ArtStyle"))
+local BrainrotModels = require(script.Parent:WaitForChild("BrainrotModels"))
 
 local GearModels = {}
 
@@ -50,6 +51,10 @@ local function kit()
 		local b = bevel or math.min(size.X, size.Y) * 0.16
 		k.add(name, frame, v(size.X, size.Y - 2 * b, size.Z - b), color, material)
 		k.add(name, frame, v(size.X - 2 * b, size.Y, size.Z), color, material)
+	end
+	-- Modelos de Brainrot: próprios, sem o limite de peças dos kits comuns.
+	function k.sink(name, size, frame, color, material, shape, extra)
+		return k.add(name, frame, size, color, material, shape, extra and extra.transparency, extra)
 	end
 	function k.done()
 		while #k.parts > MAX_PARTS do table.remove(k.parts) end
@@ -181,6 +186,10 @@ end
 
 function GearModels.tool(info)
 	local k = kit()
+	if info.Look and BrainrotModels.Tools[info.Look] then
+		local anchors = BrainrotModels.tool(info.Look, k.sink)
+		return k.parts, anchors
+	end
 	local s = toolStyle(info)
 	local tier, family = info.Tier, families[info.Family] and info.Family or "pickaxe"
 	local powered = family == "drill" or family == "laser" -- máquina de punho curto
@@ -230,8 +239,9 @@ end
 local packs = {}
 for index, backpack in ipairs(Config.Backpacks) do
 	packs[backpack.Id] = { Id = backpack.Id, Index = index, Color = hex(backpack.Color or "#9AA3B5"), Name = backpack.Name,
-		Planet = backpack.Planet, Rank = rankInPlanet(Config.Backpacks, backpack),
-		Scale = 0.88 + 0.32 * (index - 1) / math.max(1, #Config.Backpacks - 1) }
+		Planet = backpack.Planet, Look = backpack.Look, Rank = rankInPlanet(Config.Backpacks, backpack),
+		-- As de Brainrot já são grandes no desenho: escala fixa, sem tapar a cabeça.
+		Scale = backpack.Look and 0.9 or 0.88 + 0.32 * (index - 1) / math.max(1, #Config.Backpacks - 1) }
 end
 function GearModels.pack(id) return packs[id] or packs[Config.StartingBackpack] end
 
@@ -390,6 +400,10 @@ end
 
 function GearModels.backpack(info)
 	local k = kit()
+	if info.Look and BrainrotModels.Packs[info.Look] then
+		BrainrotModels.pack(info.Look, k.sink)
+		return k.parts
+	end
 	local builder = info.Planet and packBuilders[info.Planet]
 		or info.Index <= 5 and packBuilders.canvas or info.Index <= 12 and packBuilders.shell or packBuilders.jet
 	builder(k, info)
@@ -403,6 +417,14 @@ function GearModels.backpack(info)
 		end
 	end
 	return specs
+end
+
+-- Peças ovais: bloco com malha de esfera (Part Ball só faz esferas perfeitas).
+function GearModels.dress(part, spec)
+	if not spec.oval then return end
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Parent = part
 end
 
 -- Modelo solto (sem soldas), para retratos: peças ancoradas em volta da origem.
@@ -419,6 +441,7 @@ function GearModels.assemble(specs)
 		part.Transparency = spec.transparency
 		part.TopSurface = Enum.SurfaceType.Smooth
 		part.BottomSurface = Enum.SurfaceType.Smooth
+		GearModels.dress(part, spec)
 		part.Parent = model
 	end
 	return model

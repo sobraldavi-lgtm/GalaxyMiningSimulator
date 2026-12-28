@@ -6,6 +6,7 @@ Coordenadas relativas ao centro do planeta, em studs (x, z).
 - Vulkar: três frentes de lavra em leque no pé do vulcão, venda no meio.
 - Cryon: um lago congelado com os nove depósitos em anel.
 - Nebulon: uma avenida em diagonal, com os depósitos dos dois lados.
+- Brainrot: a mina tem a forma de um 67 visto de cima (6 = disco + faixa; 7 = duas faixas).
 
 floors: ("disc", (x, z), raio) ou ("strip", (x, z), comprimento, largura, giro em graus).
 deposits: três minérios (ordem de Config.Zones) × três posições.
@@ -57,7 +58,28 @@ def _nebulon():
         paths=[((-76, 54), (-49, 29)), ((-68, 56), (-16, 64))])
 
 
-LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon()}
+def _brainrot():
+    def strip(a, b, width):
+        length = math.dist(a, b)
+        turn = math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0]))
+        return ("strip", (round((a[0] + b[0]) / 2, 2), round((a[1] + b[1]) / 2, 2)), round(length, 2), width, round(turn, 2))
+
+    def along(a, b, t):
+        return round(a[0] + (b[0] - a[0]) * t, 2), round(a[1] + (b[1] - a[1]) * t, 2)
+    loop = (-36, -28)
+    top, corner, foot = (14, -78), (68, -78), (34, -8)  # traço do 7: barra e perna
+    return dict(
+        pad=(0, 84), ship=(0, 106), sale=(-32, 28), sale_face=(-10, -14), shop=(38, 50), shop_face=(4, 72),
+        meteor=(92, 22), lift=0.02, main_floor=0,
+        floors=[("disc", loop, 21), strip((-51, -36), (-26, -84), 15), strip(top, corner, 18), strip((64, -74), foot, 18)],
+        deposits=[[polar(loop, 12, 90 + turn) for turn in (0, 120, -120)],
+                  [along(top, corner, t) for t in (0.08, 0.42, 0.76)],
+                  [along((64, -74), foot, t) for t in (0.3, 0.6, 0.9)]],
+        gate=(0, 34, 0),
+        paths=[((0, 84), (0, -24)), ((0, 40), (-30, 30)), ((2, 70), (38, 50))])
+
+
+LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon(), "Brainrot": _brainrot()}
 METEOR_RADIUS = 13
 
 

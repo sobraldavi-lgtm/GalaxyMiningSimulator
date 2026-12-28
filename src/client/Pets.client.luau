@@ -23,6 +23,7 @@ local Smooth = Enum.Material.SmoothPlastic
 -- Cores da etiqueta de raridade no nome (paleta Orion, legíveis sobre o mundo).
 local RARITY_TONE = {
 	Comum = "#A39E92", Incomum = "#8CC46A", Raro = "#5FB3BA", ["Épico"] = "#B48ACF", ["Lendário"] = "#E8B42C",
+	Secreto = "#FF7EB6",
 }
 
 local function resolveFont(name, fallback)

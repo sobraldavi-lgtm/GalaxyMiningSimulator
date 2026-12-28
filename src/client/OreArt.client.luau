@@ -17,6 +17,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local ArtStyle = require(script.Parent:WaitForChild("ArtStyle"))
+local BrainrotModels = require(script.Parent:WaitForChild("BrainrotModels"))
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local hitSignal = Instance.new("BindableEvent")
@@ -47,12 +48,15 @@ local PLANET_ROCK = {
 		PebbleColor = Color3.fromHex("#E4ECF0") },
 	-- Nebulon: ardósia escura levemente arroxeada.
 	Nebulon = { Color = Color3.fromHex("#2E2838"), Material = Enum.Material.Slate, Pebble = Enum.Material.Slate },
+	-- Brainrot: bolo de chocolate com cobertura.
+	Brainrot = { Color = Color3.fromHex("#6B4334"), Material = Enum.Material.Sandstone, Pebble = Enum.Material.Sandstone,
+		PebbleColor = Color3.fromHex("#F6DCE6") },
 }
 -- Kit de reserva quando o estilo do minério não existe ou o kit é desconhecido.
 local FALLBACK_STYLE = { Kit = "crystal", Material = GLASS }
 
 -- Os mais valiosos de cada planeta: os únicos com emissor (fraco) e luz (fraca).
-local SHOWPIECE = { Diamond = true, Pyronium = true, Aurorium = true, Asterite = true }
+local SHOWPIECE = { Diamond = true, Pyronium = true, Aurorium = true, Asterite = true, SixSevenium = true }
 
 -- Ajustes por minério de Terra Nova para que kits iguais não fiquem idênticos:
 -- Ferro = blocos foscos cinza-aço com ferrugem; Cobre = pepitas com pátina;
@@ -544,6 +548,80 @@ function kits.star(ctx)
 	end
 end
 
+-- Pincel de BrainrotModels sobre um depósito (y = 0 no topo da rocha, frente +Z).
+local function cartoon(ctx, frame, scale)
+	return BrainrotModels.brush(function(_, size, at, color, material, shape, extra)
+		local part = ctx.add(at, size, color, material, shape, extra and extra.transparency)
+		if extra and extra.oval then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = Enum.MeshType.Sphere
+			mesh.Parent = part
+		end
+		return part
+	end, ctx.top * frame, scale)
+end
+
+-- Brainrot 1 — Bananita: um cacho de bananas em pé, todas olhando para você.
+function kits.banana(ctx)
+	local peel, tip = ctx.color, Color3.fromHex("#5B3A22")
+	for index, spec in ipairs({ { 0, 0.55, 0, 1.25 }, { -1.15, 0.2, 62, 0.95 }, { 1.15, 0.2, -62, 1 }, { 0.25, -1.1, 175, 1.05 } }) do
+		local b = cartoon(ctx, CFrame.new(spec[1], -0.25, spec[2]) * CFrame.Angles(0, math.rad(-spec[3] + ctx.rng:NextNumber(-8, 8)), 0), spec[4])
+		-- Quatro gomos em arco, curvados para trás.
+		for step, gomo in ipairs({ { 0.55, 0.1, 1.2, 1.0, 14 }, { 1.55, 0.2, 1.15, 1.1, 0 }, { 2.5, 0.08, 1.05, 0.96, -16 }, { 3.25, -0.24, 0.75, 0.66, -32 } }) do
+			b.soft("Banana", { 0, gomo[1], gomo[2] }, { gomo[4], gomo[3], gomo[4] }, step % 2 == 0 and peel or peel:Lerp(WHITE, 0.1), CFrame.Angles(math.rad(gomo[5]), 0, 0), 0.2)
+		end
+		b.box("Cabo", { 0, 3.74, -0.56 }, { 0.3, 0.6, 0.3 }, tip, CFrame.Angles(math.rad(-40), 0, 0))
+		if index <= 3 then
+			b.look({ 0, 1.95, 0.74 }, 0.25, 0.46, index - 1 == 1 and 1 or index == 3 and -1 or 0)
+			b.box("Boca", { 0, 1.42, 0.76 }, { 0.36, 0.09, 0.05 }, tip)
+		end
+	end
+end
+
+-- Brainrot 2 — Auralita: cristal de óculos escuros, com a aura girando em volta.
+function kits.auraglow(ctx)
+	local color, dark = ctx.color, Color3.fromHex("#17141F")
+	for index, spec in ipairs({ { 0, 0, 4.2, 1.5, 0 }, { 1.25, 0.1, 2.6, 0.9, -16 }, { -1.25, 0.2, 2.9, 0.95, 15 }, { 0.2, -1.2, 3.1, 1, 0 } }) do
+		local b = cartoon(ctx, CFrame.new(spec[1], -0.3, spec[2]) * CFrame.Angles(0, 0, math.rad(spec[5])))
+		local tall, wide = spec[3], spec[4]
+		for turn = 0, 1 do
+			b.box("Cristal", { 0, tall / 2, 0 }, { wide, tall - turn * 0.1, wide }, turn == 0 and color or color:Lerp(WHITE, 0.25), CFrame.Angles(0, math.rad(45 * turn), 0), GLASS, { transparency = 0.08 }).Reflectance = 0.2
+		end
+		b.box("Ponta", { 0, tall, 0 }, { wide * 0.72, wide * 0.72, wide * 0.72 }, color:Lerp(WHITE, 0.4), ON_VERTEX, GLASS)
+		if index == 1 then
+			-- Óculos escuros em degraus de pixel e um meio sorriso.
+			b.box("Oculos", { 0, 2.95, 1.1 }, { 2.3, 0.2, 0.12 }, dark)
+			for _, side in ipairs({ -1, 1 }) do
+				b.box("Oculos", { side * 0.52, 2.66, 1.1 }, { 0.86, 0.42, 0.12 }, dark)
+				b.box("Oculos", { side * 0.52, 2.4, 1.1 }, { 0.56, 0.2, 0.12 }, dark)
+				b.box("Reflexo", { side * 0.52 - 0.2, 2.76, 1.17 }, { 0.2, 0.16, 0.04 }, WHITE)
+			end
+			b.box("Boca", { 0.1, 1.86, 1.1 }, { 0.62, 0.12, 0.08 }, dark, CFrame.Angles(0, 0, math.rad(10)))
+		end
+	end
+	for index = 0, 9 do -- aura: anel de placas acesas em volta da ponta
+		local frame = ctx.top * CFrame.new(0, 4.7, 0) * CFrame.Angles(math.rad(10), math.rad(index * 36), 0) * CFrame.new(0, 0, 1.35)
+		local plate = ctx.add(frame, Vector3.new(0.62, 0.16, 0.16), Color3.fromHex("#FFF0A8"), NEON)
+		if index % 2 == 0 then ctx.pulse(plate, 0, 0.5, 2.4, index) end
+	end
+end
+
+-- Brainrot 3 — Sessentassetita: o próprio 67 brotando da pedra.
+function kits.sixseven(ctx)
+	local gold, ink = Color3.fromHex("#FFC93C"), Color3.fromHex("#1B1A20")
+	for index, side in ipairs({ -1, 1 }) do
+		local b = cartoon(ctx, CFrame.new(side * 1.5, -0.5, 0.2) * CFrame.Angles(0, 0, math.rad(side * -7)), 4.6)
+		BrainrotModels.digit(b, index == 1 and 6 or 7, 0, 0.26, index == 1 and gold or ctx.color, ink)
+		b.look({ 0, index == 1 and 0.36 or 0.88, 0.16 }, 0.11, 0.21, -side)
+	end
+	for index = 1, 4 do -- moedas de cristal em volta
+		local at = spot(ctx.top, ctx.rng, 2.3, 2.6, index, 4)
+		local size = ctx.rng:NextNumber(0.5, 0.8)
+		local gem = ctx.add(at * ON_VERTEX, Vector3.new(size, size, size), index % 2 == 0 and gold or ctx.color, GLASS)
+		if index == 1 then ctx.focus = gem end
+	end
+end
+
 -- Coração do depósito: ocupa o lugar da amostra do servidor (uma caixa simples),
 -- que fica invisível só neste cliente e continua recebendo o clique. Minério de
 -- vidro/gelo vira um feixe de cristais facetados; os outros, um bloco bruto rachado.
@@ -666,8 +744,8 @@ local function build(base, oreType)
 	}
 	local sample = base.Parent and base.Parent:FindFirstChild("Sample" .. base.Name:match("%d+$"))
 	if sample and sample:IsA("BasePart") then
-		heart(top, rng, add, { Color = sample.Color, Material = sample.Material, Transparency = sample.Transparency,
-			Reflectance = sample.Reflectance })
+		if not style.Center then heart(top, rng, add, { Color = sample.Color, Material = sample.Material, Transparency = sample.Transparency,
+			Reflectance = sample.Reflectance }) end
 		entry.sample = sample
 		sample.LocalTransparencyModifier = playerGui:GetAttribute("GalaxyLowGraphics") and 0 or 1
 	end

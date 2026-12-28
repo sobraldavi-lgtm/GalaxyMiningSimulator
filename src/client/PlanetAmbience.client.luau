@@ -126,6 +126,17 @@ local profiles = {
 		SunRays = { Intensity = 0.02 },
 		Stars = 3500,
 	},
+	-- Brainrot: fim de tarde cor de chiclete, claro como nenhum outro mundo.
+	Brainrot = {
+		Lighting = { Ambient = rgb(0.56, 0.48, 0.55), OutdoorAmbient = rgb(0.86, 0.74, 0.82), Brightness = 3.2,
+			ExposureCompensation = 0.4, ColorShift_Top = rgb(1, 0.92, 0.84), ColorShift_Bottom = rgb(0.34, 0.24, 0.32) },
+		Atmosphere = { Density = 0.3, Haze = 1.6, Offset = 0.1, Glare = 0.1, Color = rgb(0.86, 0.55, 0.72),
+			Decay = rgb(0.52, 0.36, 0.6) },
+		Bloom = { Intensity = 0.3, Size = 16, Threshold = 1.9 },
+		Color = { Contrast = 0.08, Saturation = 0.08, Brightness = 0.01, TintColor = rgb(1, 0.98, 0.97) },
+		SunRays = { Intensity = 0.03 },
+		Stars = 1200,
+	},
 }
 
 local tweens = {}
@@ -217,6 +228,13 @@ local planetParticles = {
 			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, 0.15, 0), Size = fade(0.25),
 			LightEmission = 0.4, Color = ColorSequence.new(Color3.fromHex("#B79BE0"), Color3.fromHex("#E4DCEF")),
 			Transparency = NumberSequence.new(0.45) }),
+	},
+	Brainrot = {
+		-- Confete amarelo e rosa caindo devagar: festa que ninguém sabe de quem é.
+		emitter({ Texture = SPARKLE, Rate = 4, Lifetime = NumberRange.new(5, 7), Speed = NumberRange.new(0.8, 1.6),
+			SpreadAngle = Vector2.new(60, 60), Acceleration = Vector3.new(0.2, -0.3, 0), Size = fade(0.28),
+			LightEmission = 0.2, Color = ColorSequence.new(Color3.fromHex("#FFD83D"), Color3.fromHex("#FF7EB6")),
+			Transparency = NumberSequence.new(0.2) }),
 	},
 }
 

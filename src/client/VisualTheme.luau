@@ -153,17 +153,19 @@ function Theme.format(value): string
 	return (negative and "-" or "") .. grouped
 end
 
--- Versão curta: 1,25 mi a partir de um milhão.
+-- Versão curta: 1,25 mi a partir de um milhão, 1,25 bi a partir de um bilhão.
 function Theme.compact(value): string
 	local number = tonumber(value) or 0
 	if math.abs(number) < 1000000 then
 		return Theme.format(number)
 	end
-	local text = string.format("%.2f", number / 1000000)
+	local unit, suffix = 1e6, " mi"
+	if math.abs(number) >= 1e12 then unit, suffix = 1e12, " tri" elseif math.abs(number) >= 1e9 then unit, suffix = 1e9, " bi" end
+	local text = string.format("%.2f", number / unit)
 	text = string.gsub(text, "0+$", "")
 	text = string.gsub(text, "%.$", "")
 	text = string.gsub(text, "%.", ",")
-	return text .. " mi"
+	return text .. suffix
 end
 
 -- Luminância relativa (WCAG) para escolher texto legível.
@@ -1110,6 +1112,52 @@ iconDrawers.starOre = function(p, accent, ink, light)
 	p:fill(7, 7, 18, 18, accent, 1, 45)
 	p:mark(10.5, 10.5, 11, 11, tint(accent, 0.5), 1, 22.5)
 	p:mark(13.5, 13.5, 5, 5, light, 2.5)
+end
+
+-- Minérios e planeta de Brainrot
+iconDrawers.bananaOre = function(p, accent, ink, light)
+	p:fill(20, 2, 5, 7, shade(C.Gold, 0.55), 1, 20)
+	p:fill(16, 6, 10, 10, accent, 3, 20)
+	p:fill(12, 13, 11, 10, accent, 3, 40)
+	p:fill(4, 19, 13, 9, accent, 3, 12)
+	p:mark(17, 10, 4, 5, light, 2)
+	p:mark(22, 11, 4, 5, light, 2)
+	p:mark(18.5, 12, 2, 2.5, ink, 1)
+	p:mark(23.5, 13, 2, 2.5, ink, 1)
+	p:mark(7, 22, 7, 2, tint(accent, 0.5), 1, 12)
+end
+iconDrawers.auraOre = function(p, accent, ink, light)
+	p:fill(5, 1.5, 22, 3, C.Gold, 1.5)
+	p:layer()
+	p:fill(8, 8, 16, 20, accent, 2)
+	p:fill(10, 5, 12, 12, tint(accent, 0.35), 1, 45)
+	p:mark(6, 14, 20, 3, ink, 0)
+	p:mark(8, 16, 7, 4, ink, 0)
+	p:mark(17, 16, 7, 4, ink, 0)
+	p:mark(9, 15, 2, 2, light, 0)
+	p:mark(18, 15, 2, 2, light, 0)
+	p:mark(13, 23, 7, 1.5, ink, 0, -10)
+end
+iconDrawers.sixSevenOre = function(p, accent, ink, light)
+	p:fill(3, 7, 5, 18, C.Gold, 2)
+	p:fill(3, 5, 11, 5, C.Gold, 2)
+	p:fill(3, 14, 12, 5, C.Gold, 2)
+	p:fill(10, 14, 5, 13, C.Gold, 2)
+	p:fill(3, 22, 12, 5, C.Gold, 2)
+	p:fill(17, 5, 12, 5, accent, 2)
+	p:fill(20.5, 7, 5, 21, accent, 2, 20)
+	p:mark(5, 8, 2, 4, light, 1)
+	p:mark(19, 6.5, 5, 1.5, light, 0)
+end
+iconDrawers.planetBrainrot = function(p, accent, ink, light)
+	p:fill(4, 4, 24, 24, C.Pink, 12)
+	p:mark(7, 7, 8, 5, tint(C.Pink, 0.5), 2.5, -20)
+	p:mark(6, 21, 9, 4, C.Gold, 2, 10)
+	p:mark(9, 12, 6, 8, light, 3)
+	p:mark(17, 12, 6, 8, light, 3)
+	p:mark(11, 14.5, 3, 4, ink, 1.5)
+	p:mark(18, 14.5, 3, 4, ink, 1.5)
+	p:mark(13, 23, 8, 2, ink, 1, -6)
 end
 
 -- Pets de Terra Nova: corpo chapado, acessório e rosto simples

@@ -39,6 +39,10 @@ local looks = {
 	Prismite = { material = Enum.Material.Glass, transparency = 0.15, reflectance = 0.35, tint = { "#9A86C8", 0.2 } },
 	Voidstone = { material = Enum.Material.Slate, tint = { "#17131F", 0.5 } },
 	Asterite = { material = Enum.Material.Glass, transparency = 0.1, reflectance = 0.35, tint = { "#D8B65A", 0.35 } },
+	-- Brainrot: casca de banana, vidro violeta e plástico chiclete.
+	Bananite = { material = Enum.Material.SmoothPlastic },
+	Auralite = { material = Enum.Material.Glass, transparency = 0.1, reflectance = 0.3 },
+	SixSevenium = { material = Enum.Material.SmoothPlastic, reflectance = 0.05 },
 }
 
 -- Restos da versão anterior (partículas e luzes nas amostras) são removidos.

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Gera o cenário decorativo dos planetas Vulkar, Cryon e Nebulon.
+"""Gera o cenário decorativo dos planetas Vulkar, Cryon, Nebulon e Brainrot.
 
 Saída: src/world/planet-<id>-art.project.json (um Model por planeta, montado pelo
 agente de mundo como filho "Art" de Workspace.Planets.<Id>).
 
-- Coordenadas ABSOLUTAS: origem do planeta (X = 2400, 4800, 7200; Z = 0) + posição
+- Coordenadas ABSOLUTAS: origem do planeta (X = 2400, 4800, 7200, 9600; Z = 0) + posição
   relativa. Chão com topo em y = 0,5, ilha de raio 160 (docs/EXPANSAO-PLANETAS.md).
 - Determinístico: cada planeta usa um random.Random com semente fixa.
 - Checagem automática: o script falha (código 1) se alguma peça ocupar as áreas
@@ -946,6 +946,133 @@ def build_nebulon():
     return P
 
 
+# ============================================================ BRAINROT
+def build_brainrot():
+    """Planeta-piada: bananeiras, tênis gigantes, caixas de som e poças de macarrão.
+    Os bichos das estátuas são montados no cliente (BrainrotStatues) sobre os pedestais."""
+    P = Planet("Brainrot", 9600, 9667)
+    rng = P.rng
+    BANANA, INKY = (1.0, 0.83, 0.24), (0.11, 0.1, 0.13)
+    CREAM, CHOCO = (0.965, 0.925, 0.84), (0.42, 0.26, 0.2)
+    PINK, SAUCE, PASTA = (1.0, 0.49, 0.71), (0.85, 0.25, 0.17), (0.96, 0.81, 0.42)
+    LEAF, WHITE = [(0.36, 0.66, 0.3), (0.3, 0.58, 0.28), (0.44, 0.72, 0.34)], (1, 0.99, 0.97)
+    SHOES = [(0.89, 0.27, 0.24), (0.25, 0.44, 0.88), (0.42, 0.76, 0.29)]
+
+    # --- pedestais: nome = Id do pet; a frente (-Z do bloco) olha para quem chega
+    st = P.folder("Statues")
+    for pid, x, z, w, h, col, body in (("SixSeven", 0, -126, 40, 5, CHOCO, (44, 46, 9)),
+                                       ("Pombolini", -112, -34, 15, 3.2, CREAM, (10, 17, 10)),
+                                       ("Sapoleone", 116, -44, 15, 3.2, CREAM, (10, 14, 10)),
+                                       ("Polvorino", -96, 66, 15, 3.2, CREAM, (10, 14, 10)),
+                                       ("Vacalini", 82, 92, 15, 3.2, CREAM, (8, 12, 14))):
+        P.spots.append((x, z, w * 0.72))
+        look = (0, 60) if pid != "SixSeven" else (0, 0)
+        yaw = math.degrees(math.atan2(-(look[0] - x), -(look[1] - z)))
+        P.part(st, pid, (x, GROUND_Y + h / 2, z), (w, h, 15 if pid != "SixSeven" else 17), col, "Concrete", orient=(0, yaw, 0), solid=True)
+        P.part(st, pid + "Filete", (x, GROUND_Y + h - 0.5, z), (w + 0.8, 0.6, (15 if pid != "SixSeven" else 17) + 0.8), BANANA,
+               "SmoothPlastic", orient=(0, yaw, 0))
+        node = P.part(st, pid + "Colisor", (x, GROUND_Y + h + body[1] / 2, z), body, WHITE, orient=(0, yaw, 0), solid=True,
+                      transparency=1)
+        node["$properties"]["CanQuery"] = False
+        node["$properties"]["CastShadow"] = False
+
+    # --- bananeiras: tronco curvo em gomos, coroa de folhas e cacho
+    trees = P.folder("BananaTrees")
+    for i in range(11):
+        x, z = P.spot(8, 34, 140)
+        s, yaw = rng.uniform(0.9, 1.35), rng.uniform(0, 360)
+        ux, uz = math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))
+        px, py, pz = x, GROUND_Y - 0.4, z
+        for k, tilt in enumerate((4, 13, 24)):
+            seg = 3.9 * s
+            dx, dy = math.sin(math.radians(tilt)) * seg, math.cos(math.radians(tilt)) * seg
+            P.part(trees, f"Trunk{i}_", (px + ux * dx / 2, py + dy / 2, pz + uz * dx / 2), (seg + 0.3, (1.7 - k * 0.3) * s, (1.7 - k * 0.3) * s),
+                   mixc(CHOCO, PASTA, 0.35 + 0.12 * k), "Wood", shape="Cylinder", orient=(0, yaw, 90 - tilt), solid=(k == 0))
+            px, py, pz = px + ux * dx, py + dy, pz + uz * dx
+        for k in range(5):
+            a = yaw + k * 72 + rng.uniform(-9, 9)
+            lx, lz = math.cos(math.radians(a)), -math.sin(math.radians(a))
+            col = LEAF[k % 3]
+            P.part(trees, f"Leaf{i}_", (px + lx * 1.9 * s, py + 0.55 * s, pz + lz * 1.9 * s), (4.0 * s, 0.22, 1.5 * s), col, "Grass", orient=(0, a, 16))
+            P.part(trees, f"Leaf{i}_", (px + lx * 4.6 * s, py + 0.1 * s, pz + lz * 4.6 * s), (2.6 * s, 0.2, 1.1 * s), shade(col, 1.12), "Grass", orient=(0, a, -40))
+        for k in range(2):
+            P.part(trees, f"Banana{i}_", (px + math.cos(k * 2.1) * 0.75 * s, py - 1.1 * s, pz + math.sin(k * 2.1) * 0.75 * s), (0.55 * s, 1.9 * s, 0.55 * s),
+                   BANANA, orient=(rng.uniform(-14, 14), k * 120, rng.uniform(8, 20)))
+
+    # --- tênis gigantes perdidos (o outro pé ninguém achou)
+    shoes = P.folder("GiantSneakers")
+    for i in range(4):
+        x, z = P.spot(8, 45, 140)
+        yaw, s, col = rng.uniform(0, 360), rng.uniform(1.0, 1.3), SHOES[i % 3]
+        for name, u, y, v, size, c in (("Sole", 0, 0.7, 0, (5, 1.4, 11), WHITE), ("Upper", 0, 2.7, 1.2, (4.4, 3, 7), col),
+                                       ("Toe", 0, 2.0, -3.7, (4.2, 1.7, 3.2), WHITE), ("Ankle", 0, 5.2, 2.9, (4.2, 2.6, 3.8), col),
+                                       ("Tongue", 0, 4.7, -0.3, (2.4, 0.5, 3.2), WHITE), ("Stripe", 0, 2.8, 0.8, (4.6, 0.9, 4.6), BANANA)):
+            wx, wz = to_world(x, z, yaw, u * s, v * s)
+            tilt = -28 if name == "Tongue" else 16 if name == "Stripe" else 0
+            P.part(shoes, f"{name}{i}", (wx, GROUND_Y + y * s, wz), tuple(k * s for k in size), c, "SmoothPlastic" if name != "Sole" else "Rubber",
+                   orient=(tilt, yaw, 0), solid=name in ("Sole", "Upper", "Toe", "Ankle"))
+
+    # --- caixas de som empilhadas
+    amps = P.folder("Speakers")
+    for i in range(4):
+        x, z = P.spot(5, 40, 138)
+        yaw = math.degrees(math.atan2(x, z)) + rng.uniform(-20, 20)
+        for k in range(2):
+            h, y, turn = 5.2 - k * 1.2, GROUND_Y + (2.6 if k == 0 else 7.2), yaw + k * rng.uniform(-14, 14)
+            P.part(amps, f"Box{i}_", (x, y, z), (5 - k, h, 3.6), (0.2, 0.15, 0.29), "SmoothPlastic", orient=(0, turn, 0), solid=True)
+            for v, w in ((-0.55, 3.0 - k * 0.6), (1.45 - k * 0.2, 1.5)):
+                fx, fz = to_world(x, z, turn, 0, -1.85)
+                P.part(amps, f"Cone{i}_", (fx, y + v, fz), (0.3, w, w), BANANA if v > 0 else PINK, shape="Cylinder", orient=(0, turn + 90, 0))
+                fx, fz = to_world(x, z, turn, 0, -1.95)
+                P.part(amps, f"Core{i}_", (fx, y + v, fz), (0.3, w * 0.55, w * 0.55), INKY, shape="Cylinder", orient=(0, turn + 90, 0))
+
+    # --- poças de macarrão com almôndegas
+    pasta = P.folder("SpaghettiPools")
+    for i in range(3):
+        x, z = P.spot(10, 45, 138)
+        P.part(pasta, f"Plate{i}", (x, GROUND_Y + 0.15, z), (0.3, 19, 19), WHITE, shape="Cylinder", orient=(0, 0, 90))
+        P.part(pasta, f"Sauce{i}", (x, GROUND_Y + 0.34, z), (0.2, 15, 15), SAUCE, shape="Cylinder", orient=(0, 0, 90))
+        for k in range(8):
+            r = rng.uniform(1, 5.5)
+            a = rng.uniform(0, 6.28)
+            P.part(pasta, f"Noodle{i}_", (x + math.cos(a) * r, GROUND_Y + 0.75 + k % 3 * 0.35, z + math.sin(a) * r), (rng.uniform(4, 7), 0.7, 0.7), shade(PASTA, rng.uniform(0.94, 1.08)),
+                   shape="Cylinder", orient=(0, rng.uniform(0, 180), rng.uniform(-6, 6)))
+        for k in range(3):
+            P.part(pasta, f"Meatball{i}_", (x + math.cos(k * 2.1 + i) * 3, GROUND_Y + 1.9, z + math.sin(k * 2.1 + i) * 3), (3.2, 3.2, 3.2), CHOCO, "Slate", shape="Ball", solid=True)
+
+    # --- a Companhia Orion chegou antes, e se arrependeu
+    co = P.folder("OrionOutpost")
+    x, z = place(P, 14, 55, 135)
+    camp(P, co, "Camp", x, z, rng.uniform(0, 360), colors=(ORANGE, BONE), serial="ORION ???")
+
+    # --- horizonte: 67 flutuantes e bananas do tamanho de prédios
+    hor = P.folder("Horizon")
+
+    def stroke(name, cx, cy, cz, yaw, h, points, color):
+        ux, uz = math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))
+        for a, b in zip(points, points[1:]):
+            mx, my = (a[0] + b[0]) / 2 * h, (a[1] + b[1]) / 2 * h
+            P.part(hor, name, (cx + ux * mx, cy + my, cz + uz * mx), (math.dist(a, b) * h + h * 0.07, h * 0.19, h * 0.24), color,
+                   orient=(0, yaw, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))))
+    six = [(0.2, 0.86), (0, 0.9), (-0.18, 0.76), (-0.27, 0.54)] + [
+        (math.cos(math.radians(180 + k * 45)) * 0.24, 0.32 + math.sin(math.radians(180 + k * 45)) * 0.23) for k in range(9)]
+    seven = [(-0.27, 0.88), (0.27, 0.88), (0.12, 0.5), (-0.04, 0.1)]
+    for i, (deg, r, y, h) in enumerate(((215, 270, 70, 60), (318, 290, 95, 52))):
+        cx, cz = r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))
+        yaw = math.degrees(math.atan2(-cx, -cz))
+        ux, uz = math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))
+        for pts, off, col in ((six, -0.42, BANANA), (seven, 0.42, PINK)):
+            stroke(f"Far{i}_", cx + ux * off * h, y, cz + uz * off * h, yaw, h, pts, col)
+    for i in range(5):
+        a = math.radians(rng.uniform(0, 360))
+        x, z, y, yaw, s = math.cos(a) * 280, math.sin(a) * 280, rng.uniform(60, 120), rng.uniform(0, 360), rng.uniform(16, 26)
+        ux, uz = math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))
+        for k, roll in enumerate((-38, -14, 14, 38)):
+            u = (k - 1.5) * s * 0.9
+            P.part(hor, f"Banana{i}_", (x + ux * u, y + abs(k - 1.5) ** 2 * s * 0.22, z + uz * u), (s, s * (0.5 if k in (1, 2) else 0.36), s * 0.45), BANANA, orient=(0, yaw, roll))
+    return P
+
+
 # ============================================================ pré-visualização
 def preview(P, folder):
     from PIL import Image, ImageDraw
@@ -985,7 +1112,7 @@ def main():
     ap.add_argument("--preview", help="pasta para gravar vistas de cima (PNG)")
     args = ap.parse_args()
     failed = False
-    for build in (build_vulkar, build_cryon, build_nebulon):
+    for build in (build_vulkar, build_cryon, build_nebulon, build_brainrot):
         P = build()
         errors = P.validate()
         solid = sum(1 for r in P.records if r[4])

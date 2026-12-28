@@ -20,7 +20,7 @@ ArtStyle.ToolCount = #toolOrder
 
 -- Família pelo nome: picareta, broca, martelo, lâmina ou emissor (sci-fi).
 function ArtStyle.toolFamily(name: string): string
-	if name:find("Pico") or name:find("Básico") then return "pickaxe" end
+	if name:find("Pico") or name:find("Picareta") or name:find("Básico") then return "pickaxe" end
 	if name:find("Broca") or name:find("Perfurador") then return "drill" end
 	if name:find("Martelo") then return "hammer" end
 	if name:find("Lâmina") or name:find("Cortador") or name:find("Lança") then return "blade" end
@@ -41,6 +41,7 @@ function ArtStyle.tool(id: string?)
 		Tier = toolTier[id] or 1,
 		Color = Color3.fromHex(upgrade.Color or "#2F7F86"),
 		Planet = upgrade.Planet, -- nil em Terra Nova; "Vulkar"/"Cryon"/"Nebulon" dá o tema visual
+		Look = upgrade.Look, -- modelo próprio (Brainrot)
 	}
 end
 
@@ -72,11 +73,17 @@ ArtStyle.Ore = table.freeze({
 	Prismite = { Kit = "prism", Icon = "prism", Material = Enum.Material.Glass, Sparkle = true },
 	Voidstone = { Kit = "void", Icon = "void", Material = Enum.Material.Slate },
 	Asterite = { Kit = "star", Icon = "starOre", Material = Enum.Material.Glass, Sparkle = true },
+	-- Brainrot: cacho de bananas de olhos arregalados, cristal com aura e o 67.
+	-- Center = o kit desenha também o centro do depósito.
+	Bananite = { Kit = "banana", Icon = "bananaOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Auralite = { Kit = "auraglow", Icon = "auraOre", Material = Enum.Material.Glass, Center = true, Sparkle = true },
+	SixSevenium = { Kit = "sixseven", Icon = "sixSevenOre", Material = Enum.Material.SmoothPlastic, Center = true, Sparkle = true },
 })
 
 -- Planetas: cor e ícone (ícones desenhados em VisualTheme.illustration).
 ArtStyle.PlanetIcon = table.freeze({
 	TerraNova = "planetTerra", Vulkar = "planetVulkar", Cryon = "planetCryon", Nebulon = "planetNebulon",
+	Brainrot = "planetBrainrot",
 })
 local planetById = {}
 for _, planet in ipairs(Config.Planets) do planetById[planet.Id] = planet end
@@ -141,7 +148,7 @@ end
 local zoneById = {}
 for _, zone in ipairs(Config.Zones) do zoneById[zone.Id] = zone end
 local function short(n)
-	for _, unit in ipairs({ { 1e6, " mi" }, { 1e3, " mil" } }) do
+	for _, unit in ipairs({ { 1e12, " tri" }, { 1e9, " bi" }, { 1e6, " mi" }, { 1e3, " mil" } }) do
 		if n >= unit[1] then return (string.format("%.1f", math.floor(n / unit[1] * 10) / 10):gsub("%.0$", ""):gsub("%.", ",")) .. unit[2] end
 	end
 	return tostring(math.floor(n))

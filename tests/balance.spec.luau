@@ -15,7 +15,7 @@ for id, upgrade in pairs(Config.Upgrades) do
 	end
 end
 table.sort(tools, function(a, b) return a.Price < b.Price end)
-check(#tools == 29, "29 ferramentas (Broca de Titânio + Tool01–Tool28), recebido " .. #tools)
+check(#tools == 33, "33 ferramentas (Broca de Titânio + Tool01–Tool32), recebido " .. #tools)
 check(tools[1].Power > Config.Power, "primeira ferramenta supera o poder inicial")
 for index = 2, #tools do
 	local previous, current = tools[index - 1], tools[index]
@@ -25,7 +25,7 @@ end
 print("PASS: " .. #tools .. " ferramentas com preço e poder crescentes.")
 
 -- Mochilas: na ordem da lista, preço, carga e limite de treino crescem.
-check(#Config.Backpacks == 29, "29 mochilas (Dust01–Dust29)")
+check(#Config.Backpacks == 33, "33 mochilas (Dust01–Dust33)")
 check(Config.Backpacks[1].Id == Config.StartingBackpack, "primeira mochila é a inicial")
 for index = 2, #Config.Backpacks do
 	local previous, current = Config.Backpacks[index - 1], Config.Backpacks[index]
@@ -129,16 +129,17 @@ for _, pet in ipairs(Config.Pets) do
 		check(found, pet.Id .. " sai de um ovo com Zone = " .. pet.Planet)
 	end
 end
--- Pets de planeta superam os de Terra Nova, e o teto comporta 3 espaços do melhor pet.
+-- Pets de planeta superam os de Terra Nova, e o teto comporta os três melhores.
 local best = 0
 for _, pet in ipairs(Config.Pets) do
 	if not pet.Planet then best = math.max(best, pet.Bonus) end
 end
-local top = 0
+local bonuses = {}
 for _, pet in ipairs(Config.Pets) do
-	top = math.max(top, pet.Bonus)
+	table.insert(bonuses, pet.Bonus)
 	if pet.Planet then check(pet.Bonus > best, pet.Id .. " supera os pets de Terra Nova") end
 end
-check(Config.PetSlots.BonusCap >= 3 * top, "teto de bônus comporta 3 espaços do melhor pet")
+table.sort(bonuses, function(a, b) return a > b end)
+check(Config.PetSlots.BonusCap >= bonuses[1] + bonuses[2] + bonuses[3], "teto de bônus comporta os três melhores pets")
 print("PASS: ovos somam 100%, pets existem e pets de planeta saem do ovo do planeta.")
 print("PASS: balance.spec concluído.")

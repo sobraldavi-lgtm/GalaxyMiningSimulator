@@ -1,4 +1,4 @@
--- Forma do terreno dos quatro mundos: só contas, sem tocar no Workspace.
+-- Forma do terreno dos cinco mundos: só contas, sem tocar no Workspace.
 -- Recebe onde há construções e devolve altura, base e material de cada coluna de
 -- 4 studs. Terrain.server escreve o resultado no Terrain do Roblox.
 --
@@ -112,6 +112,24 @@ TerrainShape.Worlds = {
 			local step = 13
 			local level = math.floor(raw / step)
 			return (level + smooth(0.55, 1, raw / step - level)) * step
+		end,
+	},
+	{
+		Name = "Brainrot", Cliff = 2.1, Path = { "Planets", "Brainrot" }, X = 9600, Radius = 160, Outer = 262, Hill = 8, Seed = 67,
+		Top = "LeafyGrass", Steep = "Salt", Under = "Mud", Peak = "LeafyGrass", PeakHeight = 999,
+		Relief = function(x, z, r)
+			-- Morros redondos como balas de goma: cúpulas numa malha torta.
+			local best = 6
+			local cell = 58
+			for i = math.floor(x / cell) - 1, math.floor(x / cell) + 1 do
+				for j = math.floor(z / cell) - 1, math.floor(z / cell) + 1 do
+					local jitter = math.noise(i * 3.7, j * 5.1, 67)
+					local dx, dz = x - (i + 0.5 + jitter * 0.6) * cell, z - (j + 0.5 - jitter * 0.6) * cell
+					local dome = 1 - (dx * dx + dz * dz) / (38 + jitter * 16) ^ 2
+					if dome > 0 then best = math.max(best, (44 + jitter * 40) * math.sqrt(dome)) end
+				end
+			end
+			return best
 		end,
 	},
 }

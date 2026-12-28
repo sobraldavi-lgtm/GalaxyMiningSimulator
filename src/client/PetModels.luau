@@ -9,6 +9,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 
+local BrainrotModels = require(script.Parent:WaitForChild("BrainrotModels"))
+
 local PetModels = {}
 
 local function hex(value) return Color3.fromHex(value) end
@@ -20,7 +22,7 @@ local v, cf, rad = Vector3.new, CFrame.new, math.rad
 local function rot(x, y, z) return CFrame.Angles(rad(x or 0), rad(y or 0), rad(z or 0)) end
 
 -- Os que voam ou boiam (os demais andam no chão).
-PetModels.Floaters = { phoenix = true, owl = true, capybara = true, dragon = true }
+PetModels.Floaters = { phoenix = true, owl = true, capybara = true, dragon = true, cowrocket = true }
 
 -- ---------- Peças ----------
 local function kit(model)
@@ -526,6 +528,183 @@ function builders.dragon(k)
 	return root
 end
 
+-- ---------- Brainrot ----------
+-- Desenhados com o pincel de BrainrotModels (frente em +Z, por isso o giro de 180°).
+local FLIP = rot(0, 180, 0)
+local function brainrot(k, scale)
+	local recent = {}
+	local b = BrainrotModels.brush(function(name, size, frame, color, material, shape, extra)
+		local part = extra and extra.oval and k.oval(name, size, frame, color, material) or k.part(name, size, frame, color, material, shape)
+		if extra and extra.transparency then part.Transparency = extra.transparency end
+		table.insert(recent, part)
+		return part
+	end, FLIP, scale or 1)
+	b.eyes = false -- os olhos dos pets piscam: vêm de k.look
+	-- Peças criadas desde a última chamada (para animar juntas).
+	function b.take()
+		local list = recent
+		recent = {}
+		return list
+	end
+	function b.child(x, y, z, turn, s)
+		local child = BrainrotModels.brush(b.sink, b.frame(x, y, z, turn), b.scale * (s or 1))
+		child.eyes = false
+		return child
+	end
+	function b.at3(x, y, z) return b.frame(x, y, z).Position end
+	return b
+end
+local function gaze(k, b, x, y, z, spread, size, turn)
+	k.look(b.frame(x, y, z, turn) * FLIP, spread * b.scale, { size = size * 2 * b.scale, iris = WHITE })
+end
+
+-- Pombolini Tenisini: pombo de peito estufado, corrente de ouro e tênis de marca nenhuma.
+function builders.pigeon(k)
+	local b = brainrot(k)
+	local plume, dark = hex("#8C93A8"), hex("#565D73")
+	local root = b.soft("Corpo", { 0, -0.12, -0.08 }, { 1.35, 1.2, 1.35 }, plume, nil, 0.22)
+	b.oval("Peito", { 0, -0.06, 0.5 }, { 1.12, 1.12, 0.5 }, hex("#C9CEDC"))
+	for index = -2, 2 do b.box("Corrente", { index * 0.19, 0.24 - (4 - index * index) * 0.05, 0.72 }, { 0.17, 0.17, 0.1 }, GOLD, rot(0, 0, 45), Metal) end
+	local head = b.child(0, 1.06, 0.18, nil, 1.12)
+	BrainrotModels.heads.pigeon(head)
+	gaze(k, head, 0, 0.1, 0.46, 0.25, 0.42)
+	for _, side in ipairs({ -1, 1 }) do
+		b.rod("Perna", { side * 0.32, -0.86, 0 }, 0.44, 0.12, hex("#F0808A"))
+		b.shoe({ side * 0.34, -1.5, 0.12 }, side < 0 and hex("#E2453C") or hex("#3F6FE0"), 0.98)
+		b.take()
+		b.soft("Asa", { side * 0.78, -0.08, -0.12 }, { 0.24, 0.9, 1.1 }, dark, rot(0, 0, side * 6), 0.07)
+		b.box("AsaFaixa", { side * 0.89, -0.2, -0.3 }, { 0.08, 0.7, 0.14 }, INK, rot(12, 0, side * 6))
+		b.box("AsaFaixa", { side * 0.89, -0.2, -0.54 }, { 0.08, 0.6, 0.12 }, INK, rot(12, 0, side * 6))
+		k.swing(b.take(), b.at3(side * 0.7, 0.3, -0.1), Vector3.zAxis, side * -0.4, 7)
+	end
+	for index = -1, 1 do b.soft("Cauda", { index * 0.26, -0.24, -1.02 }, { 0.34, 0.14, 0.72 }, index == 0 and plume or dark, rot(18, index * -16, 0), 0.04) end
+	k.swing(b.take(), b.at3(0, -0.2, -0.7), Vector3.xAxis, 0.16, 5)
+	return root
+end
+
+-- Sapoleone Torradini: sapo-general que mora numa torradeira de quatro patas.
+function builders.toaster(k)
+	local b = brainrot(k)
+	local cream, frog = hex("#F6ECD6"), hex("#6CC24A")
+	local root = b.soft("Torradeira", { 0, -0.42, 0 }, { 1.8, 1.05, 1.3 }, cream, nil, 0.18)
+	b.box("Base", { 0, -0.9, 0 }, { 1.66, 0.14, 1.26 }, hex("#2B2F36"))
+	b.box("Faixa", { 0, -0.66, 0 }, { 1.83, 0.12, 1.33 }, hex("#E2453C"))
+	b.box("Alavanca", { 1.0, -0.2, 0.1 }, { 0.24, 0.12, 0.3 }, hex("#2B2F36"))
+	b.rod("Botao", { 0.55, -0.46, 0.67 }, 0.08, 0.32, hex("#2B2F36"), rot(90, 0, 0))
+	b.box("Botao", { 0.55, -0.41, 0.72 }, { 0.05, 0.15, 0.04 }, WHITE, rot(0, 0, -30))
+	local head = b.child(0, 0.34, 0.24, nil, 0.98)
+	BrainrotModels.heads.toaster(head)
+	gaze(k, head, 0, 0.42, 0.45, 0.42, 0.48)
+	for _, side in ipairs({ -1, 1 }) do
+		b.soft("Mao", { side * 0.44, -0.02, 0.68 }, { 0.32, 0.22, 0.2 }, frog, nil, 0.05)
+		k.part("Foot", v(0.5, 0.18, 0.6), b.frame(side * 0.55, -1.08, 0.36), frog)
+		k.part("Foot", v(0.44, 0.18, 0.5), b.frame(side * 0.55, -1.08, -0.42), frog)
+		b.take()
+		-- Torradas pulando, uma de cada vez.
+		local turn = rot(0, 0, side * -10)
+		b.box("Torrada", { side * 0.62, 0.5, -0.42 }, { 0.68, 0.84, 0.2 }, hex("#B9742F"), turn)
+		b.box("Torrada", { side * 0.62, 0.5, -0.42 }, { 0.5, 0.64, 0.24 }, hex("#F2C777"), turn)
+		if side > 0 then b.box("Manteiga", { 0.64, 0.62, -0.28 }, { 0.22, 0.2, 0.06 }, hex("#FFF1A0"), rot(0, 0, 12)) end
+		k.swing(b.take(), b.at3(side * 0.62, -0.2, -0.42), Vector3.xAxis, 0.16, 3.4, side)
+	end
+	return root
+end
+
+-- Polvorino Espaguetini: anda sobre tentáculos de macarrão com molho.
+function builders.octopus(k)
+	local b = brainrot(k)
+	local skin, pasta = hex("#E2574C"), hex("#F5CF6B")
+	local head = b.child(0, 0.36, 0, nil, 1.12)
+	BrainrotModels.heads.octopus(head)
+	local root = k.model:GetChildren()[1]
+	gaze(k, head, 0, 0.06, 0.66, 0.32, 0.52)
+	b.take()
+	for index = 0, 7 do
+		local angle = index * 45 + 22.5
+		local turn = rot(0, angle, 0)
+		local function limb(name, reach, y, size, tone, tilt)
+			local at = turn * v(0, 0, reach)
+			b.soft(name, { at.X, y, at.Z }, size, tone, turn * rot(tilt or 0, 0, 0), 0.07)
+		end
+		local tone = index % 2 == 0 and skin or pasta
+		limb("Tentaculo", 0.52, -0.56, { 0.32, 0.62, 0.3 }, tone, -18)
+		limb("Tentaculo", 0.76, -0.94, { 0.28, 0.26, 0.6 }, tone, 10)
+		limb("Tentaculo", 1.08, -0.9, { 0.24, 0.3, 0.22 }, index % 2 == 0 and hex("#FF8F80") or hex("#FFE08F"), -20)
+		k.swing(b.take(), b.at3(0, -0.4, 0), Vector3.yAxis, 0.12, 4, index * 1.6)
+	end
+	-- Garfo espetado numa almôndega, na mão direita.
+	b.rod("Garfo", { 1.12, 0.1, 0.5 }, 1.2, 0.1, hex("#C9CED6"), rot(0, 0, -14), Metal)
+	b.box("Garfo", { 1.28, 0.74, 0.5 }, { 0.38, 0.1, 0.09 }, hex("#C9CED6"), rot(0, 0, -14), Metal)
+	for index = -1, 1 do b.box("Garfo", { 1.33 + index * 0.14, 0.92 - index * 0.035, 0.5 }, { 0.06, 0.34, 0.07 }, hex("#C9CED6"), rot(0, 0, -14), Metal) end
+	b.oval("Almondega", { 1.36, 1.06, 0.5 }, { 0.44, 0.42, 0.44 }, hex("#7A4327"))
+	k.swing(b.take(), b.at3(1.0, -0.4, 0.5), Vector3.zAxis, 0.22, 3)
+	return root
+end
+
+-- Vacalini Foguetini: metade vaca, metade foguete, toda atrasada.
+function builders.cowrocket(k)
+	local b = brainrot(k)
+	local cow, spot, red = hex("#F6F3EC"), hex("#2A2730"), hex("#E2453C")
+	local root = b.soft("Corpo", { 0, -0.18, -0.5 }, { 1.3, 1.2, 2.0 }, cow, nil, 0.24)
+	b.box("Mancha", { 0.36, 0.1, -0.2 }, { 0.62, 0.68, 0.6 }, spot)
+	b.box("Mancha", { -0.4, -0.3, -0.9 }, { 0.54, 0.66, 0.7 }, spot)
+	b.box("Mancha", { 0.3, -0.44, -1.1 }, { 0.72, 0.4, 0.4 }, spot)
+	b.box("Cinta", { 0, -0.18, -1.36 }, { 1.38, 1.28, 0.2 }, red)
+	b.soft("Ubere", { 0, -0.84, -0.55 }, { 0.6, 0.24, 0.6 }, hex("#FFB3C7"), nil, 0.07)
+	for _, side in ipairs({ -1, 1 }) do
+		for _, z in ipairs({ -0.4, -0.7 }) do b.rod("Teta", { side * 0.16, -1.02, z }, 0.18, 0.12, hex("#FF8FAE")) end
+		b.box("Aleta", { side * 0.86, -0.2, -1.2 }, { 0.62, 0.14, 0.66 }, red, rot(0, side * 24, side * -8))
+		b.box("Pata", { side * 0.42, -0.82, 0.2 }, { 0.3, 0.3, 0.5 }, cow, rot(30, 0, 0))
+		b.box("Casco", { side * 0.42, -1.0, 0.44 }, { 0.32, 0.2, 0.24 }, spot, rot(30, 0, 0))
+	end
+	b.box("Aleta", { 0, 0.68, -1.2 }, { 0.14, 0.66, 0.66 }, red, rot(-24, 0, 0))
+	b.rod("Bocal", { 0, -0.18, -1.6 }, 0.34, 0.92, hex("#2B2F36"), rot(90, 0, 0), Metal)
+	local head = b.child(0, 0.42, 0.62, nil, 1.12)
+	BrainrotModels.heads.cowrocket(head)
+	gaze(k, head, 0, 0.12, 0.54, 0.27, 0.42)
+	b.rod("Sino", { 0, -0.36, 0.72 }, 0.26, 0.3, GOLD, nil, Metal)
+	b.take()
+	for index, spec in ipairs({ { 0.7, 0.4, "#FF9A2E" }, { 0.5, 0.7, "#FFD21F" }, { 0.3, 0.98, "#FFF6C8" } }) do
+		b.box("Chama", { 0, -0.18, -1.78 - spec[2] * 0.7 }, { spec[1], spec[1], 0.42 }, hex(spec[3]), rot(0, 0, 45 * index), Neon)
+	end
+	k.swing(b.take(), b.at3(0, -0.18, -1.6), Vector3.xAxis, 0.22, 16)
+	return root
+end
+
+-- Don Sessentassete: o 6 mafioso e o 7 de corrente, fazendo o gesto sem parar.
+function builders.sixseven(k)
+	local b = brainrot(k)
+	local yellow, pink = GOLD, hex("#FF7EB6")
+	local root = k.part("Cinto", v(1.5, 0.24, 0.34), b.frame(0, -0.56, -0.04), INK)
+	b.box("Fivela", { 0, -0.56, 0.16 }, { 0.32, 0.3, 0.08 }, GOLD, nil, Metal)
+	b.take()
+	for index, side in ipairs({ -1, 1 }) do
+		local number = b.child(side * 0.62, -0.62, 0, rot(0, 0, side * -5), 1.9)
+		BrainrotModels.digit(number, index == 1 and 6 or 7, 0, 0.3, index == 1 and yellow or pink, INK, index == 1 and hex("#FFF6B8") or hex("#FFE0F0"))
+		if index == 1 then
+			-- Chapéu de gângster no alto do 6.
+			number.box("Chapeu", { 0.03, 1.02, 0 }, { 0.56, 0.05, 0.46 }, hex("#5A4A8A"))
+			number.soft("Chapeu", { 0.03, 1.12, 0 }, { 0.36, 0.18, 0.32 }, hex("#5A4A8A"), nil, 0.04)
+			number.box("Fita", { 0.03, 1.07, 0 }, { 0.375, 0.05, 0.335 }, hex("#E2453C"))
+			gaze(k, number, 0, 0.35, 0.17, 0.11, 0.21)
+			number.box("Boca", { 0.01, 0.13, 0.17 }, { 0.16, 0.04, 0.02 }, INK, rot(0, 0, 8))
+		else
+			gaze(k, number, 0, 0.88, 0.17, 0.12, 0.21)
+			for _, brow in ipairs({ -1, 1 }) do number.box("Sobrancelha", { brow * 0.12, 1.02, 0.18 }, { 0.17, 0.045, 0.05 }, INK, rot(0, 0, brow * -16)) end
+			number.box("Boca", { 0.17, 0.64, 0.17 }, { 0.14, 0.04, 0.02 }, INK, rot(0, 0, -10))
+		end
+		b.shoe({ side * 0.6, -1.36, 0 }, index == 1 and hex("#E2453C") or hex("#3F6FE0"), 1.02)
+		b.rod("Perna", { side * 0.6, -0.74, -0.06 }, 0.3, 0.16, INK)
+		b.take()
+		-- Braço dobrado com a palma para cima: sobe um enquanto o outro desce.
+		b.soft("Braco", { side * 1.36, -0.16, 0.14 }, { 0.62, 0.17, 0.17 }, INK, rot(0, 0, side * 12), 0.04)
+		b.soft("Luva", { side * 1.74, 0, 0.26 }, { 0.48, 0.17, 0.46 }, WHITE, nil, 0.05)
+		b.box("Luva", { side * 1.54, 0.14, 0.26 }, { 0.14, 0.24, 0.15 }, WHITE, rot(0, 0, side * -20))
+		k.swing(b.take(), b.at3(side * 1.06, -0.2, 0.1), Vector3.zAxis, 0.42, 6)
+	end
+	return root
+end
+
 -- ---------- Montagem ----------
 
 -- Medalha de raridade: placa redonda no peito; nada a mais nos comuns.
@@ -543,7 +722,7 @@ local function medal(k, pet, root)
 	local at = cf(0, -0.36, front - 0.03)
 	k.part("Medalha", v(0.07, 0.34, 0.34), at * rot(0, 90, 0), color, Metal, Enum.PartType.Cylinder)
 	k.part("Medalha", v(0.14, 0.14, 0.05), at * cf(0, 0, -0.035) * rot(0, 0, 45), WHITE)
-	if pet.Rarity == "Lendário" then
+	if pet.Rarity == "Lendário" or pet.Rarity == "Secreto" then
 		local light = Instance.new("PointLight")
 		light.Color = color
 		light.Range = 7

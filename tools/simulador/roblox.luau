@@ -757,6 +757,13 @@ function Sim.layout(self, guard)
 	local parent = data[self].parent
 	if not parent or not isA(data[parent].class, "GuiBase2d") then return { x = 0, y = 0, w = 0, h = 0 } end
 	local p = Sim.layout(parent)
+	local pad = methods.FindFirstChildOfClass(parent, "UIPadding")
+	if pad then
+		local left, right, top, bottom = pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom
+		local l, r = left and left.Offset or 0, right and right.Offset or 0
+		local u, d = top and top.Offset or 0, bottom and bottom.Offset or 0
+		p = { x = p.x + l, y = p.y + u, w = p.w - l - r, h = p.h - u - d }
+	end
 	local s, at, anchor = self.Size, self.Position, self.AnchorPoint
 	local w, h = p.w * s.X.Scale + s.X.Offset, p.h * s.Y.Scale + s.Y.Offset
 	local limit = methods.FindFirstChildOfClass(self, "UISizeConstraint")

@@ -21,6 +21,7 @@ local v, cf, rad = Vector3.new, CFrame.new, math.rad
 -- ---------- Ovo ----------
 local EGG_STYLE = {
 	StarEgg = "pintas", CometEgg = "faixas", NovaEgg = "pintas", MagmaEgg = "faixas", FrostEgg = "faixas", PrismEgg = "pintas",
+	BrainrotEgg = "pintas",
 }
 local function eggModel(egg)
 	local model = Instance.new("Model")

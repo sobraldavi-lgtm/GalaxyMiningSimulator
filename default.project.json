@@ -24,6 +24,9 @@
         },
         "Nebulon": {
           "$path": "src/world/planet-nebulon.project.json"
+        },
+        "Brainrot": {
+          "$path": "src/world/planet-brainrot.project.json"
         }
       },
       "SpawnLocation": {

@@ -281,11 +281,22 @@ Implementado (expansão dos planetas, 16/12/2026)
 Cristais prismáticos, vazio escuro e estrelas. Minérios: prismita, pedra do vazio e
 asterita. Pets do Ovo Prismático: Coruja, Capivara e Dragão Galáctico (Lendário).
 
+**Brainrot — Planeta-piada, o último do mapa**
+
+Implementado (28/12/2026, pedido do usuário)
+
+Colinas cor de chiclete, bananeiras, tênis gigantes, caixas de som e estátuas dos bichos. A
+mina vista de cima forma um 67. Minérios: Bananita, Auralita e Sessentassetita. Pets do Ovo
+Brainrot: Pombolini Tenisini, Sapoleone Torradini, Polvorino Espaguetini, Vacalini Foguetini
+e Don Sessentassete (Secreto). As ferramentas e mochilas têm o bicho no próprio desenho; a
+última é a Picareta 67. **Os personagens são criações nossas no estilo do meme:** não usar
+nome, desenho ou som dos brainrots famosos, que têm autores e disputas de direitos.
+
 ### Desbloqueio de planetas
 
 Decisão implementada: cada planeta é uma área liberada com **nível + Créditos + área
 anterior** (Vulkar: nível 8, 2 mi e Abismo do Oeste; Cryon: nível 12, 25 mi e Vulkar;
-Nebulon: nível 16, 120 mi e Cryon). A licença é comprada no **Hangar** (terminal da
+Nebulon: nível 16, 120 mi e Cryon; Brainrot: nível 20, 670 mi e Nebulon). A licença é comprada no **Hangar** (terminal da
 Orion Scout em Terra Nova ou terminal da nave em cada planeta), que também abre o mapa
 galáctico para viajar. A viagem é validada no servidor (licença, personagem vivo e
 intervalo de 3 s) e leva à plataforma de chegada do planeta. Cada planeta tem terminal
@@ -342,6 +353,7 @@ Ajuda o jogador a aprender mineração, inventário, criaturas e viagens espacia
 8. **Pedra que cai:** ajudar a quebrar um meteoro.
 9. **Abismo:** liberar o Abismo do Oeste.
 10. **Rumo ao fogo, ao gelo e ao escuro (10 a 12):** comprar as licenças de Vulkar, Cryon e Nebulon.
+11. **Sinal sem sentido (13) e Seis sete (14):** comprar a licença de Brainrot e minerar 67 Sessentassetitas.
 
 Cada missão apresentará uma mecânica nova e oferecerá recompensas úteis.
 

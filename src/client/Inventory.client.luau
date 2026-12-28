@@ -142,13 +142,13 @@ local goals = {}
 for _, backpack in ipairs(Config.Backpacks) do
 	if backpack.Price > 0 then
 		table.insert(goals, { Kind = "Backpack", Id = backpack.Id, Name = backpack.Name, Price = backpack.Price, Capacity = backpack.Capacity,
-			Icon = "pack", Color = Color3.fromHex(backpack.Color), Detail = "Mochila, carga " .. Theme.format(backpack.Capacity) })
+			Icon = "pack", Color = Color3.fromHex(backpack.Color), Detail = "Mochila, carga " .. Theme.compact(backpack.Capacity) })
 	end
 end
 for id, upgrade in pairs(Config.Upgrades) do
 	table.insert(goals, { Kind = "Tool", Id = id, Name = upgrade.Name, Price = upgrade.Price, Power = upgrade.Power,
 		Icon = ArtStyle.ToolIcon[ArtStyle.toolFamily(upgrade.Name)],
-		Color = upgrade.Color and Color3.fromHex(upgrade.Color) or ORANGE, Detail = "Ferramenta, poder " .. Theme.format(upgrade.Power) })
+		Color = upgrade.Color and Color3.fromHex(upgrade.Color) or ORANGE, Detail = "Ferramenta, poder " .. Theme.compact(upgrade.Power) })
 end
 -- O primeiro ovo é meta até o jogador ter um pet (depois, ovos são opcionais).
 do
@@ -763,7 +763,7 @@ local function buildOres(body)
 		name.Position = UDim2.fromOffset(4, 60)
 		name.Size = UDim2.new(1, -8, 0, 28)
 		Theme.fitText(name, 14, 8)
-		local price = text(slot, Theme.format(entry.ore.Value) .. " Cr/un", 12, MUSTARD, MONO)
+		local price = text(slot, Theme.compact(entry.ore.Value) .. " Cr/un", 12, MUSTARD, MONO)
 		price.Position = UDim2.fromOffset(4, 90)
 		price.Size = UDim2.new(1, -8, 0, 16)
 		Theme.fitText(price, 12, 8)
@@ -1418,7 +1418,7 @@ local function buildZones(body)
 				table.insert(missing, "chegue ao nível " .. zone.Level)
 			end
 			if (state.Credits or 0) < zone.Price then
-				table.insert(missing, "faltam " .. Theme.format(zone.Price - (state.Credits or 0)) .. " Cr")
+				table.insert(missing, "faltam " .. Theme.compact(zone.Price - (state.Credits or 0)) .. " Cr")
 			end
 			if #missing > 0 then
 				notify(zone.Name .. " travada: " .. table.concat(missing, "; ") .. ".", "warning")
@@ -1487,7 +1487,7 @@ local function buildZones(body)
 			else
 				local function check(ok) return ok and " (ok)" or " (falta)" end
 				local parts = { "Nível " .. zone.Level .. check(s.Level >= zone.Level),
-					Theme.format(zone.Price) .. " Cr" .. check(s.Credits >= zone.Price) }
+					Theme.compact(zone.Price) .. " Cr" .. check(s.Credits >= zone.Price) }
 				if zone.Requires and zone.Requires ~= "Starter" then
 					for _, other in ipairs(Config.Zones) do
 						if other.Id == zone.Requires then
@@ -2083,7 +2083,7 @@ local function updateGoal(s)
 		goalHeader.TextColor3 = BRICK
 		goalName.Text = "Vá vender."
 		goalDetail.Text = "Leve a carga à Estação de Venda."
-		goalAmount.Text = Theme.format(s.Weight) .. "/" .. Theme.format(s.Capacity)
+		goalAmount.Text = Theme.compact(s.Weight) .. "/" .. Theme.compact(s.Capacity)
 		goalFill.BackgroundColor3 = BRICK
 		goalFill.Size = UDim2.fromScale(1, 1)
 		goalStroke.Color = BRICK
@@ -2272,7 +2272,7 @@ local function findEgg(id)
 	return nil
 end
 
-local rarityRank = { ["Comum"] = 1, ["Incomum"] = 2, ["Raro"] = 3, ["Épico"] = 4, ["Lendário"] = 5 }
+local rarityRank = { ["Comum"] = 1, ["Incomum"] = 2, ["Raro"] = 3, ["Épico"] = 4, ["Lendário"] = 5, Secreto = 6 }
 
 local hatching = false
 local hatchQueue = {}
@@ -2328,7 +2328,7 @@ local function revealOne(holder, hatch, x, size)
 	local top = size * 0.56
 	line(string.upper(pet.Rarity), 18 * scale + 4, INK, top, 26 * scale + 4, rarityColor)
 	line(pet.Name, 44 * scale + 6, CHALK, top + 32 * scale + 4, 48 * scale + 6)
-	local detail = hatch.Duplicate and ("Repetido. +" .. Theme.format(hatch.Refund) .. " Cr")
+	local detail = hatch.Duplicate and ("Repetido. +" .. Theme.compact(hatch.Refund) .. " Cr")
 		or ("Novo. +" .. math.round(pet.Bonus * 100) .. "% de poder")
 	local detailLabel = line(detail, 20 * scale + 4, hatch.Duplicate and DUST or MUSTARD, top + 82 * scale + 8, 24 * scale + 6)
 	detailLabel.Font = MONO
@@ -2618,7 +2618,7 @@ ClientState.Subscribe(function(snapshot)
 		creditsTween:Play()
 		Theme.pop(creditsPill.frame, 0.08)
 		local delta = snapshot.Credits - lastCredits
-		floatFrom(creditsPill, (delta > 0 and "+" or "") .. Theme.format(delta) .. " Cr", delta > 0 and MUSTARD or BRICK)
+		floatFrom(creditsPill, (delta > 0 and "+" or "") .. Theme.compact(delta) .. " Cr", delta > 0 and MUSTARD or BRICK)
 		if delta > 0 then Sound.play("reward") end
 		if delta > 0 and snapshot.Tone == "sale" then coinBurst(math.clamp(delta // 20, 4, 12)) end
 	end
@@ -2650,7 +2650,7 @@ ClientState.Subscribe(function(snapshot)
 	end
 
 	-- Poder: valor total e progresso do treino até o limite da mochila.
-	powerPill.value.Text = Theme.format(snapshot.Power)
+	powerPill.value.Text = Theme.compact(snapshot.Power)
 	local maxed = snapshot.TrainingPower >= snapshot.PowerCap
 	powerPill.caption.Text = string.format("Poder, treino %d/%d", snapshot.TrainingPower, snapshot.PowerCap)
 	setFill(trainingFill, maxed and 1 or snapshot.TrainingClicks / Config.TrainingClicksPerPoint)

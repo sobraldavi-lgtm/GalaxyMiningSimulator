@@ -49,11 +49,14 @@
 10. Meteoros cooperativos, veios dourados, postos de venda nas minas, campanha de 12 missões
    e planta própria por planeta (28/12/2026): implementados e verificados no simulador
    (cenario_eventos, cenario_meteoro_perdido); testes no Studio pendentes.
-11. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+11. Planeta Brainrot (28/12/2026), o último do mapa: 3 minérios, 4 ferramentas, 4 mochilas, 5 pets
+   originais (1 Secreto), missões 13 e 14 e teto de bônus de +1.300%. Verificado no simulador;
+   testes no Studio pendentes.
+12. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 
-Planetas além de Terra Nova, Vulkar, Cryon e Nebulon, pilotagem livre, evolução de criaturas, incubação
+Planetas além de Terra Nova, Vulkar, Cryon, Nebulon e Brainrot, pilotagem livre, evolução de criaturas, incubação
 e sistemas avançados. Unicórnio permanece no catálogo futuro.
 Os números do GDD são hipóteses para testes, não compromissos definitivos.
 

@@ -69,6 +69,8 @@ local function attach(player, celebrate)
 		gripOffset = CFrame.new(0, -hand.Size.Y / 2 + (hand.Name == "RightHand" and 0.05 or 0), 0)
 			* CFrame.Angles(math.rad(-90), 0, 0)
 	end
+	-- Ferramentas com bicho (Brainrot): em pé, com a cara virada para a câmera do dono.
+	if info.Look then gripOffset *= CFrame.Angles(math.rad(58), 0, 0) * CFrame.Angles(0, math.pi, 0) end
 	local specs, anchors = GearModels.tool(info)
 	local low = lowGraphics()
 
@@ -93,6 +95,7 @@ local function attach(player, celebrate)
 		part.TopSurface = Enum.SurfaceType.Smooth
 		part.BottomSurface = Enum.SurfaceType.Smooth
 		part.CFrame = grip * spec.cframe
+		GearModels.dress(part, spec)
 		part.Parent = model
 		if index == 1 then
 			handle = part

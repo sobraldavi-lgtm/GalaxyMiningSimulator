@@ -362,6 +362,7 @@ local function makeCard(item)
 
 	local name = text(face, item.Name, 18, P.Chalk)
 	name.Position = UDim2.fromOffset(70, 4)
+	Theme.fitText(name, 18, 9)
 	name.ZIndex = 3
 
 	-- Carimbo "Próxima" (meta atual da categoria).
@@ -387,23 +388,34 @@ local function makeCard(item)
 		secondary.Visible = false
 	end
 	local odds = {}
+	local strip, stripScale, stripWidth
 	if isEgg then
+		strip = Instance.new("Frame")
+		strip.Name = "Odds"
+		strip.BackgroundTransparency = 1
+		strip.ZIndex = 3
+		strip.Parent = face
+		stripScale = Instance.new("UIScale")
+		stripScale.Parent = strip
+		local step = #item.Odds > 4 and 56 or 62 -- cinco bichos cabem com passo menor
+		stripWidth = #item.Odds * step
+		strip.Size = UDim2.fromOffset(stripWidth, 80)
 		for index, entry in ipairs(item.Odds) do
 			local pet = ArtStyle.pet(entry[1])
 			local rarity = Color3.fromHex(Config.Rarities[pet.Rarity] or "#FFFFFF")
-			local x = 76 + (index - 1) * 62
-			local shot = Portrait.show(face, "Pet", pet.Id, { Size = 48, Color = item.Color })
-			shot.Position = UDim2.fromOffset(x + 4, 29)
+			local x = 3 + (index - 1) * step
+			local shot = Portrait.show(strip, "Pet", pet.Id, { Size = math.min(step - 4, 48), Color = item.Color })
+			shot.Position = UDim2.fromOffset(x + (step - math.min(step - 4, 48)) / 2 - 3, 0)
 			shot.ZIndex = 3
-			local chance = text(face, "", 12, rarity, MONO)
+			local chance = text(strip, "", 12, rarity, MONO)
 			chance.TextXAlignment = Enum.TextXAlignment.Center
-			chance.Position = UDim2.fromOffset(x - 3, 79)
-			chance.Size = UDim2.fromOffset(62, 14)
+			chance.Position = UDim2.fromOffset(x - 3, 50)
+			chance.Size = UDim2.fromOffset(step, 14)
 			chance.ZIndex = 3
-			local label = text(face, pet.Name, 11, P.Chalk, Theme.Font.Body)
+			local label = text(strip, pet.Short or pet.Name:match("%S+"), 11, P.Chalk, Theme.Font.Body)
 			label.TextXAlignment = Enum.TextXAlignment.Center
-			label.Position = UDim2.fromOffset(x - 3, 93)
-			label.Size = UDim2.fromOffset(62, 14)
+			label.Position = UDim2.fromOffset(x - 3, 64)
+			label.Size = UDim2.fromOffset(step, 14)
 			label.ZIndex = 3
 			Theme.fitText(label, 11, 7)
 			table.insert(odds, { id = pet.Id, chance = entry[2], label = chance })
@@ -488,6 +500,27 @@ local function makeCard(item)
 				multiButton.Position = UDim2.new(1, -8, 1, -10)
 			end
 		end
+		if isEgg then
+			-- Celular em pé: bichos embaixo do ovo, depois preço e os dois botões.
+			-- AbsoluteSize já vem com a escala da janela; os deslocamentos, não.
+			local zoom = math.max(icon.AbsoluteSize.X, 1) / 54
+			local free = width / zoom
+			local tight = free < 73 + stripWidth + 8
+			strip.Position = tight and UDim2.fromOffset(8, 68) or UDim2.fromOffset(73, 29)
+			stripScale.Scale = tight and math.min(1, (free - 16) / stripWidth) or 1
+			button.Size = UDim2.fromOffset(120, 38)
+			multiButton.Size = UDim2.fromOffset(120, 36)
+			if tight then
+				local y = 68 + 80 * stripScale.Scale
+				card.Size = UDim2.new(1, -8, 0, y + 90)
+				price.Position = UDim2.fromOffset(12, y)
+				price.Size = UDim2.new(1, -24, 0, 40)
+				button.Size = UDim2.new(0.5, -11, 0, 38)
+				button.Position = UDim2.new(1, -8, 0, y + 44)
+				multiButton.Size = UDim2.new(0.5, -11, 0, 38)
+				multiButton.Position = UDim2.new(0.5, -3, 0, y + 44)
+			end
+		end
 		ribbon.Position = UDim2.new(0, 70 + math.min(name.TextBounds.X, math.max(name.AbsoluteSize.X - 70, 0)) + 8, 0, 15)
 	end
 	face:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply)
@@ -533,7 +566,7 @@ local function delta(value, current, suffix)
 	if difference == 0 then return "" end
 	local color = difference > 0 and MOSS_HEX or BRICK_HEX
 	return string.format(' <font color="%s">(%s%s%s)</font>', color, difference > 0 and "+" or "-",
-		Theme.format(math.abs(difference)), suffix or "")
+		Theme.compact(math.abs(difference)), suffix or "")
 end
 
 local function isOwned(item)
@@ -584,7 +617,7 @@ local function refresh()
 			local highlight = false
 			local priceText, priceColor = credits(item.Price), P.Mustard
 			if item.Kind == "Backpack" then
-				card.primary.Text = "Carga " .. Theme.format(item.Capacity) .. delta(item.Capacity, state.Capacity)
+				card.primary.Text = "Carga " .. Theme.compact(item.Capacity) .. delta(item.Capacity, state.Capacity)
 				card.secondary.Text = "Treino máx. +" .. item.PowerCap .. delta(item.PowerCap, state.PowerCap)
 				if state.BackpackId == item.Id then
 					label, color, highlight = "Equipada", P.Graphite, true
@@ -625,7 +658,7 @@ local function refresh()
 					(allRare or left == 1) and not zoneLocked and "#" .. P.Mustard:ToHex() or DUST_HEX, pity)
 				priceColor = state.Credits >= item.Price and P.Mustard or P.Dust
 			elseif item.Kind == "Tool" then
-				card.primary.Text = "Poder " .. Theme.format(item.Power) .. delta(item.Power, state.ToolPower)
+				card.primary.Text = "Poder " .. Theme.compact(item.Power) .. delta(item.Power, state.ToolPower)
 				card.secondary.Text = "Ferramenta"
 				if state.OwnedUpgrades[item.Id] then
 					local current = state.ToolPower == item.Power

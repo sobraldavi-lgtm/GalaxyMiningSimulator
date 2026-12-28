@@ -7,6 +7,11 @@ os dados já estão em `src/shared/MiningConfig.luau` (seções `Ores`, `Upgrade
 Tool20–28, `Backpacks` Dust21–29, `Pets`, `Eggs`, `Zones` Vulkar/Cryon/Nebulon,
 `Planets`, `TravelCooldown`) e em `src/client/ArtStyle.luau`.
 
+**Brainrot** (28/12/2026) segue o mesmo contrato, com 3 minérios, 4 ferramentas (Tool29–32),
+4 mochilas (Dust30–33), 5 pets e 1 ovo. Os modelos ficam em `src/client/BrainrotModels.luau`
+(cabeças reaproveitadas em ferramentas, mochilas, pets e minérios) e as estátuas em
+`BrainrotStatues.client.luau`, montadas sobre os pedestais `Art.Statues.<Id do pet>`.
+
 ## Regras do jogo
 
 - Cada planeta é uma **área** (`Config.Zones`, campo `Planet`) liberada no Hangar com a
@@ -16,7 +21,7 @@ Tool20–28, `Backpacks` Dust21–29, `Pets`, `Eggs`, `Zones` Vulkar/Cryon/Nebul
 - **Viagem:** ação `Travel` com o id do planeta. O servidor valida licença, vida,
   personagem e intervalo (`Config.TravelCooldown`) e teleporta para a `ArrivalPad` do
   planeta (Terra Nova: `TerraNova.Hangar.LandingPad`). Define o atributo do jogador
-  `CurrentPlanet` (`"TerraNova"`, `"Vulkar"`, `"Cryon"`, `"Nebulon"`), também ao renascer
+  `CurrentPlanet` (`"TerraNova"`, `"Vulkar"`, `"Cryon"`, `"Nebulon"`, `"Brainrot"`), também ao renascer
   (renasce em Terra Nova → `"TerraNova"`).
 - Minérios de planeta só podem ser minerados com o planeta liberado (mesma regra de
   `CanMine` das áreas).
@@ -29,9 +34,9 @@ Tool20–28, `Backpacks` Dust21–29, `Pets`, `Eggs`, `Zones` Vulkar/Cryon/Nebul
 
 ## Planetas no mundo
 
-`Workspace.Planets` (Folder) → `<Id>` (Model) para Vulkar, Cryon e Nebulon.
+`Workspace.Planets` (Folder) → `<Id>` (Model) para Vulkar, Cryon, Nebulon e Brainrot.
 Origem `O = (Origin[1], 0, Origin[2])` de `Config.Planets` (Vulkar X=2400, Cryon
-X=4800, Nebulon X=7200; Z=0). Coordenadas abaixo são **relativas à origem**.
+X=4800, Nebulon X=7200, Brainrot X=9600; Z=0). Coordenadas abaixo são **relativas à origem**.
 Chão caminhável com topo em **y = 0,5** (como Terra Nova); ilha de raio 160.
 
 Desde 28/12/2026 cada planeta tem planta própria. As posições ficam em
@@ -43,6 +48,7 @@ Desde 28/12/2026 cada planeta tem planta própria. As posições ficam em
 | Vulkar | três discos de raio 19 em (-46, -30), (46, -30) e (0, -62), um minério em cada | (0, 70) | (0, 92) | (0, -14) | (-46, 36) | (58, 36) |
 | Cryon | lago congelado de raio 36 em (-32, -26), nove depósitos em anel | (70, 50) | (88, 63) | (24, -26) | (16, 58) | (-38, 60) |
 | Nebulon | avenida de 134×31 em (0, -15), girada 42°, depósitos dos dois lados | (-76, 54) | (-94, 67) | (21, 8) | (-16, 64) | (74, 46) |
+| Brainrot | um 67 visto de cima: Bananita no 6, Auralita no topo e Sessentassetita na perna do 7 | (0, 84) | (0, 106) | (-32, 28) | (38, 50) | (92, 22) |
 
 Filhos obrigatórios de cada planeta (nomes exatos, usados pelo servidor e cliente):
 

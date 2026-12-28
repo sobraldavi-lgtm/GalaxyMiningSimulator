@@ -22,10 +22,17 @@ return table.freeze({
 		table.freeze({ Id = "Prismo", Name = "Coruja", Bonus = 0.95, Rarity = "Raro", Color = "#7B56B8", Look = "owl", Planet = "Nebulon" }),
 		table.freeze({ Id = "Vazix", Name = "Capivara", Bonus = 1.2, Rarity = "Épico", Color = "#A9754A", Look = "capybara", Planet = "Nebulon" }),
 		table.freeze({ Id = "Astralis", Name = "Dragão Galáctico", Bonus = 1.6, Rarity = "Lendário", Color = "#5B3FA8", Look = "dragon", Planet = "Nebulon" }),
+		-- Brainrot: bichos originais deste jogo no espírito do meme (nenhum é personagem de terceiros).
+		table.freeze({ Id = "Pombolini", Name = "Pombolini Tenisini", Bonus = 1.7, Rarity = "Raro", Color = "#8C93A8", Look = "pigeon", Planet = "Brainrot" }),
+		table.freeze({ Id = "Sapoleone", Name = "Sapoleone Torradini", Bonus = 2, Rarity = "Raro", Color = "#6CC24A", Look = "toaster", Planet = "Brainrot" }),
+		table.freeze({ Id = "Polvorino", Name = "Polvorino Espaguetini", Bonus = 2.5, Rarity = "Épico", Color = "#E2574C", Look = "octopus", Planet = "Brainrot" }),
+		table.freeze({ Id = "Vacalini", Name = "Vacalini Foguetini", Bonus = 3.5, Rarity = "Lendário", Color = "#F2F0EA", Look = "cowrocket", Planet = "Brainrot" }),
+		table.freeze({ Id = "SixSeven", Name = "Don Sessentassete", Short = "Don 67", Bonus = 6.7, Rarity = "Secreto", Color = "#FFD21F", Look = "sixseven", Planet = "Brainrot" }),
 	}),
 	-- Cores de raridade (apresentação).
 	Rarities = table.freeze({
 		Comum = "#B9C3D6", Incomum = "#2EE59D", Raro = "#22B8FF", ["Épico"] = "#B05CFF", ["Lendário"] = "#FFC531",
+		Secreto = "#FF4FA3",
 	}),
 	-- Ovos do OVNI (gacha). Chances em pontos percentuais; cada ovo soma 100.
 	-- Valores são hipótese para testes. As chances são sempre mostradas ao jogador.
@@ -43,6 +50,8 @@ return table.freeze({
 			Odds = table.freeze({ { "Pinguix", 60 }, { "Yetin", 32 }, { "Aurora", 8 } }) }),
 		table.freeze({ Id = "PrismEgg", Name = "Ovo Prismático", Price = 30000000, Color = "#FF7BF2", Zone = "Nebulon",
 			Odds = table.freeze({ { "Prismo", 60 }, { "Vazix", 32 }, { "Astralis", 8 } }) }),
+		table.freeze({ Id = "BrainrotEgg", Name = "Ovo Brainrot", Price = 250000000, Color = "#FF7EB6", Zone = "Brainrot",
+			Odds = table.freeze({ { "Pombolini", 45 }, { "Sapoleone", 30 }, { "Polvorino", 17 }, { "Vacalini", 7 }, { "SixSeven", 1 } }) }),
 	}),
 	-- Primeiro ovo sempre dá este pet (a missão "Amigo alienígena" não depende de sorte).
 	FirstEggPet = "Lumini",
@@ -51,7 +60,7 @@ return table.freeze({
 	-- Garantia: depois de (PityOpens - 1) aberturas seguidas do mesmo ovo sem pet
 	-- destas raridades, a próxima abertura desse ovo sai com uma delas.
 	PityOpens = 10,
-	PityRarities = table.freeze({ Raro = true, ["Épico"] = true, ["Lendário"] = true }),
+	PityRarities = table.freeze({ Raro = true, ["Épico"] = true, ["Lendário"] = true, Secreto = true }),
 	-- Abrir vários ovos de uma vez (custa o preço × quantidade, sem desconto).
 	MultiOpen = 3,
 	-- Progressão do explorador. Níveis 1–5 vêm do GDD; o resto são hipóteses
@@ -70,6 +79,7 @@ return table.freeze({
 			[8] = "Terceiro espaço de pet e licença para Vulkar",
 			[12] = "Licença para Cryon",
 			[16] = "Licença para Nebulon",
+			[20] = "Licença para Brainrot",
 		}),
 	}),
 	-- Campanha introdutória de ORBI (GDD §10). Recompensas: hipótese modesta.
@@ -110,7 +120,13 @@ return table.freeze({
 			Orbi = "Cryon é um lago congelado com minério embaixo. Leve casaco." }),
 		table.freeze({ Id = "ToNebulon", Title = "Rumo ao escuro", Kind = "Zone", Target = "Nebulon", Count = 1,
 			Goal = "Compre a licença de Nebulon", Credits = 12000000, Fragments = 5,
-			Orbi = "O último ponto do mapa é Nebulon. Ninguém da Orion voltou de lá com a mochila vazia." }),
+			Orbi = "Nebulon é o último ponto do mapa oficial. Ninguém da Orion voltou de lá com a mochila vazia." }),
+		table.freeze({ Id = "ToBrainrot", Title = "Fora do mapa", Kind = "Zone", Target = "Brainrot", Count = 1,
+			Goal = "Compre a licença de Brainrot", Credits = 67000000, Fragments = 6,
+			Orbi = "Achei um planeta que não está em nenhum mapa. Tem um pombo de tênis lá. Não me peça para explicar." }),
+		table.freeze({ Id = "SixSevenOre", Title = "Seis sete", Kind = "Mine", Target = "SixSevenium", Count = 67,
+			Goal = "Minere 67 Sessentassetita", Credits = 670000000, Fragments = 7,
+			Orbi = "O minério tem a forma de um 67. Traga 67 deles. Nem eu sei por quê." }),
 	}),
 	-- Missões inseridas na versão 3 do salvamento (entre a 4ª e o transmissor).
 	-- Quem já tinha terminado a campanha antiga continua logo depois do transmissor.
@@ -177,12 +193,13 @@ return table.freeze({
 	}),
 	-- Espaços de pet equipados: 1 no início e mais por nível de explorador
 	-- (GDD: segundo espaço no nível 4). O passe "Espaços de Pet" soma PassBonus.
-	-- Os bônus de poder dos pets equipados são somados e limitados a BonusCap (+500%).
+	-- Os bônus de poder dos pets equipados são somados e limitados a BonusCap (+1.300%).
 	PetSlots = table.freeze({
 		Base = 1,
 		ByLevel = table.freeze({ { Level = 4, Slots = 2 }, { Level = 8, Slots = 3 } }),
-		-- +100% no GDD original; ampliado para +500% com os pets dos planetas.
-		BonusCap = 5,
+		-- +100% no GDD original; +500% com Nebulon; +1.300% com os pets de Brainrot
+		-- (cabem os três melhores: 6,7 + 3,5 + 2,5).
+		BonusCap = 13,
 	}),
 	-- Áreas de mineração. Ores = minérios que só podem ser extraídos com a área
 	-- liberada (validado no servidor). Price em Créditos, Level = nível mínimo,
@@ -218,6 +235,11 @@ return table.freeze({
 			Ores = table.freeze({ "Prismite", "Voidstone", "Asterite" }),
 			Center = table.freeze({ 7200, 0 }), Size = table.freeze({ 340, 340 }), Exit = table.freeze({ 0, 8 }),
 			Description = "Planeta misterioso: prismita, pedra do vazio e asterita." }),
+		table.freeze({ Id = "Brainrot", Name = "Brainrot", Planet = "Brainrot", Color = "#FF7EB6", Price = 670000000, Level = 20,
+			Requires = "Nebulon", NoWalls = true,
+			Ores = table.freeze({ "Bananite", "Auralite", "SixSevenium" }),
+			Center = table.freeze({ 9600, 0 }), Size = table.freeze({ 340, 340 }), Exit = table.freeze({ 0, 8 }),
+			Description = "O último planeta: bananita, auralita e sessentassetita." }),
 	}),
 	-- Planetas da galáxia de Asterion (apresentação e viagem). Origin = centro da
 	-- ilha em studs (X, Z); Workspace.Planets.<Id> contém o cenário (ver
@@ -231,6 +253,8 @@ return table.freeze({
 			Origin = table.freeze({ 4800, 0 }) }),
 		table.freeze({ Id = "Nebulon", Name = "Nebulon", Subtitle = "Planeta misterioso", Color = "#C04BFF", Zone = "Nebulon",
 			Origin = table.freeze({ 7200, 0 }) }),
+		table.freeze({ Id = "Brainrot", Name = "Brainrot", Subtitle = "Planeta sem explicação", Color = "#FF7EB6", Zone = "Brainrot",
+			Origin = table.freeze({ 9600, 0 }) }),
 	}),
 	TravelCooldown = 3, -- segundos entre viagens (validado no servidor)
 	HitInterval = 0.2,
@@ -271,6 +295,11 @@ return table.freeze({
 		table.freeze({ Id = "Dust27", Name = "Poeira Prismática", Capacity = 11200, PowerCap = 308, Price = 130000000, Color = "#FF7BF2", Planet = "Nebulon" }),
 		table.freeze({ Id = "Dust28", Name = "Poeira do Vazio", Capacity = 13000, PowerCap = 332, Price = 180000000, Color = "#6B4BFF", Planet = "Nebulon" }),
 		table.freeze({ Id = "Dust29", Name = "Poeira de Asterita", Capacity = 15000, PowerCap = 357, Price = 250000000, Color = "#FFF4B0", Planet = "Nebulon" }),
+		-- Brainrot: Look = modelo próprio em client/BrainrotModels.
+		table.freeze({ Id = "Dust30", Name = "Poeira Pombolini", Capacity = 19000, PowerCap = 385, Price = 800000000, Color = "#8C93A8", Planet = "Brainrot", Look = "pigeon" }),
+		table.freeze({ Id = "Dust31", Name = "Poeira Sapoleone", Capacity = 26000, PowerCap = 420, Price = 1900000000, Color = "#6CC24A", Planet = "Brainrot", Look = "toaster" }),
+		table.freeze({ Id = "Dust32", Name = "Poeira Espaguetini", Capacity = 38000, PowerCap = 470, Price = 4500000000, Color = "#E2574C", Planet = "Brainrot", Look = "octopus" }),
+		table.freeze({ Id = "Dust33", Name = "Poeira 67", Capacity = 67000, PowerCap = 670, Price = 15000000000, Color = "#FFD21F", Planet = "Brainrot", Look = "sixseven" }),
 	}),
 	Upgrades = table.freeze({
 		TitaniumDrill = table.freeze({ Name = "Broca de Titânio", Kind = "Tool", Power = 12, Price = 250, Color = "#00D8FF" }),
@@ -303,6 +332,11 @@ return table.freeze({
 		Tool26 = table.freeze({ Name = "Cortador Prismático", Kind = "Tool", Power = 55000, Price = 160000000, Color = "#FF7BF2", Planet = "Nebulon" }),
 		Tool27 = table.freeze({ Name = "Martelo do Vazio", Kind = "Tool", Power = 80000, Price = 220000000, Color = "#6B4BFF", Planet = "Nebulon" }),
 		Tool28 = table.freeze({ Name = "Emissor de Asterita", Kind = "Tool", Power = 115000, Price = 300000000, Color = "#FFF4B0", Planet = "Nebulon" }),
+		-- Brainrot: Look = modelo próprio em client/BrainrotModels.
+		Tool29 = table.freeze({ Name = "Martelo Sapoleone", Kind = "Tool", Power = 260000, Price = 1200000000, Color = "#6CC24A", Planet = "Brainrot", Look = "toaster" }),
+		Tool30 = table.freeze({ Name = "Broca Espaguetini", Kind = "Tool", Power = 670000, Price = 2700000000, Color = "#E2574C", Planet = "Brainrot", Look = "octopus" }),
+		Tool31 = table.freeze({ Name = "Emissor Vacalini", Kind = "Tool", Power = 2000000, Price = 6700000000, Color = "#F2F0EA", Planet = "Brainrot", Look = "cowrocket" }),
+		Tool32 = table.freeze({ Name = "Picareta 67", Kind = "Tool", Power = 6700000, Price = 20000000000, Color = "#FFD21F", Planet = "Brainrot", Look = "sixseven" }),
 	}),
 	-- Color é só apresentação (HUD e brilho no mundo); não afeta regras.
 	Ores = table.freeze({
@@ -327,5 +361,9 @@ return table.freeze({
 		Prismite = table.freeze({ Name = "Prismita", Resistance = 850000, Weight = 28, Value = 590000, Color = "#FF7BF2", Planet = "Nebulon" }),
 		Voidstone = table.freeze({ Name = "Pedra do vazio", Resistance = 1400000, Weight = 32, Value = 1000000, Color = "#6B4BFF", Planet = "Nebulon" }),
 		Asterite = table.freeze({ Name = "Asterita", Resistance = 2300000, Weight = 36, Value = 1800000, Color = "#FFF4B0", Planet = "Nebulon" }),
+		-- Brainrot: exagerados de propósito (último planeta).
+		Bananite = table.freeze({ Name = "Bananita", Resistance = 3500000, Weight = 40, Value = 4500000, Color = "#FFD83D", Planet = "Brainrot" }),
+		Auralite = table.freeze({ Name = "Auralita", Resistance = 15000000, Weight = 50, Value = 18000000, Color = "#B46CFF", Planet = "Brainrot" }),
+		SixSevenium = table.freeze({ Name = "Sessentassetita", Resistance = 67000000, Weight = 67, Value = 67000000, Color = "#FF7EB6", Planet = "Brainrot" }),
 	}),
 })

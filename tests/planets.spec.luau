@@ -1,4 +1,4 @@
--- Testes de regra da expansão dos planetas (Vulkar, Cryon e Nebulon).
+-- Testes de regra da expansão dos planetas (Vulkar, Cryon, Nebulon e Brainrot).
 -- Só o InventoryModel puro: licenças, ovos com área, mineração, pity, teto de
 -- bônus e salvamento. Executar na raiz do projeto: luau tests/planets.spec.luau
 local InventoryModel = require("../src/server/InventoryModel")
@@ -20,7 +20,7 @@ local function zone(id)
 end
 
 -- ---------- Catálogo ----------
-for _, id in ipairs({ "Vulkar", "Cryon", "Nebulon" }) do
+for _, id in ipairs({ "Vulkar", "Cryon", "Nebulon", "Brainrot" }) do
 	local area = zone(id)
 	equal(area ~= nil, true, id .. " existe em Zones")
 	equal(area.Planet, id, id .. " é planeta")
@@ -31,7 +31,7 @@ for _, id in ipairs({ "Vulkar", "Cryon", "Nebulon" }) do
 	end
 end
 equal(InventoryModel.FindPlanet(Config, "TerraNova").Zone, nil, "Terra Nova sem licença")
-equal(Config.PetSlots.BonusCap, 5, "Teto de bônus +500%")
+equal(Config.PetSlots.BonusCap, 13, "Teto de bônus +1.300%")
 print("PASS: catálogo dos planetas.")
 
 -- ---------- Licença por nível, preço e ordem ----------
@@ -131,20 +131,45 @@ local _, _, legend = lucky:HatchEgg("MagmaEgg", function() return 0.999 end)
 equal(legend.PetId, "Fenix", "Sorteio alto dá Fênix")
 equal(Config.Pets[9].Rarity, "Lendário", "Fênix é Lendário")
 equal(lucky.pity.MagmaEgg, 0, "Lendário zera a garantia")
+
+-- ---------- Brainrot: o último planeta ----------
+local last = zone("Brainrot")
+equal(Config.Planets[#Config.Planets].Id, "Brainrot", "Brainrot é o último do mapa")
+equal(last.Requires, "Nebulon", "Brainrot exige Nebulon")
+local meme = InventoryModel.new(Config, Monetization)
+meme.credits, meme.xp = last.Price * 40, xpFor(last.Level)
+equal(select(1, meme:UnlockZone("Brainrot")), false, "Sem Nebulon não libera Brainrot")
+equal(meme.credits, last.Price * 40, "Recusa de Brainrot não cobra")
+for _, id in ipairs({ "East", "West", "Vulkar", "Cryon", "Nebulon" }) do meme.zones[id] = true end
+equal(select(1, meme:HatchEgg("BrainrotEgg")), false, "Ovo Brainrot bloqueado sem a licença")
+equal(meme:BuyBackpack("Dust33"), false, "Mochila 67 exige licença")
+equal(select(1, meme:Purchase("Tool32")), false, "Picareta 67 exige licença")
+equal(meme:UnlockZone("Brainrot"), true, "Libera Brainrot")
+equal(meme.credits, last.Price * 39, "Cobra a licença de Brainrot")
+local _, _, common = meme:HatchEgg("BrainrotEgg", function() return 0 end)
+equal(common.PetId, "Pombolini", "Sorteio baixo dá Pombolini")
+local _, _, secret = meme:HatchEgg("BrainrotEgg", function() return 0.995 end)
+equal(secret.PetId, "SixSeven", "O último 1% é o Don Sessentassete")
+equal(meme:Purchase("Tool32"), true, "Compra a Picareta 67")
+equal(meme:Snapshot().ToolPower, 6700000, "Poder da Picareta 67")
+for _, id in ipairs(last.Ores) do
+	equal(Config.Ores[id].Value > Config.Ores.Asterite.Value, true, id .. " vale mais que Asterita")
+end
+print("PASS: Brainrot com licença, ovo secreto e Picareta 67.")
 print("PASS: garantia com raridade Lendário.")
 
--- ---------- Teto de bônus de pets (+500%) ----------
+-- ---------- Teto de bônus de pets (+1.300%) ----------
 local tamer = InventoryModel.new(Config, Monetization)
 for _, pet in ipairs(Config.Pets) do tamer.ownedPets[pet.Id] = true end
 tamer.xp = xpFor(10)
 tamer:SetPass("PetSlots", true)
 tamer:EquipBest()
 equal(#tamer.equippedPets, tamer:GetPetSlots(), "Todos os espaços ocupados")
-equal(tamer.equippedPets[1], "Astralis", "Astralis é o melhor pet")
--- 1,6 + 1,2 + 1,05 + 0,95 + 0,85 = 5,65 → limitado a 5.
-equal(tamer:GetPetBonus(), Config.PetSlots.BonusCap, "Bônus limitado a +500%")
+equal(tamer.equippedPets[1], "SixSeven", "Don Sessentassete é o melhor pet")
+-- 6,7 + 3,5 + 2,5 + 2 + 1,7 = 16,4 → limitado a 13.
+equal(tamer:GetPetBonus(), Config.PetSlots.BonusCap, "Bônus limitado a +1.300%")
 equal(tamer:GetMiningPower(), Config.Power * (1 + Config.PetSlots.BonusCap), "Poder com bônus máximo")
-print("PASS: teto de bônus de +500%.")
+print("PASS: teto de bônus de +1.300%.")
 
 -- ---------- Equipamento dos planetas ----------
 local gear = InventoryModel.new(Config, Monetization)

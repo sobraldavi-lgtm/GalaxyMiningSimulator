@@ -123,7 +123,10 @@ todos, sempre pode ser pulada (botão, Espaço, Enter ou B) e respeita "Moviment
 - **Ferramentas e mochilas** (`GearModels.luau`): famílias com silhueta diferente (broca,
   picareta, martelo, lâmina, laser; lona, casco, jato e uma por planeta) que crescem com o preço.
 - **Relevo** (`TerrainShape.luau` + `Terrain.server.luau`): Terrain do Roblox com colinas
-  longe das construções e serra na borda. Vulkar tem vulcões, Cryon picos, Nebulon mesas.
+  longe das construções e serra na borda. Vulkar tem vulcões, Cryon picos, Nebulon mesas, Brainrot balas de goma.
+- **Brainrot** (`BrainrotModels.luau`): rosa-chiclete com banana de acento. Um mesmo bicho aparece
+  em pet, ferramenta, mochila e estátua. Mistura de duas coisas que não combinam (pombo + tênis,
+  sapo + torradeira, polvo + macarrão, vaca + foguete) e nome italiano de mentira. Sempre original.
 - **Retratos** (`Portrait.luau`): a interface mostra o modelo 3D do item, nunca ícone genérico.
 - **Janelas:** cabeçalho na cor da janela; sem códigos decorativos ("LJ-01").
 - **Topo da tela livre:** nível junto dos créditos; um cartão de comemoração por vez, nunca

@@ -281,7 +281,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     Vulkar e Nebulon legíveis; FPS no celular com e sem "Efeitos do cenário".
 31. **Mira:** com o mouse na ponta de um cristal, o contorno acende nesse cristal (não no
     de trás) e o golpe conta nele. Repetir com toque direto no minério e com R2.
-32. **Relevo:** esperar o Terrain aparecer nos quatro mundos; nada flutuando ou enterrado,
+32. **Relevo:** esperar o Terrain aparecer nos cinco mundos; nada flutuando ou enterrado,
     pets andando sobre as colinas, nenhum buraco na borda. Quem cair da borda renasce.
 33. **Retratos 3D:** loja, mochila e revelação do ovo mostram os bichos e itens girados para
     a frente; rolar as listas sem travar em celular fraco.
@@ -300,3 +300,20 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     passagem; minerar os nove depósitos de cada um e vender no balcão.
 40. **Save antigo:** entrar com uma conta que terminou as cinco missões: a campanha continua em
     "Pedra que cai" e os contratos seguem abertos.
+41. **Brainrot:** comprar a licença (Nebulon, nível 20, 670 mi) e viajar. O chão é rosa, a mina
+    forma um 67 vista do alto e as cinco estátuas ficam sobre os pedestais, mexendo devagar.
+    Ligar "Movimento reduzido" e "Gráficos leves": as estátuas param. FPS no celular.
+42. **Equipamento Brainrot:** equipar cada ferramenta e mochila em avatar R15 e R6: em pé na mão,
+    a cara voltada para a câmera, sem atravessar o corpo; o golpe não tampa o minério.
+43. **Ovo Brainrot:** abrir 1 e 3 no OVNI; cartão com cinco bichos, inclusive com o celular em pé.
+    Conferir o Don Sessentassete (Secreto, 1%): revelação, mochila e bônus.
+
+## Entrega: planeta Brainrot (28/12/2026)
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Regras (licença, ovo, Picareta 67, missões 13 e 14, teto de bônus) | `tests/*.spec.luau` executados | Passou |
+| Economia | `tools/simulate_economy.py` | Brainrot dura 35,3 min; última compra aos 2h18 (hipótese) |
+| Minerar os nove depósitos e vender em cada planeta | simulador, `cenario_planetas` | Passou |
+| Modelos, planeta, loja, mochila e hangar | imagens do simulador, PC e celular | Conferido na imagem |
+| Execução no Roblox Studio | passos 41 a 43 | **Não executado** |

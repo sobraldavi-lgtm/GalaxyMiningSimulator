@@ -43,7 +43,7 @@ assert(#buried == 0, #buried .. " peças soterradas: " .. table.concat(buried, "
 assert(checked > 300 and deposits >= 36, "poucas peças conferidas: " .. checked .. "/" .. deposits)
 
 -- Área de jogo: degrau entre colunas vizinhas (4 studs) sobe até 4,5 studs (~48 graus).
-for _, world in ipairs({ { 0, 200 }, { 2400, 115 }, { 4800, 115 }, { 7200, 115 } }) do
+for _, world in ipairs({ { 0, 200 }, { 2400, 115 }, { 4800, 115 }, { 7200, 115 }, { 9600, 115 } }) do
 	for x = -world[2], world[2], 4 do
 		for z = -world[2], world[2], 4 do
 			if x * x + z * z < world[2] ^ 2 then

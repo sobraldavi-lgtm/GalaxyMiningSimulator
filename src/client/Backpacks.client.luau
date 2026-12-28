@@ -93,6 +93,7 @@ local function attach(player)
 		part.Transparency = spec.transparency
 		part.TopSurface = Enum.SurfaceType.Smooth
 		part.BottomSurface = Enum.SurfaceType.Smooth
+		GearModels.dress(part, spec)
 		part.Parent = model
 		-- Weld manual: permite mover poeira e prisma depois.
 		local localCFrame = scaled(spec.cframe, scale)
