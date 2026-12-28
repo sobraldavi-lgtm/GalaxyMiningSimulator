@@ -958,6 +958,13 @@ iconDrawers.rocket = function(p, accent, ink, light)
 	p:mark(13.5, 8, 5, 5, accent, 2.5)
 	p:mark(12, 18, 8, 2, shade(light, 0.4), 0)
 end
+iconDrawers.clock = function(p, accent, ink, light)
+	p:fill(13, 1, 6, 4, accent, 1)
+	p:fill(4, 5, 24, 24, accent, 12)
+	p:mark(7, 8, 18, 18, light, 9)
+	p:mark(15, 10, 2.5, 8, ink, 1)
+	p:mark(15, 16, 7, 2.5, ink, 1)
+end
 iconDrawers.trophy = function(p, accent, ink, light)
 	p:fill(4, 6, 6, 8, shade(accent, 0.2), 3)
 	p:fill(22, 6, 6, 8, shade(accent, 0.2), 3)

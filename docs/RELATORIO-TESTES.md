@@ -317,6 +317,26 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 48. **Loja por mundo:** tocar nos oito planetas do topo da loja rola a lista até a faixa certa, no PC e
     com o celular deitado e em pé.
 49. **Hangar com oito mundos:** nomes e carimbos legíveis; tocar no planeta leva à linha dele.
+50. **Top 50, quadros:** em cada mundo, andar do pouso até a praça: três quadros acesos, pódio com a
+    foto do avatar, lista rolando devagar e a sua posição embaixo. Viajar e conferir que os quadros
+    aparecem no mundo novo.
+51. **Top 50, lista completa:** apertar E no terminal (ou a tecla T): três abas e 50 linhas, no PC e no
+    celular. Sem a API de DataStore, o rodapé avisa "só este servidor".
+52. **Top 50, dados:** com a API ligada no Studio, vender, sair e voltar: o valor continua na lista e o
+    DataStore usado é `GalaxyTop_Lifetime_Studio`, e não `GalaxyTop_Lifetime`.
+53. **Dois jogadores no mesmo depósito:** um na frente do outro: os dois conseguem minerar.
+
+## Entrega: Top 50 global e 100 bots (28/12/2026)
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Ordem, corte em 50, falha de gravação, separação do Studio | `tests/datastore.spec.luau` executado | Passou |
+| Cronômetro (para ao zerar, é salvo, perfil antigo não concorre) | `tests/progression.spec.luau` executado | Passou |
+| Quadros, prompt e valor ao vivo nos oito mundos; janela com três abas e 50 linhas | simulador, `cenario_ranking` | Passou |
+| Depósitos continuam visíveis com a praça no mapa | `tools/build_planets.py` (720 de 720 posições em cada planeta) | Passou |
+| Aparência das oito praças e da janela | imagens do simulador | Conferido na imagem |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Execução no Roblox Studio | passos 50 a 53 | **Não executado** |
 
 ## Entrega: Lanchônia, Banhônia e Recreio (28/12/2026)
 

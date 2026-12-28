@@ -390,3 +390,29 @@ maxed.fragments = 100
 equal(select(1, maxed:BuyPerk("Capacity")), false, "Não passa do nível máximo")
 print("PASS: loja de Fragmentos.")
 
+
+-- Cronômetro do ranking "Mais rápidos": conta só online, para ao zerar e é salvo.
+local runner = InventoryModel.new(Config)
+runner:AddPlayTime(90.5)
+runner:AddPlayTime(-30)
+equal(runner.playSeconds, 90.5, "Tempo negativo não volta o cronômetro")
+runner.missionIndex = #Config.Missions
+local last = Config.Missions[#Config.Missions]
+equal(runner.finishSeconds, 0, "Ainda não zerou")
+runner:Progress(last.Kind, last.Target, last.Count)
+equal(runner.finishSeconds, 90, "Zerou aos 90 segundos")
+runner:AddPlayTime(500)
+runner:MarkFinished()
+equal(runner.finishSeconds, 90, "O tempo da primeira vez não muda")
+local reloaded = InventoryModel.fromData(Config, runner:Serialize())
+equal(reloaded.playSeconds, 590, "Tempo de jogo salvo")
+equal(reloaded.finishSeconds, 90, "Tempo ao zerar salvo")
+-- Perfil de antes do cronômetro: sem medição justa, não concorre nem depois de salvar.
+local old = InventoryModel.fromData(Config, { Credits = 10 })
+equal(old.playSeconds, nil, "Perfil antigo sem cronômetro")
+old:AddPlayTime(60)
+old.missionIndex = #Config.Missions
+old:Progress(last.Kind, last.Target, last.Count)
+equal(old.finishSeconds, 0, "Perfil antigo não entra em Mais rápidos")
+equal(InventoryModel.fromData(Config, old:Serialize()).playSeconds, nil, "Continua fora depois de salvar")
+print("PASS: cronômetro do Top 50.")

@@ -187,6 +187,20 @@ return table.freeze({
 		BaseCost = 50000, -- custo = BaseCost × (renascimentos + 1)
 		SaleBonus = 0.25, -- +25% de Créditos por venda, por renascimento
 	}),
+	-- Top 50 global (docs/GDD.md, "Top 50 global"). Só apresentação: não dá prêmio.
+	-- Store = nome do OrderedDataStore; Snapshot = campo do estado do jogador;
+	-- Lowest = o menor valor vence (tempo). Valor 0 nunca entra no ranking.
+	Ranking = table.freeze({
+		Size = 50,
+		Categories = table.freeze({
+			table.freeze({ Id = "Lifetime", Store = "Lifetime", Snapshot = "LifetimeCredits", Name = "Mais ricos",
+				Detail = "Créditos ganhos em toda a vida", Kind = "credits", Icon = "coin", Color = "#F2B632" }),
+			table.freeze({ Id = "Rebirths", Store = "Rebirths", Snapshot = "Rebirths", Name = "Mais renascidos",
+				Detail = "Quantas vezes renasceu", Kind = "count", Icon = "rebirth", Color = "#4FB3A5" }),
+			table.freeze({ Id = "Finish", Store = "Finish", Snapshot = "FinishSeconds", Name = "Mais rápidos", Lowest = true,
+				Detail = "Tempo de jogo até a última missão", Kind = "time", Icon = "clock", Color = "#FF7EB6" }),
+		}),
+	}),
 	-- Prêmio diário (calendário de 7 dias, dia UTC). Créditos × bônus de venda do
 	-- jogador, para continuar relevante após renascer. Hipótese para testes.
 	DailyRewards = table.freeze({

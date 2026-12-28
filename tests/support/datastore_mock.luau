@@ -24,6 +24,26 @@ function MockStore:GetAsync(key)
 end
 function MockStore:SetAsync(key, value) self.data[key] = value end
 
+-- OrderedDataStore falso: um por nome, com leitura ordenada nos dois sentidos.
+local MockOrdered = {}
+local function openOrdered(name)
+	local ordered = MockOrdered[name] or { values = {} }
+	MockOrdered[name] = ordered
+	function ordered:SetAsync(key, value)
+		if MockStore.alwaysFail then error("502 (simulado)") end
+		self.values[key] = value
+	end
+	function ordered:GetSortedAsync(ascending, size)
+		if MockStore.alwaysFail then error("502 (simulado)") end
+		local list = {}
+		for key, value in pairs(self.values) do table.insert(list, { key = key, value = value }) end
+		table.sort(list, function(a, b) if ascending then return a.value < b.value end return a.value > b.value end)
+		while #list > size do table.remove(list) end
+		return { GetCurrentPage = function() return list end }
+	end
+	return ordered
+end
+
 local currentJob = "server-A"
 local services = {
 	DataStoreService = {
@@ -32,7 +52,7 @@ local services = {
 			if MockStore.storeError then error(MockStore.storeError) end
 			return MockStore
 		end,
-		GetOrderedDataStore = function() return MockStore end,
+		GetOrderedDataStore = function(_, name) return openOrdered(name) end,
 		GetRequestBudgetForRequestType = function() return 100 end,
 	},
 	RunService = { IsStudio = function() return MockStudio == true end },

@@ -118,8 +118,14 @@ def _brainrot():
         paths=[((0, 84), (0, -24)), ((0, 40), (-30, 30)), ((2, 70), (38, 50))])
 
 
+# Centro da praça do Top 50 (ranking_plaza.py), sempre virada para o pouso.
+RANK = {"Vulkar": (-36.2, 89.3), "Cryon": (101.4, 23.6), "Nebulon": (-54.8, 85.5), "Lanchonia": (96.7, 43), "Banhonia": (-3.2, 104.1),
+        "Recreio": (-84.8, -21), "Brainrot": (39.4, 95.3)}
+
 LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon(), "Lanchonia": _lanchonia(),
           "Banhonia": _banhonia(), "Recreio": _recreio(), "Brainrot": _brainrot()}
+for _id, _at in RANK.items():
+    LAYOUT[_id]["rank"] = _at
 METEOR_RADIUS = 13
 
 

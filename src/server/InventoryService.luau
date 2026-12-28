@@ -1,14 +1,14 @@
 -- Serviço de inventário, economia e progressão (autoridade do servidor).
 -- Carrega/salva via DataService, publica o estado ao cliente, mantém os
--- leaderstats e os placares, e valida toda ação pedida pelo cliente.
+-- leaderstats e o ranking, e valida toda ação pedida pelo cliente.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local HttpService = game:GetService("HttpService")
 local AnalyticsService = game:GetService("AnalyticsService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local InventoryModel = require(script.Parent:WaitForChild("InventoryModel"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
+local RankingService = require(script.Parent:WaitForChild("RankingService"))
 
 local Service = {}
 local inventories = {} -- só jogadores com dados já carregados
@@ -40,7 +40,6 @@ local PLANET_SHOP_RANGE = 16
 local ORION_SHOP_RANGE = 45
 
 local AUTOSAVE_INTERVAL = 120
-local LEADERBOARD_INTERVAL = 90
 
 local function getInventory(player)
 	return inventories[player]
@@ -314,8 +313,8 @@ local function save(player, release, mustRun)
 	local ok, result = pcall(DataService.Save, player, inventory:Serialize(), release)
 	saving[player] = nil
 	task.spawn(function()
-		DataService.SubmitScore("Lifetime", player.UserId, inventory.lifetimeCredits)
-		DataService.SubmitScore("Rebirths", player.UserId, inventory.rebirths)
+		RankingService.Submit(player, inventory)
+		if release then RankingService.Forget(player) end
 	end)
 	return ok and result == true
 end
@@ -351,46 +350,6 @@ local function load(player)
 	local missions = inventory:Progress(nil)
 	publish(player, data and "Progresso carregado. Bem-vindo de volta!" or nil, "info", { Missions = missions })
 	loadedEvent:Fire(player, inventory)
-end
-
--- ---------- Placares ----------
-local nameCache = {}
-local function displayName(userId)
-	if nameCache[userId] then return nameCache[userId] end
-	local online = Players:GetPlayerByUserId(userId)
-	if online then
-		nameCache[userId] = online.DisplayName
-		return online.DisplayName
-	end
-	local ok, name = pcall(function() return Players:GetNameFromUserIdAsync(userId) end)
-	nameCache[userId] = ok and name or ("Explorador " .. userId)
-	return nameCache[userId]
-end
-
-local leaderboardData
-local function refreshLeaderboards()
-	for _, board in ipairs({ { "Lifetime", "lifetimeCredits" }, { "Rebirths", "rebirths" } }) do
-		local entries = DataService.TopScores(board[1], 10)
-		if entries == false then
-			-- Falha momentânea: mantém o último placar publicado.
-			continue
-		end
-		if not entries then
-			-- Sem DataStore: placar só com quem está neste servidor.
-			entries = {}
-			for player, inventory in pairs(inventories) do
-				table.insert(entries, { UserId = player.UserId, Value = inventory[board[2]] })
-			end
-			table.sort(entries, function(a, b) return a.Value > b.Value end)
-			while #entries > 10 do table.remove(entries) end
-		end
-		local list = {}
-		for rank, entry in ipairs(entries) do
-			list[rank] = { Name = displayName(entry.UserId), Value = entry.Value }
-		end
-		leaderboardData:SetAttribute(board[1], HttpService:JSONEncode(list))
-	end
-	leaderboardData:SetAttribute("UpdatedAt", os.time())
 end
 
 -- ---------- Viagem entre planetas ----------
@@ -642,11 +601,25 @@ end
 local configuredPlanets = {}
 local PLANET_PART_TIMEOUT = 15
 
+-- Praça do Top 50: o terminal abre a lista completa no cliente.
+local function setupRanking(model, place)
+	task.spawn(function()
+		local plaza = model:WaitForChild("Ranking", PLANET_PART_TIMEOUT)
+		local terminal = plaza and plaza:WaitForChild("Terminal", PLANET_PART_TIMEOUT)
+		if terminal then
+			createPrompt(terminal, "OpenRanking", "Ver o Top 50", "Ranking global", 12)
+		else
+			warn("[Ranking] " .. place .. ": praça do Top 50 ausente; prompt não criado.")
+		end
+	end)
+end
+
 local function setupPlanet(model)
 	local planet = InventoryModel.FindPlanet(Config, model.Name)
 	if not planet or planet.Id == "TerraNova" or configuredPlanets[model] then return end
 	configuredPlanets[model] = true
 	model.Destroying:Connect(function() configuredPlanets[model] = nil end)
+	setupRanking(model, planet.Id)
 	task.spawn(function()
 		local ship = model:WaitForChild("ShipTerminal", PLANET_PART_TIMEOUT)
 		if ship and ship:IsA("BasePart") then
@@ -701,11 +674,10 @@ function Service.Init()
 	remote.OnServerEvent:Connect(trackedAction)
 	remote.Parent = ReplicatedStorage
 
-	leaderboardData = Instance.new("Folder")
-	leaderboardData.Name = "LeaderboardData"
-	leaderboardData.Parent = ReplicatedStorage
+	RankingService.Start(inventories)
 
 	local world = workspace:WaitForChild("TerraNova")
+	setupRanking(world, "TerraNova")
 	local counter = world:WaitForChild("SaleStation"):WaitForChild("Counter")
 	petTerminal = world:WaitForChild("PetShop"):WaitForChild("Terminal")
 	createPrompt(petTerminal, "OpenPets", "Abrir ovos / equipar pets", "OVNI de resgate", 10)
@@ -822,7 +794,7 @@ function Service.Init()
 		end
 	end)
 
-	-- Boosts: o tempo só corre para quem está no jogo com o perfil carregado.
+	-- Tempo de jogo e boosts: só correm para quem está no jogo com o perfil carregado.
 	task.spawn(function()
 		local last = os.clock()
 		while true do
@@ -831,6 +803,7 @@ function Service.Init()
 			local dt = math.min(now - last, 5)
 			last = now
 			for player, inventory in pairs(inventories) do
+				inventory:AddPlayTime(dt)
 				if next(inventory.boosts) and inventory:TickBoosts(dt) then
 					publish(player, "Um boost terminou.", "info")
 				end
@@ -844,12 +817,6 @@ function Service.Init()
 			for player in pairs(inventories) do
 				task.spawn(save, player, false)
 			end
-		end
-	end)
-	task.spawn(function()
-		while true do
-			pcall(refreshLeaderboards)
-			task.wait(LEADERBOARD_INTERVAL)
 		end
 	end)
 end

@@ -38,6 +38,8 @@ sair; o tempo restante é salvo com o progresso. Comprar de novo soma 15 minutos
 - **Não há pets pagos** nem ovos pagos. Se quiser vender um pet no futuro, ele deve
   ser um pet específico e garantido (sem sorteio).
 - Os boosts e o VIP aceleram ganhos de Créditos obtidos jogando; não vendem Créditos.
+  Por isso também ajudam no Top 50 (Mais ricos e Mais rápidos). Hoje o ranking não dá
+  prêmio; se um dia der, separe quem usou boost.
   Se preferir uma postura ainda mais conservadora, deixe `CoinBoost` com `Id = 0`.
 
 ## Passo a passo (exige a sua conta — não foi feito por mim)

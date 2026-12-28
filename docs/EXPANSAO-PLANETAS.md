@@ -73,6 +73,7 @@ Filhos obrigatórios de cada planeta (nomes exatos, usados pelo servidor e clien
 | `MiningPlatform` | Part, topo y=0,9 | piso principal da mina (os outros ficam em `MineTrim`) |
 | `OreDeposits` | Folder → `<OreId>` (Folder) → `Base0..2`, `Sample0..2` (Parts), `Name` | mesma convenção de `TerraNova.OreDeposits` |
 | `MeteorSite` | Model com `Pad` (disco) e `Board` (placar) | cratera do meteoro |
+| `Ranking` | Model com `BoardLifetime`, `BoardRebirths`, `BoardFinish` e `Terminal` | praça do Top 50; prompt `OpenRanking` |
 | `Signs` | Model | placas legíveis |
 | `Art` | Model (`$path` → `planet-<id>-art.project.json`) | cenário decorativo |
 

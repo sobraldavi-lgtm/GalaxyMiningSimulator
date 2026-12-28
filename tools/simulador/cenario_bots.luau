@@ -1,0 +1,576 @@
+-- Bots jogando a campanha inteira com os scripts reais do servidor.
+-- Executado por tools/simular_bots.py, que define BOTS (lista de perfis) e LIMITE.
+--
+-- O que é real: mapa, regras, preços, sorteios, distâncias, intervalo entre golpes,
+-- linha de visão, meteoros, salvamento e ranking. O bot só faz o que um cliente faz:
+-- manda golpes e ações, aciona prompts e lê o estado que o servidor devolve.
+-- O que é suposição: ritmo de clique, tempo em menus, desvio ao andar e gosto de
+-- cada perfil (tools/simular_bots.py). Andar = esperar distância ÷ 16 studs/s.
+Sim.stores = {}
+Sim.startServer()
+Sim.events(6)
+Sim.freezeWorld()
+
+local RS = game:GetService("ReplicatedStorage")
+local Config = require(RS.Shared.MiningConfig)
+local STATE, MINING = RS.InventoryState, RS.MiningRequest
+local world, planets = workspace.TerraNova, workspace.Planets
+local WALK = 16
+
+-- ---------- Conhecimento do mapa ----------
+local places = { TerraNova = { arrival = Vector3.new(150, 4, 27), ship = world.Hangar.Terminal.Position, shop = Vector3.new(-140, 4, 2),
+	site = world.MeteorSite, sales = {
+		{ counter = world.SaleStation.Counter, rate = 1, name = "Estação" },
+		{ counter = world.SalePosts.PostEast.Counter, rate = Config.SalePost.Rate, name = "posto" },
+		{ counter = world.SalePosts.PostWest.Counter, rate = Config.SalePost.Rate, name = "posto" } } } }
+local ovni, transmitter = world.PetShop.Terminal, world.Cave.Transmitter
+local worldOf, bases, zoneOf = {}, {}, {}
+for index, zone in ipairs(Config.Zones) do
+	for _, ore in ipairs(zone.Ores) do
+		worldOf[ore] = zone.Planet or "TerraNova"
+		zoneOf[ore] = index
+		local folder = (zone.Planet and planets[zone.Planet] or world).OreDeposits[ore]
+		bases[ore] = { folder.Base0, folder.Base1, folder.Base2 }
+	end
+	if zone.Planet then
+		local model = planets[zone.Planet]
+		places[zone.Planet] = { arrival = model.ArrivalPad.Position + Vector3.new(0, 4, 0), ship = model.ShipTerminal.Position,
+			shop = model.ShopTerminal.Position, site = model.MeteorSite, sales = { { counter = model.SaleStation.Counter, rate = 1, name = "venda" } } }
+	end
+end
+local tools, packIndex, eggs, petById = {}, {}, Config.Eggs, {}
+for id, tool in pairs(Config.Upgrades) do table.insert(tools, { id = id, def = tool }) end
+table.sort(tools, function(a, b) return a.def.Power < b.def.Power end)
+for index, pack in ipairs(Config.Backpacks) do packIndex[pack.Id] = index end
+for _, pet in ipairs(Config.Pets) do petById[pet.Id] = pet end
+local function flat(a, b) return math.sqrt((a.X - b.X) ^ 2 + (a.Z - b.Z) ^ 2) end
+
+-- ---------- Bot ----------
+local running = 0
+local function newBot(p)
+	local rng = Random.new(p.seed)
+	local bot = { name = p.name, kind = p.kind, clicks = 0, blocked = 0, time = { minerar = 0, andar = 0, menu = 0, parado = 0, meteoro = 0 },
+		journal = {}, denied = {}, zones = {}, missions = {}, eggs = 0, dupes = 0, eggCredits = 0, trips = 0, levelWait = {}, droughts = {},
+		hitsSum = 0, oresMined = 0, meteors = 0, meteorWait = 0, autoSales = 0, meteorsFailed = 0 }
+	local state, result, planet = nil, nil, "TerraNova"
+	local t0, lastBuy = nil, 0
+	local player
+	local function clock() return Sim.now - t0 end
+	local function note(kind, text) table.insert(bot.journal, { math.floor(clock()), kind, text }) end
+
+	local function hear(remote, value)
+		if remote == MINING then result = value return end
+		local old = state
+		state = value
+		if not old then return end
+		if value.CompletedMissions then
+			for _, m in ipairs(value.CompletedMissions) do
+				if not m.Contract then
+					table.insert(bot.missions, { m.Title, math.floor(clock()) })
+					note("missao", m.Title)
+				end
+			end
+		end
+		if value.Message and (value.Tone == "error" or value.Tone == "warning") then
+			local key = value.Message:gsub("[%d%.,]+", "#")
+			bot.denied[key] = (bot.denied[key] or 0) + 1
+		end
+		if value.Message and value.Message:find("Venda automática", 1, true) == 1 and value.Tone == "sale" then bot.autoSales += 1 end
+	end
+	player = Sim.addPlayer(p.name, p.id, hear)
+
+	local function spend(kind, seconds) bot.time[kind] += seconds task.wait(seconds) end
+	local function menu(k) spend("menu", p.menu * (k or 1) * rng:NextNumber(0.7, 1.3)) end
+	local function root() return player.Character.HumanoidRootPart end
+	local function place(position) player.Character:PivotTo(CFrame.new(position)) end
+	-- Anda até ficar a `reach` studs do alvo (linha reta × desvio do perfil).
+	local function walk(target, reach)
+		local from = root().Position
+		local distance = math.max(0, flat(from, target) - (reach or 0))
+		spend("andar", distance * p.detour / WALK + 0.2)
+		local dx, dz = from.X - target.X, from.Z - target.Z
+		local length = math.max(math.sqrt(dx * dx + dz * dz), 0.01)
+		local r = math.min(reach or 0, length)
+		place(Vector3.new(target.X + dx / length * r, 3.9, target.Z + dz / length * r))
+	end
+	local function act(action, argument, extra)
+		Sim.fireServer(STATE, player, action, argument, extra)
+		return state.Message, state.Tone
+	end
+	local function travel(id)
+		if planet == id then return true end
+		if p.shortcut then menu(1) else walk(places[planet].ship, 8) menu(0.7) end
+		spend("menu", 1.3) -- animação da viagem
+		act("Travel", id)
+		if player:GetAttribute("CurrentPlanet") ~= id then
+			spend("parado", 3)
+			act("Travel", id)
+		end
+		local arrived = player:GetAttribute("CurrentPlanet") == id
+		if arrived then planet = id bot.trips += 1 end
+		return arrived
+	end
+
+	-- ---------- Escolhas ----------
+	local function unlocked(zone) return zone.Price == 0 or state.Zones[zone.Id] == true end
+	local function hitsFor(ore, power) return math.max(1, math.ceil(Config.Ores[ore].Resistance / math.max(power, 0.01) - 1e-9)) end
+	-- Melhor jeito de vender o minério: { taxa, ida e volta em segundos, balcão }.
+	local function bestSale(ore, power, capacity)
+		local spot = bases[ore][2].Position
+		local def = Config.Ores[ore]
+		local bag = math.max(1, capacity // def.Weight)
+		local mine = bag * hitsFor(ore, power) / p.cps
+		local best, bestRate
+		for _, sale in ipairs(places[worldOf[ore]].sales) do
+			local trip = 2 * flat(spot, sale.counter.Position) * p.detour / WALK + 2
+			local rate = bag * def.Value * sale.rate / (mine + trip)
+			if not best or rate > bestRate then best, bestRate = sale, rate end
+		end
+		if p.auto and state.AutoSellUnlocked then
+			local rate = bag * def.Value * Config.AutoSell.Rate / mine
+			if rate > bestRate then return "auto", rate end
+		end
+		return best, bestRate
+	end
+	local function oreRate(ore, power, capacity) local _, rate = bestSale(ore, power, capacity) return rate end
+	-- Minério preferido: o melhor por segundo, com o erro de julgamento do perfil.
+	local function pickOre()
+		local mission = Config.Missions[state.MissionIndex]
+		-- Missão de minerar: vai nela se a ferramenta der conta; senão, primeiro junta dinheiro.
+		if mission and mission.Kind == "Mine" and unlocked(Config.Zones[zoneOf[mission.Target]]) then
+			if hitsFor(mission.Target, state.Power) <= p.patience and state.Capacity >= Config.Ores[mission.Target].Weight then return mission.Target end
+			bot.tooHard = math.max(bot.tooHard or 0, hitsFor(mission.Target, state.Power))
+		end
+		local best, bestScore
+		for _, zone in ipairs(Config.Zones) do
+			if unlocked(zone) then
+				for _, ore in ipairs(zone.Ores) do
+					local score = oreRate(ore, state.Power, state.Capacity) * rng:NextNumber(1 - p.error, 1 + p.error)
+					-- Pedra que pede golpes demais cansa: só vale se não houver outra.
+					if hitsFor(ore, state.Power) > p.patience then score /= 1e6 end
+					if state.Capacity >= Config.Ores[ore].Weight and (not bestScore or score > bestScore) then best, bestScore = ore, score end
+				end
+			end
+		end
+		return best
+	end
+
+	-- ---------- Minerar ----------
+	local function meteorSoon()
+		local site = places[planet].site
+		local mission = Config.Missions[state.MissionIndex]
+		local wanted = mission and mission.Kind == "Meteor" or p.meteors
+		if not wanted then return nil end
+		local phase = site:GetAttribute("State")
+		if phase == "warning" and site:GetAttribute("At") - workspace:GetServerTimeNow() < 10 or phase == "landed" and site:FindFirstChild("Meteor") then return site end
+		return nil
+	end
+	local function joinMeteor(site)
+		local started = Sim.now
+		walk(site.Pad.Position, 12)
+		local rested = 0
+		while site:GetAttribute("State") == "warning" do task.wait(0.5) end
+		local rock = site:FindFirstChild("Meteor")
+		local mine = 0
+		while rock and rock.Parent do
+			result = nil
+			Sim.fireServer(MINING, player, "Hit", rock)
+			if result and result.Damage then mine += 1 bot.clicks += 1 else rested += 1 end
+			if rested > 20 then break end
+			task.wait(math.max(0.21, rng:NextNumber(0.75, 1.25) / p.cps))
+		end
+		if site:GetAttribute("State") == "broken" and mine >= Config.Meteor.MinHits then bot.meteors += 1 else bot.meteorsFailed += 1 end
+		bot.time.meteoro += Sim.now - started
+	end
+
+	-- Mochila grande demora a encher: volta antes se o que carrega já paga a próxima compra
+	-- (vale também com a venda automática, que só dispara com a mochila cheia) ou se cansou.
+	local target = { price = math.huge }
+	local function bagPays()
+		local carried = 0
+		for ore, amount in pairs(state.Items) do carried += amount * Config.Ores[ore].Value end
+		carried *= state.SaleMultiplier
+		return state.Credits < target.price and state.Credits + carried >= target.price and carried > target.price * 0.2
+	end
+	local function worthSelling(started)
+		if bagPays() then return true end
+		if state.AutoSell and state.AutoSellUnlocked then return state.Credits >= target.price or Sim.now - started > p.errand end
+		return Sim.now - started > p.errand * 4
+	end
+	local burst = 0
+	local function mineUntilFull(ore)
+		if not travel(worldOf[ore]) then return end
+		local base = bases[ore][rng:NextInteger(1, 3)]
+		local function stand()
+			local angle, distance = rng:NextNumber(0, math.pi * 2), rng:NextNumber(6, 11)
+			local at = base.Position + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+			walk(at, 0)
+		end
+		stand()
+		local started, meteorBefore = Sim.now, bot.time.meteoro + bot.time.andar + bot.time.parado
+		local before = state.Weight
+		local refused = 0
+		while true do
+			result = nil
+			Sim.fireServer(MINING, player, "Hit", base)
+			if result and result.Damage then
+				bot.clicks += 1
+				refused = 0
+				if result.Remaining == 0 then
+					bot.oresMined += 1
+					if state.FinishSeconds > 0 then break end
+				end
+			elseif result and result.Message and result.Message:find("obstáculo", 1, true) then
+				bot.blocked += 1
+				refused += 1
+				if refused >= 2 then -- alguém na frente: muda de lugar
+					spend("parado", 0.8)
+					base = bases[ore][rng:NextInteger(1, 3)]
+					stand()
+					refused = 0
+				end
+			elseif result and result.Message and result.Message:find("Não cabe", 1, true) then
+				break
+			end
+			if state.Full then break end
+			local pause = math.max(0.205, rng:NextNumber(0.7, 1.3) / p.cps)
+			burst += pause
+			task.wait(pause)
+			if burst > p.stamina then -- descansa a mão, olha em volta, conversa
+				burst = 0
+				spend("parado", rng:NextNumber(0.5, 1.5) * p.rest)
+				local site = meteorSoon()
+				if site then
+					joinMeteor(site)
+					stand()
+				end
+				if worthSelling(started) then break end
+			end
+		end
+		bot.time.minerar += Sim.now - started - (bot.time.meteoro + bot.time.andar + bot.time.parado - meteorBefore)
+		return before
+	end
+
+	local function sell(ore)
+		if state.Weight <= 0 then return end
+		local sale = bestSale(ore, state.Power, state.Capacity)
+		if sale == "auto" then sale = places[planet].sales[1] end
+		if planet ~= worldOf[ore] then return end
+		if p.kind == "Distraído" and planet == "TerraNova" then sale = places.TerraNova.sales[rng:NextInteger(1, 3)] end
+		walk(sale.counter.Position, 6)
+		spend("menu", 0.6)
+		Sim.fire(sale.counter.SellMinerals.Triggered, player)
+	end
+
+	-- ---------- Comprar ----------
+	local function bought(kind, name, price)
+		local gap = clock() - lastBuy
+		if gap > 300 then table.insert(bot.droughts, { math.floor(lastBuy), math.floor(gap), name, planet }) end
+		lastBuy = clock()
+		note(kind, name .. (price and price > 0 and " (" .. string.format("%.4g", price) .. " Cr)" or ""))
+	end
+	local function currentPack() return packIndex[state.BackpackId] end
+	local function bestTool(limit)
+		local best
+		for _, tool in ipairs(tools) do
+			if tool.def.Power > state.ToolPower and tool.def.Price <= limit and (not tool.def.Planet or state.Zones[tool.def.Planet]) then best = tool end
+		end
+		return best
+	end
+	local function nextTool()
+		for _, tool in ipairs(tools) do
+			if tool.def.Power > state.ToolPower and (not tool.def.Planet or state.Zones[tool.def.Planet]) then return tool end
+		end
+	end
+	local function bestPack(limit)
+		local best
+		for index = currentPack() + 1, #Config.Backpacks do
+			local pack = Config.Backpacks[index]
+			if pack.Price <= limit and (not pack.Planet or state.Zones[pack.Planet]) then best = pack end
+		end
+		return best
+	end
+	local function nextPack()
+		local pack = Config.Backpacks[currentPack() + 1]
+		return pack and (not pack.Planet or state.Zones[pack.Planet]) and pack or nil
+	end
+	local function nextZone()
+		for index, zone in ipairs(Config.Zones) do if not unlocked(zone) then return zone, index end end
+	end
+	local function visitShop()
+		local spot = places[planet].shop
+		if planet ~= "TerraNova" or flat(root().Position, spot) > 30 then walk(spot, 6) end
+		menu(1)
+	end
+	local function buyTool(tool)
+		local before = state.ToolPower
+		act("BuyUpgrade", tool.id)
+		if state.ToolPower > before then bought("ferramenta", tool.def.Name, tool.def.Price) end
+		spend("menu", 0.9)
+	end
+	local function buyPack(pack)
+		local before = state.BackpackId
+		act("BuyBackpack", pack.Id)
+		if state.BackpackId ~= before then bought("mochila", pack.Name, pack.Price) end
+		spend("menu", 0.9)
+	end
+	local function buyZone(zone)
+		menu(1)
+		act("UnlockZone", zone.Id)
+		if state.Zones[zone.Id] then
+			table.insert(bot.zones, { zone.Id, math.floor(clock()), state.Level, state.Power, bot.clicks })
+			bought("licenca", zone.Name, zone.Price)
+		end
+	end
+
+	-- Ovos: vão ao OVNI de Terra Nova, abrem de 3 em 3 (ou 1) e equipam os melhores.
+	local eggPlan = {} -- [ovo] = aberturas
+	local function eggWorth(egg)
+		if egg.Zone and not state.Zones[egg.Zone] then return false end
+		local weakest = math.huge
+		for _, id in ipairs(state.EquippedPets) do weakest = math.min(weakest, petById[id].Bonus) end
+		if #state.EquippedPets < state.PetSlots then weakest = 0 end
+		local gain = 0
+		for _, entry in ipairs(egg.Odds) do
+			if not state.OwnedPets[entry[1]] then gain += math.max(0, petById[entry[1]].Bonus - weakest) * entry[2] / 100 end
+		end
+		return gain > 0.02 and gain / (1 + state.PetBonus) > 0.04
+	end
+	local function openEggs(egg, count)
+		local left, from = Sim.now, planet
+		if planet ~= "TerraNova" and not travel("TerraNova") then return end
+		walk(ovni.Position, 7)
+		menu(0.8)
+		for _ = 1, count do
+			local credits = state.Credits
+			local many = credits >= egg.Price * 3
+			if credits < egg.Price then break end
+			local owned = 0
+			for _ in pairs(state.OwnedPets) do owned += 1 end
+			act("HatchEgg", egg.Id, many and 3 or nil)
+			for _, hatch in ipairs(state.Hatches or {}) do
+				bot.eggs += 1
+				eggPlan[egg.Id] = (eggPlan[egg.Id] or 0) + 1
+				if hatch.Duplicate then bot.dupes += 1 end
+				local pet = petById[hatch.PetId]
+				if not hatch.Duplicate then bought("pet", pet.Name .. " [" .. pet.Rarity .. "]", 0) end
+			end
+			bot.eggCredits += math.max(0, credits - state.Credits)
+			spend("menu", many and 4.5 or 3)
+			if not eggWorth(egg) then break end
+		end
+		if p.tidy or rng:NextNumber() < 0.5 then spend("menu", 0.8) act("EquipBestPets") end
+		if from ~= "TerraNova" then
+			bot.eggTrips = (bot.eggTrips or 0) + 1
+			bot.eggTripTime = (bot.eggTripTime or 0) + Sim.now - left
+		end
+	end
+	local function wantedEgg(budget)
+		for index = #eggs, 1, -1 do
+			local egg = eggs[index]
+			local limit = p.kind == "Colecionador" and 30 or p.eggTries
+			if egg.Price * 3 <= budget and (eggPlan[egg.Id] or 0) < limit and eggWorth(egg) then return egg end
+		end
+	end
+
+	local function buyPerks()
+		while true do
+			local best
+			for _, id in ipairs(p.perks) do
+				for _, perk in ipairs(Config.Perks) do
+					if perk.Id == id then
+						local cost = perk.Costs[(state.Perks[id] or 0) + 1]
+						if cost and cost <= state.Fragments and (not best or cost < best.cost) then best = { id = id, cost = cost, name = perk.Name } end
+					end
+				end
+			end
+			if not best then return end
+			menu(0.6)
+			local before = state.Fragments
+			act("BuyPerk", best.id)
+			if state.Fragments == before then return end
+			note("melhoria", best.name)
+		end
+	end
+
+	-- Compra o que o perfil prefere; devolve true se comprou algo.
+	local function shopping()
+		local credits = state.Credits
+		local zone = nextZone()
+		if zone and unlocked(Config.Zones[table.find(Config.Zones, zone) - 1]) and credits >= zone.Price and state.Level < zone.Level then
+			bot.levelWait[zone.Id] = bot.levelWait[zone.Id] or { math.floor(clock()), 0 }
+			bot.levelWait[zone.Id][2] = math.floor(clock()) - bot.levelWait[zone.Id][1]
+		end
+		local canZone = zone and state.Level >= zone.Level and credits >= zone.Price
+		local reserve = 0 -- quanto guardar para a licença
+		if zone and state.Level >= zone.Level - 1 then reserve = zone.Price * p.saver end
+		local kind = p.kind
+		local tool, pack = nextTool(), nextPack()
+		if canZone and (kind ~= "Colecionador" or rng:NextNumber() < 0.7) then
+			buyZone(zone)
+			return true
+		end
+		local budget = math.max(0, credits - (reserve > 0 and credits < zone.Price and math.min(reserve, credits * p.saver) or 0))
+		local toolPick, packPick = bestTool(budget), nil
+		if kind == "Otimizador" then
+			-- Tempo de retorno de cada compra no minério atual.
+			local ore = pickOre()
+			local now = oreRate(ore, state.Power, state.Capacity)
+			local function payback(power, capacity, price)
+				local best = 0
+				for _, z in ipairs(Config.Zones) do
+					if unlocked(z) then for _, o in ipairs(z.Ores) do best = math.max(best, oreRate(o, power, capacity)) end end
+				end
+				return best > now * 1.001 and price / (best - now) or math.huge
+			end
+			local bestTime = 900
+			toolPick = nil
+			for _, t in ipairs(tools) do
+				if t.def.Power > state.ToolPower and t.def.Price <= credits and (not t.def.Planet or state.Zones[t.def.Planet]) then
+					local time = payback(state.Power * t.def.Power / state.ToolPower, state.Capacity, t.def.Price)
+					if time < bestTime then bestTime, toolPick = time, t end
+				end
+			end
+			local candidate = bestPack(credits - (toolPick and toolPick.def.Price or 0))
+			if candidate and payback(state.Power, state.Capacity * candidate.Capacity / Config.Backpacks[currentPack()].Capacity, candidate.Price) < 900 then packPick = candidate end
+		elseif kind == "Mochileiro" then
+			packPick = bestPack(budget)
+			toolPick = bestTool(budget - (packPick and packPick.Price or 0))
+		elseif kind == "Econômico" then
+			toolPick = tool and tool.def.Price <= budget and tool or nil
+			packPick = pack and pack.Price <= budget - (toolPick and toolPick.def.Price or 0) and pack or nil
+		elseif kind == "Distraído" then
+			if rng:NextNumber() < 0.5 then toolPick = nil end
+			if rng:NextNumber() < 0.6 then packPick = bestPack(budget - (toolPick and toolPick.def.Price or 0)) end
+		else
+			packPick = bestPack(budget - (toolPick and toolPick.def.Price or 0))
+			-- Ferramenteiro e apressado só trocam de mochila quando ela atrapalha.
+			if kind == "Ferramenteiro" or kind == "Apressado" then
+				local ore = Config.Ores[pickOre()]
+				if state.Capacity // ore.Weight > 60 then packPick = nil end
+			end
+		end
+		-- Ir à loja custa tempo: só vale por um ganho visível (ou no começo do jogo).
+		local gain = (toolPick and toolPick.def.Power / state.ToolPower or 1) * (packPick and packPick.Capacity / Config.Backpacks[currentPack()].Capacity or 1)
+		if (toolPick or packPick) and gain >= p.minGain then
+			visitShop()
+			if toolPick then buyTool(toolPick) end
+			if packPick and state.Credits >= packPick.Price then buyPack(packPick) end
+			return true
+		end
+		local egg = wantedEgg(kind == "Colecionador" and credits * 0.8 or budget * 0.45)
+		if egg then
+			openEggs(egg, kind == "Colecionador" and 5 or 2)
+			return true
+		end
+		-- Renascedor: troca o equipamento por bônus permanente quando o custo é pequeno
+		-- perto do que já ganhou, até o número de vezes do perfil.
+		if state.Rebirths < p.rebirths and credits >= state.RebirthCost and state.Zones.West then
+			menu(1.5)
+			local before = state.Rebirths
+			act("Rebirth")
+			if state.Rebirths > before then note("renasceu", tostring(state.Rebirths)) lastBuy = clock() return true end
+		end
+		return false
+	end
+
+	-- Próxima compra que ainda não cabe no bolso: a meta que decide a hora de vender.
+	local function nextGoal()
+		local best = math.huge
+		local function consider(price) if price > state.Credits and price < best then best = price end end
+		for _, tool in ipairs(tools) do
+			if tool.def.Power >= state.ToolPower * p.minGain and (not tool.def.Planet or state.Zones[tool.def.Planet]) then consider(tool.def.Price) end
+		end
+		for index = currentPack() + 1, #Config.Backpacks do
+			local pack = Config.Backpacks[index]
+			if (not pack.Planet or state.Zones[pack.Planet]) and p.kind ~= "Ferramenteiro" then consider(pack.Price) end
+		end
+		local zone = nextZone()
+		if zone then consider(zone.Price) end
+		return best
+	end
+
+	-- Missões que pedem ir a algum lugar.
+	local function doMission()
+		local mission = Config.Missions[state.MissionIndex]
+		if not mission then return end
+		if mission.Kind == "Pet" and state.OwnedPets[mission.Target] then
+			-- Tem o Gato guardado: precisa equipar para a missão andar.
+			if rng:NextNumber() < p.attention then
+				menu(1)
+				if #state.EquippedPets >= state.PetSlots then
+					act("UnequipPet", state.EquippedPets[#state.EquippedPets])
+					spend("menu", 0.8)
+				end
+				act("EquipPet", mission.Target)
+				spend("menu", 0.8)
+				act("EquipBestPets")
+			end
+		elseif mission.Kind == "Pet" and state.Credits >= eggs[1].Price and rng:NextNumber() < p.attention then
+			openEggs(eggs[1], 1)
+		elseif mission.Kind == "Transmitter" and state.Level >= Config.Progression.CaveLevel and rng:NextNumber() < p.attention then
+			if travel("TerraNova") then
+				walk(transmitter.Position, 7)
+				spend("menu", 1.2)
+				Sim.fire(transmitter.ActivateTransmitter.Triggered, player)
+			end
+		end
+	end
+
+	bot.co = task.spawn(function()
+		task.wait(1.5)
+		t0 = Sim.now
+		Sim.fireServer(STATE, player)
+		while not state do task.wait(1) Sim.fireServer(STATE, player) end
+		spend("parado", p.intro) -- cena de entrada e olhar o mapa
+		if state.DailyAvailable then menu(1) act("ClaimDaily") end
+		while state.FinishSeconds == 0 do
+			doMission()
+			if state.AutoSellUnlocked and p.auto and not state.AutoSell then menu(0.6) act("SetAutoSell", true) end
+			local tries = 0
+			while tries < 6 and shopping() do tries += 1 end
+			if state.Fragments >= 3 then buyPerks() end
+			target.price = nextGoal()
+			local ore = pickOre()
+			local hits = hitsFor(ore, state.Power)
+			bot.hitsSum += hits
+			bot.rounds = (bot.rounds or 0) + 1
+			if hits > (bot.worstHits or 0) then bot.worstHits, bot.worstOre = hits, Config.Ores[ore].Name end
+			mineUntilFull(ore)
+			if state.FinishSeconds > 0 then break end
+			if state.Full or not state.AutoSell or bagPays() then sell(ore) end
+			if rng:NextNumber() < p.wander then spend("parado", rng:NextNumber(10, 45)) end
+		end
+		note("fim", "zerou")
+		bot.finish = state.FinishSeconds
+		bot.done = true
+		running -= 1
+		Sim.removePlayer(player)
+	end)
+	bot.snapshot = function() return state end
+	running += 1
+	return bot
+end
+
+local list = {}
+for _, p in ipairs(BOTS) do table.insert(list, newBot(p)) end
+Sim.events(LIMITE, function() return running == 0 end)
+
+-- ---------- Resultado ----------
+local json = game:GetService("HttpService")
+for _, bot in ipairs(list) do
+	local s = bot.snapshot()
+	local owned, secret, equipped = 0, {}, {}
+	for id in pairs(s.OwnedPets) do owned += 1 if petById[id].Rarity == "Secreto" then table.insert(secret, petById[id].Name) end end
+	for _, id in ipairs(s.EquippedPets) do table.insert(equipped, petById[id].Name) end
+	print("BOT\t" .. json:JSONEncode({ name = bot.name, kind = bot.kind, finish = bot.finish or 0, clicks = bot.clicks, blocked = bot.blocked,
+		time = bot.time, journal = bot.journal, denied = bot.denied, zones = bot.zones, missions = bot.missions, eggs = bot.eggs, dupes = bot.dupes,
+		eggCredits = bot.eggCredits, trips = bot.trips, levelWait = bot.levelWait, droughts = bot.droughts, rounds = bot.rounds, hitsSum = bot.hitsSum,
+		oresMined = bot.oresMined, meteors = bot.meteors, meteorsFailed = bot.meteorsFailed, autoSales = bot.autoSales, worstHits = bot.worstHits or 0, tooHard = bot.tooHard or 0, eggTrips = bot.eggTrips or 0, eggTripTime = bot.eggTripTime or 0,
+		worstOre = bot.worstOre or "", level = s.Level, lifetime = s.LifetimeCredits, rebirths = s.Rebirths, power = s.Power, petBonus = s.PetBonus,
+		pets = owned, secret = secret, equipped = equipped, tool = s.ToolName, pack = s.BackpackName, mission = s.MissionIndex, fragments = s.Fragments,
+		playSeconds = s.PlaySeconds or 0 }))
+end
+for name, store in pairs(Sim.stores) do
+	if store.ordered then print("RANK\t" .. json:JSONEncode({ store = name, values = store.values })) end
+end

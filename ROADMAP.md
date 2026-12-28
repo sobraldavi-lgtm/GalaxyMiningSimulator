@@ -57,7 +57,11 @@
    ferramentas e mochilas antigas, estátuas que falam, pula-pulas e coleção por mundo na loja e na
    mochila. Brainrot continua o último; preços e poder dele subiram ≈ 1.000 vezes e o teto de bônus
    foi a +15.000%. Verificado no simulador; testes no Studio pendentes.
-13. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+13. Top 50 global (28/12/2026): praça com três quadros nos oito mundos (mais ricos, mais renascidos,
+   mais rápidos a zerar), janela com a lista completa e cronômetro da campanha. Campanha jogada por
+   100 bots no simulador (docs/RELATORIO-BOTS.md); mudanças de balanceamento sugeridas lá esperam
+   decisão. Testes no Studio pendentes.
+14. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 

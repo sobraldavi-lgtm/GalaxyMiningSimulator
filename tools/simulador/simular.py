@@ -182,13 +182,20 @@ def atributos(b64):
     return out
 
 
-def main():
-    cenario = Path(sys.argv[1])
-    pasta = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+def montar(cenario_txt, trocas=()):
+    """Programa Luau completo: API, cena do .rbxlx, simulador e cenário.
+
+    trocas: (texto antigo, texto novo) aplicadas ao único script de src/ que tiver o
+    texto, só nesta execução, para medir uma mudança sem editar o jogo.
+    """
     api = classes(tipos())
     fontes = {}
-    cenario_txt = cenario.read_text()
     mundo = cena(fontes)
+    for antigo, novo in trocas:
+        alvo = [k for k in fontes if antigo in fontes[k]]
+        if len(alvo) != 1 or fontes[alvo[0]].count(antigo) != 1:
+            raise SystemExit(f"troca não encontrada (ou repetida): {antigo}")
+        fontes[alvo[0]] = fontes[alvo[0]].replace(antigo, novo)
     partes = ["CLASSES = {"]
     enums = {}
     for nome, c in api.items():
@@ -210,15 +217,23 @@ def main():
     partes.append("SCENE = " + lua(mundo))
     partes.append("SOURCES = {}")
     partes += [f"SOURCES[ {lua(k)} ] = " + lua(v) for k, v in fontes.items()]
+    # Um arquivo só: dados, simulador e cenário (cada um em seu escopo).
+    return "do " + "\n".join(partes) + "\n end\ndo " + (AQUI / "roblox.luau").read_text() \
+        + "\nend\ndo\n" + cenario_txt + "\nend\nSim.finish()\n"
+
+
+def executar(programa, opcoes=()):
     TMP.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=TMP) as d:
-        d = Path(d)
-        (d / "dados.luau").write_text("\n".join(partes) + "\n")
-        # Um arquivo só: dados, simulador e cenário (cada um em seu escopo).
-        tudo = "do " + (d / "dados.luau").read_text() + " end\ndo " + (AQUI / "roblox.luau").read_text() \
-            + "\nend\ndo\n" + cenario_txt + "\nend\nSim.finish()\n"
-        (d / "tudo.luau").write_text(tudo)
-        r = subprocess.run(["luau", str(d / "tudo.luau")], capture_output=True, text=True)
+        arquivo = Path(d) / "tudo.luau"
+        arquivo.write_text(programa)
+        return subprocess.run(["luau", *opcoes, str(arquivo)], capture_output=True, text=True)
+
+
+def main():
+    cenario = Path(sys.argv[1])
+    pasta = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    r = executar(montar(cenario.read_text()))
     erros = None
     for linha in r.stdout.splitlines():
         if linha.startswith("QUADRO\t"):
@@ -238,4 +253,5 @@ def main():
     print("Simulação OK: nenhum erro de execução")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -24,11 +24,13 @@ import json, math, os, random, re, sys, zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import planet_layout as layout
+import ranking_plaza
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CONFIG = os.path.join(ROOT, "src", "shared", "MiningConfig.luau")
 WORLD = os.path.join(ROOT, "src", "world")
 PART_BUDGET = 290  # por planeta, antes de o relevo substituir os 30 penhascos
+PLAZA_BUDGET = 110  # praça do Top 50, à parte
 
 # ---------------------------------------------------------------- configuração
 config_text = open(CONFIG, encoding="utf-8").read()
@@ -679,6 +681,7 @@ def build(pid):
     floor_art(pl, pid, lay, mine_trim)
     tree["MineTrim"] = mine_trim
     tree["MeteorSite"] = meteor_site(pl, *lay["meteor"], th["rim"], th["rim_mat"], f"{code}-05", lay["pad"])
+    tree["Ranking"] = ranking_plaza.plaza(pl, lay["rank"], lay["pad"], pid)
 
     deposits = {"$className": "Folder"}
     ores = zone_ores(pid)
@@ -824,16 +827,17 @@ def main():
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(data, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
-        n = count_parts(data["tree"])
+        plaza = count_parts(data["tree"]["Ranking"])
+        n = count_parts(data["tree"]) - plaza
         total, bad = check_sight(pl)
         res = check_reserved(pl)
-        print(f"{pid}: origem X={pl.ox:g} Z={pl.oz:g}; {n} peças; visão {total - len(bad)}/{total} posições livres;"
+        print(f"{pid}: origem X={pl.ox:g} Z={pl.oz:g}; {n} peças + {plaza} da praça do Top 50; visão {total - len(bad)}/{total} posições livres;"
               f" sólidos indevidos em áreas reservadas: {len(res)}")
         for b in bad[:10]:
             print("  bloqueio:", b)
         for r in res:
             print("  reservado:", r)
-        if n > PART_BUDGET or bad or res:
+        if n > PART_BUDGET or plaza > PLAZA_BUDGET or bad or res:
             ok = False
     if not ok:
         print("FALHA nas checagens", file=sys.stderr)

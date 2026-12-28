@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Gera os postos de venda das minas e a cratera do meteoro de Terra Nova.
+"""Gera os postos de venda das minas, a cratera do meteoro e a praça do Top 50 de Terra Nova.
 
-Saída: src/world/terra-nova-outposts.project.json, montado em TerraNova como SalePosts e
-em terra-nova-meteor.project.json (MeteorSite). Reaproveita as peças de build_planets.py.
+Saída: src/world/terra-nova-outposts.project.json (SalePosts), terra-nova-meteor.project.json
+(MeteorSite) e terra-nova-ranking.project.json (Ranking), montados em TerraNova.
+Reaproveita as peças de build_planets.py.
 Uso (na raiz do projeto): python3 tools/build_outposts.py
 """
 import json, math, os, sys
@@ -10,11 +11,14 @@ import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_planets import (Planet, WORLD, BONE, CHARCOAL, CONCRETE, GRAPHITE, INK, MOSS, MUSTARD, ORANGE, WOOD,
                            facing, light, meteor_site, screen_gui, sign, SODIUM)
+import ranking_plaza
 
 # (nome, posição, para onde olha): ao lado da mina central, na entrada das áreas laterais.
 POSTS = [("PostEast", (44, -106), (20, -126)), ("PostWest", (-44, -106), (-20, -126))]
 METEOR = (38, -62)
 METEOR_FACE = (0, -30)  # placar virado para quem sai da praça
+RANK = (-26.2, -26.2)  # entre o caminho da loja e o da mina, virada para a praça
+RANK_CLEAR = "17"  # árvore do cenário que ficava neste ponto
 
 
 def post(pl, name, at, face, code):
@@ -62,7 +66,8 @@ def main():
     for i, (name, at, face) in enumerate(POSTS):
         posts[name] = post(pl, name, at, face, f"TN-{21 + i}")
     crater = meteor_site(pl, *METEOR, (0.4, 0.318, 0.262), "Rock", "TN-23", METEOR_FACE)
-    for file, name, tree in (("terra-nova-outposts", "outposts", posts), ("terra-nova-meteor", "meteorSite", crater)):
+    rank = ranking_plaza.plaza(pl, RANK, (0, 0), "TerraNova")
+    for file, name, tree in (("terra-nova-ranking", "ranking", rank), ("terra-nova-outposts", "outposts", posts), ("terra-nova-meteor", "meteorSite", crater)):
         with open(os.path.join(WORLD, file + ".project.json"), "w", encoding="utf-8") as fh:
             json.dump({"name": name, "tree": tree}, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
@@ -71,11 +76,24 @@ def main():
     with open(path, encoding="utf-8") as fh:
         world = json.load(fh)
     world["tree"]["SalePosts"] = {"$path": "terra-nova-outposts.project.json"}
+    world["tree"]["Ranking"] = {"$path": "terra-nova-ranking.project.json"}
+    world["tree"].pop("Leaderboards", None)  # os dois placares antigos (Top 10)
     world["tree"]["MeteorSite"] = {"$path": "terra-nova-meteor.project.json"}
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(world, fh, indent=2, ensure_ascii=False)
         fh.write("\n")
-    print(f"Terra Nova: {len(pl.parts)} peças em {len(POSTS)} postos e uma cratera")
+    path = os.path.join(WORLD, "terra-nova-expansion.project.json")
+    with open(path, encoding="utf-8") as fh:
+        expansion = json.load(fh)
+    props = expansion["tree"]["Props"]
+    gone = [k for k in props if k == "TreeTrunk" + RANK_CLEAR or k.startswith(f"TreeCap{RANK_CLEAR}_")]
+    if gone:
+        for k in gone:
+            del props[k]
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(expansion, fh, indent=2, ensure_ascii=False)
+            fh.write("\n")
+    print(f"Terra Nova: {len(pl.parts)} peças em {len(POSTS)} postos, uma cratera e a praça do Top 50")
 
 
 if __name__ == "__main__":

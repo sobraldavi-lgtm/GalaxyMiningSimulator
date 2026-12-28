@@ -619,8 +619,8 @@ Escolhidas com o usuário como **hipóteses para testes** (centralizadas em
 - Renascimento (pedido do usuário, fora do GDD original): custa 50.000 × (n + 1)
   Créditos; reinicia Créditos, carga, ferramentas, mochilas e treino; mantém pets,
   nível, XP, missões e Fragmentos; cada renascimento dá +25% nas vendas.
-- Placares: Top 10 de Créditos ganhos em vendas e de renascimentos (OrderedDataStore),
-  além de leaderstats (Créditos, Nível, Renasc.) na lista de jogadores.
+- Placares: Top 10 de Créditos ganhos em vendas e de renascimentos (OrderedDataStore; trocados
+  pelo Top 50 global em 28/12/2026, no fim deste arquivo), além de leaderstats (Créditos, Nível, Renasc.) na lista de jogadores.
 - Salvamento com DataStore e trava de sessão; o treino de poder continua por sessão.
 - Hangar: apresentação da Orion Scout e do mapa galáctico; viagens continuam fora do MVP.
 
@@ -724,3 +724,22 @@ do robô-jogador (docs/RELATORIO-JOGADOR.md); números em docs/BALANCEAMENTO.md:
 - **Planta própria por planeta:** Vulkar com três frentes, Cryon com um lago em anel e
   Nebulon com uma avenida diagonal (`tools/planet_layout.py`).
 - Nada disso é vendido por Robux.
+
+## Top 50 global — 28/12/2026 (pedido do usuário)
+
+Uma praça com três quadros em cada um dos oito mundos, perto do pouso, com a cara do mundo.
+
+| Quadro | O que conta | Vence |
+| --- | --- | --- |
+| Mais ricos | Créditos ganhos em toda a vida (não o saldo) | o maior |
+| Mais renascidos | número de renascimentos | o maior |
+| Mais rápidos | tempo de jogo online até terminar a última missão | o menor |
+
+- As três medidas foram escolhidas para premiar jeitos diferentes de jogar: insistir, recomeçar e
+  jogar bem. São números que só o servidor calcula.
+- **Mais rápidos** conta só o tempo com o jogador no jogo e guarda a primeira vez que ele zera. Perfis
+  de antes do cronômetro não concorrem: o começo deles não foi medido.
+- Os quadros mostram pódio e lista que rola sozinha; o terminal (ou a tecla T) abre a lista completa,
+  boa para celular, com a sua posição ou o que falta para entrar.
+- Atualiza a cada 90 s. Quem está no servidor aparece com o valor do momento.
+- O ranking não dá prêmio.

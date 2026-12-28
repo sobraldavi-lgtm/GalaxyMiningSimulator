@@ -46,7 +46,7 @@ Para editar com sincronização ao vivo, veja "Sincronizar com o Studio" abaixo.
 Spawn no centro, livre de lojas. Cada instalação tem portal e placa próprios:
 Campo Inicial de mineração ao **norte**, Loja Orion a **oeste** (x = −140),
 Estação de Venda a **sudeste** (≈105 studs do spawn), OVNI de pets a **sudoeste**,
-Hangar a **leste** distante, placares perto do spawn. Dois **postos de venda** (90% do preço)
+Hangar a **leste** distante, praça do Top 50 perto do spawn. Dois **postos de venda** (90% do preço)
 ficam ao lado da mina central, e a **cratera** dos meteoros fica entre a praça e a mina. Áreas desbloqueáveis: **Minas do
 Leste** e **Abismo do Oeste**, cercadas por barreiras com requisitos na placa e
 terminal de acesso; o servidor também recusa mineração e devolve quem entra sem permissão.
@@ -183,7 +183,7 @@ validação visual e circulação no Studio pendentes. Protótipo de mineração
 com sucesso; inventário e venda passaram nos testes de regras, e todos os scripts
 compilaram no Luau 0.745. Execução integrada e multiplayer ainda pendentes no Studio.
 
-## Salvamento, missões e placares
+## Salvamento, missões e Top 50
 
 O progresso (Créditos, carga, ferramentas, mochilas, pets, XP, missões, Fragmentos
 e renascimentos) é salvo por `src/server/DataService.luau` com DataStore. O treino
@@ -235,6 +235,15 @@ python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
 python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
 python3 tools/simulador/simular.py tools/simulador/cenario_relevo.luau
 python3 tools/simulador/simular.py tools/simulador/cenario_mira.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_ranking.luau
+```
+
+Para ver a campanha inteira jogada por 100 bots (uns 5 minutos; resultado em
+`docs/RELATORIO-BOTS.md`) ou medir uma mudança de balanceamento antes de fazê-la:
+
+```
+python3 tools/simular_bots.py
+python3 tools/simular_bots.py --troca "BaseCost = 50000=>BaseCost = 200000"
 ```
 
 O visual do mapa foi aplicado uma vez com `python3 tools/restyle_retro.py` (recusa rodar
@@ -246,9 +255,13 @@ O estilo da interface fica em `src/client/VisualTheme.luau` e a direção de art
 ("Companhia de Mineração Orion") em `docs/DIRECAO-DE-ARTE.md`.
 
 Missões de ORBI aparecem no rastreador da HUD e no menu Missões (tecla M). O
-transmissor da missão 5 fica na Caverna Azul. Os placares ficam perto do ponto
-de nascimento, o terminal do hangar fica na plataforma da Orion Scout, e o
+transmissor da missão 5 fica na Caverna Azul. O terminal do hangar fica na plataforma da Orion Scout, e o
 renascimento fica no menu Renascer (tecla R).
+
+**Top 50 global:** os oito mundos têm uma praça com três quadros (mais ricos, mais renascidos e
+mais rápidos a zerar). O terminal da praça ou a tecla T abre a lista completa. As regras ficam em
+`src/server/RankingService.luau` (OrderedDataStore, com sufixo `_Studio` nos testes) e as categorias
+em `Config.Ranking`; a praça de cada mundo é gerada por `tools/ranking_plaza.py`.
 
 ## Guia, preferências, desempenho e analytics
 

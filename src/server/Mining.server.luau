@@ -137,8 +137,12 @@ end
 local function hasLineOfSight(character, origin, deposit)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
+	-- Nenhum personagem tampa o depósito: nem o seu, nem o de quem minera ao lado.
 	local exclude = table.clone(deposit.Exclude)
 	table.insert(exclude, character)
+	for _, other in ipairs(Players:GetPlayers()) do
+		if other.Character then table.insert(exclude, other.Character) end
+	end
 	params.FilterDescendantsInstances = exclude
 	local base = deposit.Base
 	local sample = base.Parent:FindFirstChild("Sample" .. base:GetAttribute("DepositIndex"))

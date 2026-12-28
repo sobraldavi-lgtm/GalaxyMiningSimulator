@@ -19,6 +19,8 @@ local Debris = game:GetService("Debris")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
+local RankingView = require(script.Parent:WaitForChild("RankingView"))
+local rankingData = ReplicatedStorage:WaitForChild("LeaderboardData")
 local Build = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Build"))
 local remote = ClientState.Remote
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -483,6 +485,7 @@ local windowStyles = {
 	["Prêmio"] = { Title = "Prêmio diário", Accent = MUSTARD, Icon = "gift" },
 	["Áreas"] = { Title = "Áreas de mineração", Accent = TEAL, Icon = "pin" },
 	["Premium"] = { Title = "Loja premium", Accent = PLUM, Icon = "star" },
+	["Top 50"] = { Title = "Top 50 global", Accent = MUSTARD, Icon = "trophy" },
 }
 local windows = {}
 local state
@@ -490,6 +493,7 @@ local currentMenu
 local view = {}
 local marker
 local backpackTab = "Minérios"
+local rankingTab = 1
 
 local function closeMenu(onClosed)
 	local parts = currentMenu and windows[currentMenu]
@@ -1741,6 +1745,28 @@ function persistSettings()
 	end)
 end
 
+local function buildRanking(body)
+	local category = RankingView.Categories[rankingTab]
+	local mine = text(body, "", 17, INK, DISPLAY)
+	mine.LayoutOrder = 0
+	mine.BackgroundTransparency = 0
+	mine.BackgroundColor3 = RankingView.color(category)
+	mine.Size = UDim2.new(1, 0, 0, 36)
+	Theme.round(mine, 4)
+	Theme.fitText(mine, 17, 9)
+	local update = RankingView.standings(body, category, { Podium = 140, Row = 34, Dark = true })
+	local note = text(body, "", 13, DUST)
+	note.LayoutOrder = RankingView.Size + 1
+	note.Size = UDim2.new(1, 0, 0, 34)
+	Theme.fitText(note, 13, 8)
+	view.update = function(snapshot)
+		local list = RankingView.list(category)
+		update(list)
+		mine.Text = RankingView.mine(category, list, snapshot)
+		note.Text = category.Detail .. (rankingData:GetAttribute("Global") == false and " · só este servidor (salvamento desligado)" or " · atualiza a cada 90 segundos")
+	end
+end
+
 local function buildSettings(body)
 	local options = {
 		{ "Movimento reduzido", "Menos animação em menus, números e cenário.", "GalaxyReduceMotion", false, "motion" },
@@ -1792,7 +1818,7 @@ local function buildSettings(body)
 	end
 	local keys = sectionWell(body, 20, 72)
 	local keyText = text(keys,
-		"Atalhos: L loja, B mochila, M missões, G prêmio, J áreas, R renascer, K premium, P ajustes. No controle, B fecha a janela.",
+		"Atalhos: L loja, B mochila, M missões, G prêmio, J áreas, R renascer, K premium, T Top 50, P ajustes. No controle, B fecha a janela.",
 		13, CHALK, MONO)
 	keyText.TextXAlignment = Enum.TextXAlignment.Left
 	keyText.Position = UDim2.fromOffset(16, 6)
@@ -1842,12 +1868,23 @@ local function openMenu(name)
 	clear(parts)
 	local body = parts.Content
 	body.CanvasPosition = Vector2.zero
-	local hasTabs = name == "Mochila"
+	local hasTabs = name == "Mochila" or name == "Top 50"
 	parts.Tabs.Visible = hasTabs
 	parts.TabRule.Visible = hasTabs
 	body.Position = UDim2.fromOffset(0, hasTabs and 48 or 0)
 	body.Size = UDim2.new(1, 0, 1, hasTabs and -48 or 0)
-	if hasTabs then
+	if name == "Top 50" then
+		for index, category in ipairs(RankingView.Categories) do
+			local tab = fileTab(parts.Tabs, index, category.Name, rankingTab == index, function()
+				if rankingTab ~= index then
+					rankingTab = index
+					openMenu("Top 50")
+				end
+			end)
+			tab.Size = UDim2.new(1 / 3, -6, 0, tab.Size.Y.Offset)
+		end
+		buildRanking(body)
+	elseif hasTabs then
 		for index, tab in ipairs({ "Minérios", "Pets" }) do
 			fileTab(parts.Tabs, index, tab, backpackTab == tab, function()
 				if backpackTab ~= tab then
@@ -1971,6 +2008,10 @@ local function setAlert(name, visible)
 	end
 end
 
+rankingData.AttributeChanged:Connect(function()
+	if currentMenu == "Top 50" then render() end
+end)
+
 -- Outros scripts pedem um menu com o atributo GalaxyMenuRequest = "Nome#marca".
 playerGui:GetAttributeChangedSignal("GalaxyMenuRequest"):Connect(function()
 	local request = tostring(playerGui:GetAttribute("GalaxyMenuRequest") or "")
@@ -1999,6 +2040,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		[Enum.KeyCode.G] = "Prêmio",
 		[Enum.KeyCode.J] = "Áreas",
 		[Enum.KeyCode.K] = "Premium",
+		[Enum.KeyCode.T] = "Top 50",
 	}
 	local target = shortcuts[input.KeyCode]
 	-- Sem menu da HUD aberto, a própria loja trata a tecla L.
