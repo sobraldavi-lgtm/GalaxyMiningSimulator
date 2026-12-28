@@ -18,7 +18,7 @@ local DARK, STEEL, BARE = hex("#2B2F36"), hex("#868D96"), hex("#D3D8DC")
 local RUBBER, WOOD, BRASS, BONE = hex("#1C1E22"), hex("#8A5A34"), hex("#E0A93B"), hex("#EFE7D6")
 local Smooth, Metal, Neon, Glass = Enum.Material.SmoothPlastic, Enum.Material.Metal, Enum.Material.Neon, Enum.Material.Glass
 local Fabric, Ice, Basalt = Enum.Material.Fabric, Enum.Material.Ice, Enum.Material.Basalt
-local Cylinder, Ball, Wedge = Enum.PartType.Cylinder, Enum.PartType.Ball, Enum.PartType.Wedge
+local Cylinder, Ball = Enum.PartType.Cylinder, Enum.PartType.Ball
 local v, cf, rad = Vector3.new, CFrame.new, math.rad
 local function rot(x, y, z) return CFrame.Angles(rad(x or 0), rad(y or 0), rad(z or 0)) end
 local UP = rot(0, 0, 90) -- cilindro em pé
@@ -253,8 +253,10 @@ end
 local packBuilders = {}
 
 -- 1–5: mochila escolar de lona com aba, bolso e saco de dormir.
+local CANVAS = { hex("#8B8F96"), hex("#6673CC"), hex("#A8472E"), hex("#E08A3C"), hex("#2F86C9") }
 function packBuilders.canvas(k, info)
-	local color = info.Color:Lerp(hex("#8A7A5C"), 0.25)
+	-- Cada lona tem tecido próprio: a primeira compra precisa aparecer nas costas.
+	local color = CANVAS[info.Index] or info.Color:Lerp(hex("#8A7A5C"), 0.25)
 	local deep = color:Lerp(BLACK, 0.28)
 	straps(k, deep)
 	k.soft("Corpo", cf(0, -0.05, 0.42), v(1.55, 1.75, 0.82), color, Fabric, 0.16)
@@ -391,7 +393,16 @@ function GearModels.backpack(info)
 	local builder = info.Planet and packBuilders[info.Planet]
 		or info.Index <= 5 and packBuilders.canvas or info.Index <= 12 and packBuilders.shell or packBuilders.jet
 	builder(k, info)
-	return k.done()
+	local specs = k.done()
+	-- As lonas crescem com a carga (da mochilinha escolar à cargueira).
+	if builder == packBuilders.canvas then
+		local scale = 0.76 + 0.08 * info.Index
+		for _, spec in ipairs(specs) do
+			spec.size *= scale
+			spec.cframe = spec.cframe.Rotation + spec.cframe.Position * scale
+		end
+	end
+	return specs
 end
 
 -- Modelo solto (sem soldas), para retratos: peças ancoradas em volta da origem.
