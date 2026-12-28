@@ -34,25 +34,32 @@ Origem `O = (Origin[1], 0, Origin[2])` de `Config.Planets` (Vulkar X=2400, Cryon
 X=4800, Nebulon X=7200; Z=0). Coordenadas abaixo são **relativas à origem**.
 Chão caminhável com topo em **y = 0,5** (como Terra Nova); ilha de raio 160.
 
+Desde 28/12/2026 cada planeta tem planta própria. As posições ficam em
+`tools/planet_layout.py`, usado pelo mapa (`build_planets.py`) e pelo cenário
+(`build_planet_art.py`), que não invade as áreas reservadas calculadas dali.
+
+| Planeta | Mina | Pouso | Nave | Venda | Loja | Cratera |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vulkar | três discos de raio 19 em (-46, -30), (46, -30) e (0, -62), um minério em cada | (0, 70) | (0, 92) | (0, -14) | (-46, 36) | (58, 36) |
+| Cryon | lago congelado de raio 36 em (-32, -26), nove depósitos em anel | (70, 50) | (88, 63) | (24, -26) | (16, 58) | (-38, 60) |
+| Nebulon | avenida de 134×31 em (0, -15), girada 42°, depósitos dos dois lados | (-76, 54) | (-94, 67) | (21, 8) | (-16, 64) | (74, 46) |
+
 Filhos obrigatórios de cada planeta (nomes exatos, usados pelo servidor e cliente):
 
-| Nome | Tipo | Posição relativa | Uso |
-| --- | --- | --- | --- |
-| `Ground` | Model | disco raio 160 | chão |
-| `ArrivalPad` | Part 18×1,2×18 | (0, 0,6, 70) | chegada da viagem (teleporte para cima dela) |
-| `ShipTerminal` | Part | (0, 3, 92) | prompt `OpenHangar` (abre o Hangar/mapa da galáxia) |
-| `SaleStation` | Model com `Counter` (Part) | Counter em (60, 2,5, 40) | prompt `SellMinerals` |
-| `ShopTerminal` | Part | (-60, 3, 40) | prompt `OpenShop` |
-| `MiningPlatform` | Part | centro (0, 0,7, -58), 80×0,4×44, topo y=0,9 | piso da mina |
-| `OreDeposits` | Folder → `<OreId>` (Folder) → `Base0..2`, `Sample0..2` (Parts), `Name` (Part invisível com BillboardGui) | colunas x = -24, 0, 24 (1º, 2º, 3º minério da área); linhas z = -46, -58, -70 (índices 0, 1, 2); Base 7×3×6 em y=2,4; Sample 2,5×5×2,5 em y=5 | mesma convenção de `TerraNova.OreDeposits` |
-| `Signs` | Model | perto dos terminais | placas legíveis |
-| `Art` | Model (`$path` → `planet-<id>-art.project.json`) | resto da ilha | cenário decorativo |
+| Nome | Tipo | Uso |
+| --- | --- | --- |
+| `Ground` | Model, disco raio 160 | chão |
+| `ArrivalPad` | Part 18×1,2×18 | chegada da viagem (teleporte para cima dela) |
+| `ShipTerminal` | Part | prompt `OpenHangar` (abre o Hangar/mapa da galáxia) |
+| `SaleStation` | Model com `Counter` (Part) | prompt `SellMinerals` |
+| `ShopTerminal` | Part | prompt `OpenShop` |
+| `MiningPlatform` | Part, topo y=0,9 | piso principal da mina (os outros ficam em `MineTrim`) |
+| `OreDeposits` | Folder → `<OreId>` (Folder) → `Base0..2`, `Sample0..2` (Parts), `Name` | mesma convenção de `TerraNova.OreDeposits` |
+| `MeteorSite` | Model com `Pad` (disco) e `Board` (placar) | cratera do meteoro |
+| `Signs` | Model | placas legíveis |
+| `Art` | Model (`$path` → `planet-<id>-art.project.json`) | cenário decorativo |
 
-**Áreas reservadas** (o cenário decorativo não pode ocupar; nada sólido ali):
-retângulo da mina x∈[-45, 45], z∈[-95, -25]; círculo r=26 em (0, 80); círculos
-r=18 em (60, 40) e (-60, 40); caminhos de 12 studs de largura de (0, 70) até
-(0, -25), e de (0, 70) até (60, 40) e até (-60, 40). Peças decorativas fora disso;
-além do raio 165 só decoração sem colisão (horizonte).
+Além do raio 165 só há decoração sem colisão (horizonte).
 
 Os prompts dos terminais são criados pelo servidor (não no mapa).
 

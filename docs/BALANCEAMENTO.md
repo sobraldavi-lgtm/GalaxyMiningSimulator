@@ -17,12 +17,27 @@ jogadores reais; ajuste depois dos primeiros testes.
 | Ferro espacial / Cobre lunar / Cristal azul | Campo Inicial | 10 / 25 / 60 | 1 / 2 / 3 | 5 / 12 / 30 |
 | Prata / Ouro / Esmeralda | Minas do Leste | 120 / 250 / 500 | 4 / 5 / 6 | 60 / 120 / 250 |
 | Rubi / Obsidiana / Diamante | Abismo do Oeste | 1.000 / 2.000 / 4.000 | 8 / 10 / 12 | 500 / 1.000 / 2.200 |
-| Brasa vulcânica / Magmita / Pirônio | Vulkar | 30.000 / 60.000 / 110.000 | 14 / 16 / 18 | 16.500 / 35.000 / 68.000 |
+| Brasa vulcânica / Magmita / Pirônio | Vulkar | 30.000 / 60.000 / 110.000 | 14 / 16 / 18 | 16.500 / 35.000 / 72.000 |
 | Gelita / Criolita / Aurório | Cryon | 180.000 / 320.000 / 550.000 | 20 / 22 / 25 | 115.000 / 210.000 / 370.000 |
-| Prismita / Pedra do vazio / Asterita | Nebulon | 850.000 / 1.400.000 / 2.300.000 | 28 / 32 / 36 | 590.000 / 1.000.000 / 1.700.000 |
+| Prismita / Pedra do vazio / Asterita | Nebulon | 850.000 / 1.400.000 / 2.300.000 | 28 / 32 / 36 | 590.000 / 1.000.000 / 1.800.000 |
 
-Valor ÷ resistência cresce levemente nos planetas (0,55 na Brasa vulcânica, igual ao Diamante, até 0,74 na Asterita), então
+Valor ÷ resistência cresce levemente nos planetas (0,55 na Brasa vulcânica, igual ao Diamante, até 0,78 na Asterita), então
 o minério novo sempre rende mais Créditos por golpe quando o jogador consegue quebrá-lo.
+
+## Venda perto da mina, veios dourados e meteoros (28/12/2026)
+
+| Item | Regra | Por quê |
+| --- | --- | --- |
+| Estação de Venda e terminais dos planetas | 100% do preço | continua sendo a melhor venda |
+| Postos das minas (`SalePost.Rate`) | 90% do preço | caminhada de ≈ 7 s em vez de ≈ 20 s |
+| Venda automática | 80% do preço, nível 5 | nenhuma caminhada |
+| Veio dourado (`GoldVein`) | 1,5% por quebra, garantido na 90ª; paga 8× o valor do minério (× bônus de venda), na hora | ≈ 1 a cada 50 quebras; soma ≈ 16% à renda |
+| Meteoro (`Meteor`) | a cada 330 s, dura 120 s; 60 golpes, +40 por jogador a mais (máx. 400) | a vida é em golpes, então iniciante e veterano ajudam igual |
+| Prêmio do meteoro | 20× o seu melhor minério viável + 1 Fragmento + 15 XP, com 8 golpes dados | quem só encosta não recebe |
+
+O sorteio do veio acontece no servidor e é individual. Nada disso é vendido por Robux.
+Pirônio (68 → 72 mil) e Asterita (1,7 → 1,8 mi) subiram ≈ 6%: com o balcão mais perto, o
+peso importa menos e o minério mais forte deixava de ser o que mais rende no fim da fase.
 
 ## Áreas (barreiras validadas no servidor)
 
@@ -74,7 +89,8 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 ## Progressão
 
 - XP: 1 por minério, até 10 por venda. Níveis 0/100/250/450/700 XP, depois +300 por nível.
-- 5 missões de ORBI (tutorial) e depois 3 contratos repetíveis.
+- 12 missões de ORBI; os 3 contratos repetíveis abrem depois da 7ª (transmissor) e correm
+  junto com o resto da campanha.
 - Prêmio diário (7 dias), venda automática no nível 5 (80% do valor).
 - Renascer: 50.000 × (n + 1) Créditos, +25% nas vendas por renascimento.
 - Loja de Fragmentos: 3 melhorias permanentes, 5 níveis cada.
@@ -83,24 +99,25 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 
 `python3 tools/simulate_economy.py [--verbose]` lê os números do `MiningConfig.luau` e
 simula um jogador eficiente: 1 golpe a cada 0,2 s, minério liberado de maior
-Créditos/s, 20 s de caminhada por venda (ou venda automática a 80% a partir do nível
-5, se render mais), compra sempre o item mais barato disponível (próxima ferramenta,
+Créditos/s, a venda que render mais (Estação a 20 s, posto a 7 s com 90%, terminal do
+planeta pela distância da planta, ou venda automática a partir do nível 5), veios dourados
+pela média, compra sempre o item mais barato disponível (próxima ferramenta,
 próxima mochila, próxima área, ovos da fase) e pets "típicos" por fase (ex.: 3 Ovos de
 Magma → Dinossauro + Cérbero + Panda = +147%). Sem treino, perks, boosts, renascimento nem
 Robux (cenário conservador). Sai com erro se alguma meta falhar. Resultado atual:
 
 | Etapa | Tempo (acumulado) | Duração da fase |
 | --- | --- | --- |
-| Minas do Leste | 4,0 min | — |
-| Abismo do Oeste | 11,2 min | — |
-| Licença de Vulkar | 33,2 min | Terra Nova: 33,2 min |
-| Licença de Cryon | 59,3 min | Vulkar: 26,1 min |
-| Licença de Nebulon | 1h30 | Cryon: 31,3 min |
-| Última compra (Emissor de Asterita) | 2h00 | Nebulon: 29,9 min |
+| Minas do Leste | 2,5 min | — |
+| Abismo do Oeste | 8,0 min | — |
+| Licença de Vulkar | 26,1 min | Terra Nova: 26,1 min |
+| Licença de Cryon | 46,7 min | Vulkar: 20,6 min |
+| Licença de Nebulon | 1h13 | Cryon: 26,4 min |
+| Última compra (Emissor de Asterita) | 1h37 | Nebulon: 24,0 min |
 
-- Ferramentas dos planetas: cada uma em 2,8–4,9 min desde a compra anterior.
-- Créditos/s ao liberar cada planeta: 8.800 → 21.935 (Vulkar), 79.064 → 112.690
-  (Cryon), 351.683 → 438.688 (Nebulon); no fim de cada fase o minério mais forte do
+- Ferramentas dos planetas: cada uma em 2,2–3,9 min desde a compra anterior.
+- Créditos/s ao liberar cada planeta: 10.576 → 27.454 (Vulkar), 101.048 → 132.469
+  (Cryon), 418.229 → 545.471 (Nebulon); no fim de cada fase o minério mais forte do
   planeta é o que mais rende.
 - Golpes por minério (poder real da simulação ao chegar → no fim da fase):
   Vulkar 4/8/15 → 1/2/4; Cryon 6/10/16 → 2/3/5; Nebulon 7/12/19 → 2/4/6. O minério mais
@@ -110,7 +127,7 @@ Robux (cenário conservador). Sai com erro se alguma meta falhar. Resultado atua
   acabou de chegar.
 
 Limitações: não modela o tempo de decisão do jogador, a sorte dos ovos, os contratos,
-o prêmio diário nem renascimentos; nenhum número foi validado com jogadores ou no Studio.
+os meteoros, o prêmio diário nem renascimentos; nenhum número foi validado com jogadores ou no Studio.
 `tests/balance.spec.luau` verifica a consistência dos dados (ordem de preço/poder,
 chances somando 100, referências de pets, ovos, áreas e minérios).
 

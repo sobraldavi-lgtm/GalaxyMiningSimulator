@@ -23,7 +23,7 @@
    (chances visíveis, sorteio no servidor, primeiro pet garantido, abrir 3 e garantia
    de raro a cada 10); pets visíveis para todos.
    Fluxo de descoberta de Corgi e Coelho e segundo espaço de criatura pendentes.
-6. Cinco missões de ORBI, XP e níveis, Fragmentos Estelares, renascimento, placares,
+6. Doze missões de ORBI, XP e níveis, Fragmentos Estelares, renascimento, placares,
    salvamento com DataStore e apresentação da Orion Scout no hangar: implementados
    (decisões no GDD, 08/11/2026); testes de regra em tests/progression.spec.luau;
    prêmio diário, venda automática (nível 5), contratos repetíveis, loja de Fragmentos,
@@ -43,15 +43,17 @@
 9. Expansão dos planetas (16/12/2026, docs/EXPANSAO-PLANETAS.md): Vulkar, Cryon e Nebulon
    como áreas liberadas no Hangar (nível + Créditos + área anterior), viagem validada no
    servidor, 9 minérios, 9 ferramentas, 9 mochilas, 9 pets e 3 ovos novos; teto de bônus
-   de pets +500%. Balanceamento simulado em tools/simulate_economy.py (≈ 26–31 min por
-   planeta, ≈ 2 h até a última compra) e verificado em tests/balance.spec.luau.
+   de pets +500%. Balanceamento simulado em tools/simulate_economy.py (≈ 20–26 min por
+   planeta, ≈ 1h40 até a última compra) e verificado em tests/balance.spec.luau.
    Testes no Studio pendentes.
-10. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+10. Meteoros cooperativos, veios dourados, postos de venda nas minas, campanha de 12 missões
+   e planta própria por planeta (28/12/2026): implementados e verificados no simulador
+   (cenario_eventos, cenario_meteoro_perdido); testes no Studio pendentes.
+11. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 
-Planetas além de Terra Nova, Vulkar, Cryon e Nebulon, pilotagem livre, missões
-de licença planetária, evolução de criaturas, incubação
+Planetas além de Terra Nova, Vulkar, Cryon e Nebulon, pilotagem livre, evolução de criaturas, incubação
 e sistemas avançados. Unicórnio permanece no catálogo futuro.
 Os números do GDD são hipóteses para testes, não compromissos definitivos.
 

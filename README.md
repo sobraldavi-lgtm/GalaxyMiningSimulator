@@ -46,14 +46,15 @@ Para editar com sincronização ao vivo, veja "Sincronizar com o Studio" abaixo.
 Spawn no centro, livre de lojas. Cada instalação tem portal e placa próprios:
 Campo Inicial de mineração ao **norte**, Loja Orion a **oeste** (x = −140),
 Estação de Venda a **sudeste** (≈105 studs do spawn), OVNI de pets a **sudoeste**,
-Hangar a **leste** distante, placares perto do spawn. Áreas desbloqueáveis: **Minas do
+Hangar a **leste** distante, placares perto do spawn. Dois **postos de venda** (90% do preço)
+ficam ao lado da mina central, e a **cratera** dos meteoros fica entre a praça e a mina. Áreas desbloqueáveis: **Minas do
 Leste** e **Abismo do Oeste**, cercadas por barreiras com requisitos na placa e
 terminal de acesso; o servidor também recusa mineração e devolve quem entra sem permissão.
 
 ## Planetas e viagem
 
 Além de Terra Nova há três planetas, cada um uma ilha própria (`Workspace.Planets`) com
-3 minérios, terminal de venda, terminal de loja e terminal da nave:
+planta própria, 3 minérios, terminal de venda, terminal de loja, terminal da nave e cratera:
 
 | Planeta | Requisitos da licença | Minérios |
 | --- | --- | --- |

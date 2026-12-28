@@ -177,6 +177,13 @@ entrega na hora a quem se inscreve depois e repete o pedido até o perfil carreg
 As simulações verificam as decisões do código, não o comportamento real dos serviços
 do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`).
 
+- **Eventos (28/12/2026):** `tools/simulador/cenario_eventos.luau` quebra um veio dourado, vende
+  no posto (90%), espera o meteoro, recusa golpe de longe, quebra em 60 golpes e confere o
+  prêmio. `cenario_meteoro_perdido.luau` confere a duração, que ninguém recebe se ele esfriar
+  e que não cai em planeta vazio. `cenario_planetas.luau` minera os nove depósitos e vende em
+  cada planeta, e confere o destino do guia em seis missões. O simulador tem um jogador só: a divisão da vida entre
+  vários jogadores não foi executada.
+
 ## Somente revisão de código (não executado)
 
 - Animação de desbloqueio de área (paredes se dissolvem, faíscas e som; reduzida com
@@ -198,7 +205,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 
 ## Pendente — roteiro para você no Studio
 
-0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.28-1`.
+0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.28-2`.
    Se não mostrar, o Studio está com um lugar antigo. Confira também as linhas
    `[AssetAudit]` (nenhum script fora do projeto e nenhum `203785492`).
 1. **Jogador novo:** Play → tela de carregamento, vinheta, cartão "Como jogar", ORBI.
@@ -282,3 +289,14 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     deitado e em pé; o boneco e o minério ficam à vista.
 35. **Mochila cheia:** minerar cristal até 18/20: o medidor fica vermelho, a linha laranja
     vira para a venda e o cartão diz "Vá vender".
+36. **Postos de venda:** minerar na mina central e vender no posto ao lado: o valor é 90% do
+    da Estação. Com a mochila cheia, a linha laranja vai ao balcão mais perto.
+37. **Veio dourado:** na missão 5, o depósito seguinte ao que você quebrar fica dourado só na
+    sua tela (conferir com 2 jogadores); quebrá-lo paga 8× e apaga o dourado.
+38. **Meteoro:** esperar 2,5 min; aviso de 15 s, queda, tremor curto, barra de vida igual para
+    todos. Com 2 jogadores a vida é 100. Quem deu menos de 8 golpes não recebe. Ficar em cima
+    da cratera na queda não pode prender o personagem na pedra.
+39. **Plantas novas:** andar pelos três planetas; nada flutuando, enterrado ou bloqueando a
+    passagem; minerar os nove depósitos de cada um e vender no balcão.
+40. **Save antigo:** entrar com uma conta que terminou as cinco missões: a campanha continua em
+    "Pedra que cai" e os contratos seguem abertos.

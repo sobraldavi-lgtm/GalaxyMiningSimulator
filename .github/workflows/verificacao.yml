@@ -89,13 +89,17 @@ jobs:
           ls -la build
 
       # O jogo inteiro (servidor + cliente) num Roblox simulado: cena de entrada completa e pulada.
-      - name: Simulação do jogo (entrada, relevo e mira)
+      - name: Simulação do jogo (entrada, relevo, mira e meteoros)
         if: always()
         run: |
           python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_relevo.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_mira.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_planetas.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_eventos.luau & eventos=$!
+          python3 tools/simulador/simular.py tools/simulador/cenario_meteoro_perdido.luau
+          wait $eventos
 
       # Arquivo do lugar para abrir direto no Studio (aba Actions > execução > Artifacts).
       - name: Publicar o .rbxlx como artefato da execução

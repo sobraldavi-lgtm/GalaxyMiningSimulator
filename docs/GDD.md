@@ -336,7 +336,12 @@ Ajuda o jogador a aprender mineração, inventário, criaturas e viagens espacia
 2. **Primeira venda:** vender recursos na estação.
 3. **Tecnologia aprimorada:** comprar a primeira melhoria.
 4. **Amigo alienígena:** descobrir e equipar Gato.
-5. **Sinal desconhecido:** encontrar a caverna azul e reativar o transmissor.
+5. **Veio dourado:** quebrar um depósito dourado (o próximo vem garantido).
+6. **Mina nova:** liberar as Minas do Leste.
+7. **Sinal desconhecido:** encontrar a caverna azul e reativar o transmissor.
+8. **Pedra que cai:** ajudar a quebrar um meteoro.
+9. **Abismo:** liberar o Abismo do Oeste.
+10. **Rumo ao fogo, ao gelo e ao escuro (10 a 12):** comprar as licenças de Vulkar, Cryon e Nebulon.
 
 Cada missão apresentará uma mecânica nova e oferecerá recompensas úteis.
 
@@ -671,3 +676,19 @@ O usuário pediu uma versão publicável com monetização, substituindo a regra
   +2, Mochila Dimensional (+50% carga), Rastro Nebuloso (cosmético). Produtos: Pacote de
   Fragmentos (+5), Boost de Mineração e Boost de Créditos (×2 por 15 min, tempo corre
   só com o jogador online). Detalhes em `docs/MONETIZACAO.md`.
+
+## Meteoros, veios dourados, postos e plantas dos planetas — 28/12/2026 (pedido do usuário)
+
+O usuário pediu para continuar expandindo o jogo. Decisões tomadas a partir das queixas
+do robô-jogador (docs/RELATORIO-JOGADOR.md); números em docs/BALANCEAMENTO.md:
+
+- **Postos de venda** ao lado da mina central de Terra Nova, pagando 90%. A Estação
+  continua com 100%, para a caminhada longa ter motivo.
+- **Veio dourado:** ao quebrar um depósito, o próximo pode vir dourado para aquele jogador.
+- **Meteoro cooperativo:** cai na cratera de cada mundo com jogadores. A vida é em golpes,
+  dividida entre todos; o prêmio é individual e pede 8 golpes.
+- **Campanha de 12 missões.** Quem já tinha terminado as cinco antigas continua na 8ª; as
+  inseridas antes do transmissor não são cobradas dele.
+- **Planta própria por planeta:** Vulkar com três frentes, Cryon com um lago em anel e
+  Nebulon com uma avenida diagonal (`tools/planet_layout.py`).
+- Nada disso é vendido por Robux.

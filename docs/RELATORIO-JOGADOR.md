@@ -114,3 +114,8 @@ Nota da equipe, não do robô. Estes pontos foram corrigidos depois da última p
 - 14 (em parte): as cinco primeiras mochilas têm tecido e tamanho próprios.
 
 Ritmo, distâncias, planta dos planetas e eventos novos (itens 1, 2 e 3) mudam o jogo em si e esperam uma decisão.
+
+**Rodada seguinte (28/12/2026-2):** as queixas de caminhada, planta repetida, falta de
+novidade e missão 5 parada foram respondidas com postos de venda nas minas, plantas próprias,
+meteoros, veios dourados e a campanha de 12 missões. O robô ainda não rejogou essa versão;
+as notas acima são da versão anterior.
