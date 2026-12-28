@@ -239,9 +239,22 @@ local function mineTarget(oreType, text, here, origin)
 	return shipTarget(here), "Viaje até " .. (planet and planet.Name or where) .. ": " .. text
 end
 
+-- Destino pedido pelo jogador (Áreas, "Ir vender", compra longe da loja): vale
+-- mais que a missão até ele chegar perto. Quem pede é a HUD (Inventory.client).
+local chosen = Instance.new("ObjectValue")
+chosen.Name = "GalaxyGuideTarget"
+chosen.Parent = playerGui
+
 -- Decide o alvo a partir do estado mais recente.
 local function resolve(origin)
 	if not state then return nil end
+	local wanted = chosen.Value
+	if wanted then
+		if wanted:IsDescendantOf(workspace) and (wanted.Position - origin).Magnitude > ARRIVE_DISTANCE then
+			return wanted, chosen:GetAttribute("Label") or "Siga por aqui"
+		end
+		chosen.Value = nil
+	end
 	local here = currentPlanet(origin)
 	local away = here ~= "TerraNova"
 	if state.Full then

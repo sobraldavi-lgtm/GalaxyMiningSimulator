@@ -815,6 +815,11 @@ end)
 
 ClientState.Subscribe(function(snapshot)
 	state = snapshot
+	-- Comprou longe do balcão: fecha a loja, e a HUD acende o caminho até lá.
+	if snapshot.GoTo and shop.Overlay.Visible then
+		close()
+		return
+	end
 	if shop.Overlay.Visible then
 		refresh()
 		if snapshot.Message and snapshot.Tone ~= "pickup" and snapshot.Tone ~= "power" then

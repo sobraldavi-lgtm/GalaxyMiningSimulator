@@ -594,7 +594,7 @@ local function fileTab(parent, order, label, active, onPick)
 	return tab
 end
 
-local function locatePart(target, label)
+local function locatePart(target, label, quiet)
 	if not target then
 		notify("Terminal longe demais. Chegue mais perto e tente de novo.", "warning")
 		return
@@ -609,11 +609,17 @@ local function locatePart(target, label)
 	highlight.Parent = target
 	marker = highlight
 	Debris:AddItem(highlight, 18)
+	-- A linha do guia troca de destino até o jogador chegar.
+	local guide = playerGui:FindFirstChild("GalaxyGuideTarget")
+	if guide and target:IsA("BasePart") then
+		guide:SetAttribute("Label", (label:gsub("^%l", string.upper)))
+		guide.Value = target
+	end
 	closeMenu()
-	notify("Siga a marcação laranja até " .. label .. ".", "warning")
+	if not quiet then notify("Siga a linha laranja até " .. label .. ".", "warning") end
 end
 
-local function locate(groupName, partName, label)
+local function locate(groupName, partName, label, quiet)
 	-- Em outro planeta, a venda aponta para o terminal de venda local (mesma regra da Estação).
 	local planet = ArtStyle.planet(Players.LocalPlayer:GetAttribute("CurrentPlanet"))
 	if groupName == "SaleStation" and planet and planet.Id ~= "TerraNova" then
@@ -628,7 +634,7 @@ local function locate(groupName, partName, label)
 	end
 	local world = workspace:FindFirstChild("TerraNova")
 	local group = world and world:FindFirstChild(groupName)
-	locatePart(group and group:FindFirstChild(partName), label)
+	locatePart(group and group:FindFirstChild(partName), label, quiet)
 end
 
 -- Construtores de conteúdo (recebem o ScrollingFrame da janela).
@@ -1286,7 +1292,12 @@ local function zoneTarget(zone)
 	end
 	local barriers = world and world:FindFirstChild("ZoneBarriers")
 	local model = barriers and barriers:FindFirstChild(zone.Id)
-	return model and model:FindFirstChild("AccessTerminal")
+	local terminal = model and model:FindFirstChild("AccessTerminal")
+	if terminal then return terminal end
+	-- Liberada: a cerca some, então o destino é o primeiro depósito da área.
+	local ores = world and world:FindFirstChild("OreDeposits")
+	local deposit = ores and ores:FindFirstChild(zone.Ores[1])
+	return deposit and deposit:FindFirstChild("Base0")
 end
 
 -- Linhas com texto à esquerda e botão à direita; em telas estreitas (celular em
@@ -2530,6 +2541,20 @@ end
 local dailyPrompted = false
 local settingsApplied = false
 ClientState.Subscribe(function(snapshot)
+	-- Pedido recusado por distância: mostra o caminho (o texto já veio do servidor).
+	if snapshot.GoTo == "Shop" then
+		local planet = Players.LocalPlayer:GetAttribute("CurrentPlanet")
+		local planets = workspace:FindFirstChild("Planets")
+		local model = planet and planets and planets:FindFirstChild(planet)
+		local terminal = model and model:FindFirstChild("ShopTerminal")
+		if terminal then
+			locatePart(terminal, "a loja", true)
+		else
+			locate("Shop", "PurchaseDesk", "a Loja Orion", true)
+		end
+	elseif snapshot.GoTo == "Pets" then
+		locate("PetShop", "Terminal", "o OVNI", true)
+	end
 	-- Prêmio diário: abre sozinho uma vez por sessão, depois da placa de entrada.
 	if not dailyPrompted and snapshot.DailyAvailable then
 		dailyPrompted = true
@@ -2627,7 +2652,8 @@ ClientState.Subscribe(function(snapshot)
 	-- Notificações: coletas já aparecem no contador; a loja mostra as próprias mensagens.
 	if snapshot.Hatches and #snapshot.Hatches > 0 then
 		playHatch(snapshot.Hatches)
-	elseif snapshot.Message and snapshot.Tone ~= "pickup" and not playerGui:GetAttribute("GalaxyShopOpen") then
+	elseif snapshot.Message and snapshot.Tone ~= "pickup"
+		and (snapshot.GoTo or not playerGui:GetAttribute("GalaxyShopOpen")) then
 		notify(snapshot.Message, snapshot.Tone)
 	end
 	render()

@@ -165,7 +165,10 @@ function publish(player, message, tone, extra)
 	snapshot.SaveMode = DataService.IsAvailable() and "cloud" or "memory"
 	snapshot.ServerDay = today()
 	snapshot.DailyAvailable = inventory:DailyAvailable(today())
-	if extra then snapshot.DailyClaim = extra.DailyClaim end
+	if extra then
+		snapshot.DailyClaim = extra.DailyClaim
+		snapshot.GoTo = extra.GoTo -- compra recusada por distância: a HUD acende o caminho
+	end
 	updateLeaderstats(player, inventory)
 	remote:FireClient(player, snapshot)
 end
@@ -484,7 +487,7 @@ function handleAction(player, action, argument, extra)
 		lastHatch[player] = now
 		-- Ovos só no OVNI da Estação de Pets.
 		if not petTerminal or (root.Position - petTerminal.Position).Magnitude > 40 then
-			publish(player, "Vá até o OVNI da Estação de Pets para abrir ovos.", "warning")
+			publish(player, "Os ovos ficam no OVNI. Siga a linha laranja.", "warning", { GoTo = "Pets" })
 			return
 		end
 		-- Quantidade: 1 ou Config.MultiOpen (validada no modelo).
@@ -547,7 +550,7 @@ function handleAction(player, action, argument, extra)
 		end
 		-- Compra presencial: exige estar perto da Loja Orion ou de um terminal de loja de planeta.
 		if not nearShop(root.Position) then
-			publish(player, "Vá até a Loja Orion ou a um terminal de loja para comprar.", "warning")
+			publish(player, "Você está longe da loja. Siga a linha laranja.", "warning", { GoTo = "Shop" })
 			return
 		end
 		local ok, message
