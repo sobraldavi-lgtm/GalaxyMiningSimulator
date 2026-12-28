@@ -66,6 +66,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local RADIUS = 56 -- raio útil em pixels
 local RANGE = 170 -- studs até a borda do radar
 
+-- Quinto campo: só aparece com meteoro chegando ou no chão.
 -- Caminhos a partir de TerraNova; ou, nos outros planetas, a partir de Planets.<Id>.
 local terraPoints = {
 	{ "Mina", { "MiningAreas", "MiningPlatform" }, P.Orange, "pickaxe" },
@@ -73,12 +74,16 @@ local terraPoints = {
 	{ "Venda", { "SaleStation", "Counter" }, P.Mustard, "coin" },
 	{ "Pets", { "PetShop", "Terminal" }, P.Moss, "egg" },
 	{ "Hangar", { "Hangar", "LandingPad" }, P.Teal, "rocket" },
+	{ "Posto leste", { "SalePosts", "PostEast", "Counter" }, P.Mustard, "coin" },
+	{ "Posto oeste", { "SalePosts", "PostWest", "Counter" }, P.Mustard, "coin" },
+	{ "Cratera", { "MeteorSite", "Pad" }, P.Brick, "meteor", true },
 }
 local planetPoints = {
 	{ "Mina", { "MiningPlatform" }, P.Orange, "pickaxe" },
 	{ "Loja", { "ShopTerminal" }, P.Bone, "shop" },
 	{ "Venda", { "SaleStation", "Counter" }, P.Mustard, "coin" },
 	{ "Nave", { "ShipTerminal" }, P.Teal, "rocket" },
+	{ "Cratera", { "MeteorSite", "Pad" }, P.Brick, "meteor", true },
 }
 
 -- Planeta atual (atributo do servidor; sem ele, pela posição do personagem).
@@ -220,6 +225,10 @@ RunService.RenderStepped:Connect(function(dt)
 			anchor = anchor and anchor:FindFirstChild(name)
 		end
 		if anchor and not anchor:IsA("BasePart") then anchor = nil end
+		if anchor and point[5] then
+			local meteor = anchor.Parent:GetAttribute("State")
+			if meteor ~= "warning" and meteor ~= "landed" then anchor = nil end
+		end
 		local dot = dots[point]
 		dot.Visible = anchor ~= nil
 		if anchor then

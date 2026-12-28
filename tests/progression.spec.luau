@@ -68,17 +68,60 @@ player.credits = 200
 equal(player:HatchEgg("StarEgg"), true, "Abre Ovo Estelar (Lumini garantida)")
 local pet = player:Progress("Pet", "Lumini")
 equal(#pet, 1, "Lumini equipada conclui Amigo alienígena")
-equal(player:CurrentMission().Id, "UnknownSignal", "Missão 5 ativa")
+-- Missão 5: o próximo depósito vem sempre dourado; quebrá-lo paga 8× o minério.
+equal(player:CurrentMission().Id, "GoldVein", "Missão 5 ativa")
+equal(player:RollGold(0.99), true, "Durante a missão o próximo depósito é dourado")
+local beforeGold = player.credits
+local paid, gold = player:BreakGold("Iron")
+equal(paid, 5 * Config.GoldVein.ValueFactor, "Veio dourado de ferro paga 40")
+equal(#gold, 1, "Veio dourado conclui a missão 5")
+equal(player.credits - beforeGold, paid + gold[1].Credits, "Créditos do veio e da missão")
 
--- Missão 5 exige nível 3 (acesso à caverna azul).
+-- Missão 6: liberar as Minas do Leste (nível 2 + 1.000).
+equal(player:CurrentMission().Id, "EastMines", "Missão 6 ativa")
+player.xp, player.credits = 100, 1000
+equal((player:UnlockZone("East")), true, "Libera o Leste")
+equal(#player:Progress(nil), 1, "Área liberada conclui a missão 6")
+
+-- Missão 7 exige nível 3 (acesso à caverna azul) e abre os contratos.
+equal(player:CurrentMission().Id, "UnknownSignal", "Missão 7 ativa")
 equal(player:CanUseTransmitter(), false, "Transmissor bloqueado abaixo do nível 3")
+equal(#player.contracts, 0, "Contratos fechados antes do transmissor")
 player.xp = 250
 equal(player:CanUseTransmitter(), true, "Transmissor liberado no nível 3")
-equal(#player:Progress("Transmitter"), 1, "Transmissor conclui a campanha")
+equal(#player:Progress("Transmitter"), 1, "Transmissor conclui a missão 7")
+equal(#player.contracts, Config.Contracts.Slots, "Contratos abertos depois do transmissor")
+
+-- Missão 8: meteoro. O prêmio segue o melhor minério que o jogador já quebra.
+equal(player:CurrentMission().Id, "StarFall", "Missão 8 ativa")
+local fragmentsBefore, valueBefore = player.fragments, player:BestViableOre().Value
+local meteorPaid, meteorFragments, _, meteorMissions = player:RewardMeteor()
+equal(meteorPaid, valueBefore * Config.Meteor.RewardOres, "Prêmio do meteoro")
+equal(#meteorMissions, 1, "Meteoro conclui a missão 8")
+equal(player.fragments, fragmentsBefore + meteorFragments + meteorMissions[1].Fragments, "Fragmentos do meteoro e da missão")
+
+-- Missões de área em sequência: as já liberadas concluem na hora.
+player.zones.West, player.zones.Vulkar, player.zones.Cryon, player.zones.Nebulon = true, true, true, true
+equal(#player:Progress(nil), 4, "Áreas já liberadas concluem juntas")
 equal(player:CurrentMission(), nil, "Campanha concluída")
-equal(player.fragments, 5, "5 Fragmentos ao todo")
 equal(#player:Progress("Mine", "Iron"), 0, "Sem missões depois da campanha")
-print("PASS: cinco missões em sequência, estado já alcançado e nível da caverna.")
+print("PASS: campanha completa em sequência, estado já alcançado e nível da caverna.")
+
+-- Veio dourado: chance da configuração e garantia depois de PityOres quebras.
+local digger = InventoryModel.new(Config)
+equal(digger:RollGold(Config.GoldVein.Chance), false, "Sorteio acima da chance não dá dourado")
+equal(digger:RollGold(0), true, "Sorteio abaixo da chance dá dourado")
+for _ = 1, Config.GoldVein.PityOres - 1 do equal(digger:RollGold(0.99), false, "Sem dourado antes da garantia") end
+equal(digger:RollGold(0.99), true, "Garantia de veio dourado")
+print("PASS: veio dourado e meteoro.")
+
+-- Saves da versão 2: quem terminou a campanha antiga continua depois do transmissor.
+local oldEnd = InventoryModel.fromData(Config, { Version = 2, MissionIndex = 6 })
+equal(oldEnd:CurrentMission().Id, "StarFall", "Campanha antiga concluída segue no meteoro")
+equal(#oldEnd.contracts, Config.Contracts.Slots, "Contratos continuam abertos")
+equal(InventoryModel.fromData(Config, { Version = 2, MissionIndex = 5 }):CurrentMission().Id, "GoldVein", "Quem estava no transmissor faz as novas antes")
+equal(InventoryModel.fromData(Config, { Version = 3, MissionIndex = 6 }):CurrentMission().Id, "EastMines", "Versão 3 não é deslocada")
+print("PASS: migração da campanha.")
 
 -- Missões encadeadas: se a compra já aconteceu, a missão 3 conclui ao chegar nela.
 local eager = InventoryModel.new(Config)
@@ -145,7 +188,7 @@ local broken = InventoryModel.fromData(Config, {
 	OwnedPets = { Ghost = true },
 	EquippedPet = "Ghost",
 	Xp = 0 / 0,
-	MissionIndex = 99,
+	Version = InventoryModel.SaveVersion, MissionIndex = 99,
 })
 local fixed = broken:Snapshot()
 equal(fixed.Weight, 3, "Só ferro válido")
@@ -292,7 +335,7 @@ equal(veteran.contracts[1].Kind, "Hatch", "Contrato concluído é trocado por um
 local reloaded = InventoryModel.fromData(Config, veteran:Serialize())
 equal(#reloaded.contracts, Config.Contracts.Slots, "Contratos salvos")
 equal(reloaded.contracts[1].Kind, "Hatch", "Contrato preservado")
-local tampered = InventoryModel.fromData(Config, { MissionIndex = #Config.Missions + 1,
+local tampered = InventoryModel.fromData(Config, { Version = InventoryModel.SaveVersion, MissionIndex = #Config.Missions + 1,
 	Contracts = { { Kind = "Mine", Target = "Unobtainium", Count = 5 }, { Kind = "Hack", Count = 1 } } })
 equal(#tampered.contracts, Config.Contracts.Slots, "Contratos inválidos descartados e repostos")
 print("PASS: contratos da Orion.")

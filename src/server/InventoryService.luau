@@ -28,6 +28,7 @@ local lastZone = {}
 local lastTravel = {} -- última viagem concluída (Config.TravelCooldown)
 local lastTravelRequest = {} -- freio de pedidos repetidos (mensagens)
 local hatchRandom = Random.new() -- sorteio dos ovos só no servidor
+local goldRandom = Random.new() -- sorteio dos veios dourados
 local initialized = false
 local remote
 local shopFloor
@@ -228,6 +229,35 @@ function Service.Add(player, oreType)
 		publish(player, "+1 " .. Config.Ores[oreType].Name, "pickup", { LevelUp = levelUp, Missions = missions })
 	end
 	return success
+end
+
+-- O próximo depósito vem dourado? (sorteio só no servidor)
+function Service.RollGold(player)
+	local inventory = getInventory(player)
+	return inventory ~= nil and inventory:RollGold(goldRandom:NextNumber())
+end
+
+local function logReward(player, inventory, credits, name)
+	logCredits(player, Enum.AnalyticsEconomyFlowType.Source, credits, inventory.credits,
+		Enum.AnalyticsEconomyTransactionType.Gameplay.Name, name)
+end
+
+function Service.BreakGold(player, oreType)
+	local inventory = getInventory(player)
+	if not inventory then return 0 end
+	local credits, missions = inventory:BreakGold(oreType)
+	logReward(player, inventory, credits, "GoldVein")
+	publish(player, "Veio dourado! +" .. credits .. " Créditos.", "sale", { Missions = missions })
+	return credits
+end
+
+function Service.RewardMeteor(player)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local credits, fragments, levelUp, missions = inventory:RewardMeteor()
+	logReward(player, inventory, credits, "Meteor")
+	publish(player, "Meteoro quebrado! +" .. credits .. " Créditos e +" .. fragments .. " Fragmento.", "sale",
+		{ LevelUp = levelUp, Missions = missions })
 end
 
 local function alive(player)
@@ -533,7 +563,7 @@ function handleAction(player, action, argument, extra)
 		if typeof(argument) ~= "string" or #argument > 32 or now - (lastZone[player] or -math.huge) < 0.5 then return end
 		lastZone[player] = now
 		local ok, message = inventory:UnlockZone(argument)
-		publish(player, message, ok and "success" or "error")
+		publish(player, message, ok and "success" or "error", { Missions = ok and inventory:Progress(nil) or nil })
 		if ok then task.spawn(save, player, false) end
 		return
 	end
@@ -585,7 +615,8 @@ end
 
 -- Prompt de venda num balcão (Estação de Venda de Terra Nova ou terminal de planeta).
 -- Cada balcão valida a distância do próprio balcão; o intervalo é por jogador.
-local function createSalePrompt(counter, objectText)
+-- rate: fração do preço (postos das minas pagam menos que a Estação de Venda).
+local function createSalePrompt(counter, objectText, rate)
 	local sell = createPrompt(counter, "SellMinerals", "Vender minerais", objectText, 12, 0.2)
 	sell.Triggered:Connect(function(player)
 		local inventory = getInventory(player)
@@ -596,7 +627,7 @@ local function createSalePrompt(counter, objectText)
 		-- O prompt é só a entrada; validar a proximidade novamente no servidor.
 		if not root or not counter.Parent
 			or (root.Position - counter.Position).Magnitude > sell.MaxActivationDistance then return end
-		local earned, levelUp, missions = inventory:SellAll()
+		local earned, levelUp, missions = inventory:SellAll(rate)
 		logCredits(player, Enum.AnalyticsEconomyFlowType.Source, earned, inventory.credits,
 			Enum.AnalyticsEconomyTransactionType.Gameplay.Name, "Sale")
 		publish(player, earned > 0 and ("Venda concluída: +" .. earned .. " Créditos.") or "Sua mochila está vazia.",
@@ -680,6 +711,22 @@ function Service.Init()
 	createPrompt(petTerminal, "OpenPets", "Abrir ovos / equipar pets", "OVNI de resgate", 10)
 
 	createSalePrompt(counter, "Estação de Venda")
+
+	-- Postos de venda ao lado das minas (cenário opcional: pode chegar depois).
+	task.spawn(function()
+		local posts = world:WaitForChild("SalePosts", 15)
+		if not posts then
+			warn("[Venda] TerraNova.SalePosts ausente; postos das minas não criados.")
+			return
+		end
+		for _, post in ipairs(posts:GetChildren()) do
+			local postCounter = post:WaitForChild("Counter", 15)
+			if postCounter then
+				createSalePrompt(postCounter, string.format("Posto da mina, paga %d%%", Config.SalePost.Rate * 100),
+					Config.SalePost.Rate)
+			end
+		end
+	end)
 
 	-- A loja é um menu: o prompt só pede ao cliente para abrir a interface.
 	local shop = world:WaitForChild("Shop")

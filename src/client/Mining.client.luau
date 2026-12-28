@@ -243,6 +243,19 @@ local function oreLocked(oreType)
 	return not unlocked:find("," .. zone.Id .. ",", 1, true)
 end
 
+-- Dados do alvo: minério (Config.Ores) ou meteoro, cuja vida já é contada em golpes.
+local function definitionOf(piece)
+	if not piece then return nil end
+	if piece:GetAttribute("Meteor") then
+		return { Name = Config.Meteor.Name, Color = Config.Meteor.Color, Resistance = piece:GetAttribute("MaxHits") or 1, Meteor = true }
+	end
+	return Config.Ores[piece:GetAttribute("OreType")]
+end
+-- O meteoro é largo: o alcance conta até a superfície (mesma regra do servidor).
+local function reachOf(piece)
+	return Config.Reach + (piece:GetAttribute("Meteor") and piece.Size.X / 2 or 0)
+end
+
 local function refreshPlate(entry)
 	local hits = hitsFor(entry.ore.Resistance)
 	local tag, color, ink = difficulty(hits)
@@ -416,13 +429,20 @@ local barTween
 local steady = P.Teal -- barra de resistência normal
 local orange = P.Orange -- pouca resistência restante / fora de alcance
 
+local meteorTarget = false
+local goldBases = {} -- depósitos dourados para este jogador
+-- O guia da missão "Veio dourado" aponta para o último que apareceu.
+local goldPointer = Instance.new("ObjectValue")
+goldPointer.Name = "GalaxyGoldVein"
+goldPointer.Parent = playerGui
+
 local function setBar(remaining, maximum)
 	if barTween then
 		barTween:Cancel()
 	end
 	local ratio = maximum > 0 and math.clamp(remaining / maximum, 0, 1) or 0
 	hpText.Text = maximum > 1 and (Theme.format(remaining) .. " / " .. Theme.format(maximum)) or ""
-	local hits = maximum > 1 and hitsFor(remaining) or nil
+	local hits = maximum > 1 and (meteorTarget and remaining or hitsFor(remaining)) or nil
 	currentHits = hits and ("   faltam " .. Theme.format(hits) .. (hits == 1 and " golpe" or " golpes")) or ""
 	updateTool()
 	local color = ratio <= 0.3 and orange or steady
@@ -449,11 +469,26 @@ local function flashOutline()
 	end
 end
 
+local function setTitle(definition, piece)
+	local gold = goldBases[activeBase]
+	local color = Color3.fromHex(gold and Config.GoldVein.Color or definition.Color or "#FFFFFF")
+	title.Text = gold and "Veio dourado: " .. definition.Name or definition.Name
+	title.TextColor3 = color:Lerp(P.Chalk, 0.5)
+	setBadge(color, definition.Meteor and "meteor" or ArtStyle.oreIcon(piece:GetAttribute("OreType")))
+end
+
+local shownMeteor -- último Remaining mostrado (outros jogadores também batem)
 local function selectPiece(piece)
-	local definition = piece and Config.Ores[piece:GetAttribute("OreType")]
+	local definition = definitionOf(piece)
 	local index = piece and piece:GetAttribute("DepositIndex")
-	local base = definition and index ~= nil and piece.Parent:FindFirstChild("Base" .. index) or nil
+	local base
+	if definition and definition.Meteor then
+		base = piece
+	elseif definition and index ~= nil then
+		base = piece.Parent:FindFirstChild("Base" .. index)
+	end
 	local changed = base ~= activeBase
+	meteorTarget = base ~= nil and definition.Meteor == true
 	activeBase = base
 	activePiece = piece
 	panel.Visible = base ~= nil or os.clock() < messageUntil
@@ -473,24 +508,28 @@ local function selectPiece(piece)
 		return
 	end
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	local inRange = root ~= nil and (root.Position - piece.Position).Magnitude <= Config.Reach
+	local inRange = root ~= nil and (root.Position - piece.Position).Magnitude <= reachOf(piece)
 	-- Ao alcance, o contorno usa a cor do próprio minério; fora de alcance, âmbar.
 	local color = inRange and Color3.fromHex(definition.Color or "#22E1FF"):Lerp(Color3.new(1, 1, 1), 0.2) or orange
-	local sample = piece.Parent:FindFirstChild("Sample" .. index)
+	local sample = index ~= nil and piece.Parent:FindFirstChild("Sample" .. index) or nil
+	outlines[2].Enabled = false
 	for outlineIndex, part in ipairs({ base, sample }) do
 		local outline = outlines[outlineIndex]
-		outline.Adornee = part
+		-- No meteoro o contorno segue a arte local (a peça do servidor fica oculta).
+		outline.Adornee = meteorTarget and playerGui:FindFirstChild("GalaxyMeteorArt") and playerGui.GalaxyMeteorArt.Value or part
 		outline.OutlineColor = color
 		outline.FillColor = color
 		outline.Enabled = true
 	end
-	if changed then
-		local remaining = remainingByBase[base] or definition.Resistance
-		local oreColor = Color3.fromHex(definition.Color or "#FFFFFF")
-		title.Text = definition.Name
-		title.TextColor3 = oreColor:Lerp(P.Chalk, 0.5)
-		setBadge(oreColor, ArtStyle.oreIcon(piece:GetAttribute("OreType")))
-		setBar(remaining, definition.Resistance)
+	if changed then setTitle(definition, piece) end
+	if meteorTarget then
+		local remaining = piece:GetAttribute("Remaining") or definition.Resistance
+		if changed or remaining ~= shownMeteor then
+			shownMeteor = remaining
+			setBar(remaining, definition.Resistance)
+		end
+	elseif changed then
+		setBar(remainingByBase[base] or definition.Resistance, definition.Resistance)
 	end
 	panelStroke.Color = inRange and P.Shadow or orange
 	if os.clock() > messageUntil then
@@ -600,7 +639,7 @@ end
 
 local function inReach(piece)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	return root ~= nil and piece:IsDescendantOf(workspace) and (piece.Position - root.Position).Magnitude <= Config.Reach
+	return root ~= nil and piece:IsDescendantOf(workspace) and (piece.Position - root.Position).Magnitude <= reachOf(piece)
 end
 
 local function nearestPiece()
@@ -611,6 +650,10 @@ local function nearestPiece()
 	local planets = workspace:FindFirstChild("Planets")
 	for _, planet in ipairs(planets and planets:GetChildren() or {}) do table.insert(worlds, planet) end
 	for _, world in ipairs(worlds) do
+		-- Meteoro ao alcance ganha dos depósitos: é um evento curto.
+		local site = world:FindFirstChild("MeteorSite")
+		local rock = site and site:FindFirstChild("Meteor")
+		if rock and inReach(rock) then return rock end
 		local ores = world:FindFirstChild("OreDeposits")
 		for _, folder in ipairs(ores and ores:GetChildren() or {}) do
 			for _, piece in ipairs(folder:GetChildren()) do
@@ -717,6 +760,20 @@ remote.OnClientEvent:Connect(function(result)
 	if result.Name and result.Target then
 		-- Uma resposta atrasada não altera a barra de outro depósito selecionado.
 		remainingByBase[result.Target] = result.Remaining == 0 and result.Maximum or result.Remaining
+		local turnedGold = result.Gold == true and not goldBases[result.Target]
+		local goldChanged = (result.Gold == true) ~= (goldBases[result.Target] == true)
+		if not result.Meteor then
+			goldBases[result.Target] = result.Gold == true or nil
+			if result.Gold then
+				goldPointer.Value = result.Target
+			elseif goldPointer.Value == result.Target then
+				goldPointer.Value = nil
+			end
+			if goldChanged and activeBase == result.Target and activePiece then setTitle(definitionOf(activePiece), activePiece) end
+		end
+		if turnedGold then
+			result.Message = "Veio dourado! Quebre para ganhar " .. Config.GoldVein.ValueFactor .. " vezes mais."
+		end
 		if activeBase == result.Target then
 			local ready = remainingByBase[result.Target]
 			setBar(ready, result.Maximum)
@@ -742,7 +799,7 @@ remote.OnClientEvent:Connect(function(result)
 		-- Arte do minério treme/renasce e a ferramenta balança (só visual).
 		bumpCombo()
 		local oreHit = playerGui:FindFirstChild("GalaxyOreHit")
-		if oreHit then oreHit:Fire(result.Target, broke) end
+		if oreHit then oreHit:Fire(result.Target, broke, result.Gold == true) end
 		playerGui:SetAttribute("GalaxySwing", os.clock())
 		if broke then
 			Sound.play("reward", 1.35)
@@ -770,7 +827,9 @@ remote.OnClientEvent:Connect(function(result)
 			text.TextStrokeTransparency = 0
 			text.TextStrokeColor3 = P.Shadow
 			text.TextColor3 = broke and P.Mustard or P.Chalk
-			text.Text = broke and ("+1 " .. result.Name) or ("-" .. Theme.format(result.Damage))
+			text.Text = result.GoldCredits and ("+" .. Theme.format(result.GoldCredits) .. " Cr")
+				or result.Meteor and broke and "Meteoro quebrado!"
+				or broke and ("+1 " .. result.Name) or ("-" .. Theme.format(result.Damage))
 			text.Parent = popup
 			local pop = Instance.new("UIScale")
 			pop.Parent = text

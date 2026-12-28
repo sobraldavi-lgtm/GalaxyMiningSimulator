@@ -8,8 +8,10 @@ sem executar Luau) e simula um jogador "eficiente":
 - poder total = ferramenta x (1 + pets, limitado a BonusCap); sem treino, perks,
   boosts, renascimento ou VIP (cenário conservador, sem Robux);
 - minera sempre o minério liberado de maior Créditos/s, enche a mochila e anda
-  até o terminal de venda (WALK_SECONDS por viagem); a partir do nível de
-  AutoSell pode usar a venda automática (80%) se render mais;
+  até vender: Estação (WALK_SECONDS), posto da mina (POST_SECONDS, preço
+  SalePost.Rate) ou terminal do planeta (distância da planta, planet_layout);
+  a partir do nível de AutoSell pode usar a venda automática se render mais;
+- veios dourados entram pela média (chance + garantia); meteoros não entram;
 - compra sempre o próximo item mais barato entre: próxima ferramenta, próxima
   mochila, próxima área (se nível e área anterior permitirem) e ovos da fase
   (quantidade fixa por ovo, bônus de pets "típico" da fase, ver PET_PLAN).
@@ -23,10 +25,26 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import planet_layout
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "src" / "shared" / "MiningConfig.luau"
 
-WALK_SECONDS = 20.0  # ida e volta mina <-> terminal de venda, por mochila
+WALK_SECONDS = 20.0  # ida e volta mina <-> Estação de Venda, por mochila
+POST_SECONDS = 7.0  # ida e volta mina <-> posto da mina
+WALK_SPEED = 16.0  # studs/s
+STOP_SECONDS = 3.0  # parar, usar o balcão e voltar a mirar
+
+
+def planet_walk(planet):
+    """Ida e volta média dos depósitos até o balcão do planeta, pela planta."""
+    lay = planet_layout.LAYOUT[planet]
+    spots = [p for ore in lay["deposits"] for p in ore]
+    mean = sum(math.dist(p, lay["sale"]) for p in spots) / len(spots)
+    return 2 * mean / WALK_SPEED + STOP_SECONDS
+
+
 DT = 1.0  # passo da simulação (s)
 PLANETS = ("Vulkar", "Cryon", "Nebulon")
 
@@ -93,6 +111,8 @@ def load():
         "LevelStepAfter": int(re.search(r"LevelStepAfter = (\d+)", text).group(1)),
         "XpPerSale": int(re.search(r"XpPerSale = (\d+)", text).group(1)),
         "AutoSell": fields(re.search(r"AutoSell = table\.freeze\(\{([^}]*)\}", text).group(1)),
+        "SalePost": fields(re.search(r"SalePost = table\.freeze\(\{([^}]*)\}", text).group(1)),
+        "GoldVein": fields(re.search(r"GoldVein = table\.freeze\(\{([^}]*)\}", text).group(1)),
         "Pets": list_entries(section(text, "Pets")),
         "Eggs": list_entries(section(text, "Eggs")),
         "Zones": list_entries(section(text, "Zones")),
@@ -100,6 +120,10 @@ def load():
         "Upgrades": map_entries(section(text, "Upgrades")),
         "Ores": map_entries(section(text, "Ores")),
     }
+    gold = config["GoldVein"]
+    # Quebras médias até um veio, com sorteio p e garantia na quebra N: (1-(1-p)^N)/p.
+    every = (1 - (1 - gold["Chance"]) ** gold["PityOres"]) / gold["Chance"]
+    config["GoldBonus"] = gold["ValueFactor"] / every
     return config
 
 
@@ -145,13 +169,15 @@ class Player:
         per_bag = max(1, int(self.capacity() // ore["Weight"]))
         mine_time = per_bag * hits(ore["Resistance"], self.total_power()) * self.c["HitInterval"]
         xp_bag = per_bag + min(self.c["XpPerSale"], per_bag)
-        best = (per_bag * ore["Value"] / (mine_time + WALK_SECONDS), per_bag / (mine_time + WALK_SECONDS),
-                xp_bag / (mine_time + WALK_SECONDS))
+        gold = self.c["GoldBonus"]  # pago na hora, sempre a 100%
+        planet = ore.get("Planet")
+        options = [(planet_walk(planet), 1.0)] if planet else [
+            (WALK_SECONDS, 1.0), (POST_SECONDS, self.c["SalePost"]["Rate"])]
         auto = self.c["AutoSell"]
         if level_of(self.c, self.xp) >= auto["Level"]:
-            rate = per_bag * ore["Value"] * auto["Rate"] / mine_time
-            if rate > best[0]:
-                best = (rate, per_bag / mine_time, xp_bag / mine_time)
+            options.append((0.0, auto["Rate"]))
+        best = max((per_bag * ore["Value"] * (rate + gold) / (mine_time + walk), per_bag / (mine_time + walk),
+                    xp_bag / (mine_time + walk)) for walk, rate in options)
         return best
 
     def unlocked_ores(self):
@@ -256,7 +282,10 @@ def run(verbose=False):
 
     zone_by_ore = {ore: z["Id"] for z in config["Zones"] for ore in z["Ores"]}
     print("== Galaxy Mining Simulator: simulação da economia ==")
-    print(f"Hipóteses: 1 golpe/{config['HitInterval']} s, {WALK_SECONDS:.0f} s de caminhada por venda, "
+    print(f"Hipóteses: 1 golpe/{config['HitInterval']} s, {WALK_SECONDS:.0f} s até a Estação, "
+          f"{POST_SECONDS:.0f} s até o posto, "
+          + ", ".join(f"{p} {planet_walk(p):.0f} s" for p in PLANETS)
+          + f", veios dourados +{config['GoldBonus'] * 100:.0f}% do valor minerado, "
           "sem treino/perks/boosts/renascimento/Robux; pets típicos por fase.\n")
 
     print("-- Áreas liberadas --")

@@ -472,13 +472,8 @@ ClientState.Subscribe(function(s)
 		trackerHeader.Text = string.format("MISSÃO %d/%d", s.MissionIndex, #Config.Missions)
 		trackerTitle.Text = mission.Title
 		trackerGoal.Text = mission.Goal
-		local current, goal = s.MissionProgress, mission.Count
-		if mission.Kind == "Transmitter" and s.Level < Config.Progression.CaveLevel then
-			current, goal = s.Level, Config.Progression.CaveLevel
-			trackerCount.Text = "Nível " .. s.Level .. "/" .. goal
-		else
-			trackerCount.Text = math.min(current, goal) .. "/" .. goal
-		end
+		local current, goal, progressText = ArtStyle.missionProgress(mission, s)
+		trackerCount.Text = progressText
 		Theme.tween(trackerFill, Theme.Motion.Enter, { Size = UDim2.fromScale(math.clamp(current / goal, 0, 1), 1) })
 		if trackerBadgeKey ~= mission.Id then
 			trackerBadgeKey = mission.Id

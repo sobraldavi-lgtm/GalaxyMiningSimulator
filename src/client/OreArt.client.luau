@@ -705,6 +705,7 @@ local function build(base, oreType)
 		if cleaned then return end
 		cleaned = true
 		for _, item in ipairs(entry.parts) do item.part:Destroy() end
+		if entry.gold then entry.gold.fx:Destroy() end
 		if decor[base] == entry then decor[base] = nil end
 	end
 	base.Destroying:Connect(cleanup)
@@ -769,13 +770,62 @@ local function collect(entry)
 	end
 end
 
+-- Veio dourado (sorteado pelo servidor só para este jogador): o minério, e não a
+-- rocha, vira ouro polido, com faíscas, luz e uma etiqueta até ser quebrado.
+local GOLD = Color3.fromHex(Config.GoldVein.Color)
+local function setGold(entry, on)
+	if (entry.gold ~= nil) == on then return end
+	if not on then
+		entry.gold.fx:Destroy()
+		entry.color = entry.gold.color
+		for item, old in pairs(entry.gold.items) do
+			item.color = old.color
+			item.part.Color, item.part.Material, item.part.Reflectance = old.color, old.material, old.reflectance
+		end
+		entry.gold = nil
+		return
+	end
+	local saved = { color = entry.color, items = {} }
+	for index, item in ipairs(entry.parts) do
+		if not item.rock then
+			saved.items[item] = { color = item.color, material = item.part.Material, reflectance = item.part.Reflectance }
+			item.color = index % 3 == 0 and GOLD:Lerp(WHITE, 0.35) or index % 3 == 1 and GOLD or GOLD:Lerp(Color3.fromHex("#B8740F"), 0.35)
+			item.part.Color, item.part.Material, item.part.Reflectance = item.color, SMOOTH, 0.25
+		end
+	end
+	entry.color = GOLD
+	local fx = piece(entry.top * CFrame.new(0, 1.5, 0), Vector3.new(4, 3, 4), GOLD, SMOOTH, nil, 1)
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sparkle.Color = ColorSequence.new(GOLD:Lerp(WHITE, 0.4))
+	sparkle.LightEmission = 0.7
+	sparkle.Rate = reduced() and 3 or 9
+	sparkle.Lifetime = NumberRange.new(0.7, 1.3)
+	sparkle.Speed = NumberRange.new(0.6, 1.6)
+	sparkle.SpreadAngle = Vector2.new(70, 70)
+	sparkle.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.4, 0.45),
+		NumberSequenceKeypoint.new(1, 0) })
+	sparkle.Parent = fx
+	local light = Instance.new("PointLight")
+	light.Color, light.Brightness, light.Range, light.Shadows = GOLD, 1.6, 14, false
+	light.Parent = fx
+	saved.fx = fx
+	entry.gold = saved
+end
+
 -- Reação aos golpes: tremor e lascas; na quebra, o minério "renasce" (renovação
 -- imediata) e sobe um anel de poeira da cor da rocha (sem neon).
-hitSignal.Event:Connect(function(base, broke)
+hitSignal.Event:Connect(function(base, broke, gold)
 	local entry = decor[base]
-	if not entry or reduced() then return end
-	chips(entry, broke and 8 or 3)
+	if not entry then return end
+	if reduced() then
+		setGold(entry, gold == true)
+		return
+	end
+	-- Lascas e coleta usam a cor do minério que acabou de quebrar.
+	chips(entry, broke and (entry.gold and 16 or 8) or 3)
 	if broke then collect(entry) end
+	setGold(entry, gold == true)
 	if not broke then
 		for _, item in ipairs(entry.parts) do
 			local jolt = Vector3.new(math.random() - 0.5, math.random() * 0.4, math.random() - 0.5) * 0.3

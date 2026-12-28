@@ -1137,6 +1137,17 @@ iconDrawers.petCloud = function(p, accent, ink, light)
 	p:fill(5, 6, 22, 20, accent, 10)
 	petFace(p, 11, 4.5)
 end
+-- Meteoro caindo: pedra com cauda.
+iconDrawers.meteor = function(p, accent, ink, light)
+	p:fill(17, 1, 4, 15, C.Gold, 1, 45)
+	p:fill(22, 5, 4, 13, accent, 1, 45)
+	p:fill(12, 0, 3, 12, accent, 1, 45)
+	p:layer()
+	p:fill(3, 11, 18, 17, shade(accent, 0.45), 7)
+	p:mark(7, 15, 5, 4, accent, 2)
+	p:mark(13, 21, 4, 3, accent, 1.5)
+	p:mark(8, 23, 3, 2, light, 1)
+end
 iconDrawers.petBolt = function(p, accent, ink, light)
 	p:fill(6, 2, 5, 10, C.Gold, 1, -25)
 	p:fill(21, 3, 5, 9, C.Gold, 1, 30)

@@ -72,7 +72,6 @@ local ARRIVE_DISTANCE = 14
 
 -- Onde fica o alvo de cada tipo de missão (caminhos dentro de TerraNova).
 local missionTargets = {
-	Sell = { "SaleStation", "Counter", "Estação de Venda" },
 	Buy = { "Shop", "PurchaseDesk", "Loja Orion" },
 	Pet = { "PetShop", "Terminal", "OVNI de resgate" },
 	Transmitter = { "Cave", "Transmitter", "Transmissor da caverna" },
@@ -132,6 +131,39 @@ local function nearestDeposit(oreType, origin)
 			local distance = (part.Position - origin).Magnitude
 			if not bestDistance or distance < bestDistance then
 				best, bestDistance = part, distance
+			end
+		end
+	end
+	return best
+end
+
+-- Balcão de venda mais perto: a Estação (ou o terminal do planeta) e os postos das minas.
+local function nearestCounter(here, origin)
+	local best = findIn(here, "SaleStation", "Counter")
+	local posts = planetModel(here) and planetModel(here):FindFirstChild("SalePosts")
+	for _, post in ipairs(posts and posts:GetChildren() or {}) do
+		local counter = post:FindFirstChild("Counter")
+		if counter and (not best or (counter.Position - origin).Magnitude < (best.Position - origin).Magnitude) then
+			best = counter
+		end
+	end
+	return best
+end
+
+local zoneById = {}
+for _, zone in ipairs(Config.Zones) do zoneById[zone.Id] = zone end
+local function zoneOpen(zone, s)
+	return (zone.Price == 0 and not zone.Requires) or (s.Zones ~= nil and s.Zones[zone.Id] == true)
+end
+
+-- Depósito mais perto entre todos os minérios liberados deste planeta.
+local function nearestOpenDeposit(here, origin, s)
+	local best
+	for _, zone in ipairs(Config.Zones) do
+		if zoneOpen(zone, s) then
+			for _, oreId in ipairs(zone.Ores) do
+				local base = orePlanet(oreId) == here and nearestDeposit(oreId, origin) or nil
+				if base and (not best or (base.Position - origin).Magnitude < (best.Position - origin).Magnitude) then best = base end
 			end
 		end
 	end
@@ -258,19 +290,33 @@ local function resolve(origin)
 	local here = currentPlanet(origin)
 	local away = here ~= "TerraNova"
 	if state.Full then
-		-- Cada planeta tem seu terminal de venda.
-		local counter
-		if away then
-			counter = findIn(here, "SaleStation", "Counter")
-		else
-			counter = find("SaleStation", "Counter")
-		end
-		return counter, "Mochila cheia. Venda aqui."
+		return nearestCounter(here, origin), "Mochila cheia. Venda aqui."
 	end
 	local mission = Config.Missions[state.MissionIndex]
-	if not mission then
-		-- Depois da campanha: guia até o minério de um contrato de mineração,
-		-- preferindo um minério do planeta atual.
+	if mission and mission.Kind == "Gold" then
+		local vein = playerGui:FindFirstChild("GalaxyGoldVein")
+		if vein and vein.Value and vein.Value:IsDescendantOf(workspace) then return vein.Value, "Veio dourado" end
+		return nearestOpenDeposit(here, origin, state), "Quebre um depósito para achar o veio"
+	end
+	if mission and mission.Kind == "Meteor" then
+		local site = planetModel(here) and planetModel(here):FindFirstChild("MeteorSite")
+		local stage = site and site:GetAttribute("State")
+		if stage == "warning" or stage == "landed" then return site:FindFirstChild("Pad"), "Meteoro na cratera" end
+	end
+	if mission and mission.Kind == "Zone" then
+		-- Com nível e Créditos, vai até a compra; antes disso, o caminho é minerar.
+		local zone = zoneById[mission.Target]
+		local ready = zone and state.Level >= zone.Level and state.Credits >= zone.Price
+			and (not zone.Requires or zoneOpen(zoneById[zone.Requires], state))
+		if ready then
+			if zone.Planet then return shipTarget("TerraNova") or shipTarget(here), mission.Goal end
+			if away then return shipTarget(here), "Volte pela nave: " .. mission.Goal end
+			return findIn("TerraNova", "ZoneBarriers", zone.Id, "AccessTerminal"), mission.Goal
+		end
+	end
+	if not mission or mission.Kind == "Zone" or mission.Kind == "Meteor" then
+		-- Sem destino próprio agora: guia até o minério de um contrato de
+		-- mineração, preferindo um minério do planeta atual.
 		local chosen
 		for _, contract in ipairs(state.Contracts or {}) do
 			if contract.Kind == "Mine" then
@@ -285,16 +331,18 @@ local function resolve(origin)
 			local ore = Config.Ores[chosen.Target]
 			return mineTarget(chosen.Target, "Contrato: " .. (ore and ore.Name or "minério"), here, origin)
 		end
+		if mission and mission.Kind == "Zone" then
+			return nearestOpenDeposit(here, origin, state), "Minere e venda para liberar a área"
+		end
 		return nil
 	end
 	if mission.Kind == "Mine" then
 		return mineTarget(mission.Target, mission.Goal, here, origin)
 	end
+	if mission.Kind == "Sell" then return nearestCounter(here, origin), mission.Goal end
 	if away then
-		-- Venda e compra também funcionam nos terminais do planeta.
-		if mission.Kind == "Sell" then
-			return findIn(here, "SaleStation", "Counter"), mission.Goal
-		elseif mission.Kind == "Buy" then
+		-- Compra também funciona no terminal do planeta.
+		if mission.Kind == "Buy" then
 			return findIn(here, "ShopTerminal"), mission.Goal
 		end
 		-- OVNI, caverna e o resto só existem em Terra Nova.

@@ -634,6 +634,20 @@ local function locate(groupName, partName, label, quiet)
 	end
 	local world = workspace:FindFirstChild("TerraNova")
 	local group = world and world:FindFirstChild(groupName)
+	-- Venda: se um posto da mina estiver mais perto que a Estação, vai a ele.
+	local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+	local posts = groupName == "SaleStation" and world and world:FindFirstChild("SalePosts")
+	if root and posts then
+		local best = group and group:FindFirstChild(partName)
+		for _, post in ipairs(posts:GetChildren()) do
+			local counter = post:FindFirstChild("Counter")
+			if counter and (not best or (counter.Position - root.Position).Magnitude < (best.Position - root.Position).Magnitude) then
+				best, label = counter, "o posto da mina"
+			end
+		end
+		locatePart(best, label, quiet)
+		return
+	end
 	locatePart(group and group:FindFirstChild(partName), label, quiet)
 end
 
@@ -758,7 +772,7 @@ local function buildOres(body)
 		weight.Size = UDim2.new(1, -8, 0, 16)
 		slots[entry.id] = { frame = slot, face = face, count = count, badge = badge, name = name }
 	end
-	wideAction(body, 3, "Ir para a Estação de Venda", "pin", TEAL, function()
+	wideAction(body, 3, "Ir vender", "pin", TEAL, function()
 		locate("SaleStation", "Counter", "a Estação de Venda")
 	end)
 
@@ -1052,7 +1066,7 @@ local function buildContracts(body, order)
 		Theme.fitText(reward, 14, 8)
 		rows[index] = { row = row, holder = holder, name = name, fill = fill, amount = amount, reward = reward }
 	end
-	local locked = text(body, "Contratos fixos liberam depois da campanha do ORBI.", 13, DUST)
+	local locked = text(body, "Os contratos abrem quando você reativar o transmissor da caverna.", 13, DUST)
 	locked.LayoutOrder = order + Config.Contracts.Slots + 1
 	locked.Size = UDim2.new(1, 0, 0, 24)
 	return function(s)
@@ -1149,12 +1163,12 @@ local function buildMissions(body)
 		rows[index] = { holder = holder, track = track, fill = fill, status = status, mission = mission, row = row, face = face }
 	end
 
-	local updateContracts = buildContracts(body, 20)
+	local updateContracts = buildContracts(body, #Config.Missions + 4)
 	view.update = function(s)
 		updateContracts(s)
 		local active = Config.Missions[s.MissionIndex]
 		speech.Text = active and active.Orbi
-			or "Campanha fechada. O transmissor voltou a funcionar. Fique de olho em novos sinais."
+			or "Campanha fechada. Você já pisou em todos os planetas do mapa. Os contratos seguem abertos."
 		for index, entry in ipairs(rows) do
 			local done = index < s.MissionIndex
 			local current = index == s.MissionIndex
@@ -1172,9 +1186,10 @@ local function buildMissions(body)
 			entry.row.LayoutOrder = done and 60 + index or index + 1
 			entry.status.BackgroundColor3 = done and MOSS or current and MUSTARD or DUST
 			entry.face.BackgroundColor3 = (current or done) and GRAPHITE or EMPTY
-			local ratio = done and 1 or current and math.clamp(s.MissionProgress / entry.mission.Count, 0, 1) or 0
-			if current and entry.mission.Kind == "Transmitter" and s.Level < Config.Progression.CaveLevel then
-				ratio = math.clamp(s.Level / Config.Progression.CaveLevel, 0, 1)
+			local ratio = done and 1 or 0
+			if current then
+				local value, goal = ArtStyle.missionProgress(entry.mission, s)
+				ratio = math.clamp(value / math.max(goal, 1), 0, 1)
 			end
 			entry.fill.Size = UDim2.fromScale(ratio, 1)
 			entry.fill.BackgroundColor3 = done and MOSS or TEAL

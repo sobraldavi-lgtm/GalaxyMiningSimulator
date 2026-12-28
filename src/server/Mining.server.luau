@@ -2,6 +2,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Inventory = require(script.Parent:WaitForChild("InventoryService"))
+local Meteors = require(script.Parent:WaitForChild("MeteorService"))
 
 -- O cliente envia a ação e, para golpes, o alvo. O servidor controla o progresso.
 -- O canal é criado antes de Inventory.Init (que pode esperar o DataStore),
@@ -11,6 +12,7 @@ remote.Name = "MiningRequest"
 -- Replicar somente o canal de comunicação; nenhum estado de jogador fica no cliente.
 remote.Parent = ReplicatedStorage
 Inventory.Init()
+Meteors.Start()
 
 -- Depósitos registrados (peça → depósito). Minérios de Terra Nova ficam em
 -- TerraNova.OreDeposits; minérios de uma área com Planet = P ficam em
@@ -178,6 +180,13 @@ remote.OnServerEvent:Connect(function(player, action, target)
 	if (action ~= "Hit" and action ~= "HitOnly") or typeof(target) ~= "Instance" then
 		return
 	end
+	-- Meteoro da cratera: vida em golpes, dividida entre todos os jogadores.
+	if Meteors.IsMeteor(target) then
+		local result = Meteors.Hit(player, target, root)
+		if result.Damage and action == "Hit" then Inventory.Train(player) end
+		remote:FireClient(player, result)
+		return
+	end
 	local deposit = byPart[target]
 	if not deposit or not insideDeposits(target) then
 		return
@@ -218,9 +227,14 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		return
 	end
 	state.Remaining = nextRemaining
+	local wasGold, gold = state.Gold == true, state.Gold == true
+	local goldCredits
 	if state.Remaining == 0 then
+		if wasGold then goldCredits = Inventory.BreakGold(player, deposit.OreType) end
 		-- O próximo golpe já começa uma nova extração, sem espera após quebrar.
-		playerStates[deposit.Base] = nil
+		-- De vez em quando o depósito volta dourado, só para este jogador.
+		gold = Inventory.RollGold(player)
+		playerStates[deposit.Base] = gold and { Remaining = deposit.Definition.Resistance, Gold = true } or nil
 	end
 	if action == "Hit" then
 		Inventory.Train(player)
@@ -231,6 +245,8 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		Name = deposit.Definition.Name,
 		Remaining = state.Remaining,
 		Maximum = deposit.Definition.Resistance,
+		Gold = gold, -- o depósito está dourado agora (só apresentação)
+		GoldCredits = goldCredits,
 		Message = state.Remaining == 0
 			and "Extração concluída! +1 minério. Pode continuar minerando."
 			or "Golpe aceito: poder " .. power,
@@ -240,4 +256,5 @@ end)
 Players.PlayerRemoving:Connect(function(player)
 	states[player] = nil
 	lastRequests[player] = nil
+	Meteors.Forget(player)
 end)

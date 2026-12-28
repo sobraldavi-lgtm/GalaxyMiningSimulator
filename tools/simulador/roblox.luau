@@ -477,6 +477,7 @@ Instance = { new = function(class, parent)
 end }
 Sim.data, Sim.create, Sim.isA = data, create, isA
 
+function methods.GetServerTimeNow(self) assert(data[self].class == "Workspace") return 1700000000 + Sim.now end
 function methods.GetChildren(self) return table.clone(data[self].children) end
 function methods.GetDescendants(self)
 	local out = {}

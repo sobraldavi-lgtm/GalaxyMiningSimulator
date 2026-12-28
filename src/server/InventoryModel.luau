@@ -664,6 +664,8 @@ function InventoryModel:MissionSatisfied(mission)
 		return self:IsPetEquipped(mission.Target)
 	elseif mission.Kind == "Buy" then
 		return self.purchases > 0
+	elseif mission.Kind == "Zone" then
+		return self:IsZoneUnlocked(mission.Target)
 	end
 	return self.missionProgress >= mission.Count
 end
@@ -703,6 +705,44 @@ function InventoryModel:Mine(oreType)
 		table.insert(completed, contract)
 	end
 	return true, levelUp, completed
+end
+
+-- ---------- Veio dourado e meteoro ----------
+
+-- Sorteia se o próximo depósito vem dourado (chamado a cada quebra). Durante a
+-- missão "Veio dourado" o próximo é sempre dourado; PityOres evita azar longo.
+function InventoryModel:RollGold(value)
+	local settings = self.config.GoldVein
+	self.goldMisses = (self.goldMisses or 0) + 1
+	local mission = self:CurrentMission()
+	if (mission and mission.Kind == "Gold") or value < settings.Chance or self.goldMisses >= settings.PityOres then
+		self.goldMisses = 0
+		return true
+	end
+	return false
+end
+
+local function reward(self, paid)
+	self.credits += paid
+	self.lifetimeCredits += paid
+	self.rewardedCredits = (self.rewardedCredits or 0) + paid
+end
+
+-- Paga o veio dourado. Devolve Créditos e missões concluídas.
+function InventoryModel:BreakGold(oreType)
+	local paid = math.floor(self.config.Ores[oreType].Value * self.config.GoldVein.ValueFactor * self:GetSaleMultiplier())
+	reward(self, paid)
+	return paid, self:Progress("Gold")
+end
+
+-- Prêmio de quem ajudou a quebrar o meteoro: Créditos, Fragmentos, nível e missões.
+function InventoryModel:RewardMeteor()
+	local settings = self.config.Meteor
+	local paid = math.floor(self:BestViableOre().Value * settings.RewardOres * self:GetSaleMultiplier())
+	reward(self, paid)
+	self.fragments += settings.Fragments
+	local levelUp = self:AddXp(settings.Xp)
+	return paid, settings.Fragments, levelUp, self:Progress("Meteor")
 end
 
 -- Venda com progressão. Devolve Créditos ganhos, nível novo e missões.
@@ -844,6 +884,10 @@ local function viableOres(self)
 	return list
 end
 
+function InventoryModel:BestViableOre()
+	return viableOres(self)[1].ore
+end
+
 function InventoryModel:NewContract(roll)
 	local settings = self.config.Contracts
 	local random = roll or math.random
@@ -884,9 +928,16 @@ function InventoryModel:DistinctContract(roll, replacing)
 	return contract
 end
 
--- Contratos só existem depois da campanha de ORBI.
+-- Contratos abrem depois da missão Config.ContractsAfter (primeira parte da campanha).
+function InventoryModel:ContractsUnlocked()
+	for index, mission in ipairs(self.config.Missions) do
+		if mission.Id == self.config.ContractsAfter then return self.missionIndex > index end
+	end
+	return self:CurrentMission() == nil
+end
+
 function InventoryModel:FillContracts(roll)
-	if self:CurrentMission() then return end
+	if not self:ContractsUnlocked() then return end
 	while #self.contracts < self.config.Contracts.Slots do
 		table.insert(self.contracts, self:DistinctContract(roll))
 	end
@@ -970,7 +1021,7 @@ end
 -- ---------- Salvamento ----------
 -- O treino de poder é por sessão (GDD) e não é salvo.
 
-local SAVE_VERSION = 2
+local SAVE_VERSION = 3
 
 -- Equipados + pets salvos ainda não restaurados (não se perdem se o passe não foi verificado).
 function InventoryModel:PetsToSave()
@@ -1089,7 +1140,15 @@ function InventoryModel.fromData(config, data, monetization)
 		end
 	end
 	inventory.fragments = count(data.Fragments)
-	inventory.missionIndex = math.clamp(count(data.MissionIndex), 1, #config.Missions + 1)
+	local missionIndex = count(data.MissionIndex)
+	-- Até a versão 2 a campanha tinha 5 missões; quem a terminou (índice 6) já fez o
+	-- transmissor e segue da missão seguinte. As duas inseridas antes não são cobradas.
+	if count(data.Version) < 3 and missionIndex >= 6 then
+		for index, mission in ipairs(config.Missions) do
+			if mission.Id == config.ContractsAfter then missionIndex = index + 1 end
+		end
+	end
+	inventory.missionIndex = math.clamp(missionIndex, 1, #config.Missions + 1)
 	inventory.missionProgress = count(data.MissionProgress)
 	inventory.rebirths = count(data.Rebirths)
 	inventory.lifetimeCredits = count(data.LifetimeCredits)

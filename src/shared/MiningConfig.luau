@@ -78,7 +78,7 @@ return table.freeze({
 			Goal = "Minere 5 ferro espacial", Credits = 50, Fragments = 1,
 			Orbi = "Olá, explorador! Sou ORBI. Quebre os depósitos de ferro espacial e traga cinco pedras." }),
 		table.freeze({ Id = "FirstSale", Title = "Primeira venda", Kind = "Sell", Count = 1,
-			Goal = "Venda minérios na Estação de Venda", Credits = 75, Fragments = 1,
+			Goal = "Venda minérios na Estação ou no posto da mina", Credits = 75, Fragments = 1,
 			Orbi = "Ótimo trabalho! Leve sua carga até a Estação de Venda e troque por Créditos." }),
 		table.freeze({ Id = "BetterTech", Title = "Tecnologia aprimorada", Kind = "Buy", Count = 1,
 			Goal = "Compre uma melhoria na Loja Orion", Credits = 100, Fragments = 1,
@@ -86,10 +86,48 @@ return table.freeze({
 		table.freeze({ Id = "AlienFriend", Title = "Amigo alienígena", Kind = "Pet", Target = "Lumini", Count = 1,
 			Goal = "Abra um Ovo Estelar no OVNI e equipe o Gato", Credits = 150, Fragments = 1,
 			Orbi = "Tem bicho preso no OVNI de resgate! Abra um Ovo Estelar: na primeira vez sempre nasce um gato." }),
+		table.freeze({ Id = "GoldVein", Title = "Veio dourado", Kind = "Gold", Count = 1,
+			Goal = "Quebre um depósito dourado", Credits = 150, Fragments = 1,
+			Orbi = "Às vezes um depósito volta todo dourado e paga oito vezes mais. O próximo vem assim. Quebre!" }),
+		table.freeze({ Id = "EastMines", Title = "Mina nova", Kind = "Zone", Target = "East", Count = 1,
+			Goal = "Libere as Minas do Leste", Credits = 150, Fragments = 1,
+			Orbi = "Tem prata, ouro e esmeralda a leste. Junte 1.000 Créditos, chegue ao nível 2 e compre a passagem." }),
 		table.freeze({ Id = "UnknownSignal", Title = "Sinal desconhecido", Kind = "Transmitter", Count = 1,
 			Goal = "Reative o transmissor da caverna azul", Credits = 250, Fragments = 1,
 			Orbi = "Um sinal estranho vem da caverna azul. Ao chegar ao nível 3, reative o transmissor lá dentro." }),
+		-- Segunda parte da campanha: contratos já ficam abertos em paralelo.
+		table.freeze({ Id = "StarFall", Title = "Pedra que cai", Kind = "Meteor", Count = 1,
+			Goal = "Ajude a quebrar um meteoro", Credits = 500, Fragments = 2,
+			Orbi = "O sinal era um aviso: meteoros! Quando um cair na cratera, corra e bata junto com todo mundo." }),
+		table.freeze({ Id = "WestAbyss", Title = "Abismo", Kind = "Zone", Target = "West", Count = 1,
+			Goal = "Libere o Abismo do Oeste", Credits = 1500, Fragments = 2,
+			Orbi = "O Abismo do Oeste guarda rubi, obsidiana e diamante. Leve uma ferramenta forte." }),
+		table.freeze({ Id = "ToVulkar", Title = "Rumo ao fogo", Kind = "Zone", Target = "Vulkar", Count = 1,
+			Goal = "Compre a licença de Vulkar", Credits = 200000, Fragments = 3,
+			Orbi = "A nave aguenta uma viagem longa. Compre a licença de Vulkar e cuidado com a lava." }),
+		table.freeze({ Id = "ToCryon", Title = "Rumo ao gelo", Kind = "Zone", Target = "Cryon", Count = 1,
+			Goal = "Compre a licença de Cryon", Credits = 2500000, Fragments = 4,
+			Orbi = "Cryon é um lago congelado com minério embaixo. Leve casaco." }),
+		table.freeze({ Id = "ToNebulon", Title = "Rumo ao escuro", Kind = "Zone", Target = "Nebulon", Count = 1,
+			Goal = "Compre a licença de Nebulon", Credits = 12000000, Fragments = 5,
+			Orbi = "O último ponto do mapa é Nebulon. Ninguém da Orion voltou de lá com a mochila vazia." }),
 	}),
+	-- Missões inseridas na versão 3 do salvamento (entre a 4ª e o transmissor).
+	-- Quem já tinha terminado a campanha antiga continua logo depois do transmissor.
+	ContractsAfter = "UnknownSignal", -- contratos abrem depois desta missão
+	-- Postos de venda ao lado das minas de Terra Nova: menos caminhada, preço menor
+	-- que o da Estação de Venda e maior que o da venda automática. Hipótese.
+	SalePost = table.freeze({ Rate = 0.9 }),
+	-- Veio dourado: ao quebrar um depósito, o próximo pode vir dourado. Mesma
+	-- resistência; quebrá-lo paga na hora ValueFactor × o valor do minério (× bônus
+	-- de venda), além do minério. PityOres = máximo de quebras sem dourado. Hipótese.
+	GoldVein = table.freeze({ Chance = 0.015, PityOres = 90, ValueFactor = 8, Color = "#FFC93C" }),
+	-- Meteoro cooperativo: cai na cratera de cada mundo com jogadores. A vida é em
+	-- golpes (não em poder), para iniciante e veterano ajudarem igual. Quem deu
+	-- MinHits golpes recebe RewardOres × seu melhor minério viável. Hipótese.
+	Meteor = table.freeze({ Name = "Meteoro", Color = "#FF8A3D", FirstDelay = 150, Interval = 330, Warning = 15,
+		Duration = 120, Hits = 60, HitsPerExtraPlayer = 40, MaxHits = 400, MinHits = 8,
+		RewardOres = 20, Fragments = 1, Xp = 15 }),
 	-- Renascimento (pedido do usuário; valores são hipótese para testes).
 	-- Reinicia Créditos, carga, ferramentas, mochilas e treino; mantém pets,
 	-- nível, XP, missões e Fragmentos. Cada renascimento soma bônus na venda.
@@ -280,7 +318,7 @@ return table.freeze({
 		-- Vulkar
 		Emberite = table.freeze({ Name = "Brasa vulcânica", Resistance = 30000, Weight = 14, Value = 16500, Color = "#FF6A2A", Planet = "Vulkar" }),
 		Magmite = table.freeze({ Name = "Magmita", Resistance = 60000, Weight = 16, Value = 35000, Color = "#FF3B1F", Planet = "Vulkar" }),
-		Pyronium = table.freeze({ Name = "Pirônio", Resistance = 110000, Weight = 18, Value = 68000, Color = "#FFD23F", Planet = "Vulkar" }),
+		Pyronium = table.freeze({ Name = "Pirônio", Resistance = 110000, Weight = 18, Value = 72000, Color = "#FFD23F", Planet = "Vulkar" }),
 		-- Cryon
 		Frostite = table.freeze({ Name = "Gelita", Resistance = 180000, Weight = 20, Value = 115000, Color = "#9FE8FF", Planet = "Cryon" }),
 		Cryolite = table.freeze({ Name = "Criolita", Resistance = 320000, Weight = 22, Value = 210000, Color = "#4FC3FF", Planet = "Cryon" }),
@@ -288,6 +326,6 @@ return table.freeze({
 		-- Nebulon
 		Prismite = table.freeze({ Name = "Prismita", Resistance = 850000, Weight = 28, Value = 590000, Color = "#FF7BF2", Planet = "Nebulon" }),
 		Voidstone = table.freeze({ Name = "Pedra do vazio", Resistance = 1400000, Weight = 32, Value = 1000000, Color = "#6B4BFF", Planet = "Nebulon" }),
-		Asterite = table.freeze({ Name = "Asterita", Resistance = 2300000, Weight = 36, Value = 1700000, Color = "#FFF4B0", Planet = "Nebulon" }),
+		Asterite = table.freeze({ Name = "Asterita", Resistance = 2300000, Weight = 36, Value = 1800000, Color = "#FFF4B0", Planet = "Nebulon" }),
 	}),
 })

@@ -130,9 +130,32 @@ function ArtStyle.contract(contract)
 end
 
 -- Ícone de cada tipo de missão de ORBI.
-local missionIcons = { Mine = "pickaxe", Sell = "coin", Buy = "shop", Pet = "pet", Transmitter = "robot" }
+local missionIcons = { Mine = "pickaxe", Sell = "coin", Buy = "shop", Pet = "pet", Transmitter = "robot",
+	Gold = "gem", Zone = "pin", Meteor = "meteor" }
 function ArtStyle.missionIcon(kind: string?): string
 	return kind and missionIcons[kind] or "mission"
+end
+
+-- Progresso mostrado de uma missão: valor atual, alvo e texto. As de liberar
+-- área mostram a parte que falta: primeiro o nível, depois os Créditos.
+local zoneById = {}
+for _, zone in ipairs(Config.Zones) do zoneById[zone.Id] = zone end
+local function short(n)
+	for _, unit in ipairs({ { 1e6, " mi" }, { 1e3, " mil" } }) do
+		if n >= unit[1] then return (string.format("%.1f", math.floor(n / unit[1] * 10) / 10):gsub("%.0$", ""):gsub("%.", ",")) .. unit[2] end
+	end
+	return tostring(math.floor(n))
+end
+function ArtStyle.missionProgress(mission, s)
+	if mission.Kind == "Transmitter" and s.Level < Config.Progression.CaveLevel then
+		return s.Level, Config.Progression.CaveLevel, "Nível " .. s.Level .. "/" .. Config.Progression.CaveLevel
+	end
+	local zone = mission.Kind == "Zone" and zoneById[mission.Target]
+	if zone then
+		if s.Level < zone.Level then return s.Level, zone.Level, "Nível " .. s.Level .. "/" .. zone.Level end
+		return s.Credits, zone.Price, short(math.min(s.Credits, zone.Price)) .. " de " .. short(zone.Price) .. " Cr"
+	end
+	return s.MissionProgress, mission.Count, math.min(s.MissionProgress, mission.Count) .. "/" .. mission.Count
 end
 
 return ArtStyle
