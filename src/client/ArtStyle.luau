@@ -180,7 +180,7 @@ end
 
 -- Ícone de cada tipo de missão de ORBI.
 local missionIcons = { Mine = "pickaxe", Sell = "coin", Buy = "shop", Pet = "pet", Transmitter = "robot",
-	Gold = "gem", Zone = "pin", Meteor = "meteor", Crack = "crack", Guardian = "crown", Hatch = "egg", Star = "star", Reinforce = "pickaxe" }
+	Gold = "gem", Zone = "pin", Meteor = "meteor", Crack = "crack", Guardian = "crown", Hatch = "egg", Star = "star", Reinforce = "pickaxe", PitDepth = "pit", Sky = "sky", Expedition = "map" }
 function ArtStyle.missionIcon(kind: string?): string
 	return kind and missionIcons[kind] or "mission"
 end
@@ -204,6 +204,12 @@ function ArtStyle.guardianInTheWay(zone, s)
 	return guardianById[zone.Guardian]
 end
 
+-- Andar do Buraco Sem Fundo que ainda tranca a licença desta área (nil se já chegou lá).
+function ArtStyle.depthInTheWay(zone, s)
+	if not zone.Depth or (s and (s.PitBest or 0) >= zone.Depth) then return nil end
+	return zone.Depth
+end
+
 function ArtStyle.missionProgress(mission, s)
 	if mission.Kind == "Transmitter" and s.Level < Config.Progression.CaveLevel then
 		return s.Level, Config.Progression.CaveLevel, "Nível " .. s.Level .. "/" .. Config.Progression.CaveLevel
@@ -212,7 +218,13 @@ function ArtStyle.missionProgress(mission, s)
 	if zone then
 		if s.Level < zone.Level then return s.Level, zone.Level, "Nível " .. s.Level .. "/" .. zone.Level end
 		if ArtStyle.guardianInTheWay(zone, s) then return 0, 1, "Falta o guardião" end
+		local depth = ArtStyle.depthInTheWay(zone, s)
+		if depth then return s.PitBest or 0, depth, "Andar " .. (s.PitBest or 0) .. "/" .. depth end
 		return s.Credits, zone.Price, short(math.min(s.Credits, zone.Price)) .. " de " .. short(zone.Price) .. " Cr"
+	end
+	if mission.Kind == "PitDepth" then
+		local best = math.min(s.PitBest or 0, mission.Count)
+		return best, mission.Count, "Andar " .. best .. "/" .. mission.Count
 	end
 	return s.MissionProgress, mission.Count, math.min(s.MissionProgress, mission.Count) .. "/" .. mission.Count
 end

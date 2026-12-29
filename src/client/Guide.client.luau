@@ -296,6 +296,13 @@ local function resolve(origin)
 		return nearestCounter(here, origin), "Mochila cheia. Venda aqui."
 	end
 	local mission = Config.Missions[state.MissionIndex]
+	-- Missão de andar, ou licença que ainda pede um andar mais fundo: o elevador deste mundo.
+	local zoneWanted = mission and mission.Kind == "Zone" and zoneById[mission.Target]
+	local deep = mission and mission.Kind == "PitDepth" and mission.Goal
+		or zoneWanted and ArtStyle.depthInTheWay(zoneWanted, state) and "Desça até o andar " .. zoneWanted.Depth
+	if deep and state.PitLevel > state.PitBest then return findIn(here, "Pit", "Lever"), deep end
+	if deep then return nearestOpenDeposit(here, origin, state), "Fique mais forte para descer mais" end
+	if mission and (mission.Kind == "Sky" or mission.Kind == "Expedition") then return nil end -- resolve-se na janela Céu
 	if mission and mission.Kind == "Gold" then
 		local vein = playerGui:FindFirstChild("GalaxyGoldVein")
 		if vein and vein.Value and vein.Value:IsDescendantOf(workspace) then return vein.Value, "Veio dourado" end
@@ -323,7 +330,7 @@ local function resolve(origin)
 		-- Com nível e Créditos, vai até a compra; antes disso, o caminho é minerar.
 		local zone = zoneById[mission.Target]
 		local ready = zone and state.Level >= zone.Level and state.Credits >= zone.Price
-			and (not zone.Requires or zoneOpen(zoneById[zone.Requires], state)) and not ArtStyle.guardianInTheWay(zone, state)
+			and (not zone.Requires or zoneOpen(zoneById[zone.Requires], state)) and not ArtStyle.guardianInTheWay(zone, state) and not ArtStyle.depthInTheWay(zone, state)
 		if ready then
 			if zone.Planet then return shipTarget("TerraNova") or shipTarget(here), mission.Goal end
 			if away then return shipTarget(here), "Volte pela nave: " .. mission.Goal end
@@ -381,7 +388,7 @@ RunService.Heartbeat:Connect(function(dt)
 	elapsed = 0
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local hidden = playerGui:GetAttribute("GalaxyHideGuide") or playerGui:GetAttribute("GalaxyMenuOpen")
+	local hidden = playerGui:GetAttribute("GalaxyPit") or playerGui:GetAttribute("GalaxyHideGuide") or playerGui:GetAttribute("GalaxyMenuOpen")
 	local target, goal
 	if root and not hidden then
 		target, goal = resolve(root.Position)

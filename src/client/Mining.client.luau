@@ -259,6 +259,10 @@ local function definitionOf(piece)
 	if guardian then
 		return { Name = guardian.Name, Color = guardian.Color, Resistance = piece:GetAttribute("MaxHealth") or 1, Event = "Guardian", Icon = "crown" }
 	end
+	if piece:GetAttribute("PitRock") then
+		local kind = Config.Pit.Kinds[piece:GetAttribute("PitKind")]
+		return { Name = kind.Name, Color = "#B58CFF", Resistance = piece:GetAttribute("MaxLife") or 1, Event = "Pit", Icon = "pit" }
+	end
 	return Config.Ores[piece:GetAttribute("OreType")]
 end
 -- Meteoro e guardião são largos: o alcance conta até a superfície (mesma regra do servidor).
@@ -267,7 +271,7 @@ local function reachOf(piece)
 end
 -- Vida atual de um alvo de evento (outros jogadores também batem nele).
 local function eventLife(piece)
-	return piece:GetAttribute("Remaining") or piece:GetAttribute("Health")
+	return piece:GetAttribute("Remaining") or piece:GetAttribute("Health") or piece:GetAttribute("Life")
 end
 
 local function refreshPlate(entry)
@@ -387,9 +391,10 @@ for _, rootName in ipairs({ "TerraNova", "Planets" }) do
 end
 
 local function updateMenuVisibility()
-	gui.Enabled = not playerGui:GetAttribute("GalaxyMenuOpen")
+	gui.Enabled = not playerGui:GetAttribute("GalaxyMenuOpen") and not playerGui:GetAttribute("GalaxyPitStop")
 end
 playerGui:GetAttributeChangedSignal("GalaxyMenuOpen"):Connect(updateMenuVisibility)
+playerGui:GetAttributeChangedSignal("GalaxyPitStop"):Connect(updateMenuVisibility) -- parada do Buraco: só as cartas na tela
 updateMenuVisibility()
 
 -- Retículo para seleção no centro da tela com controle.
@@ -462,7 +467,7 @@ local function setBar(remaining, maximum)
 	hpText.Text = maximum > 1 and (Theme.compact(remaining) .. " / " .. Theme.compact(maximum)) or ""
 	local hits = maximum > 1 and (eventTarget and eventTarget.Counted and remaining or hitsFor(remaining)) or nil
 	if eventTarget and eventTarget.Event == "Guardian" then hits = nil end -- o golpe nele tem teto: a conta sairia errada
-	currentHits = hits and ("   faltam " .. Theme.format(hits) .. (hits == 1 and " golpe" or " golpes")) or ""
+	currentHits = hits and (hits == 1 and "   falta 1 golpe" or "   faltam " .. (hits < 1e6 and Theme.format or Theme.compact)(hits) .. " golpes") or ""
 	updateTool()
 	local color = ratio <= 0.3 and orange or steady
 	if playerGui:GetAttribute("GalaxyReduceMotion") then
@@ -510,6 +515,7 @@ local function selectPiece(piece)
 	eventTarget = base ~= nil and definition.Event and definition or nil
 	activeBase = base
 	activePiece = piece
+	playerGui:SetAttribute("GalaxyPitAim", piece and piece:GetAttribute("PitRock") or nil) -- Pit.client mostra qual arte contornar
 	panel.Visible = base ~= nil or messageShowing()
 	if not base then
 		for _, outline in ipairs(outlines) do
@@ -676,6 +682,18 @@ local function nearestPiece()
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if not root then return nil end
 	local best, bestDistance = nil, Config.Reach
+	if playerGui:GetAttribute("GalaxyPit") then
+		-- Buraco Sem Fundo: o ponto fraco ao alcance vence; senão, a pedra mais perto.
+		for _, shaft in ipairs(workspace.PitShafts:GetChildren()) do
+			for _, rock in ipairs(shaft:GetChildren()) do
+				if rock:GetAttribute("PitOwner") == player.UserId and inReach(rock) then
+					local distance = (rock.Position - root.Position).Magnitude - (rock:GetAttribute("Hot") and 100 or 0)
+					if distance <= bestDistance then best, bestDistance = rock, distance end
+				end
+			end
+		end
+		return best
+	end
 	local worlds = { workspace:FindFirstChild("TerraNova") }
 	local planets = workspace:FindFirstChild("Planets")
 	for _, planet in ipairs(planets and planets:GetChildren() or {}) do table.insert(worlds, planet) end
@@ -883,7 +901,7 @@ remote.OnClientEvent:Connect(function(result)
 		remainingByBase[result.Target] = result.Remaining == 0 and result.Maximum or result.Remaining
 		local turnedGold = result.Gold == true and not goldBases[result.Target]
 		local goldChanged = (result.Gold == true) ~= (goldBases[result.Target] == true)
-		local event = result.Meteor or result.Guardian
+		local event = result.Meteor or result.Guardian or result.Pit
 		if not event then
 			goldBases[result.Target] = result.Gold == true or nil
 			if result.Gold then
@@ -934,6 +952,18 @@ remote.OnClientEvent:Connect(function(result)
 			local popup = Instance.new("BillboardGui")
 			popup.Name = "MiningFeedback"
 			popup.Adornee = target
+			if result.Pit then
+				-- A pedra do Buraco some ao quebrar: o número fica preso ao lugar dela.
+				local spot = Instance.new("Part")
+				spot.Name = "PitFeedback"
+				spot.Anchored, spot.CanCollide, spot.CanQuery, spot.CanTouch = true, false, false, false
+				spot.Transparency = 1
+				spot.Size = Vector3.one
+				spot.CFrame = target.CFrame
+				spot.Parent = workspace
+				Debris:AddItem(spot, 1.2)
+				popup.Adornee = spot
+			end
 			popup.Size = UDim2.fromOffset(280, 52)
 			local drift = broke and 0 or (math.random() - 0.5) * 3
 			popup.StudsOffsetWorldSpace = Vector3.new(drift, 5, 0)
@@ -948,12 +978,14 @@ remote.OnClientEvent:Connect(function(result)
 			text.TextSize = broke and 28 or 22
 			text.TextStrokeTransparency = 0
 			text.TextStrokeColor3 = P.Shadow
-			text.TextColor3 = broke and P.Mustard or result.Cracked and P.Orange or P.Chalk
+			text.TextColor3 = broke and P.Mustard or (result.Cracked or result.Critical or result.SixSeven) and P.Orange or result.Spot and P.Mustard or P.Chalk
 			text.Text = result.GoldCredits and ("+" .. Theme.compact(result.GoldCredits) .. " Cr")
 				or result.Meteor and broke and "Meteoro quebrado!"
 				or result.Totem and (broke and "Gerador quebrado!" or result.Remaining .. " de " .. result.Maximum)
 				or result.Guardian and broke and "Derrubado!"
-				or broke and ("+1 " .. result.Name) or ("-" .. Theme.compact(result.Damage) .. (result.Cracked and "!" or ""))
+				or result.Pit and broke and "Quebrou!"
+				or result.SixSeven and "67!"
+				or broke and ("+1 " .. result.Name) or ("-" .. Theme.compact(result.Damage) .. ((result.Cracked or result.Critical or result.Spot) and "!" or ""))
 			text.Parent = popup
 			local pop = Instance.new("UIScale")
 			pop.Parent = text

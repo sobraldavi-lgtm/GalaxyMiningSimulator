@@ -78,6 +78,7 @@ local terraPoints = {
 	{ "Posto oeste", { "SalePosts", "PostWest", "Counter" }, P.Mustard, "coin" },
 	{ "Cratera", { "MeteorSite", "Pad" }, P.Brick, "meteor", true },
 	{ "Gongo", { "MeteorSite", "Gong" }, P.Mustard, "crown" },
+	{ "Buraco", { "Pit", "Lever" }, P.Plum, "pit" },
 }
 local planetPoints = {
 	{ "Mina", { "MiningPlatform" }, P.Orange, "pickaxe" },
@@ -86,6 +87,7 @@ local planetPoints = {
 	{ "Nave", { "ShipTerminal" }, P.Teal, "rocket" },
 	{ "Cratera", { "MeteorSite", "Pad" }, P.Brick, "meteor", true },
 	{ "Gongo", { "MeteorSite", "Gong" }, P.Mustard, "crown" },
+	{ "Buraco", { "Pit", "Lever" }, P.Plum, "pit" },
 }
 
 -- Planeta atual (atributo do servidor; sem ele, pela posição do personagem).

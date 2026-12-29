@@ -1035,6 +1035,8 @@ local function buildPets(body)
 			note.label.Text = owned == #note.list and "completo!" or owned .. "/" .. #note.list .. (note.here and " · aqui" or "")
 			note.label.TextColor3 = owned == #note.list and MUSTARD or CHALK
 		end
+		local away = {}
+		for _, trip in ipairs(s.Expeditions or {}) do away[trip.Pet] = true end
 		for id, entry in pairs(cards) do
 			local owned = s.OwnedPets[id] == true
 			local equipped = table.find(s.EquippedPets or {}, id) ~= nil
@@ -1052,6 +1054,9 @@ local function buildPets(body)
 			if equipped then
 				Theme.setText(entry.button, "Guardar")
 				Theme.setTint(entry.button, GRAPHITE)
+			elseif away[id] then
+				Theme.setText(entry.button, "Viajando")
+				Theme.setTint(entry.button, C.Gray)
 			elseif owned and used >= slots then
 				Theme.setText(entry.button, "Sem vaga")
 				Theme.setTint(entry.button, C.Gray)
@@ -1415,7 +1420,7 @@ local function buildMissions(body)
 			end
 			entry.status.Text = done and "FEITA" or current and "EM CURSO" or "TRAVADA"
 			-- A missão atual abre a lista; as cumpridas descem para o fim, depois dos contratos.
-			entry.row.LayoutOrder = done and 60 + index or index + 1
+			entry.row.LayoutOrder = done and #Config.Missions + 30 + index or index + 1
 			entry.status.BackgroundColor3 = done and MOSS or current and MUSTARD or DUST
 			entry.face.BackgroundColor3 = (current or done) and GRAPHITE or EMPTY
 			local ratio = done and 1 or 0
@@ -1649,6 +1654,9 @@ local function buildZones(body)
 			if (state.Level or 1) < zone.Level then
 				table.insert(missing, "chegue ao nível " .. zone.Level)
 			end
+			local guardian, depth = ArtStyle.guardianInTheWay(zone, state), ArtStyle.depthInTheWay(zone, state)
+			if guardian then table.insert(missing, "vença " .. guardian.Name) end
+			if depth then table.insert(missing, "desça ao andar " .. depth .. " do Buraco") end
 			if (state.Credits or 0) < zone.Price then
 				table.insert(missing, "faltam " .. Theme.compact(zone.Price - (state.Credits or 0)) .. " Cr")
 			end
@@ -2004,7 +2012,7 @@ local function buildSettings(body)
 	end
 	local keys = sectionWell(body, 20, 72)
 	local keyText = text(keys,
-		"Atalhos: L loja, B mochila, M missões, G prêmio, J áreas, R renascer, K premium, T Top 50, P ajustes. No controle, B fecha a janela.",
+		"Atalhos: L loja, B mochila, M missões, G prêmio, J áreas, C céu, R renascer, K premium, T Top 50, P ajustes. No controle, B fecha a janela.",
 		13, CHALK, MONO)
 	keyText.TextXAlignment = Enum.TextXAlignment.Left
 	keyText.Position = UDim2.fromOffset(16, 6)
@@ -2067,7 +2075,7 @@ local function openMenu(name)
 					openMenu("Top 50")
 				end
 			end)
-			tab.Size = UDim2.new(1 / 3, -6, 0, tab.Size.Y.Offset)
+			tab.Size = UDim2.new(1 / #RankingView.Categories, -6, 0, tab.Size.Y.Offset)
 		end
 		buildRanking(body)
 	elseif hasTabs then
@@ -2142,6 +2150,8 @@ for index, entry in ipairs({
 	{ "mission", "Missões", BONE, "M" },
 	{ "gift", "Prêmio", MUSTARD, "G" },
 	{ "pin", "Áreas", TEAL, "J" },
+	{ "sky", "Céu", Color3.fromHex("#B58CFF"), "C" },
+	{ "trophy", "Top 50", MUSTARD, "T" },
 	{ "rebirth", "Renascer", PLUM, "R" },
 	{ "star", "Premium", PLUM, "K" },
 	{ "settings", "Ajustes", STEEL, "P" },
@@ -2149,7 +2159,15 @@ for index, entry in ipairs({
 	local target = entry[2] == "Ajustes" and "Configurações" or entry[2]
 	local button = Theme.navigationAction(navKeys, entry[2], entry[1], entry[3], entry[4])
 	button.LayoutOrder = index
-	button.Activated:Connect(function() toggleMenu(target) end)
+	button.Activated:Connect(function()
+		if target == "Céu" then
+			-- Janela própria (Sky.client): fecha a daqui, se houver, e pede a outra.
+			if currentMenu then return end
+			playerGui:SetAttribute("GalaxySkyRequest", "#" .. os.clock())
+		else
+			toggleMenu(target)
+		end
+	end)
 	buttons[index] = button
 	-- Etiqueta de aviso no canto: algo novo para fazer nesse menu.
 	local dot = stamp(button, "!", BRICK, 13)
@@ -2202,6 +2220,8 @@ local function setAlert(name, visible)
 	end
 end
 
+playerGui:GetAttributeChangedSignal("GalaxySkyReady"):Connect(function() setAlert("Céu", playerGui:GetAttribute("GalaxySkyReady") == true) end)
+setAlert("Céu", playerGui:GetAttribute("GalaxySkyReady") == true)
 rankingData.AttributeChanged:Connect(function()
 	if currentMenu == "Top 50" then render() end
 end)
@@ -2825,7 +2845,7 @@ local function updateAlerts(s)
 	local zoneReady = false
 	for _, zone in ipairs(Config.Zones) do
 		if zone.Price > 0 and not (s.Zones and s.Zones[zone.Id]) and s.Level >= zone.Level and s.Credits >= zone.Price
-			and not ArtStyle.guardianInTheWay(zone, s) and (not zone.Requires or zone.Requires == "Starter" or (s.Zones and s.Zones[zone.Requires])) then
+			and not ArtStyle.guardianInTheWay(zone, s) and not ArtStyle.depthInTheWay(zone, s) and (not zone.Requires or zone.Requires == "Starter" or (s.Zones and s.Zones[zone.Requires])) then
 			zoneReady = true
 		end
 	end

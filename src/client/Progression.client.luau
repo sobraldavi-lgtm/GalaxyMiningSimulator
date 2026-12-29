@@ -185,9 +185,16 @@ trackerCount.TextStrokeTransparency = 0.4
 trackerCount.Size = UDim2.fromScale(1, 1)
 trackerCount.ZIndex = 3
 local trackerBadgeKey
+-- Tocar no rastreador abre a lista de missões, ou a aba do Céu em que esta se resolve.
+local SKY_TABS = { Sky = "Constelações", Expedition = "Expedições" }
+local trackerTab
 tracker.Activated:Connect(function()
 	Sound.play("click")
-	playerGui:SetAttribute("GalaxyMenuRequest", "Missões#" .. os.clock())
+	if trackerTab then
+		playerGui:SetAttribute("GalaxySkyRequest", trackerTab .. "#" .. os.clock())
+	else
+		playerGui:SetAttribute("GalaxyMenuRequest", "Missões#" .. os.clock())
+	end
 end)
 
 -- ---------- Aviso de modo de teste (sem DataStore) ----------
@@ -445,6 +452,13 @@ end
 playerGui:GetAttributeChangedSignal("GalaxyDrawerOpen"):Connect(updateChip)
 playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(updateChip)
 
+-- Celular em pé: o menu aberto passa por baixo do rastreador, então ele sai da frente.
+local trackerWanted = false
+local function updateTracker()
+	tracker.Visible = trackerWanted and not (gui.AbsoluteSize.X < 500 and playerGui:GetAttribute("GalaxyDrawerOpen"))
+end
+playerGui:GetAttributeChangedSignal("GalaxyDrawerOpen"):Connect(updateTracker)
+
 ClientState.Subscribe(function(s)
 	-- Barra de XP
 	local span = math.max(s.NextLevelXp - s.LevelFloorXp, 1)
@@ -468,7 +482,9 @@ ClientState.Subscribe(function(s)
 			end
 		end
 	end
-	tracker.Visible = (mission ~= nil or contract ~= nil) and (wideLayout or not cargoFull)
+	trackerWanted = (mission ~= nil or contract ~= nil) and (wideLayout or not cargoFull)
+	updateTracker()
+	trackerTab = mission and SKY_TABS[mission.Kind]
 	if contract then
 		local label, icon, color = ArtStyle.contract(contract)
 		trackerHeader.Text = "CONTRATO ORION"
@@ -582,7 +598,8 @@ local function planetStatus(planet, s)
 		info.levelOk = (s and s.Level or 1) >= zone.Level
 		info.creditsOk = (s and s.Credits or 0) >= zone.Price
 		info.guardian = ArtStyle.guardianInTheWay(zone, s)
-		info.ready = info.previousOk and info.levelOk and info.creditsOk and not info.guardian
+		info.depth = ArtStyle.depthInTheWay(zone, s)
+		info.ready = info.previousOk and info.levelOk and info.creditsOk and not info.guardian and not info.depth
 	end
 	return info
 end
@@ -592,6 +609,7 @@ local function blockReason(info, s)
 	if not info.previousOk and info.previous then return "Libere " .. info.previous.Name end
 	if not info.levelOk then return "Nível " .. zone.Level end
 	if info.guardian then return "Vença " .. info.guardian.Name end
+	if info.depth then return "Desça ao andar " .. info.depth end
 	if not info.creditsOk then
 		return "Faltam " .. Theme.compact(zone.Price - (s and s.Credits or 0)) .. " Cr"
 	end
@@ -1008,6 +1026,9 @@ refreshHangar = function()
 			end
 			if zone.Guardian then
 				table.insert(parts, ArtStyle.guardian(zone.Guardian).Name .. (info.guardian and " (falta vencer)" or " (vencido)"))
+			end
+			if zone.Depth then
+				table.insert(parts, "andar " .. zone.Depth .. " do Buraco" .. (info.depth and " (falta)" or " (ok)"))
 			end
 			entry.detail.Text = "Exige " .. table.concat(parts, ", ") .. "."
 			entry.detail.TextColor3 = info.ready and P.Moss or P.Dust

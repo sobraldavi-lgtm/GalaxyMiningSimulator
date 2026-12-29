@@ -747,6 +747,8 @@ local function medal(k, pet, root)
 end
 
 -- Devolve modelo, kit (olhos, movimento, efeitos) e peça raiz.
+PetModels.kit = kit -- as mesmas peças, para outros bichos (PitModels)
+
 function PetModels.build(pet)
 	local model = Instance.new("Model")
 	model.Name = pet.Name

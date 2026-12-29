@@ -79,6 +79,7 @@ local accents = {
 	OpenZones = P.Teal,
 	OpenHangar = P.Teal,
 	OpenRanking = P.Mustard,
+	OpenPit = P.Plum,
 }
 local icons = {
 	SellMinerals = "coin",
@@ -87,6 +88,7 @@ local icons = {
 	OpenZones = "pin",
 	OpenHangar = "rocket",
 	OpenRanking = "trophy",
+	OpenPit = "pit",
 }
 
 -- Terminais dos planetas (Workspace.Planets.<Id>): mesmos nomes de prompt, cor
