@@ -166,6 +166,9 @@ Sim.shot("g8")
 assert(not site:FindFirstChild("Guardian") and not gui.GalaxyGuardianArt.Value, "o guardião não foi embora")
 assert(inventory.credits > 0, "o prêmio não foi pago")
 inventory.credits = 1e9
+local early, why = inventory:UnlockZone("Vulkar")
+assert(not early and why:find("andar 25", 1, true), "Vulkar abriu sem o andar 25 do Buraco")
+inventory.pitBest = 25
 assert(inventory:UnlockZone("Vulkar"), "a licença de Vulkar não abriu depois da vitória")
 
 -- ---------- Derrota que ensina e meteoro no meio da luta ----------

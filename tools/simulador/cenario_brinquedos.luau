@@ -14,6 +14,7 @@ local inventory = Inventory.GetInventory(player)
 inventory.credits, inventory.xp = 5e15, 1e8
 local Config = require(game:GetService("ReplicatedStorage").Shared.MiningConfig)
 for _, guardian in ipairs(Config.Guardians) do inventory.relics[guardian.Id] = 1 end
+inventory.pitBest = 300 -- as licenças também pedem o andar do Buraco
 for _, zone in ipairs(Config.Zones) do
 	if zone.Price > 0 then assert(inventory:UnlockZone(zone.Id)) end
 end

@@ -37,6 +37,10 @@ assert(guide("EastMines").Name == "AccessTerminal", "com nível e Créditos o gu
 assert(guide("ToVulkar").Name ~= "LandingPad", "sem vencer o guardião, o guia não manda comprar a licença")
 for _, guardian in ipairs(Config.Guardians) do inventory.relics[guardian.Id] = 1 end
 assert(inventory:UnlockZone("East") and inventory:UnlockZone("West"))
+assert(guide("ToVulkar").Name ~= "LandingPad", "sem o andar 25, o guia não manda comprar a licença")
+inventory.power = 1e5
+assert(guide("ToVulkar").Name == "Lever", "com força para o andar 25, o guia deveria ir ao Buraco")
+inventory.pitBest = 300
 assert(guide("ToVulkar").Name == "LandingPad", "com tudo pronto, o guia deveria ir ao Hangar")
 for _, zone in ipairs(Config.Zones) do
 	if zone.Planet then assert(inventory:UnlockZone(zone.Id)) end

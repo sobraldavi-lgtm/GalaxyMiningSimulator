@@ -34,7 +34,7 @@ Sim.fire(card.Button.Activated, nil, 1)
 Sim.run(0.8)
 assert(inventory.toolLevel == 1, "o botão do cartão não reforçou")
 local mission = Config.Missions[inventory.missionIndex]
-assert(mission.Id == "BossTerraNova", "a missão do reforço não concluiu")
+assert(Config.Missions[inventory.missionIndex - 1].Id == "Reinforce", "a missão do reforço não concluiu: parou em " .. mission.Id)
 print("cartão da tela: +1 por " .. cost .. " Créditos e missão concluída")
 assert(before - cost + 3000 == inventory.credits, "o preço cobrado não é o mostrado")
 
