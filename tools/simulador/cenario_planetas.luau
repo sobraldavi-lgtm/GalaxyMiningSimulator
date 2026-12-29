@@ -28,13 +28,18 @@ local function guide(id)
 	return marker.Adornee
 end
 player.Character:PivotTo(CFrame.new(0, 3.4, 20))
-for _, id in ipairs({ "FirstContact", "FirstSale", "GoldVein", "EastMines", "StarFall", "ToVulkar" }) do
+for _, id in ipairs({ "FirstContact", "FirstSale", "HotCrack", "GoldVein", "EastMines", "StarFall", "ToVulkar", "BossTerraNova", "BossVulkar", "MidNebulon", "MidRecreio" }) do
 	print("guia " .. id .. ": " .. guide(id):GetFullName())
 end
-inventory.credits, inventory.xp = 5e14, 1e8
+assert(guide("BossTerraNova").Name == "Gong", "a missão do guardião deveria levar ao gongo")
+inventory.credits, inventory.xp = 5e15, 1e8
 assert(guide("EastMines").Name == "AccessTerminal", "com nível e Créditos o guia deveria ir ao terminal da área")
+assert(guide("ToVulkar").Name ~= "LandingPad", "sem vencer o guardião, o guia não manda comprar a licença")
+for _, guardian in ipairs(Config.Guardians) do inventory.relics[guardian.Id] = 1 end
+assert(inventory:UnlockZone("East") and inventory:UnlockZone("West"))
+assert(guide("ToVulkar").Name == "LandingPad", "com tudo pronto, o guia deveria ir ao Hangar")
 for _, zone in ipairs(Config.Zones) do
-	if zone.Price > 0 then assert(inventory:UnlockZone(zone.Id)) end
+	if zone.Planet then assert(inventory:UnlockZone(zone.Id)) end
 end
 inventory.power, inventory.capacity = 1e14, 1e7
 Inventory.Publish(player, "", "info")

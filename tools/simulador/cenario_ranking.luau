@@ -41,7 +41,8 @@ local live = json:JSONDecode(data:GetAttribute("PlayTime"))[1]
 assert(live.U == player.UserId and live.V > 1000000, "o tempo ao vivo não entrou na lista")
 
 -- Com todas as áreas abertas, para o servidor não mandar de volta a Terra Nova.
-inventory.credits, inventory.xp = 5e14, 1e8
+inventory.credits, inventory.xp = 5e15, 1e8
+for _, guardian in ipairs(Config.Guardians) do inventory.relics[guardian.Id] = 1 end
 for _, zone in ipairs(Config.Zones) do
 	if zone.Price > 0 then assert(inventory:UnlockZone(zone.Id)) end
 end

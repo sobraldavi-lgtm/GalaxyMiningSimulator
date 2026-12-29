@@ -502,6 +502,20 @@ def meteor_site(pl, x, z, rock, material, code, face):
         m[f"BoardPost{'L' if side < 0 else 'R'}"] = pl.part(f"MeteorSite/BoardPost{side}", (px, 3, pz), (0.7, 5.4, 0.7), GRAPHITE,
                                                             "Metal", orient=(0, yaw, 0), query=False, CastShadow=False)
         m[f"BoardLamp{side}"] = pl.lamp(f"MeteorSite/BoardLamp{side}", (px, 10.8, pz), (0.6, 0.5, 0.6), color=ORANGE)
+    # Gongo na entrada da cratera: é por ele que se chama o guardião do mundo.
+    gx, gz = x + fx * (R + 4), z + fz * (R + 4)
+    m["Gong"] = pl.part("MeteorSite/Gong", (gx, 4.1, gz), (0.4, 4.6, 4.6), (0.86, 0.63, 0.2), "Metal", orient=(0, yaw + 90, 0),
+                        shape="Cylinder", query=False, CastShadow=False)
+    m["GongBoss"] = pl.part("MeteorSite/GongBoss", (gx, 4.1, gz), (0.8, 1.5, 1.5), (0.95, 0.78, 0.36), "Metal", orient=(0, yaw + 90, 0),
+                            shape="Cylinder", solid=False, deco=True)
+    m["GongBeam"] = pl.part("MeteorSite/GongBeam", (gx, 7.2, gz), (7.4, 0.6, 0.7), (0.45, 0.17, 0.13), "Wood", orient=(0, yaw, 0), query=False, CastShadow=False)
+    for side in (-1, 1):
+        px, pz = gx + rx * side * 3.1, gz + rz * side * 3.1
+        m[f"GongPost{'L' if side < 0 else 'R'}"] = pl.part(f"MeteorSite/GongPost{side}", (px, 3.7, pz), (0.6, 6.6, 0.6), (0.45, 0.17, 0.13),
+                                                           "Wood", orient=(0, yaw, 0), query=False, CastShadow=False)
+        rope = f"MeteorSite/GongRope{side}"
+        m[f"GongRope{'L' if side < 0 else 'R'}"] = pl.part(rope, (gx + rx * side, 6.6, gz + rz * side), (0.16, 1.1, 0.16), BONE, "Fabric",
+                                                           orient=(0, yaw, 0), solid=False, deco=True)
     return m
 
 

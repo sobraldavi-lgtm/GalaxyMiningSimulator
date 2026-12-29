@@ -34,6 +34,11 @@ PERFIS = {
     "Celular": dict(cps=(2.0, 3.0), menu=(3.0, 5.5), detour=(1.25, 1.50), error=0.15, saver=0.3, eggs=3, gain=1.2, wander=0.04, rebirths=0),
     "Distraído": dict(cps=(1.8, 2.8), menu=(4.0, 7.0), detour=(1.35, 1.70), error=0.35, saver=0.1, eggs=6, gain=1.1, wander=0.12, rebirths=(0, 1)),
 }
+# Chance de reagir a tempo ao golpe do guardião e de acompanhar a rachadura ao minerar.
+REFLEXO = {
+    "Otimizador": (0.92, 0.95), "Apressado": (0.82, 0.7), "Econômico": (0.75, 0.6), "Ferramenteiro": (0.8, 0.7), "Mochileiro": (0.75, 0.6),
+    "Colecionador": (0.75, 0.6), "Renascedor": (0.8, 0.7), "Guiado": (0.7, 0.6), "Celular": (0.6, 0.4), "Distraído": (0.5, 0.25),
+}
 APELIDOS = ("Pedro Lia Caio Bia Davi Nina Theo Duda Igor Malu Enzo Lara Hugo Cora Ravi Gabi Ciro Yara Otto Flor "
             "Noah Mel Luca Iris Beto Tina Alex Jade Rui Vera Zeca Nico Lolo Kika Dino Pipa Toni Zoe Max Lua "
             "Bento Lis Edu Mia Raul Cleo Teo Nara Gil Eva").split()
@@ -60,6 +65,7 @@ def perfis(total, semente, clicar=False, perfil=None, renascer=None, auto=None):
             shortcut=tipo in ("Otimizador", "Apressado") or rnd.random() < 0.6, tidy=tipo != "Distraído" and rnd.random() < 0.8,
             meteors=rnd.random() < (0.3 if tipo == "Apressado" else 0.6), attention=1 if tipo == "Guiado" else round(rnd.uniform(0.4, 1), 2),
             intro=round(rnd.uniform(6, 40)), perks=ordem))
+        out[-1].update(dodge=REFLEXO[tipo][0], crack=REFLEXO[tipo][1], brave=round(rnd.uniform(0.75, 1.1), 2))
         if not clicar:
             out[-1].update(cps=4.8, stamina=out[-1]["stamina"] * 4)
         if renascer is not None:

@@ -1414,21 +1414,30 @@ local function tree(self)
 	for _, c in ipairs(d.children) do table.insert(kids, tree(c)) end
 	return '{"class":"' .. d.class .. '","p":{' .. table.concat(out, ",") .. '},"c":[' .. table.concat(kids, ",") .. "]}"
 end
--- SurfaceGui na PlayerGui com Adornee aparece na peça, como no jogo.
-local worn = {}
+-- SurfaceGui e BillboardGui na PlayerGui com Adornee aparecem na peça, como no jogo.
+local worn, floating = {}, {}
 local function wear()
 	table.clear(worn)
+	table.clear(floating)
 	for _, g in ipairs(LocalPlayer and LocalPlayer.PlayerGui:GetDescendants() or {}) do
 		local at = data[g].class == "SurfaceGui" and g.Enabled and g.Adornee
 		if at then
 			worn[at] = worn[at] or {}
 			table.insert(worn[at], tree(g))
 		end
+		local over = data[g].class == "BillboardGui" and g.Enabled and g.Adornee
+		if over then
+			-- Preso num Attachment: vale a peça dele, com a distância até ela.
+			local part = data[over].class == "Attachment" and over.Parent or over
+			if part and data[part].class ~= "Model" then
+				floating[part] = ',"bill":' .. tree(g) .. (part ~= over and ',"at":' .. json(over.WorldPosition - part.Position) or "")
+			end
+		end
 	end
 end
 local function partJson(p)
 	local d = data[p]
-	local extra, guis = "", worn[p] and table.clone(worn[p]) or {}
+	local extra, guis = floating[p] or "", worn[p] and table.clone(worn[p]) or {}
 	local t = 1 - (1 - p.Transparency) * (1 - p.LocalTransparencyModifier)
 	for _, c in ipairs(d.children) do
 		local class = data[c].class

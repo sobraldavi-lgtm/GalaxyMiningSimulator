@@ -57,6 +57,10 @@ jobs:
         if: always()
         run: luau tests/planets.spec.luau
 
+      - name: Testes de regra - guardiões, relíquias, estrelas e eventos
+        if: always()
+        run: luau tests/guardian.spec.luau
+
       - name: Testes de balanceamento (progressão crescente, chances, ovos dos planetas)
         if: always()
         run: luau tests/balance.spec.luau
@@ -89,7 +93,7 @@ jobs:
           ls -la build
 
       # O jogo inteiro (servidor + cliente) num Roblox simulado: cena de entrada completa e pulada.
-      - name: Simulação do jogo (entrada, relevo, mira, meteoros, Top 50 e brinquedos)
+      - name: Simulação do jogo (entrada, relevo, mira, meteoros, Top 50, brinquedos, guardião e eventos)
         if: always()
         run: |
           python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
@@ -99,9 +103,13 @@ jobs:
           python3 tools/simulador/simular.py tools/simulador/cenario_planetas.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_ranking.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_brinquedos.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_chuva.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_reforco.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_eventos.luau & eventos=$!
+          python3 tools/simulador/simular.py tools/simulador/cenario_guardiao.luau & guardiao=$!
           python3 tools/simulador/simular.py tools/simulador/cenario_meteoro_perdido.luau
           wait $eventos
+          wait $guardiao
 
       # Dez bots, um de cada perfil, por uma hora virtual: o jogo continua andando com vários jogadores.
       - name: Bots jogando (amostra)

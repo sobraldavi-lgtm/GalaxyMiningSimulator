@@ -2,7 +2,7 @@
 -- Executado por tools/simular_bots.py, que define BOTS (lista de perfis) e LIMITE.
 --
 -- O que é real: mapa, regras, preços, sorteios, distâncias, intervalo entre golpes,
--- linha de visão, meteoros, salvamento e ranking. O bot só faz o que um cliente faz:
+-- linha de visão, meteoros, guardiões, eventos, salvamento e ranking. O bot só faz o que um cliente faz:
 -- manda golpes e ações, aciona prompts e lê o estado que o servidor devolve.
 -- O que é suposição: ritmo de clique, tempo em menus, desvio ao andar e gosto de
 -- cada perfil (tools/simular_bots.py). Andar = esperar distância ÷ 16 studs/s.
@@ -13,7 +13,9 @@ Sim.freezeWorld()
 
 local RS = game:GetService("ReplicatedStorage")
 local Config = require(RS.Shared.MiningConfig)
-local STATE, MINING = RS.InventoryState, RS.MiningRequest
+local STATE, MINING, FIGHT, EVENT = RS.InventoryState, RS.MiningRequest, RS.GuardianEvent, RS.WorldEvent
+local guardianOf = {}
+for _, guardian in ipairs(Config.Guardians) do guardianOf[guardian.Id] = guardian end
 local world, planets = workspace.TerraNova, workspace.Planets
 local WALK = 16
 
@@ -51,16 +53,31 @@ local function newBot(p)
 	local rng = Random.new(p.seed)
 	local bot = { name = p.name, kind = p.kind, clicks = 0, blocked = 0, time = { minerar = 0, andar = 0, menu = 0, parado = 0, meteoro = 0 },
 		journal = {}, denied = {}, zones = {}, missions = {}, eggs = 0, dupes = 0, eggCredits = 0, trips = 0, levelWait = {}, droughts = {},
-		hitsSum = 0, oresMined = 0, meteors = 0, meteorWait = 0, autoSales = 0, meteorsFailed = 0 }
+		hitsSum = 0, oresMined = 0, meteors = 0, meteorWait = 0, autoSales = 0, meteorsFailed = 0,
+		fights = {}, quiet = {}, stars = 0, shards = 0, crackHits = 0, struck = 0 }
+	bot.time.guardiao, bot.time.evento = 0, 0
 	local state, result, planet = nil, nil, "TerraNova"
 	local function finished() return state.MissionIndex > #Config.Missions end
 	local t0, lastBuy = nil, 0
 	local player
 	local function clock() return Sim.now - t0 end
-	local function note(kind, text) table.insert(bot.journal, { math.floor(clock()), kind, text }) end
+	-- Trecho sem novidade: nada comprado, nenhuma missão, estrela, melhoria, relíquia, meteoro ou estrela do chão.
+	local lastNews = 0
+	local function news()
+		local gap = clock() - lastNews
+		if gap > 480 then table.insert(bot.quiet, { math.floor(lastNews), math.floor(gap), planet }) end
+		lastNews = clock()
+	end
+	local function note(kind, text) news() table.insert(bot.journal, { math.floor(clock()), kind, text }) end
 
+	local announced = {} -- golpes do guardião ainda não respondidos
 	local function hear(remote, value)
 		if remote == MINING then result = value return end
+		if remote == FIGHT then
+			if value.Kind == "attack" then table.insert(announced, value)
+			elseif value.Kind == "struck" then bot.struck += 1 end
+			return
+		end
 		local old = state
 		state = value
 		if not old then return end
@@ -183,8 +200,114 @@ local function newBot(p)
 			if rested > 20 then break end
 			task.wait(math.max(0.21, rng:NextNumber(0.75, 1.25) / p.cps))
 		end
-		if site:GetAttribute("State") == "broken" and mine >= Config.Meteor.MinHits then bot.meteors += 1 else bot.meteorsFailed += 1 end
+		if site:GetAttribute("State") == "broken" and mine >= Config.Meteor.MinHits then bot.meteors += 1 news() else bot.meteorsFailed += 1 end
 		bot.time.meteoro += Sim.now - started
+	end
+
+	-- Chuva de Estrelas: quem gosta de evento corre atrás das estrelas por perto.
+	local function catchStars()
+		if EVENT:GetAttribute("Id") ~= "StarRain" or not p.meteors then return false end
+		local started, caught, from = Sim.now, 0, root().Position
+		for _ = 1, 12 do
+			local best, bestDistance
+			for _, shard in ipairs(workspace.StarShards:GetChildren()) do
+				local distance = flat(shard.Position, root().Position)
+				if shard:GetAttribute("Planet") == planet and distance < 70 and (not best or distance < bestDistance) then best, bestDistance = shard, distance end
+			end
+			if not best then break end
+			local walked = bot.time.andar
+			walk(best.Position, 2)
+			bot.time.andar = walked
+			task.wait(0.2)
+			caught += 1
+		end
+		bot.shards += caught
+		bot.time.evento += Sim.now - started
+		if caught > 0 then news() end
+		return caught > 0
+	end
+
+	-- ---------- Guardião ----------
+	local function strongEnough(guardian)
+		local blow = math.min(state.Power * (1 + (state.Lessons[guardian.Id] or 0) * Config.Guardian.LessonPower), guardian.Health / Config.Guardian.MinBlows)
+		return guardian.Health / blow / (p.cps * 0.6) < Config.Guardian.Duration * p.brave
+	end
+	local function fightGuardian(id)
+		if not travel(id) then return false end
+		local site, guardian = places[id].site, guardianOf[id]
+		local started = Sim.now
+		walk(site.Gong.Position, 5)
+		if site:GetAttribute("State") == "landed" and site:FindFirstChild("Meteor") then joinMeteor(site) walk(site.Gong.Position, 5) end
+		table.clear(announced)
+		for _ = 1, 8 do
+			if site:FindFirstChild("Guardian") and site.Guardian:GetAttribute("Phase") ~= "won" and site.Guardian:GetAttribute("Phase") ~= "lost" then break end
+			spend("menu", 0.6)
+			Sim.fire(site.Gong.Challenge.Triggered, player)
+			if site:FindFirstChild("Guardian") then break end
+			spend("parado", 5)
+		end
+		local body = site:FindFirstChild("Guardian")
+		if not body then return false end
+		local center = body.Position
+		local turn, away = rng:NextNumber(0, math.pi * 2), rng:NextNumber(11, 16)
+		local function spot(a) return Vector3.new(center.X + math.cos(a) * away, 3.9, center.Z + math.sin(a) * away) end
+		place(spot(turn))
+		local plans, blows, landAt, before = {}, 0, nil, bot.struck
+		local function threatened(attack, a)
+			local at = spot(a) - center
+			if attack.Attack == "Slam" then
+				for _, circle in ipairs(attack.Spots) do
+					if math.sqrt((at.X - circle[1]) ^ 2 + (at.Z - circle[2]) ^ 2) <= attack.Radius + 0.5 then return true end
+				end
+				return false
+			end
+			return math.abs((math.deg(math.atan2(at.Z, at.X)) - attack.Direction + 180) % 360 - 180) <= attack.Angle / 2 + 3
+		end
+		while body.Parent and body:GetAttribute("Phase") ~= "won" and body:GetAttribute("Phase") ~= "lost" do
+			for _, attack in ipairs(announced) do
+				local ready = rng:NextNumber() < p.dodge -- viu a tempo?
+				if attack.Attack == "Wave" then
+					local passes = attack.At - workspace:GetServerTimeNow() + Sim.now + (away - Config.Guardian.Wave.From) / Config.Guardian.Wave.Speed
+					table.insert(plans, { at = passes - (ready and rng:NextNumber(0.05, 0.4) or rng:NextNumber(0.7, 1.2)), jump = true })
+				elseif ready and threatened(attack, turn) then
+					table.insert(plans, { at = Sim.now + rng:NextNumber(0.3, 0.8), attack = attack })
+				end
+			end
+			table.clear(announced)
+			if landAt and Sim.now >= landAt then place(spot(turn)) landAt = nil end
+			for index = #plans, 1, -1 do
+				local plan = plans[index]
+				if Sim.now >= plan.at then
+					table.remove(plans, index)
+					if plan.jump then
+						local at = spot(turn)
+						place(Vector3.new(at.X, 9.5, at.Z))
+						landAt = Sim.now + 0.5
+					else
+						for step = 1, 12 do
+							local other = turn + math.ceil(step / 2) * math.rad(18) * (step % 2 == 0 and 1 or -1)
+							if not threatened(plan.attack, other) then
+								task.wait((spot(other) - spot(turn)).Magnitude / WALK)
+								turn = other
+								place(spot(turn))
+								break
+							end
+						end
+					end
+				end
+			end
+			local goal = body
+			for index = 1, Config.Guardian.Totems do goal = site:FindFirstChild("Totem" .. index) or goal end
+			result = nil
+			Sim.fireServer(MINING, player, "Hit", goal)
+			if result and result.Damage then blows += 1 bot.clicks += 1 end
+			task.wait(math.max(0.21, rng:NextNumber(0.8, 1.2) / p.cps))
+		end
+		local won = state.Relics[id] ~= nil
+		table.insert(bot.fights, { id, math.floor(clock()), won, math.floor(Sim.now - started), blows, bot.struck - before, state.Relics[id] or 0 })
+		if won then note("guardiao", guardian.Name) end
+		bot.time.guardiao += Sim.now - started
+		return won
 	end
 
 	-- Mochila grande demora a encher: volta antes se o que carrega já paga a próxima compra
@@ -205,12 +328,24 @@ local function newBot(p)
 	local function mineUntilFull(ore)
 		if not travel(worldOf[ore]) then return end
 		local base = bases[ore][rng:NextInteger(1, 3)]
-		local function stand()
+		local stand
+		function stand()
 			local angle, distance = rng:NextNumber(0, math.pi * 2), rng:NextNumber(6, 11)
 			local at = base.Position + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
 			walk(at, 0)
 		end
+		-- Quem segue a rachadura fica no meio do trio, com os três depósitos ao alcance.
+		local mission = Config.Missions[state.MissionIndex]
+		local follows = rng:NextNumber() < p.crack or mission and mission.Kind == "Crack"
+		if follows then
+			stand = function()
+				local a, b, c = bases[ore][1].Position, bases[ore][2].Position, bases[ore][3].Position
+				local middle = (a + b + c) / 3
+				walk(Vector3.new(middle.X + rng:NextNumber(-2, 2), 3.9, middle.Z + rng:NextNumber(-2, 2)), 0)
+			end
+		end
 		stand()
+		local crackAt -- quando percebe que a rachadura mudou de lugar
 		local started, meteorBefore = Sim.now, bot.time.meteoro + bot.time.andar + bot.time.parado
 		local before = state.Weight
 		local refused = 0
@@ -220,6 +355,15 @@ local function newBot(p)
 			if result and result.Damage then
 				bot.clicks += 1
 				refused = 0
+				if result.Cracked then bot.crackHits += 1 end
+				if follows and result.Crack and result.Crack ~= base then
+					crackAt = crackAt or Sim.now + rng:NextNumber(0.4, 1.4)
+					if Sim.now >= crackAt then
+						crackAt = nil
+						if (result.Crack.Position - root().Position).Magnitude <= Config.Reach then base = result.Crack
+						else walk(result.Crack.Position, 9) base = result.Crack end
+					end
+				else crackAt = nil end
 				if result.Remaining == 0 then
 					bot.oresMined += 1
 					if finished() then break end
@@ -251,6 +395,8 @@ local function newBot(p)
 				if site then
 					joinMeteor(site)
 					stand()
+				elseif catchStars() then
+					stand()
 				end
 				if worthSelling(started) then break end
 			end
@@ -277,6 +423,7 @@ local function newBot(p)
 		lastBuy = clock()
 		note(kind, name .. (price and price > 0 and " (" .. string.format("%.4g", price) .. " Cr)" or ""))
 	end
+	local function toolNow() return state.ToolPower * (1 + state.ToolLevel * Config.Reinforce.Bonus) end
 	local function currentPack() return packIndex[state.BackpackId] end
 	local function bestTool(limit)
 		local best
@@ -305,6 +452,14 @@ local function newBot(p)
 	local function nextZone()
 		for index, zone in ipairs(Config.Zones) do if not unlocked(zone) then return zone, index end end
 	end
+	-- Guardião que barra o caminho agora: o da missão ou o da próxima licença, quando o
+	-- dinheiro dela já está chegando.
+	local function guardianAhead()
+		local mission, zone = Config.Missions[state.MissionIndex], nextZone()
+		local id = mission and mission.Kind == "Guardian" and mission.Target
+			or zone and zone.Guardian and not state.Relics[zone.Guardian] and state.Credits >= zone.Price * 0.5 and zone.Guardian
+		return id and (id == "TerraNova" or state.Zones[id]) and not state.Relics[id] and id or nil
+	end
 	local function visitShop()
 		local spot = places[planet].shop
 		if planet ~= "TerraNova" or flat(root().Position, spot) > 30 then walk(spot, 6) end
@@ -321,6 +476,17 @@ local function newBot(p)
 		act("BuyBackpack", pack.Id)
 		if state.BackpackId ~= before then bought("mochila", pack.Name, pack.Price) end
 		spend("menu", 0.9)
+	end
+	-- Reforço da ferramenta em uso: feito na Mochila, sem ir à loja.
+	local function reinforce()
+		local before = state.ToolLevel
+		local price = state.ReinforceCost
+		menu(0.8)
+		act("Reinforce")
+		if state.ToolLevel > before then
+			bot.reinforced = (bot.reinforced or 0) + 1
+			bought("reforco", state.ToolName .. " +" .. state.ToolLevel, price)
+		end
 	end
 	local function buyZone(zone)
 		menu(1)
@@ -340,11 +506,13 @@ local function newBot(p)
 		if #state.EquippedPets < state.PetSlots then weakest = 0 end
 		local gain = 0
 		for _, entry in ipairs(egg.Odds) do
-			if not state.OwnedPets[entry[1]] then gain += math.max(0, petById[entry[1]].Bonus - weakest) * entry[2] / 100 end
+			local id, bonus = entry[1], petById[entry[1]].Bonus
+			if not state.OwnedPets[id] then gain += math.max(0, bonus - weakest) * entry[2] / 100
+			elseif (state.PetStars[id] or 0) < Config.PetStars.Max and table.find(state.EquippedPets, id) then gain += bonus * Config.PetStars.Bonus * entry[2] / 100 end
 		end
 		return gain > 0.02 and gain / (1 + state.PetBonus) > 0.04
 	end
-	local function openEggs(egg, count)
+	local function openEggs(egg, count, forced)
 		local left, from = Sim.now, planet
 		if planet ~= "TerraNova" and not travel("TerraNova") then return end
 		walk(ovni.Position, 7)
@@ -360,12 +528,13 @@ local function newBot(p)
 				bot.eggs += 1
 				eggPlan[egg.Id] = (eggPlan[egg.Id] or 0) + 1
 				if hatch.Duplicate then bot.dupes += 1 end
+				if hatch.StarUp then bot.stars += 1 news() end
 				local pet = petById[hatch.PetId]
 				if not hatch.Duplicate then bought("pet", pet.Name .. " [" .. pet.Rarity .. "]", 0) end
 			end
 			bot.eggCredits += math.max(0, credits - state.Credits)
 			spend("menu", many and 4.5 or 3)
-			if not eggWorth(egg) then break end
+			if not forced and not eggWorth(egg) then break end
 		end
 		if p.tidy or rng:NextNumber() < 0.5 then spend("menu", 0.8) act("EquipBestPets") end
 		if from ~= "TerraNova" then
@@ -409,7 +578,7 @@ local function newBot(p)
 			bot.levelWait[zone.Id] = bot.levelWait[zone.Id] or { math.floor(clock()), 0 }
 			bot.levelWait[zone.Id][2] = math.floor(clock()) - bot.levelWait[zone.Id][1]
 		end
-		local canZone = zone and state.Level >= zone.Level and credits >= zone.Price
+		local canZone = zone and state.Level >= zone.Level and credits >= zone.Price and (not zone.Guardian or state.Relics[zone.Guardian] ~= nil)
 		local reserve = 0 -- quanto guardar para a licença
 		if zone and state.Level >= zone.Level - 1 then reserve = zone.Price * p.saver end
 		local kind = p.kind
@@ -435,10 +604,13 @@ local function newBot(p)
 			toolPick = nil
 			for _, t in ipairs(tools) do
 				if t.def.Power > state.ToolPower and t.def.Price <= credits and (not t.def.Planet or state.Zones[t.def.Planet]) then
-					local time = payback(state.Power * t.def.Power / state.ToolPower, state.Capacity, t.def.Price)
+					local time = payback(state.Power * t.def.Power / toolNow(), state.Capacity, t.def.Price)
 					if time < bestTime then bestTime, toolPick = time, t end
 				end
 			end
+			-- Sem retorno em Créditos, mas o guardião ainda é forte demais: compra poder.
+			local guard = guardianAhead()
+			if not toolPick and guard and not strongEnough(guardianOf[guard]) then toolPick = bestTool(credits) end
 			local candidate = bestPack(credits - (toolPick and toolPick.def.Price or 0))
 			if candidate and payback(state.Power, state.Capacity * candidate.Capacity / Config.Backpacks[currentPack()].Capacity, candidate.Price) < 900 then packPick = candidate end
 		elseif kind == "Mochileiro" then
@@ -459,11 +631,19 @@ local function newBot(p)
 			end
 		end
 		-- Ir à loja custa tempo: só vale por um ganho visível (ou no começo do jogo).
-		local gain = (toolPick and toolPick.def.Power / state.ToolPower or 1) * (packPick and packPick.Capacity / Config.Backpacks[currentPack()].Capacity or 1)
+		local gain = (toolPick and toolPick.def.Power / toolNow() or 1) * (packPick and packPick.Capacity / Config.Backpacks[currentPack()].Capacity or 1)
 		if (toolPick or packPick) and gain >= p.minGain then
 			visitShop()
 			if toolPick then buyTool(toolPick) end
 			if packPick and state.Credits >= packPick.Price then buyPack(packPick) end
+			return true
+		end
+		-- Nada maior cabe no bolso: reforça a ferramenta, se o cartão da tela mandar e a
+		-- próxima ferramenta ainda estiver longe. Na missão, reforça assim que puder.
+		local forge, mission = state.ReinforceCost, Config.Missions[state.MissionIndex]
+		if forge and (mission and mission.Kind == "Reinforce" and forge <= credits
+			or forge <= budget and (not tool or tool.def.Price - credits > forge * 1.5) and clock() - lastBuy > 60) then
+			reinforce()
 			return true
 		end
 		local egg = wantedEgg(kind == "Colecionador" and credits * 0.8 or budget * 0.45)
@@ -499,9 +679,35 @@ local function newBot(p)
 	end
 
 	-- Missões que pedem ir a algum lugar.
+	local guardSince = {}
 	local function doMission()
 		local mission = Config.Missions[state.MissionIndex]
 		if not mission then return end
+		-- Guardião: enfrenta quando a missão pede ou quando a próxima licença está perto.
+		-- Fraco demais, espera ficar mais forte; depois de uns doze minutos, tenta assim mesmo.
+		local guard = guardianAhead()
+		if guard then
+			guardSince[guard] = guardSince[guard] or clock()
+			if strongEnough(guardianOf[guard]) or clock() - guardSince[guard] > 720 / p.brave then
+				guardSince[guard] = clock()
+				fightGuardian(guard)
+				return
+			end
+		end
+		if (mission.Kind == "Hatch" or mission.Kind == "Star") and rng:NextNumber() < p.attention then
+			for index = #eggs, 1, -1 do
+				local egg = eggs[index]
+				local open = not egg.Zone or state.Zones[egg.Zone]
+				local wanted = mission.Kind == "Hatch" and egg.Id == mission.Target
+				if mission.Kind == "Star" and open then
+					for _, entry in ipairs(egg.Odds) do
+						if state.OwnedPets[entry[1]] and (state.PetStars[entry[1]] or 0) < Config.PetStars.Max and entry[2] >= 15 then wanted = true end
+					end
+				end
+				if open and wanted and state.Credits >= egg.Price * 3 then openEggs(egg, 1, true) return end
+			end
+			return
+		end
 		if mission.Kind == "Pet" and state.OwnedPets[mission.Target] then
 			-- Tem o Gato guardado: precisa equipar para a missão andar.
 			if rng:NextNumber() < p.attention then
@@ -574,7 +780,7 @@ for _, bot in ipairs(list) do
 	print("BOT\t" .. json:JSONEncode({ name = bot.name, kind = bot.kind, finish = bot.finish or 0, clicks = bot.clicks, blocked = bot.blocked,
 		time = bot.time, journal = bot.journal, denied = bot.denied, zones = bot.zones, missions = bot.missions, eggs = bot.eggs, dupes = bot.dupes,
 		eggCredits = bot.eggCredits, trips = bot.trips, levelWait = bot.levelWait, droughts = bot.droughts, rounds = bot.rounds, hitsSum = bot.hitsSum,
-		oresMined = bot.oresMined, meteors = bot.meteors, meteorsFailed = bot.meteorsFailed, autoSales = bot.autoSales, worstHits = bot.worstHits or 0, tooHard = bot.tooHard or 0, eggTrips = bot.eggTrips or 0, eggTripTime = bot.eggTripTime or 0,
+		oresMined = bot.oresMined, meteors = bot.meteors, meteorsFailed = bot.meteorsFailed, autoSales = bot.autoSales, fights = bot.fights, quiet = bot.quiet, stars = bot.stars, reinforced = bot.reinforced or 0, shards = bot.shards, crackHits = bot.crackHits, struck = bot.struck, relics = s.Relics, relicBonus = s.RelicBonus, worstHits = bot.worstHits or 0, tooHard = bot.tooHard or 0, eggTrips = bot.eggTrips or 0, eggTripTime = bot.eggTripTime or 0,
 		worstOre = bot.worstOre or "", level = s.Level, lifetime = s.LifetimeCredits, rebirths = s.Rebirths, power = s.Power, petBonus = s.PetBonus,
 		pets = owned, secret = secret, equipped = equipped, tool = s.ToolName, pack = s.BackpackName, mission = s.MissionIndex, fragments = s.Fragments,
 		playSeconds = s.PlaySeconds or 0 }))

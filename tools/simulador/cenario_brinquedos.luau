@@ -11,8 +11,10 @@ while gui:GetAttribute("GalaxyCutscene") or gui:GetAttribute("GalaxyTutorialOpen
 Sim.run(1)
 local Inventory = require(game:GetService("ServerScriptService"):FindFirstChild("InventoryService", true))
 local inventory = Inventory.GetInventory(player)
-inventory.credits, inventory.xp = 5e14, 1e8
-for _, zone in ipairs(require(game:GetService("ReplicatedStorage").Shared.MiningConfig).Zones) do
+inventory.credits, inventory.xp = 5e15, 1e8
+local Config = require(game:GetService("ReplicatedStorage").Shared.MiningConfig)
+for _, guardian in ipairs(Config.Guardians) do inventory.relics[guardian.Id] = 1 end
+for _, zone in ipairs(Config.Zones) do
 	if zone.Price > 0 then assert(inventory:UnlockZone(zone.Id)) end
 end
 Inventory.Publish(player, "", "info")

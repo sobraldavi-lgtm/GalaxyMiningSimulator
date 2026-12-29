@@ -35,6 +35,10 @@ WALK_SECONDS = 20.0  # ida e volta mina <-> Estação de Venda, por mochila
 POST_SECONDS = 7.0  # ida e volta mina <-> posto da mina
 WALK_SPEED = 16.0  # studs/s
 STOP_SECONDS = 3.0  # parar, usar o balcão e voltar a mirar
+CRACK_SHARE = 0.6  # parte dos golpes dados no depósito com a rachadura acesa
+GUARDIAN_MIN_BLOWS = 70  # Config.Guardian.MinBlows
+FIGHT_UPTIME = 0.65  # parte da luta em que se consegue bater (o resto é desviar e quebrar o escudo)
+FIGHT_SECONDS = 110.0  # ir à cratera, vencer o guardião e voltar
 
 
 def planet_walk(planet):
@@ -114,6 +118,10 @@ def load():
     config = {
         "Power": float(re.search(r"^\tPower = ([\d.]+)", text, re.M).group(1)),
         "HitInterval": float(re.search(r"^\tHitInterval = ([\d.]+)", text, re.M).group(1)),
+        "RelicPower": float(re.search(r"\bRelicPower = ([\d.]+)", text).group(1)),
+        "Guardians": {g["Id"]: g for g in list_entries(section(text, "Guardians"))},
+        "CrackFactor": float(re.search(r"Crack = table\.freeze\(\{[^}]*?Factor = ([\d.]+)", text).group(1)),
+        "GuardianDuration": float(re.search(r"Guardian = table\.freeze\(\{\s*Duration = ([\d.]+)", text).group(1)),
         "BonusCap": float(re.search(r"BonusCap = ([\d.]+)", text).group(1)),
         "LevelXp": [int(x) for x in re.search(r"LevelXp = table\.freeze\(\{([^}]*)\}", text).group(1).split(",")],
         "LevelStepAfter": int(re.search(r"LevelStepAfter = (\d+)", text).group(1)),
@@ -165,9 +173,11 @@ class Player:
         self.zones = {"Starter"}
         self.eggs = set()
         self.log = []
+        self.fights = []
+        self.relics = 0  # guardiões vencidos: um antes de cada licença de planeta
 
     def total_power(self):
-        return self.power * (1 + min(self.pet_bonus, self.c["BonusCap"]))
+        return self.power * (1 + min(self.pet_bonus, self.c["BonusCap"])) * (1 + self.relics * self.c["RelicPower"])
 
     def capacity(self):
         return self.c["Backpacks"][self.backpack]["Capacity"]
@@ -176,7 +186,10 @@ class Player:
         """Créditos/s, minérios/s e XP/s minerando só este minério."""
         ore = self.c["Ores"][ore_id]
         per_bag = max(1, int(self.capacity() // ore["Weight"]))
-        mine_time = per_bag * hits(ore["Resistance"], self.total_power()) * self.c["HitInterval"]
+        # Golpes médios: parte dos depósitos com a rachadura acesa, parte sem.
+        blows = (CRACK_SHARE * hits(ore["Resistance"], self.total_power() * self.c["CrackFactor"])
+                 + (1 - CRACK_SHARE) * hits(ore["Resistance"], self.total_power()))
+        mine_time = per_bag * blows * self.c["HitInterval"]
         xp_bag = per_bag * (self.c["XpPerPlanetOre"] if ore.get("Planet") else 1) + min(self.c["XpPerSale"], per_bag)
         gold = self.c["GoldBonus"]  # pago na hora, sempre a 100%
         planet = ore.get("Planet")
@@ -223,6 +236,11 @@ class Player:
             self.backpack = ident
         elif kind == "zone":
             self.zones.add(ident)
+            if ident in PLANETS:
+                # O guardião do mundo anterior precisa cair antes: ida, luta e relíquia.
+                self.fights.append((ident, self.total_power()))
+                self.relics += 1
+                self.time += FIGHT_SECONDS
         elif kind == "egg":
             self.eggs.add(ident)
             self.pet_bonus = max(self.pet_bonus, PET_PLAN[ident]["Bonus"])
@@ -328,6 +346,18 @@ def run(verbose=False):
     for t, ore, rate, power in best_history:
         print(f"  {fmt_time(t):>9}  {config['Ores'][ore]['Name']:<22} {rate:>10,.0f} Cr/s  poder {power:,.0f}".replace(",", "."))
 
+    print("\n-- Guardiões (poder ao comprar a licença seguinte) --")
+    fights = list(player.fights) + [("fim", player.total_power())]
+    for guardian, (_, power) in zip(config["Guardians"].values(), fights):
+        blows = hits(guardian["Health"], min(power, guardian["Health"] / GUARDIAN_MIN_BLOWS))
+        seconds = blows * config["HitInterval"] / FIGHT_UPTIME
+        weak = hits(guardian["Health"], power / 3) * config["HitInterval"]
+        print(f"  {guardian['Name']:<26} {blows:>3} golpes, ~{seconds:.0f} s de luta; com 1/3 do poder, {weak:.0f} s só batendo")
+        if not 25 <= seconds <= config["GuardianDuration"] * 0.85:
+            failures.append(f"guardião {guardian['Id']}: {seconds:.0f} s de luta (meta 25–{config['GuardianDuration'] * 0.85:.0f})")
+        if guardian["Id"] != "Brainrot" and weak <= config["GuardianDuration"]:
+            failures.append(f"guardião {guardian['Id']}: cai com um terço do poder esperado")
+
     print("\n-- Golpes por minério dos planetas --")
     # Poder real da simulação (ferramenta x pets) ao liberar o planeta e ao fim da fase.
     for planet in PLANETS:
@@ -371,11 +401,11 @@ def run(verbose=False):
     if unlock_time.get("Vulkar") is not None:
         print(f"  info Terra Nova até a licença de Vulkar: {fmt_time(unlock_time['Vulkar'])}")
     planet_tools = [(i, g, t) for i, g, t in tool_gaps if config["Upgrades"][i].get("Planet")]
-    slow = [(i, g) for i, g, _ in planet_tools if not 60 <= g <= 6 * 60]
-    print(f"  {'OK ' if not slow else 'FALHA'} ferramentas dos planetas em 1–6 min desde a compra anterior: "
+    slow = [(i, g) for i, g, _ in planet_tools if not 60 <= g <= 8 * 60]
+    print(f"  {'OK ' if not slow else 'FALHA'} ferramentas dos planetas em 1–8 min desde a compra anterior: "
           + ", ".join(f"{i} {g / 60:.1f}" for i, g, _ in planet_tools))
     for ident, gap in slow:
-        failures.append(f"{ident}: {gap / 60:.1f} min desde a compra anterior (meta 1–6)")
+        failures.append(f"{ident}: {gap / 60:.1f} min desde a compra anterior (meta 1–8)")
     # Monotonicidade: ao liberar o planeta, seu minério rende mais Cr/s que o
     # melhor anterior; no fim da fase, o minério mais forte do planeta é o que mais rende.
     for planet in PLANETS:
