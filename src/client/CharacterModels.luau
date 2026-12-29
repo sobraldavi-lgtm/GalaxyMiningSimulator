@@ -3,7 +3,8 @@
 -- a interface pedem por `Look` e não precisam saber de que mundo cada bicho é.
 local Base = require(script.Parent:WaitForChild("BrainrotModels"))
 local sources = { Base, require(script.Parent:WaitForChild("ClassicModels")), require(script.Parent:WaitForChild("SnackModels")),
-	require(script.Parent:WaitForChild("BathModels")), require(script.Parent:WaitForChild("SchoolModels")) }
+	require(script.Parent:WaitForChild("BathModels")), require(script.Parent:WaitForChild("SchoolModels")),
+	require(script.Parent:WaitForChild("ArcadeModels")), require(script.Parent:WaitForChild("PajamaModels")), require(script.Parent:WaitForChild("PartyModels")) }
 
 local Characters = { brush = Base.brush, child = Base.child, digit = Base.digit, heads = {}, eyes = {}, tools = {}, packs = {}, pets = {} }
 for _, source in ipairs(sources) do

@@ -300,7 +300,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     passagem; minerar os nove depósitos de cada um e vender no balcão.
 40. **Save antigo:** entrar com uma conta que terminou as cinco missões: a campanha continua em
     "Pedra que cai" e os contratos seguem abertos.
-41. **Brainrot:** comprar a licença (Recreio, nível 32, 450 bi) e viajar. O chão é rosa, a mina
+41. **Brainrot:** comprar a licença (Festolândia, nível 44, 400 tri) e viajar. O chão é rosa, a mina
     forma um 67 vista do alto e as cinco estátuas ficam sobre os pedestais, mexendo devagar.
     Ligar "Movimento reduzido" e "Gráficos leves": as estátuas param. FPS no celular.
 42. **Equipamento Brainrot:** equipar cada ferramenta e mochila em avatar R15 e R6: em pé na mão,
@@ -314,9 +314,9 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     câmera. Subir num pula-pula: o boneco sobe e cai sem dano nem travar; testar com ping alto.
 46. **Equipamento novo:** as 12 ferramentas e 12 mochilas em avatar R15 e R6, sem atravessar o corpo.
 47. **Rostos dos minérios:** todos têm olhos virados para a câmera e fazem careta no golpe.
-48. **Loja por mundo:** tocar nos oito planetas do topo da loja rola a lista até a faixa certa, no PC e
+48. **Loja por mundo:** tocar nos onze planetas do topo da loja rola a lista até a faixa certa, no PC e
     com o celular deitado e em pé.
-49. **Hangar com oito mundos:** nomes e carimbos legíveis; tocar no planeta leva à linha dele.
+49. **Hangar com onze mundos:** nomes e carimbos legíveis; tocar no planeta leva à linha dele.
 50. **Top 50, quadros:** em cada mundo, andar do pouso até a praça: três quadros acesos, pódio com a
     foto do avatar, lista rolando devagar e a sua posição embaixo. Viajar e conferir que os quadros
     aparecem no mundo novo.
@@ -325,6 +325,35 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 52. **Top 50, dados:** com a API ligada no Studio, vender, sair e voltar: o valor continua na lista e o
     DataStore usado é `GalaxyTop_Lifetime_Studio`, e não `GalaxyTop_Lifetime`.
 53. **Dois jogadores no mesmo depósito:** um na frente do outro: os dois conseguem minerar.
+54. **Segurar para minerar:** segurar o botão do mouse, o dedo, o R2 e o botão Minerar: o golpe se repete e
+    para ao soltar, ao abrir uma janela e ao apontar para o vazio. Clicar solto continua valendo. Repetir com ping alto.
+55. **Mais tempo de jogo:** o terceiro quadro mostra horas e minutos e cresce; sair e voltar mantém o valor.
+56. **Pixelônia, Pijâmia e Festolândia:** comprar cada licença, viajar, minerar os nove depósitos, vender e comprar.
+    Conferir relevo, cores do chão e FPS no celular.
+57. **Fliperama de Pixelônia:** chegar perto da máquina: o jogo começa, o pulo do boneco faz o Miaupixel pular
+    e o recorde fica até sair do servidor. Conferir se o texto da tela está nítido e se o jogo para ao se afastar.
+58. **Pista de dança:** cada quadrado acende ao ser pisado; com os 25 acesos aparece "PISTA PERFEITA!".
+59. **Gravidade de Pijâmia:** o pulo fica mais alto e lento só ali. Ao viajar, renascer ou morrer, a gravidade volta ao normal.
+60. **Festolândia:** encostar ou clicar numa bexiga estoura; "Assoprar as velas" apaga, solta fogos e as velas acendem
+    de novo. Ligar "Movimento reduzido" e "Gráficos leves" e repetir. Com 2 jogadores, cada um vê o seu.
+61. **Save antigo em Brainrot:** uma conta com a licença de Brainrot da versão anterior continua entrando no planeta e
+    volta à missão "Insira uma ficha".
+
+## Entrega: três mundos novos e mudanças pedidas (29/12/2026)
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Regras (licenças, ovos, equipamento, 20 missões, teto, XP em dobro, migração do save) | `tests/*.spec.luau` executados | Passou |
+| Economia | `tools/simulate_economy.py` | 27 a 28 min por planeta novo; última compra às 4h58 (hipótese) |
+| Linha de visão dos depósitos | `tools/check_mining_sight.py` | Passou |
+| Segurar para minerar | simulador, `cenario_mira` | Passou |
+| Minerar os nove depósitos e vender em cada um dos dez planetas | simulador, `cenario_planetas` | Passou |
+| Fliperama, pista, gravidade, bexigas e velas; nada disso paga | simulador, `cenario_brinquedos` | Passou |
+| Três quadros nos onze mundos, com "Mais tempo de jogo" | simulador, `cenario_ranking` | Passou |
+| "Mais ricos" com fortunas acima do limite do OrderedDataStore | `tests/datastore.spec.luau` executado | Passou |
+| Mundos, bichos, equipamento, loja, mochila e hangar | imagens do simulador (PC, celular deitado e em pé) | Conferido na imagem |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Execução no Roblox Studio | passos 54 a 61 | **Não executado** |
 
 ## Entrega: Top 50 global e 100 bots (28/12/2026)
 

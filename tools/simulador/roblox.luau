@@ -376,7 +376,7 @@ local DEFAULT = {
 	Range = 8, Brightness = 1, Health = 100, MaxHealth = 100, HipHeight = 2, Rotation = 0, FillTransparency = 0.5, OutlineTransparency = 0,
 	Reflectance = 0, LayoutOrder = 0, ResetOnSpawn = true, DisplayOrder = 0, PixelsPerStud = 50, LightInfluence = 1, StarCount = 3000,
 	ScrollingEnabled = true, HoldDuration = 0, MaxActivationDistance = 10, RequiresLineOfSight = true, AutoButtonColor = true,
-	GlobalShadows = true, ClockTime = 14, MaxDistance = 0, CharacterAutoLoads = true, Interactable = true, TextStrokeTransparency = 1, WaitForChild = nil,
+	GlobalShadows = true, ClockTime = 14, MaxDistance = 0, CharacterAutoLoads = true, Gravity = 196.2, Interactable = true, TextStrokeTransparency = 1, WaitForChild = nil,
 }
 local function defaultOf(class, key, kind)
 	if DEFAULT[key] ~= nil and typeof(DEFAULT[key]) == kind then return DEFAULT[key] end

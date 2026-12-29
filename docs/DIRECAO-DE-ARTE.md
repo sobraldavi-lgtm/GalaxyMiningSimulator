@@ -123,12 +123,17 @@ todos, sempre pode ser pulada (botão, Espaço, Enter ou B) e respeita "Moviment
 - **Ferramentas e mochilas** (`GearModels.luau`): famílias com silhueta diferente (broca,
   picareta, martelo, lâmina, laser; lona, casco, jato e uma por planeta) que crescem com o preço.
 - **Relevo** (`TerrainShape.luau` + `Terrain.server.luau`): Terrain do Roblox com colinas
-  longe das construções e serra na borda. Vulkar tem vulcões, Cryon picos, Nebulon mesas, Brainrot balas de goma.
+  longe das construções e serra na borda. Vulkar tem vulcões, Cryon picos, Nebulon mesas, Brainrot balas de goma, Pixelônia degraus, Pijâmia travesseiros e Festolândia chapéus de festa.
 - **Brainrot** (`BrainrotModels.luau`): rosa-chiclete com banana de acento. Um mesmo bicho aparece
   em pet, ferramenta, mochila e estátua. Mistura de duas coisas que não combinam (pombo + tênis,
   sapo + torradeira, polvo + macarrão, vaca + foguete) e nome italiano de mentira. Sempre original.
 - **Mundos-piada:** Lanchônia amarelo-queijo com vermelho; Banhônia água com espuma branca e amarelo-pato;
-  Recreio verde-lousa com papel e cores primárias. Uma cor manda, o resto é acento.
+  Recreio verde-lousa com papel e cores primárias. Pixelônia verde de degraus com preto de tela e amarelo-ficha;
+  Pijâmia lilás com colchas de retalho; Festolândia rosa-bolo com vermelho e turquesa de bexiga. Uma cor manda, o resto é acento.
+- **Pixels nossos:** em Pixelônia, nada de cano verde, bloco com interrogação, invasores ou bolinha comendo ponto,
+  que são marcas de outros jogos. Os desenhos de tela usam o Miaupixel e a ficha.
+- **Mundo que responde:** cada mundo novo tem algo para mexer (jogar, dançar, pular alto, estourar, assoprar), sem
+  recompensa e sem atrapalhar a mina.
 - **Rosto em tudo:** todo minério tem olhos e faz careta ao levar um golpe; ferramentas e mochilas dos mundos
   antigos levam o bicho do planeta. O rosto olha para a câmera e nunca some no veio dourado.
 - **Coleção por mundo:** loja, minérios e pets agrupados em faixas com a cor e o ícone do planeta.

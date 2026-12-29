@@ -1,4 +1,4 @@
--- Forma do terreno dos oito mundos: só contas, sem tocar no Workspace.
+-- Forma do terreno de todos os mundos: só contas, sem tocar no Workspace.
 -- Recebe onde há construções e devolve altura, base e material de cada coluna de
 -- 4 studs. Terrain.server escreve o resultado no Terrain do Roblox.
 --
@@ -55,6 +55,7 @@ local function volcano(dx, dz, radius, height, crater)
 end
 
 -- Folder = caminho no Workspace; Radius = raio do disco; Outer = fim da cordilheira.
+local PILLOWS = { "Snow", "Salt", "Glacier", "Snow", "Sandstone" }
 -- Cliff = inclinação a partir da qual a face vira paredão (material Steep).
 -- Relief(x, z, r) -> altura da cordilheira/marcos e material opcional.
 TerrainShape.Worlds = {
@@ -156,6 +157,56 @@ TerrainShape.Worlds = {
 		end,
 	},
 	{
+		Name = "Pixelonia", Cliff = 0.9, Path = { "Planets", "Pixelonia" }, X = 19200, Radius = 160, Outer = 262, Hill = 9, Seed = 192,
+		Top = "Grass", Steep = "Brick", Under = "Brick", Peak = "Grass", PeakHeight = 999,
+		Relief = function(x, z, r)
+			-- Fase de videogame: torres quadradas com altura em degraus de 8 studs.
+			local cell = 24
+			local i, j = math.floor(x / cell), math.floor(z / cell)
+			local tower = math.noise(i * 0.71, j * 0.83, 192) + 0.35 * math.noise(i * 2.9, j * 3.1, 193)
+			return 8 * math.clamp(math.floor(2.6 + tower * 5.4 + (r - 165) / 40), 1, 7)
+		end,
+	},
+	{
+		Name = "Pijamia", Cliff = 2.2, Path = { "Planets", "Pijamia" }, X = 21600, Radius = 160, Outer = 262, Hill = 10, Seed = 216,
+		Top = "Snow", Steep = "Limestone", Under = "Limestone", Peak = "Snow", PeakHeight = 999,
+		Relief = function(x, z, r)
+			-- Travesseiros: almofadas quadradas e gordas, cada uma virada para um lado
+			-- e com a sua cor (o segundo valor devolvido), como uma colcha de retalhos.
+			local best, cell, fabric = 6, 64, nil
+			for i = math.floor(x / cell) - 1, math.floor(x / cell) + 1 do
+				for j = math.floor(z / cell) - 1, math.floor(z / cell) + 1 do
+					local jitter = math.noise(i * 3.1, j * 4.3, 216)
+					local turn = jitter * 3
+					local dx, dz = x - (i + 0.5 + jitter * 0.5) * cell, z - (j + 0.5 - jitter * 0.5) * cell
+					local u, v = (dx * math.cos(turn) - dz * math.sin(turn)) / 40, (dx * math.sin(turn) + dz * math.cos(turn)) / 32
+					local puff = (1 - u ^ 4) * (1 - v ^ 4)
+					local height = math.abs(u) < 1 and math.abs(v) < 1 and (32 + jitter * 34) * math.sqrt(puff) or 0
+					if height > best then best, fabric = height, PILLOWS[(i * 3 + j * 5) % #PILLOWS + 1] end
+				end
+			end
+			return best, fabric
+		end,
+	},
+	{
+		Name = "Festolandia", Cliff = 1.4, Path = { "Planets", "Festolandia" }, X = 24000, Radius = 160, Outer = 262, Hill = 8, Seed = 240,
+		Top = "Salt", Steep = "Sandstone", Under = "Mud", Peak = "Salt", PeakHeight = 999,
+		Relief = function(x, z, r)
+			-- Bolos de andares: discos de topo plano, com um ou dois andares menores em cima.
+			local best, cell = 7, 66
+			for i = math.floor(x / cell) - 1, math.floor(x / cell) + 1 do
+				for j = math.floor(z / cell) - 1, math.floor(z / cell) + 1 do
+					local jitter = math.noise(i * 3.9, j * 2.7, 240)
+					local dx, dz = x - (i + 0.5 + jitter * 0.5) * cell, z - (j + 0.5 - jitter * 0.5) * cell
+					local away = math.sqrt(dx * dx + dz * dz) / (36 + jitter * 12)
+					local floors = away < 0.36 and 3 or away < 0.68 and 2 or away < 1 and 1 or 0
+					if floors > 0 then best = math.max(best, 4 + floors * (14 + jitter * 10)) end
+				end
+			end
+			return best
+		end,
+	},
+	{
 		Name = "Brainrot", Cliff = 2.1, Path = { "Planets", "Brainrot" }, X = 9600, Radius = 160, Outer = 262, Hill = 8, Seed = 67,
 		Top = "LeafyGrass", Steep = "Salt", Under = "Mud", Peak = "LeafyGrass", PeakHeight = 999,
 		Relief = function(x, z, r)
@@ -222,6 +273,7 @@ function TerrainShape.columns(world, parts)
 		end
 	end
 
+	local tint = {} -- material próprio do relevo naquele ponto (travesseiros coloridos)
 	local out = { n = n, half = half, top = {}, bottom = {}, material = {}, distance = distance }
 	for j = 1, n do
 		for i = 1, n do
@@ -239,8 +291,9 @@ function TerrainShape.columns(world, parts)
 				-- Cordilheira da borda.
 				local edge = smooth(world.Radius - 34, world.Radius + 18, r)
 				if edge > 0 then
-					local wall = world.Relief(x, z, r) * edge
-					h = math.max(h, math.min(wall, room * 0.95))
+					local wall, fabric = world.Relief(x, z, r)
+					wall = math.min(wall * edge, room * 0.95)
+					if wall > h then h, tint[at] = wall, fabric end
 				end
 				if world.Landmark then
 					local mark, special = world.Landmark(x, z)
@@ -274,7 +327,7 @@ function TerrainShape.columns(world, parts)
 				for _, near in ipairs({ at - 1, at + 1, at - n, at + n }) do
 					slope = math.max(slope, math.abs(top - (out.top[near] or FLOOR)))
 				end
-				out.material[at] = slope > CELL * world.Cliff and world.Steep or top > world.PeakHeight and world.Peak or world.Top
+				out.material[at] = slope > CELL * world.Cliff and world.Steep or tint[at] or top > world.PeakHeight and world.Peak or world.Top
 			end
 		end
 	end

@@ -1473,12 +1473,396 @@ def preview(P, folder):
     return path
 
 
+def aim(P, x, z, share=0.4):
+    """Giro para a frente (-Z local) olhar para quem vem do pouso."""
+    pad = layout.LAYOUT[P.pid]["pad"]
+    return math.degrees(math.atan2(-(pad[0] * share - x), -(pad[1] * share - z)))
+
+
+def sprite(put, name, rows, cell, y0, v, depth, colors, material="SmoothPlastic", u0=0):
+    """Desenho de pixels em pé: uma peça por sequência da mesma cor."""
+    for r, line in enumerate(rows):
+        start = 0
+        for c in range(1, len(line) + 1):
+            if c == len(line) or line[c] != line[start]:
+                if line[start] in colors:
+                    put(name, u0 - ((start + c) / 2 - len(line) / 2) * cell, y0 + (len(rows) - r - 0.5) * cell, v,
+                        ((c - start) * cell, cell * 1.02, depth), colors[line[start]], material)
+                start = c
+
+
+def build_pixelonia():
+    """Planeta-fliperama: árvores de cubo, gabinetes gigantes, fichas, piso de dança e uma máquina que funciona."""
+    P = Planet("Pixelonia", 19200, 19212)
+    rng = P.rng
+    SHELL, LIME, RED, GOLD, CYAN = (0.2, 0.22, 0.28), (0.55, 0.88, 0.23), (0.9, 0.24, 0.24), (1, 0.78, 0.2), (0.22, 0.78, 0.91)
+    WHITE, BARK, DARK, PURPLE = (0.98, 0.97, 0.93), (0.5, 0.32, 0.2), (0.1, 0.11, 0.15), (0.48, 0.31, 0.88)
+    TONES = [RED, GOLD, CYAN, PURPLE, LIME]
+    statues(P, "ChefaoFinal", ["Controlagarto", "Joystinha", "Cartuchorro", "Miaupixel"], SHELL, LIME, (222, 318))
+
+    # --- a máquina de verdade: o cliente (FunWorlds) põe o jogo na peça Screen
+    f = P.folder("ArcadeMachine")
+    x, z = P.spot(8, 40, 112, angles=(20, 160))
+    yaw = aim(P, x, z, 0.9)
+    put = group(P, f, x, z, yaw, 1.35)
+    put("Base", 0, 0.4, 0.4, (6.6, 0.8, 6), SHELL, solid=True)
+    put("Body", 0, 5.4, 1, (5.6, 9.4, 3.6), RED, solid=True)
+    for u in (-3, 3):
+        put("Side", u, 6, 0.6, (0.5, 11, 5), GOLD, solid=True)
+    screen = P.part(f, "Screen", (0, 0, 0), (1, 1, 1), DARK)
+    wx, wz = to_world(x, z, yaw, 0, -1.05 * 1.35)
+    screen["$properties"].update({"Position": [round(wx + P.ox, 3), round(GROUND_Y + 7.3 * 1.35, 3), round(wz, 3)], "Size": [6.6, 5, 0.3], "Orientation": [0, round(yaw, 3), 0]})
+    P.records[-1] = ("Screen", (wx, GROUND_Y + 7.3 * 1.35, wz), (6.6, 5, 0.3), (0, yaw, 0), False, DARK, None)
+    put("Bezel", 0, 7.3, -0.9, (5.4, 4.4, 0.2), DARK)
+    put("Marquee", 0, 10.9, -0.6, (5.6, 1.7, 2.2), LIME)
+    put("Desk", 0, 4.2, -1.9, (5.6, 0.7, 2.8), SHELL, orient=(-10, 0, 0), solid=True)
+    put("Stick", 1.5, 4.7, -2.3, (0.3, 0.9, 0.3), WHITE, "Metal")
+    put("Knob", 1.5, 5.2, -2.3, (0.9, 0.9, 0.9), RED, shape="Ball")
+    for k, tone in enumerate((CYAN, GOLD, LIME)):
+        put("Button", 0.1 - k * 0.9, 4.75, -2 + (k % 2) * 0.4, (0.3, 0.7, 0.7), tone, orient=(0, 0, 90), shape="Cylinder")
+    put("CoinDoor", 0, 2, -0.9, (2.2, 1.8, 0.2), DARK, "Metal")
+    put("CoinSlot", 0, 2.3, -1.05, (0.16, 0.7, 0.1), GOLD, "Neon")
+
+    # --- gabinetes gigantes com cenas de pixel
+    f = P.folder("GiantCabinets")
+    scenes = [("........", "..YY....", "..YY..R.", "........", "GGGG.GGG"), ("..C..C..", "..CCCC..", "..WCCW..", "C.CCCC..", ".CCCCC.."),
+              ("RR.....R", "RR..Y..R", "....Y...", "R.......", "R..WWW..")]
+    keys = {"Y": GOLD, "R": RED, "G": LIME, "C": CYAN, "W": WHITE}
+    for i in range(3):
+        x, z = P.spot(13, 62, 138)
+        put = group(P, f, x, z, aim(P, x, z), 2.2 + 0.25 * i)
+        tone = TONES[(i * 2 + 2) % 5]
+        put(f"Body{i}", 0, 5.4, 1, (5.6, 10.8, 3.6), tone, solid=True)
+        for u in (-3, 3):
+            put(f"Side{i}_", u, 6, 0.6, (0.5, 12, 5), SHELL)
+        put(f"Glass{i}", 0, 7.5, -0.86, (5.2, 4.2, 0.1), DARK)
+        sprite(put, f"Pixel{i}_", scenes[i], 0.6, 6, -0.98, 0.16, keys, "Neon")
+        put(f"Marquee{i}", 0, 11, -0.7, (5.6, 1.4, 1.8), GOLD if i != 1 else LIME)
+        put(f"Desk{i}", 0, 4.2, -1.7, (5.6, 0.6, 2.4), SHELL, orient=(-10, 0, 0))
+        put(f"Knob{i}", 1.4, 5.4, -1.8, (0.9, 0.9, 0.9), RED, shape="Ball")
+        put(f"Door{i}", 0, 1.9, -0.86, (2, 1.8, 0.1), DARK)
+
+    f = P.folder("PixelTrees")
+    for i in range(12):
+        x, z = P.spot(5, 34, 142)
+        s, tone = rng.uniform(0.85, 1.35), shade(LIME, rng.uniform(0.62, 0.86))
+        put = group(P, f, x, z, rng.choice((0, 90)), s)
+        put(f"Trunk{i}", 0, 3, 0, (2, 6, 2), BARK, "Wood", solid=True)
+        put(f"Leaf{i}_", 0, 7.5, 0, (8, 3, 8), tone)
+        put(f"Leaf{i}_", 0, 10.5, 0, (6, 3, 6), shade(tone, 1.1))
+        put(f"Leaf{i}_", 0, 13, 0, (3, 2, 3), shade(tone, 1.2))
+        if i % 2 == 0:
+            for u, v in ((3.6, 4), (-3, -4.1)):
+                put(f"Fruit{i}_", u, 7.4, v, (1.2, 1.2, 1.2), RED if i % 4 else GOLD)
+
+    f = P.folder("DanceFloor")  # o cliente acende o ladrilho pisado
+    x, z = P.spot(16, 44, 132)
+    yaw = aim(P, x, z)
+    put = group(P, f, x, z, yaw, 1)
+    put("Frame", 0, 0.2, 0, (23, 0.36, 23), DARK, solid=True)
+    for i in range(5):
+        for j in range(5):
+            put(f"Tile{i}{j}", (i - 2) * 4.4, 0.42, (j - 2) * 4.4, (4.1, 0.24, 4.1), shade(TONES[(i + j * 2) % 5], 0.55))
+
+    f = P.folder("ArcadeJunk")
+    for i in range(3):  # joysticks gigantes
+        x, z = P.spot(8, 44, 140)
+        put = group(P, f, x, z, rng.uniform(0, 360), rng.uniform(1.1, 1.5))
+        tilt = rng.uniform(-16, 16)
+        put(f"JoyBase{i}", 0, 1.4, 0, (8, 2.8, 8), SHELL, solid=True)
+        put(f"JoyBoot{i}", 0, 3, 0, (1, 4, 4), DARK, "Rubber", orient=(0, 0, 90), shape="Cylinder")
+        put(f"JoyStick{i}", -math.sin(math.radians(tilt)) * 4, 6.4, 0, (1, 7, 1), WHITE, "Metal", orient=(0, 0, tilt))
+        put(f"JoyBall{i}", -math.sin(math.radians(tilt)) * 7.8, 10.6, 0, (3.8, 3.8, 3.8), TONES[i], shape="Ball", solid=True)
+        put(f"JoyButton{i}", 2.6, 2.9, -2.6, (0.6, 1.8, 1.8), TONES[i + 1], orient=(0, 0, 90), shape="Cylinder")
+    for i in range(4):  # cartuchos fincados no chão
+        x, z = P.spot(7, 44, 142)
+        tone = TONES[(i + 1) % 5]
+        put = group(P, f, x, z, aim(P, x, z) + rng.uniform(-30, 30), rng.uniform(1.2, 1.6))
+        lean = rng.uniform(-8, 8)
+        put(f"Cart{i}", 0, 4.4, 0, (8, 9, 1.8), shade(tone, 0.8), orient=(0, 0, lean), solid=True)
+        put(f"CartLabel{i}", 0, 5, -0.95, (6, 5, 0.1), WHITE, orient=(0, 0, lean))
+        put(f"CartArt{i}", 0, 5, -1.03, (2.6, 2.6, 0.1), tone, orient=(0, 0, lean + 45))
+        put(f"CartGrip{i}", 0, 8.2, -0.95, (6, 0.4, 0.2), DARK, orient=(0, 0, lean))
+    for i in range(7):  # fichas do tamanho de mesas
+        x, z = P.spot(4, 32, 140)
+        d, flat = rng.uniform(4, 6), i % 3 == 0
+        orient = (0, rng.uniform(0, 90), 90) if flat else (0, rng.uniform(0, 180), 0)
+        y = GROUND_Y + (0.35 if flat else d * 0.44)
+        P.part(f, f"Token{i}", (x, y, z), (0.7, d, d), GOLD, "Metal", shape="Cylinder", orient=orient, solid=True)
+        P.part(f, f"TokenRing{i}", (x, y, z), (0.78, d * 0.72, d * 0.72), shade(GOLD, 0.8), "Metal", shape="Cylinder", orient=orient)
+        P.part(f, f"TokenCore{i}", (x, y, z), (0.84, d * 0.3, d * 0.3), GOLD, "Metal", orient=orient)
+
+    pads(P, 4, 7.5, CYAN, WHITE, "SmoothPlastic")
+    outpost(P, "ORION 1UP")
+    hor = P.folder("Horizon")
+    heart = (".RR.RR.", "RWRRRRR", "RRRRRRR", ".RRRRR.", "..RRR..", "...R...")
+    # O Miaupixel e uma ficha: desenhos próprios, sem bichos de outros jogos.
+    cat = ("O.......O", "OO.....OO", "OOBOBOBOO", "OWKOOOWKO", "OWKOOOWKO", "OOOOPOOOO", ".OOWWWOO.", "..OOOOO..")
+    token = ("..YYY..", ".YOOOY.", "YOYYOOY", "YOYOOOY", "YOYYOOY", ".YOOOY.", "..YYY..")
+    for i, (deg, y, cell, art, colors) in enumerate(((250, 74, 9, heart, {"R": RED, "W": WHITE}), (320, 92, 7, cat, {"O": (0.95, 0.63, 0.24), "B": (0.77, 0.43, 0.12), "W": WHITE, "K": DARK, "P": (0.96, 0.49, 0.56)}),
+                                                     (190, 96, 7, token, {"Y": GOLD, "O": (0.91, 0.6, 0.11)}))):
+        x, z = 268 * math.cos(math.radians(deg)), 268 * math.sin(math.radians(deg))
+        put = group(P, hor, x, z, math.degrees(math.atan2(x, z)), 1, y)
+        sprite(put, f"Sprite{i}_", art, cell, 0, 0, cell, colors)
+    for i in range(6):  # nuvens de bloco
+        a = math.radians(i * 60 + rng.uniform(-14, 14))
+        x, z, y, s = math.cos(a) * 270, math.sin(a) * 270, rng.uniform(64, 120), rng.uniform(9, 13)
+        put = group(P, hor, x, z, math.degrees(math.atan2(x, z)), s, y)
+        put(f"Cloud{i}_", 0, 0, 0, (5, 1, 1.4), WHITE)
+        put(f"Cloud{i}_", 0.5, 1, 0, (3, 1, 1.4), WHITE)
+    return P
+
+
+def build_pijamia():
+    """Planeta-pijama: camas que pulam, pilhas de travesseiro, abajures-poste e um móbile de berço."""
+    P = Planet("Pijamia", 21600, 21618)
+    rng = P.rng
+    CREAM, NIGHT, BLUSH, LILAC, MOON = (0.99, 0.96, 0.9), (0.36, 0.32, 0.6), (0.95, 0.61, 0.72), (0.78, 0.74, 0.96), (1, 0.87, 0.52)
+    MINT, SKY, WOODY, BROWN = (0.62, 0.86, 0.76), (0.56, 0.7, 0.96), (0.78, 0.58, 0.4), (0.62, 0.42, 0.3)
+    SOFT = [BLUSH, SKY, MINT, MOON, LILAC]
+    statues(P, "MonstroCama", ["Contovelha", "Pantufoca", "Abajuruja", "Bocejacare"], CREAM, NIGHT, (165, 255))
+
+    pads_folder = P.folder("BouncePads")  # os colchões são pula-pulas
+    f = P.folder("Beds")
+    for i in range(4):
+        x, z = P.spot(12, 44, 134)
+        yaw, s = rng.uniform(0, 360), 1.5
+        put, spring = group(P, f, x, z, yaw, s), group(P, pads_folder, x, z, yaw, s)
+        tone = SOFT[i]
+        spring(f"Pad{i}", 0, 1.9, 0, (8, 1.6, 12), CREAM, "Fabric", solid=True)
+        put(f"Frame{i}", 0, 0.8, 0, (8.6, 0.8, 12.6), WOODY, "Wood")
+        put(f"Quilt{i}", 0, 2.76, -1.8, (8.4, 0.2, 8.6), tone, "Fabric")
+        put(f"Fold{i}", 0, 2.9, 2.5, (8.4, 0.24, 1.4), CREAM, "Fabric")
+        for k in range(3):  # remendos da colcha
+            put(f"Patch{i}_", (-2.5, 0.4, 2.4)[k], 2.88, (-4, -1.2, -3.4)[k], (2, 0.08, 2), SOFT[(i + k + 1) % 5], "Fabric", orient=(0, 45 * (k == 1), 0))
+        for u in (-2, 2):
+            put(f"Pillow{i}_", u, 3.2, 4.6, (3.2, 0.9, 2), CREAM if u > 0 else tone, "Fabric", orient=(14, u * 3, 0))
+        put(f"Head{i}", 0, 3.6, 6.3, (9, 5.4, 0.7), WOODY, "Wood", solid=True)
+        for u in (-4.5, 4.5):
+            put(f"Post{i}_", u, 3.4, 6.3, (0.9, 6.8, 0.9), shade(WOODY, 0.86), "Wood")
+            put(f"Foot{i}_", u, 1.6, -6.3, (0.9, 3.2, 0.9), shade(WOODY, 0.86), "Wood")
+
+    f = P.folder("PillowPiles")
+    for i in range(6):
+        x, z = P.spot(7, 40, 140)
+        y = GROUND_Y
+        for k in range(3 + i % 2):
+            h, w = 2.4 - k * 0.2, 9 - k * 1.1
+            yaw = i * 50 + k * 31 + rng.uniform(-10, 10)
+            P.part(f, f"Pillow{i}_", (x, y + h / 2, z), (w, h, w * 0.7), SOFT[(i + k * 2) % 5], "Fabric", solid=k < 2, orient=(rng.uniform(-4, 4), yaw, rng.uniform(-4, 4)))
+            P.part(f, f"Seam{i}_", (x, y + h / 2, z), (w + 0.7, 0.4, w * 0.7 + 0.7), CREAM, "Fabric", orient=(0, yaw, 0))
+            y += h * 0.94
+
+    f = P.folder("BedLamps")
+    for i in range(6):
+        x, z = P.spot(5, 38, 140)
+        put, tone = group(P, f, x, z, rng.uniform(0, 360), rng.uniform(1.2, 1.6)), SOFT[(i * 2) % 5]
+        put(f"Foot{i}", 0, 0.4, 0, (0.8, 4.4, 4.4), NIGHT, orient=(0, 0, 90), shape="Cylinder", solid=True)
+        put(f"Pole{i}", 0, 5, 0, (9, 0.7, 0.7), WOODY, "Wood", orient=(0, 0, 90), shape="Cylinder", solid=True)
+        for k, d in enumerate((7, 6, 5, 4)):
+            put(f"Shade{i}_", 0, 9.4 + k * 1.1, 0, (1.15, d, d), shade(tone, 1 - k * 0.03), "Fabric", orient=(0, 0, 90), shape="Cylinder")
+        put(f"Bulb{i}", 0, 8.7, 0, (2, 2, 2), (1, 0.92, 0.68), "Neon", shape="Ball", light=(MOON, 26, 0.9) if i < 4 else None)
+        put(f"Chain{i}", 2, 7.2, 0, (0.14, 3, 0.14), CREAM)
+        put(f"Bead{i}", 2, 5.6, 0, (0.6, 0.6, 0.6), CREAM, shape="Ball")
+
+    # --- móbile de berço do tamanho de uma torre
+    f = P.folder("CribMobile")
+    x, z = P.spot(17, 66, 130)
+    put = group(P, f, x, z, aim(P, x, z), 1.5)
+    put("Pole", 0, 13, 5, (1, 26, 1), CREAM, "Wood", solid=True)
+    put("Foot", 0, 0.5, 5, (5, 1, 5), WOODY, "Wood", solid=True)
+    put("Arm", 0, 25.4, 1.4, (0.9, 0.9, 8), CREAM, "Wood")
+    for turn in (0, 60, 120):
+        put("Bar", 0, 23.6, -2, (18, 0.5, 0.5), WOODY, "Wood", orient=(0, turn, 0))
+    put("Hub", 0, 24.4, -2, (1.8, 1.8, 1.8), BLUSH, shape="Ball")
+    for k in range(6):
+        a = math.radians(60 * k)
+        u, v, drop = math.cos(a) * 8.6, -2 + math.sin(a) * 8.6, 5 + (k % 3) * 1.8
+        put("Thread", u, 23.6 - drop / 2, v, (0.12, drop, 0.12), CREAM)
+        if k % 3 == 0:  # estrela
+            for turn in (0, 45):
+                put("Star", u, 23 - drop, v, (2.4, 2.4, 0.7), MOON, orient=(0, 0, turn))
+        elif k % 3 == 1:  # nuvem
+            for du, d in ((-1.1, 1.9), (0, 2.5), (1.1, 1.9)):
+                put("Cloud", u + du, 23 - drop, v, (d, d, d), CREAM, shape="Ball")
+        else:  # planetinha
+            put("Orb", u, 23 - drop, v, (2.8, 2.8, 2.8), SOFT[k % 5], shape="Ball")
+            put("Ring", u, 23 - drop, v, (0.2, 4.4, 4.4), MOON, orient=(0, 20, 70), shape="Cylinder")
+
+    f = P.folder("Nursery")
+    for i in range(2):  # despertador: sempre faltam cinco minutos
+        x, z = P.spot(9, 50, 138)
+        put, tone = group(P, f, x, z, aim(P, x, z), 1.5), (BLUSH, SKY)[i]
+        put(f"Clock{i}", 0, 6, 0, (3, 9, 9), tone, orient=(0, 90, 0), shape="Cylinder", solid=True)
+        put(f"Face{i}", 0, 6, 0, (3.2, 7.4, 7.4), CREAM, orient=(0, 90, 0), shape="Cylinder")
+        for a, h in ((60, 2.2), (-30, 3)):
+            r = math.radians(a)
+            put(f"Hand{i}_", math.sin(r) * h / 2, 6 + math.cos(r) * h / 2, -1.7, (0.4, h, 0.2), NIGHT, orient=(0, 0, -a))
+        for u in (-2.8, 2.8):
+            put(f"Bell{i}_", u, 11, 0, (3, 3, 3), MOON, "Metal", shape="Ball")
+            put(f"Leg{i}_", u, 1.2, 0, (0.8, 3.2, 0.8), NIGHT, orient=(0, 0, u * 7))
+    for i in range(4):  # pantufas perdidas
+        x, z = P.spot(6, 38, 142)
+        put, tone = group(P, f, x, z, rng.uniform(0, 360), 1.3), SOFT[i]
+        put(f"Sole{i}", 0, 0.5, 0, (4, 1, 9), CREAM, "Fabric", solid=True)
+        put(f"Upper{i}", 0, 1.9, -2.2, (4.2, 2.4, 4.8), tone, "Fabric", solid=True)
+        put(f"Fluff{i}", 0, 2.9, 0.3, (4.6, 1, 1.2), CREAM, "Fabric")
+        put(f"Pom{i}", 0, 3.6, -2.4, (1.8, 1.8, 1.8), CREAM, "Fabric", shape="Ball")
+    strokes = {"Z": [((-1, 1.2), (1, 1.2)), ((1, 1.2), (-1, -1.2)), ((-1, -1.2), (1, -1.2))]}
+    for i in range(5):  # cubos de letrinha: Z Z Z Z Z
+        x, z = P.spot(4.5, 36, 142)
+        s = rng.uniform(1, 1.35)
+        put = group(P, f, x, z, rng.uniform(0, 360), s)
+        put(f"Cube{i}", 0, 2.5, 0, (5, 5, 5), CREAM, "Wood", solid=True)
+        put(f"CubePanel{i}", 0, 2.5, 0, (4, 4, 5.1), SOFT[i], "Wood")
+        put(f"CubePanel{i}", 0, 2.5, 0, (5.1, 4, 4), SOFT[(i + 1) % 5], "Wood")
+        for side in (-1, 1):
+            for a, b in strokes["Z"]:
+                put(f"Letter{i}_", (a[0] + b[0]) / 2, 2.5 + (a[1] + b[1]) / 2, side * 2.58, (math.dist(a, b) + 0.4, 0.5, 0.1), CREAM,
+                    orient=(0, 0, -math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) * (1 if side < 0 else 1)))
+    x, z = P.spot(9, 50, 138)  # leite com biscoito
+    put = group(P, f, x, z, rng.uniform(0, 360), 1.5)
+    put("Plate", 0, 0.3, 0, (0.5, 10, 10), SKY, orient=(0, 0, 90), shape="Cylinder", solid=True)
+    put("Glass", -2.2, 3.4, 0, (5.8, 4, 4), CREAM, "Glass", orient=(0, 0, 90), shape="Cylinder", solid=True, transparency=0.35)
+    put("Milk", -2.2, 2.9, 0, (4.8, 3.7, 3.7), (1, 1, 1), orient=(0, 0, 90), shape="Cylinder")
+    put("Cookie", 2.4, 1.1, 0.6, (1, 4.6, 4.6), (0.82, 0.6, 0.36), "Sandstone", orient=(0, 0, 90), shape="Cylinder", solid=True)
+    put("Cookie", 2.9, 1.9, -0.4, (1, 4.4, 4.4), (0.78, 0.56, 0.33), "Sandstone", orient=(0, 0, 80), shape="Cylinder")
+    for u, v in ((1.8, -1.2), (3.6, 0.4), (2.6, 1.0), (3.4, -1.6)):
+        put("Chip", u, 2.5 + (3 - u) * 0.12, v, (0.7, 0.5, 0.7), BROWN, "Slate")
+
+    outpost(P, "ORION ZZZ")
+    hor = P.folder("Horizon")
+    for i, (deg, y, d, tone) in enumerate(((225, 92, 56, MOON), (300, 74, 38, BLUSH), (120, 84, 44, SKY))):  # luas de touca, dormindo
+        r = math.radians(deg)
+        x, z = math.cos(r) * 276, math.sin(r) * 276
+        put = group(P, hor, x, z, math.degrees(math.atan2(x, z)), d, y)
+        put(f"Sleeper{i}", 0, 0, 0, (1, 1, 1), tone, shape="Ball")
+        for u in (-0.2, 0.2):  # olhos fechados
+            for a in (-40, 0, 40):
+                put(f"Lid{i}_", u + 0.075 * math.sin(math.radians(a)), 0.06 - 0.05 * math.cos(math.radians(a)), -0.47, (0.07, 0.03, 0.05), NIGHT, orient=(0, 0, a))
+        for k in range(4):
+            put(f"Cap{i}_", 0.05 * k * k * 0.5, 0.42 + 0.14 * k, 0, (0.15, 0.72 - 0.17 * k, 0.72 - 0.17 * k), NIGHT if i != 0 else BLUSH, "Fabric", orient=(0, 0, 90 - 9 * k), shape="Cylinder")
+        put(f"CapPom{i}", 0.36, 0.92, 0, (0.18, 0.18, 0.18), CREAM, shape="Ball")
+    for i in range(6):
+        a = math.radians(i * 60 + 20 + rng.uniform(-12, 12))
+        x, z, y, s = math.cos(a) * 272, math.sin(a) * 272, rng.uniform(56, 118), rng.uniform(16, 24)
+        put = group(P, hor, x, z, math.degrees(math.atan2(x, z)), s, y)
+        for u, d in ((-1.1, 1.2), (0, 1.8), (1.2, 1.3)):
+            put(f"Cloud{i}_", u, d * 0.12, 0, (d, d, d), CREAM, shape="Ball")
+    return P
+
+
+def build_festolandia():
+    """Planeta-festa: bolo gigante de assoprar, balões que estouram, presentes, chapéus e bandeirinhas."""
+    P = Planet("Festolandia", 24000, 24026)
+    rng = P.rng
+    RED, GOLD, TEAL, PINK, WHITE = (0.94, 0.27, 0.24), (1, 0.76, 0.2), (0.21, 0.72, 0.68), (1, 0.5, 0.72), (0.99, 0.97, 0.93)
+    CHOCO, SPONGE, BLUE = (0.42, 0.24, 0.16), (0.98, 0.84, 0.62), (0.32, 0.52, 0.94)
+    PARTY = [RED, GOLD, TEAL, PINK, BLUE]
+    statues(P, "Bolossal", ["Bexigau", "Cornetucano", "Presentatu", "Pinhacornio"], WHITE, RED, (205, 295))
+    cyl = dict(orient=(0, 0, 90), shape="Cylinder")
+
+    # --- o bolo: o cliente (FunWorlds) apaga as chamas Flame<n> e solta fogos
+    f = P.folder("BirthdayCake")
+    x, z = P.spot(20, 50, 126)
+    put = group(P, f, x, z, aim(P, x, z), 1.5)
+    put("Dish", 0, 0.4, 0, (0.8, 25, 25), WHITE, solid=True, **cyl)
+    y = 0.8
+    for k, (d, h, tone) in enumerate(((21, 6, PINK), (15, 5, SPONGE), (9.4, 4.4, TEAL))):
+        put(f"Tier{k}", 0, y + h / 2, 0, (h, d, d), tone, solid=True, **cyl)
+        put(f"Cream{k}", 0, y + h, 0, (1, d + 0.7, d + 0.7), WHITE, **cyl)
+        put(f"Filling{k}", 0, y + h * 0.42, 0, (0.7, d + 0.2, d + 0.2), CHOCO, **cyl)
+        for i in range(12 - k * 2):  # chantili na borda de baixo e cobertura escorrendo
+            a = 2 * math.pi * i / (12 - k * 2)
+            put(f"Whip{k}_", math.cos(a) * d / 2, y + 0.6, math.sin(a) * d / 2, (1.9, 1.9, 1.9), WHITE, shape="Ball")
+            if i % 2 == 0:
+                drop = 1.2 + (i * 7 % 5) * 0.35
+                put(f"Drip{k}_", math.cos(a + 0.2) * (d / 2 + 0.05), y + h - drop / 2, math.sin(a + 0.2) * (d / 2 + 0.05), (1.3, drop, 1.3), WHITE)
+        y += h
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + 0.3
+        u, v = math.cos(a) * 2.9, math.sin(a) * 2.9
+        put(f"Candle{k}", u, y + 2, v, (3.4, 0.8, 0.8), PARTY[k], **cyl)
+        put(f"CandleBand{k}", u, y + 2.2, v, (0.5, 0.86, 0.86), WHITE, **cyl)
+        put(f"Flame{k}", u, y + 4.4, v, (1, 1.5, 1), (1, 0.72, 0.25), "Neon", orient=(0, 45, 0), light=(GOLD, 24, 0.8) if k == 0 else None)
+    put("Plaque", 0, 2.4, -13.6, (7, 3.4, 0.6), CHOCO, orient=(-14, 0, 0), solid=True)
+    for k in range(3):
+        put("PlaqueLine", 0, 3.2 - k * 0.8, -13.98 - (k - 1) * -0.2, (5.4 - k * 1.2, 0.32, 0.12), WHITE, orient=(-14, 0, 0))
+
+    f = P.folder("PopBalloons")  # o cliente estoura o balão encostado
+    for i in range(14):
+        x, z = P.spot(3, 26, 140, margin=1)
+        d, y = rng.uniform(3.6, 4.8), GROUND_Y + rng.uniform(4.4, 5.4)
+        P.part(f, f"Balloon{i}", (x, y, z), (d, d, d), PARTY[i % 5], shape="Ball")
+        P.part(f, f"String{i}", (x, (y - d / 2 + GROUND_Y) / 2, z), (0.14, y - d / 2 - GROUND_Y, 0.14), WHITE)
+
+    f = P.folder("Gifts")
+    for i in range(7):
+        x, z = P.spot(6.5, 38, 140)
+        s, tone, tie = rng.uniform(0.9, 1.5), PARTY[i % 5], PARTY[(i + 2) % 5] if i % 2 else WHITE
+        put = group(P, f, x, z, rng.uniform(0, 360), s)
+        put(f"Box{i}", 0, 3, 0, (7, 6, 7), tone, solid=True)
+        put(f"Lid{i}", 0, 6.4, 0, (7.6, 1.2, 7.6), shade(tone, 0.9), solid=True)
+        put(f"Tie{i}_", 0, 3.6, 0, (1.2, 7, 7.7), tie)
+        put(f"Tie{i}_", 0, 3.6, 0, (7.7, 7, 1.2), tie)
+        for side in (-1, 1):
+            put(f"Bow{i}_", side * 1.3, 7.8, 0, (2.4, 1.3, 1.1), tie, orient=(0, 0, side * 24))
+
+    f = P.folder("PartyHats")
+    for i in range(6):
+        x, z = P.spot(5, 36, 142)
+        put, a, b = group(P, f, x, z, 0, rng.uniform(1, 1.6)), PARTY[i % 5], WHITE if i % 2 else PARTY[(i + 1) % 5]
+        for k in range(5):
+            d = 6.4 - k * 1.25
+            put(f"Hat{i}_", 0, 1 + k * 2, 0, (2.05, d, d), (a, b)[k % 2], solid=k < 2, **cyl)
+        put(f"Pompom{i}", 0, 10.8, 0, (2, 2, 2), WHITE, "Fabric", shape="Ball")
+
+    f = P.folder("Bunting")  # varais de bandeirinha
+    for i in range(3):
+        x, z = P.spot(15, 46, 136)
+        put = group(P, f, x, z, rng.uniform(0, 360), 1.2)
+        for u in (-11, 11):
+            put(f"Pole{i}_", u, 6.5, 0, (0.8, 13, 0.8), WHITE, solid=True)
+            put(f"PoleTop{i}_", u, 13.4, 0, (1.6, 1.6, 1.6), PARTY[i], shape="Ball")
+        for k in range(8):
+            t = (k + 0.5) / 8
+            put(f"Flag{i}_", -11 + 22 * t, 12 - 3 * math.sin(math.pi * t), 0, (1.9, 1.9, 0.16), PARTY[(i + k) % 5], orient=(0, 0, 45))
+
+    f = P.folder("SweetTable")
+    for i in range(2):
+        x, z = P.spot(9, 44, 138)
+        put = group(P, f, x, z, rng.uniform(0, 360), 1.3)
+        put(f"Table{i}", 0, 2.4, 0, (12, 4.8, 7), PARTY[2 * i], "Fabric", solid=True)
+        put(f"Cloth{i}", 0, 4.9, 0, (12.6, 0.3, 7.6), WHITE, "Fabric")
+        for k in range(6):  # brigadeiros na forminha
+            u, v = (k % 3 - 1) * 3.4, (k // 3 - 0.5) * 3
+            put(f"Cup{i}_", u, 5.4, v, (0.9, 2.4, 2.4), PARTY[(k + i) % 5], **cyl)
+            put(f"Truffle{i}_", u, 6.4, v, (2.2, 2.2, 2.2), CHOCO, "Slate", shape="Ball")
+
+    f = P.folder("Confetti")
+    for i in range(34):
+        x, z = P.spot(1, 24, 148, margin=0.5, spacing=False)
+        P.part(f, f"Bit{i}", (x, GROUND_Y + 0.06, z), (1.8, 0.05, 0.8), PARTY[i % 5], orient=(0, rng.uniform(0, 180), 0))
+
+    pads(P, 4, 7.5, GOLD, RED, "SmoothPlastic")
+    outpost(P, "ORION FESTA")
+    hor = P.folder("Horizon")
+    for i in range(9):  # balões que escaparam
+        a = math.radians(i * 40 + rng.uniform(-10, 10))
+        x, z, y, d = math.cos(a) * 270, math.sin(a) * 270, rng.uniform(60, 128), rng.uniform(26, 40)
+        P.part(hor, f"Loose{i}", (x, y, z), (d, d, d), PARTY[i % 5], shape="Ball")
+        P.part(hor, f"LooseKnot{i}", (x, y - d * 0.52, z), (d * 0.14, d * 0.12, d * 0.14), shade(PARTY[i % 5], 0.8), orient=(0, 45, 0))
+        P.part(hor, f"LooseString{i}", (x, y - d * 1.1, z), (d * 0.02, d * 1.1, d * 0.02), WHITE, orient=(4, 0, 5))
+    return P
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", help="pasta para gravar vistas de cima (PNG)")
     args = ap.parse_args()
     failed = False
-    for build in (build_vulkar, build_cryon, build_nebulon, build_lanchonia, build_banhonia, build_recreio, build_brainrot):
+    for build in (build_vulkar, build_cryon, build_nebulon, build_lanchonia, build_banhonia, build_recreio,
+                  build_pixelonia, build_pijamia, build_festolandia, build_brainrot):
         P = build()
         errors = P.validate()
         solid = sum(1 for r in P.records if r[4])

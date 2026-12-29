@@ -117,6 +117,15 @@ local top = T.TopScores("Lifetime", 50)
 equal(#top, 50, "No máximo 50")
 equal(top[1].UserId, 60, "Maior valor em primeiro")
 equal(top[1].Value, 6000, "Valor inteiro")
+-- 15b. Quem zerou e continua passa do limite de 64 bits do OrderedDataStore: o valor é gravado
+--      comprimido, volta com erro desprezível e ninguém empata no teto.
+for index, credits in ipairs({ 9e14, 1e15, 2.5e16, 9e18, 4e20, 4.1e20 }) do
+	equal(T.SubmitScore("Fortunas", index, credits), true, "Fortuna " .. credits .. " é gravada")
+end
+local rich = T.TopScores("Fortunas", 50)
+for place, credits in ipairs({ 4.1e20, 4e20, 9e18, 2.5e16, 1e15, 9e14 }) do
+	assert(math.abs(rich[place].Value / credits - 1) < 1e-6, "Fortuna em ordem e com o valor certo: " .. credits)
+end
 -- 16. Falha momentânea: a gravação avisa que não gravou e a leitura não vira lista vazia.
 MockStore.alwaysFail = true
 equal(T.SubmitScore("Lifetime", 1, 999999), false, "Falha ao gravar é informada")

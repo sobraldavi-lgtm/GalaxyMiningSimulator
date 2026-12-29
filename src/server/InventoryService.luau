@@ -67,7 +67,7 @@ local function updateLeaderstats(player, inventory)
 		end
 		stats.Parent = player
 	end
-	stats["Créditos"].Value = inventory.credits
+	stats["Créditos"].Value = math.min(inventory.credits, 9e18) -- IntValue guarda 64 bits
 	stats["Nível"].Value = (inventory:GetLevel())
 	stats["Renasc."].Value = inventory.rebirths
 end

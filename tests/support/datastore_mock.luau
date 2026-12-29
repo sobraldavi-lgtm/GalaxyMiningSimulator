@@ -31,6 +31,7 @@ local function openOrdered(name)
 	MockOrdered[name] = ordered
 	function ordered:SetAsync(key, value)
 		if MockStore.alwaysFail then error("502 (simulado)") end
+		if value % 1 ~= 0 or value > 9.2e18 then error("valor não cabe em inteiro de 64 bits (simulado)") end
 		self.values[key] = value
 	end
 	function ordered:GetSortedAsync(ascending, size)

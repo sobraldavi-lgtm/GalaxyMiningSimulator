@@ -110,6 +110,7 @@ Modelo de balanceamento do GDD. Os valores ainda poderão mudar após os testes 
 - Desde o início da sessão, cliques ou toques no cenário e golpes válidos por interação direta ou R2 contam para o treino. Cada gesto aceito conta uma vez, com intervalo compartilhado de 0,2 segundo. A cada 10 ações, o jogador ganha +1 de poder, até +3 por sessão. O ganho soma ao poder do equipamento após o bônus de Lumini e acompanha o jogador quando ele troca de ferramenta. Interações na interface, inclusive o botão móvel Minerar, não contam para o treino.
 
 - Um clique válido aplica um golpe ao minério selecionado.
+- **Segurar para minerar** (29/12/2026): manter o clique, o toque, o R2 ou o botão Minerar pressionado repete o golpe no ritmo permitido, no minério sob o cursor, o dedo ou a mira. Clicar continua valendo, e o servidor aplica as mesmas regras aos dois.
 - Haverá um intervalo mínimo de 0,2 segundo entre golpes aceitos, para manter uma velocidade previsível e não recompensar ferramentas de clique automático.
 - O servidor validará distância, ferramenta, intervalo e disponibilidade do depósito.
 - A extração terá efeitos visuais e sonoros, além de uma barra de resistência.
@@ -299,6 +300,23 @@ Cada bicho aparece em pet, ferramenta, mochila e estátua. As estátuas dão um 
 piada quando alguém chega perto; há pula-pulas espalhados. Nada disso dá recompensa. Todos os
 personagens são criações nossas.
 
+**Pixelônia, Pijâmia e Festolândia — Mundos com brinquedos**
+
+Implementados (29/12/2026, pedido do usuário: "aumente a quantidade de mundos divertidos"), entre
+Recreio e Brainrot. Seguem a regra dos mundos-piada e somam brinquedos para usar, sem recompensa.
+
+- **Pixelônia:** morros verdes em degraus, um fliperama gigante e a mina em forma de controle. Minérios
+  Moedita, Pixelita e Vidaextrita. Pets do Ovo de Pixel: Controlagarto Combo, Joystinha Turbo,
+  Cartuchorro Sopra-Sopra, Miaupixel Oito-Bits e Chefão Final (Secreto). Brinquedos: o fliperama tem um
+  jogo de verdade ("Pula, Miaupixel!") e a pista de dança acende onde se pisa.
+- **Pijâmia:** colinas de travesseiro, uma cama enorme e a mina numa lua. Minérios Travesseirita,
+  Cobertita e Sonhonita. Pets do Ovo de Travesseiro: Contovelha Cem, Pantufoca Quentinha, Abajuruja
+  Boa-Noite, Bocejacaré Soneca e Monstro da Cama (Secreto). Brinquedo: metade da gravidade.
+- **Festolândia:** bolo gigante, bexigas e a mina em três balões. Minérios Confetita, Balonita e
+  Brigadeirita. Pets do Ovo de Festa: Bexigau Estica-Estica, Cornetucano Fiu-Fiu, Presentatu Laço,
+  Pinhacórnio Doce e Bolossal Parabéns (Secreto). Brinquedos: bexigas que estouram e velas para
+  assoprar, com fogos.
+
 **Brainrot — Planeta-piada, o último do mapa**
 
 Implementado (28/12/2026, pedido do usuário)
@@ -315,7 +333,8 @@ nome, desenho ou som dos brainrots famosos, que têm autores e disputas de direi
 Decisão implementada: cada planeta é uma área liberada com **nível + Créditos + área
 anterior** (Vulkar: nível 8, 2 mi e Abismo do Oeste; Cryon: nível 12, 25 mi e Vulkar;
 Nebulon: nível 16, 120 mi e Cryon; Lanchônia: nível 20, 570 mi e Nebulon; Banhônia: nível 24, 4,1 bi e Lanchônia;
-Recreio: nível 28, 34 bi e Banhônia; Brainrot: nível 32, 450 bi e Recreio). A licença é comprada no **Hangar** (terminal da
+Recreio: nível 28, 34 bi e Banhônia; Pixelônia: nível 32, 300 bi e Recreio; Pijâmia: nível 36, 2,7 tri e
+Pixelônia; Festolândia: nível 40, 25 tri e Pijâmia; Brainrot: nível 44, 400 tri e Festolândia). A licença é comprada no **Hangar** (terminal da
 Orion Scout em Terra Nova ou terminal da nave em cada planeta), que também abre o mapa
 galáctico para viajar. A viagem é validada no servidor (licença, personagem vivo e
 intervalo de 3 s) e leva à plataforma de chegada do planeta. Cada planeta tem terminal
@@ -373,7 +392,8 @@ Ajuda o jogador a aprender mineração, inventário, criaturas e viagens espacia
 9. **Abismo:** liberar o Abismo do Oeste.
 10. **Rumo ao fogo, ao gelo e ao escuro (10 a 12):** comprar as licenças de Vulkar, Cryon e Nebulon.
 11. **Fome de viagem, Lave as mãos e Bateu o sinal (13 a 15):** comprar as licenças de Lanchônia, Banhônia e Recreio.
-12. **Fora do mapa (16) e Seis sete (17):** comprar a licença de Brainrot e minerar 67 Sessentassetitas.
+12. **Insira uma ficha, Hora de dormir e Convite no espaço (16 a 18):** comprar as licenças de Pixelônia, Pijâmia e Festolândia.
+13. **Fora do mapa (19) e Seis sete (20):** comprar a licença de Brainrot e minerar 67 Sessentassetitas.
 
 Cada missão apresentará uma mecânica nova e oferecerá recompensas úteis.
 
@@ -699,7 +719,7 @@ O usuário pediu uma versão publicável com monetização, substituindo a regra
 "sem monetização no MVP". Decisões (valores em `MiningConfig` e `Monetization`):
 
 - **Áreas desbloqueáveis:** Campo Inicial (livre), Minas do Leste (nível 2 + 1.000
-  Créditos) e Abismo do Oeste (Leste + nível 5 + 15.000). Mineração validada por área
+  Créditos) e Abismo do Oeste (Leste + nível 4 + 15.000; era nível 5 até 29/12/2026). Mineração validada por área
   no servidor; barreiras físicas abertas só para quem liberou; quem entra sem permissão
   volta à entrada. Áreas não se perdem ao renascer.
 - **Espaços de pet:** 1, 2 no nível 4 (GDD) e 3 no nível 8; bônus somados até +100%.
@@ -727,18 +747,18 @@ do robô-jogador (docs/RELATORIO-JOGADOR.md); números em docs/BALANCEAMENTO.md:
 
 ## Top 50 global — 28/12/2026 (pedido do usuário)
 
-Uma praça com três quadros em cada um dos oito mundos, perto do pouso, com a cara do mundo.
+Uma praça com três quadros em cada um dos onze mundos, perto do pouso, com a cara do mundo.
 
 | Quadro | O que conta | Vence |
 | --- | --- | --- |
 | Mais ricos | Créditos ganhos em toda a vida (não o saldo) | o maior |
 | Mais renascidos | número de renascimentos | o maior |
-| Mais rápidos | tempo de jogo online até terminar a última missão | o menor |
+| Mais tempo de jogo | tempo com o jogador dentro do jogo | o maior |
 
-- As três medidas foram escolhidas para premiar jeitos diferentes de jogar: insistir, recomeçar e
-  jogar bem. São números que só o servidor calcula.
-- **Mais rápidos** conta só o tempo com o jogador no jogo e guarda a primeira vez que ele zera. Perfis
-  de antes do cronômetro não concorrem: o começo deles não foi medido.
+- As três medidas foram escolhidas para premiar jeitos diferentes de jogar: juntar, recomeçar e
+  voltar sempre. São números que só o servidor calcula.
+- **Mais tempo de jogo** (29/12/2026) entrou no lugar de "Mais rápidos", a pedido do usuário. Conta só o
+  tempo online e é salvo com o progresso.
 - Os quadros mostram pódio e lista que rola sozinha; o terminal (ou a tecla T) abre a lista completa,
   boa para celular, com a sua posição ou o que falta para entrar.
 - Atualiza a cada 90 s. Quem está no servidor aparece com o valor do momento.

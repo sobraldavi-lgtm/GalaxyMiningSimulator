@@ -17,13 +17,12 @@ local ranking = Config.Ranking
 
 local INTERVAL = 90
 local MEMORY_INTERVAL = 15 -- sem DataStore não há limite de requisições a respeitar
-local MAX_VALUE = 9e18 -- o OrderedDataStore guarda inteiros de 64 bits
 local NAME_BATCH = 100
 
 -- Valor de um jogador na categoria, lido do inventário (autoridade do servidor).
 local FIELDS = { Lifetime = "lifetimeCredits", Rebirths = "rebirths", PlayTime = "playSeconds" }
 local function valueOf(category, inventory): number
-	return math.clamp(math.floor(inventory[FIELDS[category.Id]] or 0), 0, MAX_VALUE)
+	return math.max(0, math.floor(inventory[FIELDS[category.Id]] or 0))
 end
 
 -- ---------- Envio ----------

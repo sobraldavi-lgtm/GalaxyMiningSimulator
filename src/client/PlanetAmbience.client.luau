@@ -11,7 +11,9 @@ local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("MiningConfig"))
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("MiningConfig"))
+local GroundColors = require(Shared:WaitForChild("GroundColors"))
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -159,6 +161,39 @@ local profiles = {
 		SunRays = { Intensity = 0.03 },
 		Stars = 300,
 	},
+	-- Pixelônia: céu chapado de fase um, sol a pino e sombras duras.
+	Pixelonia = {
+		Lighting = { Ambient = rgb(0.5, 0.53, 0.58), OutdoorAmbient = rgb(0.76, 0.8, 0.84), Brightness = 3.1,
+			ExposureCompensation = 0.28, ColorShift_Top = rgb(1, 0.98, 0.9), ColorShift_Bottom = rgb(0.24, 0.32, 0.24) },
+		Atmosphere = { Density = 0.25, Haze = 1.1, Offset = 0.1, Glare = 0.05, Color = rgb(0.36, 0.72, 0.98),
+			Decay = rgb(0.5, 0.8, 0.98) },
+		Bloom = { Intensity = 0.3, Size = 14, Threshold = 1.9 },
+		Color = { Contrast = 0.12, Saturation = 0.14, Brightness = 0, TintColor = rgb(1, 1, 0.98) },
+		SunRays = { Intensity = 0.02 },
+		Stars = 200,
+	},
+	-- Pijâmia: a hora azul antes de dormir, com abajures acesos.
+	Pijamia = {
+		Lighting = { Ambient = rgb(0.46, 0.43, 0.6), OutdoorAmbient = rgb(0.64, 0.6, 0.82), Brightness = 2.2,
+			ExposureCompensation = 0.2, ColorShift_Top = rgb(0.98, 0.9, 1), ColorShift_Bottom = rgb(0.24, 0.2, 0.38) },
+		Atmosphere = { Density = 0.3, Haze = 1.4, Offset = 0.06, Glare = 0.05, Color = rgb(0.44, 0.4, 0.72),
+			Decay = rgb(0.86, 0.6, 0.72) },
+		Bloom = { Intensity = 0.4, Size = 20, Threshold = 1.7 },
+		Color = { Contrast = 0.05, Saturation = 0.04, Brightness = 0.01, TintColor = rgb(0.98, 0.96, 1) },
+		SunRays = { Intensity = 0.02 },
+		Stars = 3200,
+	},
+	-- Festolândia: começo de noite de festa, céu azul-escuro para os fogos aparecerem.
+	Festolandia = {
+		Lighting = { Ambient = rgb(0.56, 0.5, 0.5), OutdoorAmbient = rgb(0.78, 0.72, 0.72), Brightness = 2.6,
+			ExposureCompensation = 0.12, ColorShift_Top = rgb(1, 0.92, 0.8), ColorShift_Bottom = rgb(0.32, 0.24, 0.3) },
+		Atmosphere = { Density = 0.26, Haze = 1, Offset = 0.05, Glare = 0.06, Color = rgb(0.24, 0.3, 0.58),
+			Decay = rgb(0.95, 0.55, 0.42) },
+		Bloom = { Intensity = 0.4, Size = 18, Threshold = 1.75 },
+		Color = { Contrast = 0.1, Saturation = 0.1, Brightness = 0, TintColor = rgb(1, 0.985, 0.96) },
+		SunRays = { Intensity = 0.02 },
+		Stars = 2200,
+	},
 	-- Brainrot: fim de tarde cor de chiclete, claro como nenhum outro mundo.
 	Brainrot = {
 		Lighting = { Ambient = rgb(0.56, 0.48, 0.55), OutdoorAmbient = rgb(0.86, 0.74, 0.82), Brightness = 3.2,
@@ -283,6 +318,31 @@ local planetParticles = {
 			LightEmission = 0.1, Color = ColorSequence.new(Color3.fromHex("#FFF6C8"), Color3.fromHex("#8FD3F5")),
 			Transparency = NumberSequence.new(0.3) }),
 	},
+	Pixelonia = {
+		-- Faíscas de pixel subindo, como energia de fase.
+		emitter({ Texture = SPARKLE, Rate = 4, Lifetime = NumberRange.new(4, 6), Speed = NumberRange.new(0.6, 1.4),
+			SpreadAngle = Vector2.new(20, 20), EmissionDirection = Enum.NormalId.Top, Acceleration = Vector3.new(0, 0.2, 0),
+			Rotation = NumberRange.new(0), Size = NumberSequence.new(0.2), LightEmission = 0.3,
+			Color = ColorSequence.new(Color3.fromHex("#FFC93C"), Color3.fromHex("#8CE03A")), Transparency = NumberSequence.new(0.2) }),
+	},
+	Pijamia = {
+		-- Poeirinha de sono e plumas de travesseiro caindo bem devagar.
+		emitter({ Texture = SPARKLE, Rate = 5, Lifetime = NumberRange.new(7, 10), Speed = NumberRange.new(0.2, 0.7),
+			SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0.1, -0.08, 0), Size = fade(0.34),
+			LightEmission = 0.35, Color = ColorSequence.new(Color3.fromHex("#FFF3C8"), Color3.fromHex("#CFC6FF")),
+			Transparency = NumberSequence.new(0.25) }),
+	},
+	Festolandia = {
+		-- Confete de papel girando.
+		emitter({ Texture = SPARKLE, Rate = 6, Lifetime = NumberRange.new(5, 8), Speed = NumberRange.new(0.6, 1.4),
+			SpreadAngle = Vector2.new(70, 70), Acceleration = Vector3.new(0.3, -0.5, 0), RotSpeed = NumberRange.new(-160, 160),
+			Size = fade(0.3), LightEmission = 0.1, Color = ColorSequence.new(Color3.fromHex("#F0443E"), Color3.fromHex("#FFC93C")),
+			Transparency = NumberSequence.new(0.1) }),
+		emitter({ Texture = SPARKLE, Rate = 4, Lifetime = NumberRange.new(5, 8), Speed = NumberRange.new(0.6, 1.4),
+			SpreadAngle = Vector2.new(70, 70), Acceleration = Vector3.new(-0.2, -0.5, 0.2), RotSpeed = NumberRange.new(-160, 160),
+			Size = fade(0.3), LightEmission = 0.1, Color = ColorSequence.new(Color3.fromHex("#35C2B0"), Color3.fromHex("#FF80B8")),
+			Transparency = NumberSequence.new(0.1) }),
+	},
 	Brainrot = {
 		-- Confete amarelo e rosa caindo devagar: festa que ninguém sabe de quem é.
 		emitter({ Texture = SPARKLE, Rate = 4, Lifetime = NumberRange.new(5, 7), Speed = NumberRange.new(0.8, 1.6),
@@ -369,6 +429,7 @@ local function refresh()
 	local planetId = currentPlanet()
 	if planetId ~= activePlanet then
 		activePlanet = planetId
+		GroundColors.apply(workspace.Terrain, planetId)
 		applyLighting(planetId)
 	end
 	applyEffects()

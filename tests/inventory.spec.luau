@@ -36,7 +36,7 @@ equal(inventory:Purchase("TitaniumDrill"), false, "Broca sem saldo suficiente")
 equal(inventory:Snapshot().Credits, 197, "Compra recusada preserva saldo")
 equal(inventory:Snapshot().Power, 5, "Compra recusada preserva poder")
 inventory:Add("Iron")
-equal(#Config.Backpacks, 45, "20 mochilas de Terra Nova + 25 dos planetas")
+equal(#Config.Backpacks, 57, "20 mochilas de Terra Nova + 37 dos planetas")
 equal(inventory:Snapshot().PowerCap, 3, "Mochila inicial limita poder em 3")
 equal(inventory:BuyBackpack("Unknown"), false, "Mochila inválida")
 equal(inventory:BuyBackpack("Dust01"), false, "Mochila inicial já possuída")
@@ -85,20 +85,20 @@ equal(trainer:EquipBackpack("Dust01"), false, "Não troca para mochila menor com
 trainer:Sell()
 equal(trainer:EquipBackpack("Dust01"), true, "Troca para mochila inicial vazia")
 equal(trainer:Snapshot().TrainingPower, 3, "Poder efetivo cai ao limite da mochila equipada")
-print("PASS: 45 mochilas, compra, equipar e limite de poder por mochila.")
+print("PASS: 57 mochilas, compra, equipar e limite de poder por mochila.")
 
 -- Ferramentas, minérios e pets ampliados.
-equal(#Config.Backpacks, 45, "45 mochilas (20 + 25 dos planetas)")
+equal(#Config.Backpacks, 57, "57 mochilas (20 + 37 dos planetas)")
 local count = 0
 for id, upgrade in pairs(Config.Upgrades) do
 	if upgrade.Kind == "Tool" then count += 1 end
 end
-equal(count, 45, "Broca de Titânio + Tool01–Tool44 (19 de Terra Nova + 25 dos planetas)")
+equal(count, 57, "Broca de Titânio + Tool01–Tool56 (19 de Terra Nova + 37 dos planetas)")
 local oreCount = 0
 for _ in pairs(Config.Ores) do oreCount += 1 end
-equal(oreCount, 30, "9 minérios de Terra Nova + 21 dos planetas")
-equal(#Config.Pets, 35, "6 pets de Terra Nova + 29 dos planetas")
-equal(#Config.Eggs, 10, "3 ovos de Terra Nova + 7 dos planetas")
+equal(oreCount, 39, "9 minérios de Terra Nova + 30 dos planetas")
+equal(#Config.Pets, 50, "6 pets de Terra Nova + 44 dos planetas")
+equal(#Config.Eggs, 13, "3 ovos de Terra Nova + 10 dos planetas")
 local pets = InventoryModel.new(Config)
 pets.credits = 100
 equal(pets:HatchEgg("NovaEgg"), false, "Ovo Supernova sem saldo")
@@ -117,7 +117,7 @@ pets.credits = 5000
 equal(pets:Purchase("Tool03"), true, "Compra ferramenta nova")
 equal(pets:Purchase("TitaniumDrill"), false, "Não compra ferramenta inferior")
 equal(pets:Snapshot().ToolPower, 50, "Ferramenta nova equipada")
-print("PASS: 45 ferramentas (Titânio + 44), 30 minérios, 35 pets, 10 ovos.")
+print("PASS: 57 ferramentas (Titânio + 56), 39 minérios, 50 pets, 13 ovos.")
 
 -- Mochila cheia = não cabe mais o minério que o jogador está quebrando.
 local carrier = InventoryModel.new(Config)

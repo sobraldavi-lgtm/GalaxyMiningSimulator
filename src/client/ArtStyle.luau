@@ -83,6 +83,16 @@ ArtStyle.Ore = table.freeze({
 	Borrachita = { Kit = "eraser", Icon = "eraserOre", Material = Enum.Material.SmoothPlastic, Center = true },
 	Gizita = { Kit = "chalk", Icon = "chalkOre", Material = Enum.Material.SmoothPlastic, Center = true },
 	Notadez = { Kit = "grade", Icon = "gradeOre", Material = Enum.Material.SmoothPlastic, Center = true, Sparkle = true },
+	-- Pixelônia, Pijâmia e Festolândia: fichas, travesseiros e brigadeiro.
+	Moedita = { Kit = "token", Icon = "tokenOre", Material = Enum.Material.Metal, Center = true },
+	Pixelita = { Kit = "pixels", Icon = "pixelOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Vidaextrita = { Kit = "extralife", Icon = "lifeOre", Material = Enum.Material.SmoothPlastic, Center = true, Sparkle = true },
+	Travesseirita = { Kit = "pillows", Icon = "pillowOre", Material = Enum.Material.Fabric, Center = true },
+	Cobertita = { Kit = "blanket", Icon = "blanketOre", Material = Enum.Material.Fabric, Center = true },
+	Sonhonita = { Kit = "dream", Icon = "dreamOre", Material = Enum.Material.SmoothPlastic, Center = true, Sparkle = true },
+	Confetita = { Kit = "confetti", Icon = "confettiOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Balonita = { Kit = "balloons", Icon = "balloonOre", Material = Enum.Material.SmoothPlastic, Center = true },
+	Brigadeirita = { Kit = "brigadeiro", Icon = "brigadeiroOre", Material = Enum.Material.SmoothPlastic, Center = true, Sparkle = true },
 	-- Brainrot: cacho de bananas de olhos arregalados, cristal com aura e o 67.
 	-- Center = o kit desenha também o centro do depósito.
 	Bananite = { Kit = "banana", Icon = "bananaOre", Material = Enum.Material.SmoothPlastic, Center = true },
@@ -93,7 +103,8 @@ ArtStyle.Ore = table.freeze({
 -- Planetas: cor e ícone (ícones desenhados em VisualTheme.illustration).
 ArtStyle.PlanetIcon = table.freeze({
 	TerraNova = "planetTerra", Vulkar = "planetVulkar", Cryon = "planetCryon", Nebulon = "planetNebulon",
-	Lanchonia = "planetLanchonia", Banhonia = "planetBanhonia", Recreio = "planetRecreio", Brainrot = "planetBrainrot",
+	Lanchonia = "planetLanchonia", Banhonia = "planetBanhonia", Recreio = "planetRecreio",
+	Pixelonia = "planetPixelonia", Pijamia = "planetPijamia", Festolandia = "planetFestolandia", Brainrot = "planetBrainrot",
 })
 local planetById = {}
 for _, planet in ipairs(Config.Planets) do planetById[planet.Id] = planet end
@@ -151,7 +162,7 @@ end
 
 -- Texto e ícone de um contrato da Orion (missão repetível).
 local function thousands(n)
-	local text = string.format("%d", math.floor(n))
+	local text = string.format("%.0f", math.floor(n))
 	local count = 1
 	while count > 0 do text, count = string.gsub(text, "^(%d+)(%d%d%d)", "%1.%2") end
 	return text

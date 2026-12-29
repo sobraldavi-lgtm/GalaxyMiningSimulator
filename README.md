@@ -53,7 +53,7 @@ terminal de acesso; o servidor também recusa mineração e devolve quem entra s
 
 ## Planetas e viagem
 
-Além de Terra Nova há sete planetas, cada um uma ilha própria (`Workspace.Planets`) com
+Além de Terra Nova há dez planetas, cada um uma ilha própria (`Workspace.Planets`) com
 planta própria, 3 minérios, terminal de venda, terminal de loja, terminal da nave e cratera:
 
 | Planeta | Requisitos da licença | Minérios |
@@ -64,7 +64,14 @@ planta própria, 3 minérios, terminal de venda, terminal de loja, terminal da n
 | Lanchônia (lanchonete) | Nebulon + nível 20 + 570.000.000 Créditos | queijita, ketchupita, bacônio |
 | Banhônia (banheiro) | Lanchônia + nível 24 + 4.100.000.000 Créditos | sabonita, espumita, patolita |
 | Recreio (escola) | Banhônia + nível 28 + 34.000.000.000 Créditos | borrachita, gizita, notadezita |
-| Brainrot (o último) | Recreio + nível 32 + 450.000.000.000 Créditos | bananita, auralita, sessentassetita |
+| Pixelônia (fliperama) | Recreio + nível 32 + 300.000.000.000 Créditos | moedita, pixelita, vidaextrita |
+| Pijâmia (hora de dormir) | Pixelônia + nível 36 + 2.700.000.000.000 Créditos | travesseirita, cobertita, sonhonita |
+| Festolândia (aniversário) | Pijâmia + nível 40 + 25.000.000.000.000 Créditos | confetita, balonita, brigadeirita |
+| Brainrot (o último) | Festolândia + nível 44 + 400.000.000.000.000 Créditos | bananita, auralita, sessentassetita |
+
+Os três mundos mais novos têm brinquedos, que não dão recompensa (`src/client/WorldToys.client.luau`): um
+fliperama que funciona e uma pista de dança em Pixelônia, metade da gravidade em Pijâmia, e em Festolândia
+bexigas que estouram e um bolo com velas para assoprar.
 
 Como viajar: vá ao **Hangar** (leste de Terra Nova) ou ao terminal da nave de um
 planeta e use o prompt **Ver nave e destinos**. O mapa galáctico mostra os planetas;
@@ -258,8 +265,8 @@ Missões de ORBI aparecem no rastreador da HUD e no menu Missões (tecla M). O
 transmissor da missão 5 fica na Caverna Azul. O terminal do hangar fica na plataforma da Orion Scout, e o
 renascimento fica no menu Renascer (tecla R).
 
-**Top 50 global:** os oito mundos têm uma praça com três quadros (mais ricos, mais renascidos e
-mais rápidos a zerar). O terminal da praça ou a tecla T abre a lista completa. As regras ficam em
+**Top 50 global:** os onze mundos têm uma praça com três quadros (mais ricos, mais renascidos e
+mais tempo de jogo). O terminal da praça ou a tecla T abre a lista completa. As regras ficam em
 `src/server/RankingService.luau` (OrderedDataStore, com sufixo `_Studio` nos testes) e as categorias
 em `Config.Ranking`; a praça de cada mundo é gerada por `tools/ranking_plaza.py`.
 

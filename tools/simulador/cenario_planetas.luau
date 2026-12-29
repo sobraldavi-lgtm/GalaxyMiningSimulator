@@ -31,13 +31,12 @@ player.Character:PivotTo(CFrame.new(0, 3.4, 20))
 for _, id in ipairs({ "FirstContact", "FirstSale", "GoldVein", "EastMines", "StarFall", "ToVulkar" }) do
 	print("guia " .. id .. ": " .. guide(id):GetFullName())
 end
-inventory.credits, inventory.xp = 1e13, 1e7
+inventory.credits, inventory.xp = 5e14, 1e8
 assert(guide("EastMines").Name == "AccessTerminal", "com nível e Créditos o guia deveria ir ao terminal da área")
-for _, id in ipairs({ "East", "West", "Vulkar", "Cryon", "Nebulon", "Lanchonia", "Banhonia", "Recreio", "Brainrot" }) do
-	local ok, message = inventory:UnlockZone(id)
-	assert(ok, message)
+for _, zone in ipairs(Config.Zones) do
+	if zone.Price > 0 then assert(inventory:UnlockZone(zone.Id)) end
 end
-inventory.power, inventory.capacity = 1e12, 1e6
+inventory.power, inventory.capacity = 1e14, 1e7
 Inventory.Publish(player, "", "info")
 
 for _, planet in ipairs(Config.Planets) do

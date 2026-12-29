@@ -127,6 +127,32 @@ THEMES = {
         floor_colors=[(0.95, 0.42, 0.4), (0.98, 0.76, 0.26), (0.42, 0.72, 0.94), (0.52, 0.8, 0.46), (0.96, 0.58, 0.3),
                       (0.76, 0.56, 0.92), (0.98, 0.76, 0.26), (0.42, 0.72, 0.94), (0.95, 0.42, 0.4)],
     ),
+    "Pixelonia": dict(
+        name="Pixelônia", code="PX", seed=192,
+        ground=(0.46, 0.74, 0.27), ground_mat="Grass",
+        under=[(0.8, 0.45, 0.24), (0.66, 0.35, 0.19), (0.5, 0.26, 0.15)], under_mat="Brick",
+        rim=(0.8, 0.45, 0.24), rim_mat="Brick",
+        crack=((0.62, 0.86, 0.36), "SmoothPlastic"), dust=(0.5, 0.54, 0.5),
+        patch=None, platform=(0.2, 0.22, 0.28), floor_mat="SmoothPlastic",
+        floor_colors=[(0.2, 0.22, 0.28), (0.2, 0.22, 0.28), (0.9, 0.24, 0.24), (1.0, 0.78, 0.2)],
+    ),
+    "Pijamia": dict(
+        name="Pijâmia", code="PJ", seed=216,
+        ground=(0.6, 0.56, 0.86), ground_mat="Fabric",
+        under=[(0.5, 0.45, 0.76), (0.4, 0.36, 0.64), (0.31, 0.28, 0.52)], under_mat="Fabric",
+        rim=(0.88, 0.85, 0.97), rim_mat="Fabric",
+        crack=((0.78, 0.74, 0.95), "Fabric"), dust=(0.55, 0.52, 0.66),
+        patch=None, platform=(1.0, 0.87, 0.52), floor_mat="SmoothPlastic",
+    ),
+    "Festolandia": dict(
+        name="Festolândia", code="FT", seed=240,
+        ground=(0.98, 0.93, 0.86), ground_mat="SmoothPlastic",
+        under=[(0.94, 0.42, 0.5), (0.98, 0.86, 0.66), (0.5, 0.29, 0.19)], under_mat="SmoothPlastic",
+        rim=(0.94, 0.42, 0.5), rim_mat="SmoothPlastic",
+        crack=((0.94, 0.42, 0.5), "SmoothPlastic"), dust=(0.8, 0.66, 0.62),
+        patch=None, platform=(0.94, 0.27, 0.24), floor_mat="SmoothPlastic",
+        floor_colors=[(0.21, 0.72, 0.68), (0.94, 0.27, 0.24), (1.0, 0.76, 0.2)],
+    ),
     "Brainrot": dict(
         name="Brainrot", code="BR", seed=67,
         ground=(0.89, 0.5, 0.66), ground_mat="Grass",
@@ -148,8 +174,12 @@ DIGITS = {  # traços em uma caixa de 2 x 4 (u para a direita, w para baixo)
     9: [(1, 0), (-1, 0), (-1, -2), (1, -2), (1, 2)]}
 
 
+def floor_tones(pid):
+    return THEMES[pid].get("floor_colors") or [THEMES[pid]["platform"]] * 9
+
+
 def floor_art(pl, pid, lay, out):
-    """Desenhos chapados sobre o piso da mina: pizza, pato de borracha e amarelinha."""
+    """Desenhos chapados sobre o piso da mina: pizza, pato, amarelinha, controle, lua e balões."""
     def flat(name, x, z, size, color, yaw=0, y=0.93, disc=False):
         out[name] = pl.part(f"MineTrim/{name}", (x, y, z), (0.04, size[0], size[1]) if disc else (size[0], 0.04, size[1]), color, "SmoothPlastic",
                             orient=(0, yaw, 90 if disc else 0), shape="Cylinder" if disc else None, solid=False, deco=True)
@@ -197,6 +227,60 @@ def floor_art(pl, pid, lay, out):
                 px, pz = local((au + bu) / 2, (aw + bw) / 2)
                 flat(f"Digit{i}_{k}", px, pz, (math.dist((au, aw), (bu, bw)) + 0.5, 0.6), (0.98, 0.98, 0.94),
                      yaw=turn + math.degrees(math.atan2(-(bw - aw), bu - au)), y=y + 0.01)
+    elif pid == "Pixelonia":  # corpo do controle embaixo dos botões
+        cross, a, b = lay["floors"][0][1], lay["floors"][2][1], lay["floors"][3][1]
+        shell, ink = (0.93, 0.92, 0.88), (0.2, 0.22, 0.28)
+        flat("Shell", 1, -34, (96, 60), shell, y=0.6)
+        for k, (x, z) in enumerate((cross, ((a[0] + b[0]) / 2 + 9, -34))):
+            flat(f"Grip{k}", x, z, (72, 72), shell, y=0.602 + k * 0.002, disc=True)
+        for k, (dx, dz) in enumerate(((0, 20), (0, -20), (20, 0), (-20, 0))):  # setas do direcional
+            turn = math.degrees(math.atan2(dx, dz))
+            for step, wide in enumerate((5.2, 3.4, 1.6)):
+                s = 0.8 + step * 0.9
+                flat(f"Arrow{k}_{step}", cross[0] + math.copysign(s, dx) * (dx != 0) + dx, cross[1] + math.copysign(s, dz) * (dz != 0) + dz,
+                     (wide, 0.95), (0.62, 0.66, 0.72), yaw=turn, y=0.96)
+        letters = {"A": [((-2.4, -3), (0, 3)), ((2.4, -3), (0, 3)), ((-1.3, -0.8), (1.3, -0.8))],
+                   "B": [((-1.6, -3), (-1.6, 3)), ((-1.6, 3), (1, 3)), ((1.4, 2.5), (1.4, 0.6)), ((-1.6, 0.1), (1, 0.1)), ((1.8, -0.4), (1.8, -2.5)), ((-1.6, -3), (1.2, -3))]}
+        for name, at in (("A", a), ("B", b)):
+            for k, (p, q) in enumerate(letters[name]):  # lido por quem vem do pouso (+Z)
+                (px, py), (qx, qy) = p, q
+                flat(f"Letter{name}{k}", at[0] + (px + qx) / 2, at[1] - (py + qy) / 2, (math.dist(p, q) + 0.8, 0.95), (1, 0.98, 0.93),
+                     yaw=math.degrees(math.atan2(qy - py, qx - px)), y=0.935)
+            flat(f"Bezel{name}", at[0], at[1], (42, 42), ink, y=0.66, disc=True)
+        for k in range(2):  # Start e Select
+            flat(f"Start{k}", -6 - k * 9, -51 - k * 3, (7, 2.6), (0.62, 0.66, 0.72), yaw=20, y=0.66)
+    elif pid == "Pijamia":  # a noite que morde a lua, e estrelas
+        moon = lay["floors"][0][1]
+        cx, cz = moon[0] + 24, moon[1]
+        flat("Night", cx, cz, (58, 58), (0.27, 0.24, 0.5), y=0.905, disc=True)
+        for k, (ax, az, d) in enumerate(((-13, 13, 5), (-17, -12, 3.6), (4, 22, 3.6), (2, -23, 5), (20, 14, 3.2), (-7, 24, 2.6), (18, -17, 4))):
+            for turn in (0, 45):
+                flat(f"Star{k}_{turn}", cx + ax, cz + az, (d, d) if turn else (d, d), (1, 0.93, 0.66), yaw=turn + k * 11, y=0.93 + turn * 0.0002)
+        for k, (turn, r, d) in enumerate(((95, 34, 5), (150, 25, 4), (212, 26, 5), (265, 33, 4))):  # crateras
+            x, z = layout.polar(moon, r, turn)
+            flat(f"Crater{k}", x, z, (d, d), (0.93, 0.76, 0.4), y=0.925, disc=True)
+        x, z = layout.polar(moon, 26, 180)  # olho fechado
+        for k in range(5):
+            t = math.radians(-60 + 30 * k)
+            flat(f"Lid{k}", x - 1 + 3 * math.sin(t), z + 2 + 0, (1.7, 0.6), (0.42, 0.32, 0.4), yaw=-math.degrees(t) * 0.9, y=0.94)
+    elif pid == "Festolandia":  # brilho, nó e barbante de cada balão
+        sale = lay["sale"]
+        for i, floor in enumerate(lay["floors"]):
+            (x, z), radius = floor[1:]
+            dx, dz = sale[0] - x, sale[1] - z
+            far = math.hypot(dx, dz)
+            ux, uz = dx / far, dz / far
+            turn = math.degrees(math.atan2(ux, uz))
+            tone = floor_tones(pid)[i]
+            for k, wide in enumerate((8.4, 6.2, 4.2, 2.4)):  # bico do balão
+                flat(f"Neck{i}_{k}", x + ux * (radius + 0.4 + k * 1.3), z + uz * (radius + 0.4 + k * 1.3), (wide, 1.8), tone, yaw=turn, y=0.72 + k * 0.004)
+            flat(f"Knot{i}", x + ux * (radius + 5.6), z + uz * (radius + 5.6), (4.4, 1.8), tuple(c * 0.8 for c in tone), yaw=turn, y=0.74)
+            length = far - radius - 15
+            flat(f"String{i}", x + ux * (radius + 6 + length / 2), z + uz * (radius + 6 + length / 2), (0.7, length), (0.98, 0.97, 0.94), yaw=turn, y=0.78)
+            hx, hz = layout.polar((x, z), radius * 0.66, 118)
+            flat(f"Shine{i}", hx, hz, (9, 3.2), tuple(1 - (1 - c) * 0.35 for c in tone), yaw=-28, y=0.93)
+            hx, hz = layout.polar((x, z), radius * 0.8, 155)
+            flat(f"Spark{i}", hx, hz, (3, 3), tuple(1 - (1 - c) * 0.35 for c in tone), y=0.93, disc=True)
 
 
 # ---------------------------------------------------------------- variação determinística

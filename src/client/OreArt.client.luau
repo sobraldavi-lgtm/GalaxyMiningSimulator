@@ -48,13 +48,17 @@ local PLANET_ROCK = {
 		PebbleColor = Color3.fromHex("#E4ECF0") },
 	-- Nebulon: ardósia escura levemente arroxeada.
 	Nebulon = { Color = Color3.fromHex("#2E2838"), Material = Enum.Material.Slate, Pebble = Enum.Material.Slate },
-	-- Brainrot: bolo de chocolate com cobertura.
 	-- Lanchônia: casca de pão com alface; Banhônia: azulejo com espuma;
-	-- Recreio: tampo de carteira com bolinhas de papel.
+	-- Recreio: tampo de carteira com bolinhas de papel; Pixelônia: plástico de
+	-- console com botões; Pijâmia: colchão com almofadinhas; Festolândia: caixa
+	-- de papelão com confete; Brainrot: bolo de chocolate com cobertura.
 	Lanchonia = { Color = Color3.fromHex("#C98A45"), Material = Enum.Material.Sandstone, Pebble = SMOOTH,
 		PebbleColor = Color3.fromHex("#7CC247") },
 	Banhonia = { Color = Color3.fromHex("#8FD6E0"), Material = SMOOTH, Pebble = SMOOTH, PebbleColor = Color3.fromHex("#F4FCFF") },
 	Recreio = { Color = Color3.fromHex("#B9804A"), Material = Enum.Material.Wood, Pebble = SMOOTH, PebbleColor = Color3.fromHex("#FBF7EA") },
+	Pixelonia = { Color = Color3.fromHex("#3B3F55"), Material = SMOOTH, Pebble = SMOOTH, PebbleColor = Color3.fromHex("#8CE03A") },
+	Pijamia = { Color = Color3.fromHex("#8E82C9"), Material = Enum.Material.Fabric, Pebble = Enum.Material.Fabric, PebbleColor = Color3.fromHex("#F4F1FF") },
+	Festolandia = { Color = Color3.fromHex("#C99763"), Material = Enum.Material.Cardboard, Pebble = SMOOTH, PebbleColor = Color3.fromHex("#FF7BB8") },
 	Brainrot = { Color = Color3.fromHex("#6B4334"), Material = Enum.Material.Sandstone, Pebble = Enum.Material.Sandstone,
 		PebbleColor = Color3.fromHex("#F6DCE6") },
 }
@@ -63,7 +67,7 @@ local FALLBACK_STYLE = { Kit = "crystal", Material = GLASS }
 
 -- Os mais valiosos de cada planeta: os únicos com emissor (fraco) e luz (fraca).
 local SHOWPIECE = { Diamond = true, Pyronium = true, Aurorium = true, Asterite = true, Baconio = true, Patolita = true, Notadez = true,
-	SixSevenium = true }
+	Vidaextrita = true, Sonhonita = true, Brigadeirita = true, SixSevenium = true }
 
 -- Ajustes por minério de Terra Nova para que kits iguais não fiquem idênticos:
 -- Ferro = blocos foscos cinza-aço com ferrugem; Cobre = pepitas com pátina;
@@ -861,6 +865,222 @@ function kits.grade(ctx)
 			ctx.focus = star
 		end
 	end
+end
+
+-- Pixelônia 1 — Moedita: pilha de fichas de fliperama com uma em pé, de cara séria.
+local function token(b, name, p, width, thick, color, turn)
+	b.rod(name, p, thick, width, color, turn, METAL)
+	b.rod(name, p, thick * 1.12, width * 0.78, color:Lerp(Color3.fromHex("#C96F12"), 0.45), turn, METAL)
+end
+function kits.token(ctx)
+	local gold = ctx.color
+	local b = cartoon(ctx, CFrame.new(0, -0.2, 0))
+	for index, spec in ipairs({ { -1.2, 0.2, -0.7 }, { -1.1, 0.62, -0.62 }, { -1.26, 1.04, -0.74 }, { 1.3, 0.2, -0.6 }, { 1.2, 0.62, -0.7 }, { 0.2, 0.22, 1.3 } }) do
+		token(b, "Ficha", { spec[1], spec[2], spec[3] }, 2.1, 0.4, index % 2 == 0 and gold:Lerp(WHITE, 0.25) or gold, CFrame.Angles(math.rad(index * 3 - 9), 0, math.rad(6 - index * 3)))
+	end
+	local big = cartoon(ctx, CFrame.new(0, -0.1, 0.2) * CFrame.Angles(math.rad(-6), 0, math.rad(-7)))
+	token(big, "Fichona", { 0, 2.3, 0 }, 4.1, 0.7, gold, CFrame.Angles(math.rad(90), 0, 0))
+	big.look({ 0, 2.66, 0.42 }, 0.52, 0.9, 0)
+	smile(big, 1.72, 0.44, 0.6)
+	for index = 0, 7 do -- serrilhado da borda
+		local turn = math.rad(index * 45 + 22)
+		big.box("Friso", { math.cos(turn) * 1.92, 2.3 + math.sin(turn) * 1.92, 0 }, { 0.26, 0.5, 0.78 }, gold:Lerp(WHITE, 0.4), CFrame.Angles(0, 0, turn), METAL)
+	end
+end
+
+-- Pixelônia 2 — Pixelita: o cristal que nunca carregou em alta resolução.
+function kits.pixels(ctx)
+	local tones = { ctx.color, ctx.color:Lerp(WHITE, 0.45), ctx.color:Lerp(Color3.fromHex("#4B2FB8"), 0.5) }
+	local b = cartoon(ctx, CFrame.new(0, -0.3, 0))
+	local cube = 0.92
+	for column, spec in ipairs({ { 0, 0, 5 }, { -1, 0, 3 }, { 1, 0, 4 }, { 0, -1, 4 }, { -1, -1, 2 }, { 1, -1, 3 }, { -2, 0, 1 }, { 2, 0, 2 }, { -1, 1, 1 }, { 1, 1, 1 } }) do
+		local tall = spec[3] * cube
+		b.box("Pixel", { spec[1] * cube, tall / 2, spec[2] * cube }, { cube * 0.99, tall, cube * 0.99 }, tones[column % 3 + 1])
+		b.box("Pixel", { spec[1] * cube, tall - cube * 0.5, spec[2] * cube + 0.02 }, { cube, cube, cube }, tones[(column + 1) % 3 + 1])
+	end
+	-- Rosto quadrado, como tudo aqui.
+	local ink = Color3.fromHex("#1B1A20")
+	for _, side in ipairs({ -1, 1 }) do
+		b.box("Branco", { side * 0.44, 3.1, 0.5 }, { 0.62, 0.76, 0.12 }, WHITE)
+		b.box("Olho", { side * 0.44 + 0.08, 3.0, 0.56 }, { 0.34, 0.5, 0.1 }, ink)
+		b.box("Brilho", { side * 0.44 - 0.02, 3.18, 0.61 }, { 0.16, 0.16, 0.06 }, WHITE)
+	end
+	b.box("Boca", { 0, 2.36, 0.5 }, { 0.52, 0.16, 0.08 }, ink)
+	b.box("Boca", { 0.32, 2.52, 0.5 }, { 0.16, 0.16, 0.08 }, ink)
+	-- Pixels que escaparam da imagem.
+	for _, spec in ipairs({ { 1.7, 3.6, 0.2, 0.42 }, { 2.2, 4.3, 0, 0.3 }, { -1.6, 4.0, 0.1, 0.36 }, { -2.1, 3.0, 0.3, 0.26 } }) do
+		ctx.add(ctx.top * CFrame.new(spec[1], spec[2], spec[3]), Vector3.new(spec[4], spec[4], spec[4]), tones[2], SMOOTH)
+	end
+end
+
+-- Pixelônia 3 — Vidaextrita: coração de pixels; vale uma vida (de aluguel).
+function kits.extralife(ctx)
+	local red, deep, shine = ctx.color, ctx.color:Lerp(Color3.new(), 0.35), Color3.fromHex("#FFD3DB")
+	local b = cartoon(ctx, CFrame.new(0, 0.1, 0) * CFrame.Angles(0, 0, math.rad(-4)))
+	local cell = 0.66
+	for row, spec in ipairs({ { { -2, 3 }, { 2, 3 } }, { { 0, 9 } }, { { 0, 9 } }, { { 0, 7 } }, { { 0, 5 } }, { { 0, 3 } }, { { 0, 1 } } }) do
+		local y = 4.5 - row * cell + 0.3
+		for _, run in ipairs(spec) do
+			b.box("Coracao", { run[1] * cell, y, 0 }, { run[2] * cell * 0.92, cell, 1.5 }, red)
+			b.box("Borda", { run[1] * cell, y, -0.1 }, { run[2] * cell * 0.92 + 0.34, cell + 0.02, 1.2 }, deep)
+		end
+	end
+	b.box("Brilho", { -1.6, 3.8, 0.76 }, { 0.6, 0.6, 0.08 }, shine)
+	b.box("Brilho", { -2.0, 3.2, 0.76 }, { 0.6, 0.6, 0.08 }, shine)
+	b.look({ 0, 2.8, 0.8 }, 0.5, 0.9, 0)
+	smile(b, 2.0, 0.8, 0.56)
+	-- "+1" ao lado, em blocos.
+	for index, spec in ipairs({ { 2.6, 4.3, 0.8, 0.24 }, { 2.6, 4.3, 0.24, 0.8 }, { 3.3, 4.3, 0.24, 0.9 } }) do
+		local plus = ctx.add(ctx.top * CFrame.new(spec[1] - 0.3, spec[2] + 0.2, 0.1 + index * 0.01), Vector3.new(spec[3], spec[4], 0.24), Color3.fromHex("#8CE03A"), SMOOTH)
+		if index == 1 then ctx.focus = plus end
+	end
+end
+
+-- Pijâmia 1 — Travesseirita: pilha de travesseiros; o de cima já dormiu.
+local FABRIC = Enum.Material.Fabric
+function kits.pillows(ctx)
+	local tones = { ctx.color, Color3.fromHex("#F29CB8"), Color3.fromHex("#B8C6FF"), Color3.fromHex("#FFE9A8") }
+	for index, spec in ipairs({ { 0, 0.55, 0, 4.2, 1.2, 2.6, 4 }, { 0.1, 1.6, -0.1, 3.8, 1.1, 2.4, -9 }, { -0.1, 2.55, 0, 3.4, 1.0, 2.2, 8 } }) do
+		local b = cartoon(ctx, CFrame.new(spec[1], spec[2] - 0.2, spec[3]) * CFrame.Angles(0, math.rad(spec[7]), math.rad(spec[7] * 0.3)))
+		local tone = tones[index + 1]
+		b.soft("Travesseiro", { 0, 0, 0 }, { spec[4], spec[5], spec[6] }, tone, nil, 0.36, FABRIC)
+		b.box("Costura", { 0, 0, 0 }, { spec[4] + 0.12, 0.14, spec[6] + 0.12 }, tone:Lerp(Color3.new(), 0.18), nil, FABRIC)
+	end
+	local b = cartoon(ctx, CFrame.new(0, 2.6, 0.1) * CFrame.Angles(math.rad(-14), 0, math.rad(-5)))
+	b.soft("Travesseiro", { 0, 1.25, 0 }, { 3.4, 2.4, 0.9 }, ctx.color, nil, 0.4, FABRIC)
+	b.box("Costura", { 0, 1.25, 0 }, { 3.54, 2.54, 0.14 }, ctx.color:Lerp(Color3.fromHex("#6A56C8"), 0.3), nil, FABRIC)
+	b.look({ 0, 1.5, 0.52 }, 0.48, 0.84, 0)
+	for _, side in ipairs({ -1, 1 }) do
+		b.oval("Palpebra", { side * 0.48, 1.8, 0.6 }, { 0.98, 0.6, 0.42 }, ctx.color:Lerp(Color3.fromHex("#6A56C8"), 0.25))
+		b.oval("Bochecha", { side * 0.98, 1.0, 0.5 }, { 0.42, 0.26, 0.1 }, Color3.fromHex("#F47C8E"))
+	end
+	smile(b, 0.84, 0.54, 0.4, "oh")
+	for index = 1, 4 do -- penas soltas
+		local at = spot(ctx.top, ctx.rng, 2.1, 2.7, index, 4)
+		ctx.add(at * CFrame.new(0, 0.1, 0) * wobble(ctx.rng, 30), Vector3.new(0.8, 0.1, 0.3), WHITE, FABRIC)
+	end
+end
+
+-- Pijâmia 2 — Cobertita: cobertor dobrado que ninguém consegue dobrar de novo.
+function kits.blanket(ctx)
+	local blue, cream, pink = ctx.color, Color3.fromHex("#FBF6E6"), Color3.fromHex("#F29CB8")
+	local b = cartoon(ctx, CFrame.new(0, -0.2, 0) * CFrame.Angles(0, math.rad(6), 0))
+	for layer = 0, 3 do
+		local y, tone = 0.45 + layer * 0.78, layer % 2 == 0 and blue or blue:Lerp(WHITE, 0.3)
+		b.soft("Dobra", { layer % 2 == 0 and 0.06 or -0.06, y, 0 }, { 3.9 - layer * 0.1, 0.74, 2.5 }, tone, nil, 0.26, FABRIC)
+		b.rod("Dobra", { 0, y, 1.2 }, 3.8 - layer * 0.1, 0.72, tone, CFrame.Angles(0, 0, math.rad(90)), FABRIC)
+		for _, x in ipairs({ -1.2, 1.2 }) do b.box("Listra", { x, y, 0.2 }, { 0.3, 0.78, 2.72 }, layer % 2 == 0 and cream or pink, nil, FABRIC) end
+	end
+	-- Ponta do cobertor em pé, com a cara embrulhada.
+	b.soft("Capuz", { 0, 4.1, -0.1 }, { 2.7, 2.3, 1.7 }, blue, nil, 0.5, FABRIC)
+	b.soft("Capuz", { 0, 5.1, -0.24 }, { 1.3, 0.9, 1.0 }, blue:Lerp(WHITE, 0.3), CFrame.Angles(math.rad(-10), 0, math.rad(8)), 0.26, FABRIC)
+	b.oval("Rosto", { 0, 4.0, 0.62 }, { 2.0, 1.7, 0.6 }, Color3.fromHex("#2E2A55"))
+	b.look({ 0, 4.12, 0.86 }, 0.4, 0.74, 0)
+	for step = 0, 6 do -- franja
+		b.box("Franja", { -1.65 + step * 0.55, 0.06, 1.5 }, { 0.2, 0.56, 0.12 }, cream, CFrame.Angles(math.rad(-16), 0, 0), FABRIC)
+	end
+end
+
+-- Pijâmia 3 — Sonhonita: um sonho sólido: lua de touca em cima de uma nuvem.
+function kits.dream(ctx)
+	local moon, cloud = ctx.color, Color3.fromHex("#F4F1FF")
+	local b = cartoon(ctx, CFrame.new(0, -0.2, 0))
+	for index, spec in ipairs({ { 0, 0.7, 0, 2.7 }, { -1.5, 0.55, 0.2, 2.0 }, { 1.5, 0.6, 0.2, 2.1 }, { -0.7, 0.5, 1.2, 1.6 }, { 0.8, 0.5, 1.2, 1.7 } }) do
+		b.oval("Nuvem", { spec[1], spec[2], spec[3] }, { spec[4], spec[4] * 0.74, spec[4] * 0.9 }, index % 2 == 0 and cloud:Lerp(Color3.fromHex("#B8A8F0"), 0.4) or cloud)
+	end
+	-- Lua crescente: gomos em arco, com o rosto no meio.
+	for step = 0, 8 do
+		local turn = math.rad(-108 + step * 27)
+		local size = 1.65 - math.abs(step - 4) ^ 1.5 * 0.155
+		b.oval("Lua", { -0.6 + math.cos(turn) * 1.5 * -1 + 0.9, 3.4 + math.sin(turn) * 1.55, 0 }, { size, size, size * 0.86 }, step % 2 == 0 and moon or moon:Lerp(WHITE, 0.12))
+	end
+	b.look({ -1.0, 3.72, 0.7 }, 0.34, 0.68, 0)
+	b.box("Boca", { -0.95, 3.0, 0.72 }, { 0.42, 0.12, 0.1 }, Color3.fromHex("#1B1A20"), CFrame.Angles(0, 0, math.rad(-8)))
+	-- Touca de dormir e estrelas penduradas.
+	b.rod("Touca", { 0.1, 5.0, 0 }, 0.3, 1.3, WHITE, CFrame.Angles(0, 0, math.rad(-24)), FABRIC)
+	b.rod("Touca", { 0.26, 5.34, 0 }, 0.5, 1.0, Color3.fromHex("#6A56C8"), CFrame.Angles(0, 0, math.rad(-34)), FABRIC)
+	b.rod("Touca", { 0.62, 5.64, 0 }, 0.5, 0.62, Color3.fromHex("#8A78E0"), CFrame.Angles(0, 0, math.rad(-60)), FABRIC)
+	b.oval("Pompom", { 1.02, 5.62, 0 }, { 0.5, 0.5, 0.5 }, WHITE, nil, FABRIC)
+	for index, spec in ipairs({ { 1.2, 3.6, 0.3, 0.8 }, { 2.0, 4.6, 0, 0.56 }, { -2.3, 5.0, 0, 0.6 } }) do
+		for turn = 0, 1 do
+			local star = ctx.add(ctx.top * CFrame.new(spec[1], spec[2], spec[3]) * CFrame.Angles(0, 0, math.rad(45 * turn + 14 * index)), Vector3.new(spec[4], spec[4], 0.2 + turn * 0.03), Color3.fromHex("#FFF3C4"), SMOOTH)
+			if index == 1 then ctx.focus = star end
+		end
+	end
+end
+
+-- Festolândia 1 — Confetita: canhão de confete que disparou sozinho.
+local PARTY = { "#F0443E", "#FFC93C", "#35C2B0", "#FF7BB8", "#4F86F0" }
+function kits.confetti(ctx)
+	local b = cartoon(ctx, CFrame.new(0, -0.3, 0) * CFrame.Angles(0, 0, math.rad(-8)))
+	for step = 0, 5 do
+		b.rod("Canhao", { 0, 0.35 + step * 0.62, 0 }, 0.64, 1.3 + step * 0.36, step % 2 == 0 and ctx.color or Color3.fromHex("#FFF6E6"))
+	end
+	b.rod("Boca", { 0, 3.86, 0 }, 0.26, 3.3, Color3.fromHex("#FFC93C"), nil, METAL)
+	b.rod("Boca", { 0, 3.98, 0 }, 0.08, 2.7, Color3.fromHex("#2B2F36"))
+	b.look({ 0, 2.6, 1.32 }, 0.46, 0.84, 0)
+	smile(b, 1.86, 1.2, 0.5, "oh")
+	for index = 1, 14 do
+		local turn, reach = index * 2.4, 0.4 + index % 5 * 0.42
+		ctx.add(ctx.top * CFrame.new(0.5 + math.cos(turn) * reach, 4.0 + index % 6 * 0.36, math.sin(turn) * reach * 0.8) * wobble(ctx.rng, 80),
+			Vector3.new(0.5, 0.08, 0.26), Color3.fromHex(PARTY[index % 5 + 1]), SMOOTH)
+	end
+	for index, spec in ipairs({ { 1.3, 4.4, 30 }, { -0.7, 4.6, -24 } }) do -- serpentinas
+		local curl = cartoon(ctx, CFrame.new(spec[1], spec[2], 0.2) * CFrame.Angles(0, 0, math.rad(spec[3])))
+		curl.stroke("Serpentina", { { 0, 0 }, { 0.4, 0.4 }, { 0, 0.8 }, { 0.4, 1.2 }, { 0, 1.6 } }, 0, 0.16, 0.2, Color3.fromHex(PARTY[index * 2]))
+	end
+end
+
+-- Festolândia 2 — Balonita: três bexigas maciças presas na pedra (não estouram).
+function kits.balloons(ctx)
+	for index, spec in ipairs({ { 0, 0.5, 3.0, 1.12, 0, ctx.color }, { -1.55, -0.3, 2.2, 0.82, 14, Color3.fromHex("#4F86F0") }, { 1.55, -0.3, 2.5, 0.86, -14, Color3.fromHex("#FFC93C") } }) do
+		local b = cartoon(ctx, CFrame.new(spec[1] * 0.7, -0.2, spec[2]) * CFrame.Angles(0, 0, math.rad(spec[5])))
+		local s, y, tone = spec[4], spec[3], spec[6]
+		b.rod("Barbante", { 0, (y - 1.2 * s) / 2, 0 }, y - 1.2 * s, 0.1, WHITE)
+		b.oval("Bexiga", { 0, y + 0.3 * s, 0 }, { 2.4 * s, 2.7 * s, 2.3 * s }, tone).Reflectance = 0.14
+		b.oval("Bexiga", { 0, y - 0.6 * s, 0 }, { 1.5 * s, 1.5 * s, 1.5 * s }, tone)
+		b.box("No", { 0, y - 1.36 * s, 0 }, { 0.36 * s, 0.36 * s, 0.3 * s }, tone:Lerp(Color3.new(), 0.25), CFrame.Angles(0, 0, math.rad(45)))
+		b.oval("Reflexo", { -0.62 * s, y + 1.0 * s, 0.76 * s }, { 0.4 * s, 0.6 * s, 0.2 * s }, WHITE, CFrame.Angles(0, 0, math.rad(-24)))
+		if index == 1 then
+			b.look({ 0, y + 0.5, 1.22 }, 0.46, 0.86, 0)
+			smile(b, y - 0.24, 1.16, 0.56)
+		end
+	end
+	local weight = cartoon(ctx, CFrame.new(0, -0.1, 0.6)) -- peso de festa que segura tudo
+	weight.soft("Peso", { 0, 0.4, 0 }, { 1.5, 0.9, 1.2 }, Color3.fromHex("#FF7BB8"), nil, 0.14)
+	weight.box("Fita", { 0, 0.4, 0 }, { 0.3, 0.94, 1.24 }, WHITE)
+end
+
+-- Festolândia 3 — Brigadeirita: brigadeiro de três toneladas; o granulado é minério puro.
+function kits.brigadeiro(ctx)
+	local choco, paper = ctx.color, Color3.fromHex("#FFC93C")
+	local b = cartoon(ctx, CFrame.new(0, -0.2, 0))
+	for index = 0, 9 do -- forminha de papel plissada
+		local turn = CFrame.Angles(0, math.rad(index * 36), 0)
+		local at = turn * Vector3.new(0, 0, 1.62)
+		b.box("Forminha", { at.X, 0.72, at.Z }, { 1.12, 1.5, 0.16 }, index % 2 == 0 and paper or paper:Lerp(WHITE, 0.4), turn * CFrame.Angles(math.rad(14), 0, 0))
+	end
+	b.oval("Brigadeiro", { 0, 2.3, 0 }, { 3.7, 3.5, 3.6 }, choco)
+	b.oval("Brigadeiro", { 0, 3.3, 0 }, { 2.4, 1.9, 2.4 }, choco:Lerp(WHITE, 0.06))
+	b.look({ 0, 2.75, 1.66 }, 0.5, 0.94, 0)
+	smile(b, 1.9, 1.76, 0.6)
+	for index = 1, 15 do -- granulado
+		local turn, up = index * 2.399, 1 - index / 15 * 1.15
+		local flat = math.sqrt(math.max(0, 1 - up * up))
+		local x, z = math.cos(turn) * flat, math.sin(turn) * flat
+		if not (z > 0.6 and up < 0.62) then
+			local tone = Color3.fromHex(({ "#4A2412", "#F0443E", "#FFC93C", "#FFF6E6", "#35C2B0" })[index % 5 + 1])
+			b.box("Granulado", { x * 1.86, 2.34 + up * 1.86, z * 1.8 }, { 0.6, 0.18, 0.18 }, tone, CFrame.Angles(index, index * 1.7, 0))
+		end
+	end
+	-- Coroa: o último da mesa.
+	b.rod("Coroa", { 0, 4.3, 0 }, 0.3, 1.2, paper, nil, METAL)
+	for index = 0, 4 do
+		local turn = CFrame.Angles(0, math.rad(index * 72), 0)
+		local at = turn * Vector3.new(0, 0, 0.52)
+		b.box("Coroa", { at.X, 4.6, at.Z }, { 0.36, 0.36, 0.12 }, paper, turn * CFrame.Angles(0, 0, math.rad(45)), METAL)
+	end
+	ctx.focus = ctx.add(ctx.top * CFrame.new(0, 4.5, 0), Vector3.new(0.4, 0.4, 0.4), Color3.fromHex("#E2352E"), GLASS)
 end
 
 -- Coração do depósito: ocupa o lugar da amostra do servidor (uma caixa simples),

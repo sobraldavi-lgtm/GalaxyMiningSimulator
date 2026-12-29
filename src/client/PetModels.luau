@@ -713,7 +713,7 @@ function builders.sixseven(k)
 end
 
 -- ---------- Mundos divertidos ----------
--- Lanchônia, Banhônia e Recreio: o desenho mora no módulo de cada mundo.
+-- De Lanchônia a Festolândia: o desenho mora no módulo de cada mundo.
 for look, draw in pairs(Characters.pets) do
 	builders[look] = function(k) return draw(k, brainrot(k)) end
 end

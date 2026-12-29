@@ -142,7 +142,7 @@ function Theme.format(value): string
 	number = math.round(math.abs(number) * 10) / 10
 	local whole = math.floor(number)
 	local tenth = math.round((number - whole) * 10)
-	local grouped = string.format("%d", whole)
+	local grouped = string.format("%.0f", whole)
 	local count = 1
 	while count > 0 do
 		grouped, count = string.gsub(grouped, "^(%d+)(%d%d%d)", "%1.%2")
@@ -161,13 +161,20 @@ function Theme.upper(text: string): string
 	return (string.gsub(string.upper(text), "[\xC2-\xC3][\x80-\xBF]", ACCENTS))
 end
 
+-- Quem continua depois de zerar passa dos quatrilhões; daí em diante, quintilhões e sextilhões.
+local COMPACT_UNITS = { { 1e21, " sex" }, { 1e18, " qui" }, { 1e15, " qua" }, { 1e12, " tri" }, { 1e9, " bi" }, { 1e6, " mi" } }
 function Theme.compact(value): string
 	local number = tonumber(value) or 0
 	if math.abs(number) < 1000000 then
 		return Theme.format(number)
 	end
 	local unit, suffix = 1e6, " mi"
-	if math.abs(number) >= 1e15 then unit, suffix = 1e15, " qua" elseif math.abs(number) >= 1e12 then unit, suffix = 1e12, " tri" elseif math.abs(number) >= 1e9 then unit, suffix = 1e9, " bi" end
+	for _, step in ipairs(COMPACT_UNITS) do
+		if math.abs(number) >= step[1] then
+			unit, suffix = step[1], step[2]
+			break
+		end
+	end
 	local text = string.format("%.2f", number / unit)
 	text = string.gsub(text, "0+$", "")
 	text = string.gsub(text, "%.$", "")
@@ -1283,6 +1290,144 @@ iconDrawers.planetRecreio = function(p, accent, ink, light)
 	gaze(p, 10.5, 10, 8, 6, ink, light)
 	p:fill(21, -1, 5, 17, C.Gold, 1, 32)
 	p:mark(13, 21, 7, 2, ink, 1)
+end
+
+-- Minérios e planetas de Pixelônia, Pijâmia e Festolândia
+iconDrawers.tokenOre = function(p, accent, ink, light)
+	p:fill(3, 23, 13, 6, shade(accent, 0.2), 2)
+	p:fill(17, 24, 12, 5, shade(accent, 0.2), 2)
+	p:layer()
+	p:fill(5, 2, 22, 22, accent, 11)
+	p:ring(8, 5, 16, 16, shade(accent, 0.25), 2, 0)
+	gaze(p, 10, 8, 7, 5.5, ink, light)
+	p:mark(13, 17, 6, 1.8, ink, 0.9)
+end
+iconDrawers.pixelOre = function(p, accent, ink, light)
+	p:fill(3, 18, 6, 11, shade(accent, 0.35), 0)
+	p:fill(23, 14, 6, 15, shade(accent, 0.35), 0)
+	p:fill(9, 6, 14, 23, accent, 0)
+	p:fill(12, 2, 8, 5, tint(accent, 0.45), 0)
+	p:mark(9, 24, 5, 5, tint(accent, 0.45), 0)
+	p:mark(18, 19, 5, 5, shade(accent, 0.35), 0)
+	for side = 0, 1 do
+		p:mark(10.5 + side * 6.5, 10, 4.5, 5.5, light, 0)
+		p:mark(12.5 + side * 6.5, 11.5, 2.5, 4, ink, 0)
+	end
+	p:mark(13, 18, 5, 1.8, ink, 0)
+end
+iconDrawers.lifeOre = function(p, accent, ink, light)
+	p:fill(5, 4, 8, 6, accent, 0)
+	p:fill(19, 4, 8, 6, accent, 0)
+	p:fill(2, 8, 28, 9, accent, 0)
+	p:fill(6, 16, 20, 5, accent, 0)
+	p:fill(10, 20, 12, 4, accent, 0)
+	p:fill(13.5, 23, 5, 5, accent, 0)
+	p:mark(5, 9, 4, 4, tint(accent, 0.7), 0)
+	gaze(p, 10, 9, 7, 5.5, ink, light)
+	p:mark(13, 17.5, 6, 1.8, ink, 0)
+end
+iconDrawers.pillowOre = function(p, accent, ink, light)
+	p:fill(3, 20, 26, 9, tint(C.Blue or C.Teal, 0.4), 4, 2)
+	p:layer()
+	p:fill(4, 4, 24, 18, accent, 6, -5)
+	p:fill(2, 3, 5, 5, accent, 2, 20)
+	p:fill(25, 17, 5, 5, accent, 2, 20)
+	gaze(p, 9.5, 9, 7.5, 5.5, ink, light)
+	p:mark(9, 8.5, 7, 3, shade(accent, 0.2), 1)
+	p:mark(16.5, 8, 7, 3, shade(accent, 0.2), 1)
+	p:mark(14, 17, 4, 3, ink, 1.5)
+end
+iconDrawers.blanketOre = function(p, accent, ink, light)
+	for layer = 0, 2 do p:fill(3 + layer, 23 - layer * 5, 26 - layer * 2, 6, layer % 2 == 0 and accent or tint(accent, 0.35), 3) end
+	p:mark(7, 13, 3, 16, light, 0)
+	p:mark(22, 13, 3, 16, light, 0)
+	p:layer()
+	p:fill(8, 1, 16, 15, accent, 7)
+	p:mark(10, 5, 12, 9, shade(accent, 0.6), 4.5)
+	gaze(p, 10.8, 6.5, 5.6, 4.8, ink, light)
+end
+iconDrawers.dreamOre = function(p, accent, ink, light)
+	p:fill(5, 3, 20, 20, accent, 10)
+	p:mark(16, 3, 10, 14, shade(accent, 0.55), 6)
+	gaze(p, 7, 9, 5.4, 4.8, ink, light)
+	p:mark(9, 16, 5, 1.6, ink, 0.8)
+	p:layer()
+	p:fill(3, 20, 12, 9, light, 4.5)
+	p:fill(12, 18, 12, 11, light, 5.5)
+	p:fill(20, 21, 9, 8, light, 4)
+	p:mark(21, 7, 4, 4, light, 0, 45)
+end
+iconDrawers.confettiOre = function(p, accent, ink, light)
+	p:fill(12, 23, 8, 7, accent, 1)
+	p:fill(9.5, 17, 13, 7, light, 1)
+	p:fill(7, 11, 18, 7, accent, 1)
+	p:fill(5, 9, 22, 4, C.Gold, 1)
+	gaze(p, 10, 14, 7, 5, ink, light)
+	for index, spec in ipairs({ { 6, 2 }, { 12, 4 }, { 17, 1 }, { 22, 4 }, { 26, 1 }, { 2, 6 } }) do
+		p:mark(spec[1], spec[2], 4, 2.5, index % 3 == 0 and C.Pink or index % 3 == 1 and C.Orange or C.Moss, 0, index * 40)
+	end
+end
+iconDrawers.balloonOre = function(p, accent, ink, light)
+	p:fill(1, 8, 11, 13, C.Teal, 5.5, -10)
+	p:fill(20, 8, 11, 13, C.Gold, 5.5, 10)
+	p:layer()
+	p:fill(7, 1, 18, 21, accent, 9)
+	p:fill(14, 21, 4, 3, accent, 1)
+	p:mark(15.4, 24, 1.2, 7, light, 0)
+	p:mark(9.5, 4, 3, 5, tint(accent, 0.7), 1.5, 20)
+	gaze(p, 10.5, 9, 6.5, 5.5, ink, light)
+	p:mark(14, 17, 5, 1.7, ink, 0.8)
+end
+iconDrawers.brigadeiroOre = function(p, accent, ink, light)
+	p:fill(4, 3, 24, 23, accent, 11)
+	for index, spec in ipairs({ { 9, 5 }, { 15, 4 }, { 21, 7 }, { 6, 11 }, { 24, 13 } }) do
+		p:mark(spec[1], spec[2], 4, 1.8, index % 3 == 0 and C.Gold or index % 3 == 1 and C.Orange or light, 0.9, index * 50)
+	end
+	gaze(p, 10, 10, 7.5, 6, ink, light)
+	p:mark(13, 18, 7, 1.8, light, 0.9)
+	p:layer()
+	p:fill(4, 22, 24, 8, C.Gold, 2)
+	for step = 0, 4 do p:mark(7 + step * 4.6, 22, 1.6, 8, tint(C.Gold, 0.5), 0) end
+end
+iconDrawers.planetPixelonia = function(p, accent, ink, light)
+	-- Planeta em degraus: nada aqui é redondo.
+	p:fill(9, 2, 14, 28, C.Moss, 0)
+	p:fill(5, 5, 22, 22, C.Moss, 0)
+	p:fill(2, 9, 28, 14, C.Moss, 0)
+	p:mark(5, 5, 9, 5, tint(C.Moss, 0.4), 0)
+	p:mark(2, 18, 10, 5, shade(C.Orange, 0.35), 0)
+	p:mark(18, 22, 9, 5, shade(C.Orange, 0.35), 0)
+	for side = 0, 1 do
+		p:mark(9 + side * 8, 11, 6, 7, light, 0)
+		p:mark(12 + side * 8, 13, 3, 4, ink, 0)
+	end
+	p:mark(13, 21, 7, 2, ink, 0)
+end
+iconDrawers.planetPijamia = function(p, accent, ink, light)
+	p:fill(3, 5, 25, 25, tint(accent, 0.25), 12.5)
+	p:mark(5, 21, 10, 5, light, 2.5)
+	p:mark(17, 24, 7, 3, light, 1.5)
+	gaze(p, 8, 14, 8.5, 6, ink, light)
+	p:mark(7.5, 13.5, 7, 3.4, tint(accent, 0.25), 1)
+	p:mark(16, 13.5, 7, 3.4, tint(accent, 0.25), 1)
+	p:mark(13, 22, 4, 4, ink, 2)
+	p:layer()
+	p:fill(6, 6, 20, 5, light, 2.5, 6)
+	p:fill(9, 0, 15, 8, shade(accent, 0.4), 4, 8)
+	p:fill(22, 2, 7, 5, shade(accent, 0.4), 2, 40)
+	p:fill(25, 6, 6, 6, light, 3)
+end
+iconDrawers.planetFestolandia = function(p, accent, ink, light)
+	p:fill(3, 7, 26, 23, C.Pink, 11.5)
+	p:mark(4, 20, 24, 3, light, 0)
+	for index, spec in ipairs({ { 6, 13 }, { 24, 12 }, { 9, 25 }, { 21, 25 }, { 15, 26 } }) do
+		p:mark(spec[1], spec[2], 3, 3, index % 2 == 0 and C.Gold or C.Teal, 1.5)
+	end
+	gaze(p, 9, 12, 8, 6, ink, light)
+	p:layer()
+	p:fill(10, 4, 12, 5, C.Teal, 1)
+	p:fill(12, 0, 8, 5, C.Gold, 1)
+	p:fill(14.5, -3, 3, 4, light, 1.5)
 end
 
 -- Pets de Terra Nova: corpo chapado, acessório e rosto simples

@@ -17,6 +17,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 local HEAR, FORGET, TALK_EVERY = 34, 46, 7
 local BOUNCE, BOUNCE_REST = 104, 0.4
+local EARTH = 196.2 -- com menos gravidade o impulso cai junto: alto, mas sem sair do mapa
 
 local LINES = {
 	-- Lanchônia
@@ -37,6 +38,24 @@ local LINES = {
 	Colacol = { "Não encosta que gru... tarde demais.", "Somos inseparáveis. Literalmente.", "Colei. Mas foi com cola." },
 	Dicionaguia = { "Voar: verbo. Eu: substantivo próprio.", "Silêncio na biblioteca!", "Minério se escreve com CIFRÃO." },
 	ProvaSurpresa = { "GUARDEM O MATERIAL!", "Vale nota. Vale TUDO.", "A resposta era C. Era sempre C." },
+	-- Pixelônia
+	Controlagarto = { "Meu rabo é o cabo. Não tropeça.", "Um olho no jogo, outro na mãe chegando.", "Já tentou desligar e ligar de novo?" },
+	Joystinha = { "Cima, cima, baixo... esqueci o resto.", "Sete pintas, sete botões.", "Não balança a minha antena!" },
+	Cartuchorro = { "Não funcionou? ASSOPRA.", "Au! Memória cheia.", "Salvei o jogo. Acho. Talvez." },
+	Miaupixel = { "Tenho 7 vidas e 8 bits.", "Sou quadrado de nascença.", "Meu recorde? 99999. Confia." },
+	ChefaoFinal = { "VOCÊ NÃO PASSARÁ... sem ficha.", "Tenho três formas. Esta é a fofa.", "Insira uma moeda para me irritar." },
+	-- Pijâmia
+	Contovelha = { "Noventa e oito, noventa e nove... EU.", "Durmo contando mineradores.", "Bééé... zzz... quê?" },
+	Pantufoca = { "Só saio daqui segunda-feira.", "Pé esquerdo procura pé direito.", "Chão gelado é meu inimigo." },
+	Abajuruja = { "Apaga a luz! Digo, não me apaga.", "Só mais um capítulo... há três noites.", "Uuuh, são quatro da manhã." },
+	Bocejacare = { "UAAAAAH... e agora você bocejou também.", "Não é mordida. É sono.", "Cinco minutinhos. (disse às 7h, são 15h)" },
+	MonstroCama = { "Eu morava debaixo dela. Aí engoli.", "Deixa o pé pra fora da coberta, deixa.", "Tenho medo é de quem dorme em cima." },
+	-- Festolândia
+	Bexigau = { "Sem abraço apertado. Sério.", "Isso é um CACTO ali?!", "Au! Fiiiiiu... foi só um furinho." },
+	Cornetucano = { "FFFUUÉÉÉÉ! Desculpa, era espirro.", "Sou o primeiro a chegar e o último a parar.", "Silêncio? Não conheço essa música." },
+	Presentatu = { "Não me chacoalha!", "É meia. Sempre é meia.", "Guarda o papel que dá pra usar de novo." },
+	Pinhacornio = { "Abaixa esse taco, vamos conversar.", "Sou doce por dentro. Literalmente.", "Vendado não vale!" },
+	Bolossal = { "A primeira fatia vai para... NINGUÉM.", "Quem passou o dedo na cobertura?!", "Assopra as velas. Eu te desafio." },
 	-- Brainrot
 	Pombolini = { "Pru pru, ragazzo!", "Esse milho é meu. Esse também.", "Eu mando nesta praça." },
 	Sapoleone = { "Croac! Avante, tropas de pão!", "Minha torrada, minhas regras.", "Pulei porque quis." },
@@ -215,7 +234,7 @@ local function bounce(character, root, now)
 	bouncedAt = now
 	humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
 	local speed = root.AssemblyLinearVelocity
-	root.AssemblyLinearVelocity = Vector3.new(speed.X * 1.15, BOUNCE, speed.Z * 1.15)
+	root.AssemblyLinearVelocity = Vector3.new(speed.X * 1.15, BOUNCE * math.min(1, math.sqrt(workspace.Gravity / EARTH) * 1.2), speed.Z * 1.15)
 	Sound.play("open", 1.7 + math.random() * 0.4)
 	if calm() then return end
 	local size = pad:GetAttribute("RestSize") or pad.Size

@@ -663,10 +663,14 @@ end
 local planetCount = #Config.Planets
 local function nodeAnchor(index)
 	-- Rota em zigue-zague de baixo para cima: o último planeta fica no alto da carta.
-	-- Mapa em pé usa duas colunas; mapa deitado, duas linhas. Devolve pixels e escala.
+	-- O número de colunas é o que deixa os planetas maiores nesse formato de mapa.
+	-- Devolve pixels e escala.
 	local sizePx = map.AbsoluteSize
-	local tall = sizePx.Y > sizePx.X * 0.8
-	local columns = tall and 2 or math.ceil(planetCount / 2)
+	local columns, best = 2, 0
+	for try = 2, math.ceil(planetCount / 2) do
+		local fit = math.min(sizePx.X / (try * 96), math.max(sizePx.Y - 34, 60) / math.ceil(planetCount / try) / 122)
+		if fit > best + 0.02 then columns, best = try, fit end
+	end
 	local rowCount = math.ceil(planetCount / columns)
 	local step, column = math.floor((index - 1) / columns), (index - 1) % columns
 	if step % 2 == 1 then column = columns - 1 - column end

@@ -157,10 +157,13 @@ local function newBot(p)
 	end
 
 	-- ---------- Minerar ----------
+	local function needsMeteor()
+		local mission = Config.Missions[state.MissionIndex]
+		return mission and mission.Kind == "Meteor"
+	end
 	local function meteorSoon()
 		local site = places[planet].site
-		local mission = Config.Missions[state.MissionIndex]
-		local wanted = mission and mission.Kind == "Meteor" or p.meteors
+		local wanted = needsMeteor() or p.meteors
 		if not wanted then return nil end
 		local phase = site:GetAttribute("State")
 		if phase == "warning" and site:GetAttribute("At") - workspace:GetServerTimeNow() < 10 or phase == "landed" and site:FindFirstChild("Meteor") then return site end
@@ -237,9 +240,13 @@ local function newBot(p)
 			local pause = math.max(0.205, rng:NextNumber(0.7, 1.3) / p.cps)
 			burst += pause
 			task.wait(pause)
-			if burst > p.stamina then -- descansa a mão, olha em volta, conversa
-				burst = 0
-				spend("parado", rng:NextNumber(0.5, 1.5) * p.rest)
+			-- Quem está na missão do meteoro reage ao aviso na tela; os outros, quando param para descansar.
+			local called = needsMeteor() and meteorSoon()
+			if burst > p.stamina or called then -- descansa a mão, olha em volta, conversa
+				if not called then
+					burst = 0
+					spend("parado", rng:NextNumber(0.5, 1.5) * p.rest)
+				end
 				local site = meteorSoon()
 				if site then
 					joinMeteor(site)

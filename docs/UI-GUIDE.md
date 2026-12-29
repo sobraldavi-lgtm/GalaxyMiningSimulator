@@ -95,11 +95,17 @@ Tudo que anima respeita **Movimento reduzido**.
 - **Ovos (gacha):** na loja, a aba Ovos mostra cada ovo com as chances por pet na cor da raridade (✔ nos já obtidos) e o contador da coleção. Botões ABRIR e ×3 e selo "Raro em N" (garantia). Ao abrir (1 ou 3 lado a lado), os ovos tremem cada vez mais, racha num clarão e revela o pet com raios, selo de raridade e "NOVO!" ou "REPETIDO". A aba Pets da mochila mostra a raridade e em qual ovo cada pet nasce.
 - **Celebração:** raios, confete e cartão central no resgate de pet; vinheta "TERRA NOVA" depois do carregamento.
 
+- **Hangar com onze mundos:** o mapa escolhe quantas colunas usar para os planetas ficarem o maior possível
+  em cada formato de tela.
+- **Brinquedos dos mundos** (`WorldToys.client.luau`): fliperama, pista de dança, bexigas e velas. Só neste
+  cliente e sem recompensa. Movimento reduzido e Gráficos leves tiram confete, fogos e brilhos.
+
 ## Controles
 
 | Ação | Teclado/mouse | Controle | Toque |
 | --- | --- | --- | --- |
 | Loja / Mochila / Missões / Ajustes | L / B / M / P | Seleção na barra | Botões da barra |
+| Minerar | Clique ou segurar | R2 ou segurar | Toque ou segurar; botão Minerar |
 | Fechar janela | X ou clique fora | B | X ou toque fora |
 | Interagir com terminal | E (segurar quando indicado) | X | Tocar na tecla do prompt |
 

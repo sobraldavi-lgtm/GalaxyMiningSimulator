@@ -7,7 +7,7 @@
 - O cenário estático fica em src/world/terra-nova.project.json e sincroniza em Workspace/TerraNova.
 - Editar o cenário gerenciado nos arquivos para preservar as alterações no Rojo.
 - Preservar mineração por cliques, viagens em naves e criaturas alienígenas colecionáveis.
-- Escopo: Terra Nova com 3 áreas + 7 planetas (Vulkar, Cryon, Nebulon, Lanchônia, Banhônia, Recreio e, por último, Brainrot; docs/EXPANSAO-PLANETAS.md), dezessete missões, veios dourados, meteoros e Top 50 global em todos os mundos; monetização só com itens determinísticos (docs/MONETIZACAO.md).
+- Escopo: Terra Nova com 3 áreas + 10 planetas (Vulkar, Cryon, Nebulon, Lanchônia, Banhônia, Recreio, Pixelônia, Pijâmia, Festolândia e, por último, Brainrot; docs/EXPANSAO-PLANETAS.md), vinte missões, veios dourados, meteoros e Top 50 global em todos os mundos; monetização só com itens determinísticos (docs/MONETIZACAO.md).
 - Cliente: entrada e apresentação; servidor: regras, recompensas, compras e dados.
 - Nunca confiar no cliente para saldo, dano, inventário, bônus ou progresso.
 - Não armazenar tokens, cookies Roblox, credenciais ou dados pessoais no Git.

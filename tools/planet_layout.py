@@ -9,6 +9,9 @@ Coordenadas relativas ao centro do planeta, em studs (x, z).
 - Lanchônia: uma pizza; cada minério ocupa a sua fatia.
 - Banhônia: um pato de borracha visto de cima (corpo, cabeça, bico e rabinho).
 - Recreio: uma amarelinha de nove casas, um depósito por casa.
+- Pixelônia: um controle de videogame; direcional e botões A e B, um minério em cada.
+- Pijâmia: uma lua crescente abraçando um pedaço de noite, onde fica a venda.
+- Festolândia: três balões de gás amarrados no balcão de venda.
 - Brainrot: a mina tem a forma de um 67 visto de cima (6 = disco + faixa; 7 = duas faixas).
 
 floors: ("disc", (x, z), raio) ou ("strip", (x, z), comprimento, largura, giro em graus).
@@ -97,6 +100,40 @@ def _recreio():
         gate=(-58, 4, 110), paths=[((-86, 14), (-40, -3)), ((-78, 22), (-40, 60)), ((-36, 6), (22, 20))])
 
 
+def _gate(x, z, dx, dz):
+    """Portão atravessado no caminho de direção (dx, dz)."""
+    return x, z, round(math.degrees(math.atan2(-dx, -dz)), 1)
+
+
+def _pixelonia():
+    cross, a, b = (-46, -34), (20, -19), (52, -48)
+    return dict(
+        pad=(-8, 82), ship=(-8, 104), sale=(-12, 16), sale_face=(-12, -34), shop=(-60, 42), shop_face=(-14, 66),
+        meteor=(58, 44), lift=0.02, main_floor=0,
+        floors=[("strip", cross, 50, 17, 0), ("strip", cross, 50, 17, 90), ("disc", a, 18.5), ("disc", b, 18.5)],
+        deposits=[[(-64, -34), (-46, -52), (-28, -34)], [polar(a, 10.5, t) for t in (170, 290, 50)],
+                  [polar(b, 10.5, t) for t in (140, 260, 20)]],
+        gate=(-10, 48, 0), paths=[((-8, 82), (-12, 28)), ((-18, 74), (-60, 42)), ((-2, 12), (20, -4)), ((-22, 10), (-46, -10))])
+
+
+def _pijamia():
+    moon = (-14, -28)
+    groups = [[polar(moon, 32, turn - 17), polar(moon, 32, turn + 17), polar(moon, 18, turn)] for turn in (115, 180, 245)]
+    return dict(
+        pad=(78, 44), ship=(96, 56), sale=(14, -28), sale_face=(-40, -28), shop=(12, 68), shop_face=(62, 52),
+        meteor=(-66, 56), lift=0.02, main_floor=0, floors=[("disc", moon, 40)], deposits=groups,
+        gate=_gate(40, 22, -72, -42), paths=[((78, 44), (6, 2)), ((68, 52), (12, 68)), ((24, 8), (22, -14))])
+
+
+def _festolandia():
+    balloons = [((-48, -16), 20), ((-10, -58), 21), ((40, -42), 20)]
+    return dict(
+        pad=(38, 82), ship=(47, 103), sale=(8, 14), sale_face=(-8, -30), shop=(-46, 52), shop_face=(18, 76),
+        meteor=(86, 14), main_floor=1, floors=[("disc", c, r) for c, r in balloons],
+        deposits=[[polar(c, 11.5, t + turn) for turn in (0, 120, 240)] for (c, _), t in zip(balloons, (150, 270, 30))],
+        gate=_gate(25, 52, -30, -68), paths=[((38, 82), (12, 22)), ((30, 78), (-46, 52)), ((0, 6), (-30, -6)), ((6, 4), (-4, -38)), ((14, 6), (30, -26))])
+
+
 def _brainrot():
     def strip(a, b, width):
         length = math.dist(a, b)
@@ -120,10 +157,11 @@ def _brainrot():
 
 # Centro da praça do Top 50 (ranking_plaza.py), sempre virada para o pouso.
 RANK = {"Vulkar": (-36.2, 89.3), "Cryon": (101.4, 23.6), "Nebulon": (-54.8, 85.5), "Lanchonia": (96.7, 43), "Banhonia": (-3.2, 104.1),
-        "Recreio": (-84.8, -21), "Brainrot": (39.4, 95.3)}
+        "Recreio": (-84.8, -21), "Pixelonia": (19, 65), "Pijamia": (77, 13), "Festolandia": (57, 57), "Brainrot": (39.4, 95.3)}
 
 LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon(), "Lanchonia": _lanchonia(),
-          "Banhonia": _banhonia(), "Recreio": _recreio(), "Brainrot": _brainrot()}
+          "Banhonia": _banhonia(), "Recreio": _recreio(),
+          "Pixelonia": _pixelonia(), "Pijamia": _pijamia(), "Festolandia": _festolandia(), "Brainrot": _brainrot()}
 for _id, _at in RANK.items():
     LAYOUT[_id]["rank"] = _at
 METEOR_RADIUS = 13

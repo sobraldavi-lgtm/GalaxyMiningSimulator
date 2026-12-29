@@ -28,6 +28,12 @@ STYLE = {
                      head=(1, 0.83, 0.2), ink=(0.08, 0.3, 0.42)),
     "Recreio": dict(floor=(0.78, 0.56, 0.34), floor_mat="WoodPlanks", edge=(0.95, 0.42, 0.4), frame=(0.62, 0.4, 0.22), frame_mat="Wood",
                     head=(0.16, 0.36, 0.28), ink=WHITE),
+    "Pixelonia": dict(floor=(0.24, 0.27, 0.34), floor_mat="SmoothPlastic", edge=(0.55, 0.88, 0.23), frame=(0.2, 0.22, 0.28), frame_mat="SmoothPlastic",
+                      head=(0.9, 0.24, 0.24), ink=WHITE),
+    "Pijamia": dict(floor=(0.9, 0.87, 0.98), floor_mat="Fabric", edge=(1, 0.87, 0.52), frame=(0.36, 0.32, 0.6), frame_mat="Fabric",
+                    head=(1, 0.87, 0.52), ink=(0.24, 0.2, 0.44)),
+    "Festolandia": dict(floor=(0.21, 0.72, 0.68), floor_mat="SmoothPlastic", edge=(1, 0.76, 0.2), frame=(0.94, 0.27, 0.24), frame_mat="SmoothPlastic",
+                        head=(1, 0.95, 0.88), ink=(0.72, 0.14, 0.16)),
     "Brainrot": dict(floor=(0.99, 0.78, 0.86), floor_mat="SmoothPlastic", edge=(0.78, 0.3, 0.62), frame=(0.78, 0.3, 0.62), frame_mat="SmoothPlastic",
                      head=(0.98, 0.8, 0.22), ink=(0.4, 0.1, 0.32)),
 }
@@ -216,6 +222,61 @@ def plaza(pl, at, face, pid):
         disc("StarHeart", 0, 0, 0, 0.1, 0.1, INK, frame_at=crest)
         del m["StarHeart"]
         put("StarFill", 0, TOP + 2.8, -0.05, (2.4, 2.4, 0.5), (1, 0.8, 0.24), frame_at=crest, roll=45)
+    elif pid == "Pixelonia":
+        tones = ((0.9, 0.24, 0.24), (1, 0.78, 0.2), (0.22, 0.78, 0.91), (0.55, 0.88, 0.23))
+        for i in range(4):  # colunas: torres de blocos com uma moeda em cima
+            for k in range(5):
+                put("Block", 0, 1.7 + 2.5 * k, 0, (2.5, 2.4, 2.5), tones[(i + k) % 4], frame_at=on(i), solid=k < 2, CanQuery=False)
+                if k % 2 == 0:
+                    put("BlockShine", -0.65, 2.3 + 2.5 * k, 1.27, (0.6, 0.6, 0.1), WHITE, frame_at=on(i))
+            put("Coin", 0, 15.4, 0, (0.5, 2.6, 2.6), (1, 0.78, 0.2), frame_at=on(i), shape="Cylinder", yaw=90)
+            put("CoinSlot", 0, 15.4, 0, (0.4, 1.4, 0.62), (0.86, 0.58, 0.12), frame_at=on(i))
+        # A cara do Miaupixel sobre o letreiro (uma peça por sequência da mesma cor).
+        pixels = ("O.......O", "OO.....OO", "OOBOBOBOO", "OWKOOOWKO", "OWKOOOWKO", "OOOOPOOOO", ".OOWWWOO.", "..OOOOO..")
+        fur = {"O": (0.95, 0.63, 0.24), "B": (0.77, 0.43, 0.12), "W": WHITE, "K": (0.11, 0.1, 0.13), "P": (0.96, 0.49, 0.56)}
+        for row, line in enumerate(pixels):
+            start = 0
+            for col in range(1, len(line) + 1):
+                if col == len(line) or line[col] != line[start]:
+                    if line[start] in fur:
+                        put("Pixel", ((start + col) / 2 - len(line) / 2) * 0.68, TOP + 0.4 + (len(pixels) - 1 - row) * 0.68, 0,
+                            ((col - start) * 0.68, 0.69, 0.9), fur[line[start]], frame_at=crest)
+                    start = col
+    elif pid == "Pijamia":
+        cream, night, blush = (1, 0.96, 0.88), (0.36, 0.32, 0.6), (0.95, 0.61, 0.72)
+        for i in range(4):  # colunas: abajures acesos
+            disc("LampFoot", 0, 1, 0, 3, 0.7, night, frame_at=on(i))
+            disc("LampPole", 0, 6.4, 0, 0.8, 11, (0.86, 0.68, 0.5), "Wood", frame_at=on(i), solid=True, CanQuery=False)
+            for k, d in enumerate((4.4, 3.9, 3.4, 2.9)):
+                disc("Shade", 0, 11.4 + k * 0.85, 0, d, 0.9, (1, 0.82, 0.48) if i % 2 else blush, frame_at=on(i))
+            ball("Bulb", 0, 10.8, 0, 1.5, (1, 0.93, 0.7), "Neon", frame_at=on(i))
+            ball("Knob", 0, 15, 0, 0.8, night, frame_at=on(i))
+        for k, a in enumerate(range(-120, 121, 30)):  # lua dormindo no letreiro
+            r = math.radians(a)
+            fat = 2.5 - abs(a) / 70
+            ball("Moon", -math.cos(r) * 2.2 + 0.6, TOP + 3.2 + math.sin(r) * 2.4, 0, fat, (1, 0.87, 0.52), frame_at=crest)
+        for k, (u, y, s) in enumerate(((2.6, 2.4, 0.8), (3.9, 3.9, 1.1), (5.5, 5.8, 1.5))):  # z z z
+            for a, b in (((-0.5, 0.5), (0.5, 0.5)), ((0.5, 0.5), (-0.5, -0.5)), ((-0.5, -0.5), (0.5, -0.5))):
+                bar("Zzz", (u + a[0] * s, TOP + y + a[1] * s), (u + b[0] * s, TOP + y + b[1] * s), 0, 0.26 * s, 0.4, cream, frame_at=crest)
+    elif pid == "Festolandia":
+        party = ((0.94, 0.27, 0.24), (1, 0.76, 0.2), (0.21, 0.72, 0.68), (1, 0.5, 0.72))
+        for i in range(4):  # colunas: chapéus de festa sobre presentes
+            put("Gift", 0, 2.1, 0, (3.4, 2.8, 3.4), party[i], frame_at=on(i), solid=True, CanQuery=False)
+            put("Ribbon", 0, 2.1, 0, (0.7, 2.9, 3.5), WHITE, frame_at=on(i))
+            put("Ribbon", 0, 2.1, 0, (3.5, 2.9, 0.7), WHITE, frame_at=on(i))
+            for k in range(5):
+                disc("Hat", 0, 4.5 + 2.1 * k, 0, 3 - 0.56 * k, 2.1, party[(i + 1 + k % 2) % 4], frame_at=on(i))
+            ball("Pompom", 0, 14.9, 0, 1.5, WHITE, frame_at=on(i))
+        for k in range(12):  # bandeirinhas ligando os quadros
+            t = (k + 0.5) / 12
+            put("Flag", -18 + 36 * t, 14.6 - 1.4 * math.sin(math.pi * ((t * 3) % 1)), -0.4, (1.5, 1.5, 0.14), party[k % 4], roll=45)
+        disc("CakeLow", 0, TOP + 1, 0, 6, 2, (0.95, 0.5, 0.6), frame_at=crest)
+        disc("CakeCream", 0, TOP + 2.1, 0, 6.2, 0.5, WHITE, frame_at=crest)
+        disc("CakeTop", 0, TOP + 3.1, 0, 4, 1.7, (1, 0.93, 0.8), frame_at=crest)
+        disc("CakeCream", 0, TOP + 4.05, 0, 4.2, 0.45, WHITE, frame_at=crest)
+        for k in range(3):
+            disc("Candle", -1.2 + 1.2 * k, TOP + 5, 0, 0.4, 1.6, party[k], frame_at=crest)
+            ball("Flame", -1.2 + 1.2 * k, TOP + 6.1, 0, 0.6, (1, 0.72, 0.25), "Neon", frame_at=crest)
     elif pid == "Brainrot":
         candy = ((0.98, 0.8, 0.22), (0.78, 0.3, 0.62))
         for i in range(4):  # colunas: pirulitos listrados

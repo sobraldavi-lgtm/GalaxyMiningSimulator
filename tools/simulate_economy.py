@@ -46,7 +46,8 @@ def planet_walk(planet):
 
 
 DT = 1.0  # passo da simulação (s)
-PLANETS = ("Vulkar", "Cryon", "Nebulon", "Lanchonia", "Banhonia", "Recreio", "Brainrot")
+PLANETS = ("Vulkar", "Cryon", "Nebulon", "Lanchonia", "Banhonia", "Recreio",
+           "Pixelonia", "Pijamia", "Festolandia", "Brainrot")
 
 # Pets "típicos": ao comprar o ovo (Count aberturas), o bônus equipado passa a
 # ser Bonus (soma estimada dos melhores pets prováveis nos espaços do momento).
@@ -60,7 +61,10 @@ PET_PLAN = {
     "LancheEgg": {"Count": 3, "Bonus": 4.8, "After": "Lanchonia"},  # Salsichau + Fritouriço + Astralis
     "BanhoEgg": {"Count": 3, "Bonus": 7.7, "After": "Banhonia"},  # Patonildo + Papelúcio + Sashimiau
     "RecreioEgg": {"Count": 3, "Bonus": 14, "After": "Recreio"},  # Lapirafa + Mochiluga + Desentupolvo
-    "BrainrotEgg": {"Count": 3, "Bonus": 42, "After": "Brainrot"},  # Pombolini + Sapoleone + Colacol
+    "PixelEgg": {"Count": 3, "Bonus": 26, "After": "Pixelonia"},  # Joystinha + Controlagarto + Colacol
+    "PijamaEgg": {"Count": 3, "Bonus": 48, "After": "Pijamia"},  # Pantufoca + Contovelha + Joystinha
+    "FestaEgg": {"Count": 3, "Bonus": 91, "After": "Festolandia"},  # Cornetucano + Bexigau + Pantufoca
+    "BrainrotEgg": {"Count": 3, "Bonus": 303, "After": "Brainrot"},  # Sapoleone + Pombolini + Cornetucano
 }
 
 
@@ -113,6 +117,7 @@ def load():
         "BonusCap": float(re.search(r"BonusCap = ([\d.]+)", text).group(1)),
         "LevelXp": [int(x) for x in re.search(r"LevelXp = table\.freeze\(\{([^}]*)\}", text).group(1).split(",")],
         "LevelStepAfter": int(re.search(r"LevelStepAfter = (\d+)", text).group(1)),
+        "XpPerPlanetOre": int(re.search(r"XpPerPlanetOre = (\d+)", text).group(1)),
         "XpPerSale": int(re.search(r"XpPerSale = (\d+)", text).group(1)),
         "AutoSell": fields(re.search(r"AutoSell = table\.freeze\(\{([^}]*)\}", text).group(1)),
         "SalePost": fields(re.search(r"SalePost = table\.freeze\(\{([^}]*)\}", text).group(1)),
@@ -172,7 +177,7 @@ class Player:
         ore = self.c["Ores"][ore_id]
         per_bag = max(1, int(self.capacity() // ore["Weight"]))
         mine_time = per_bag * hits(ore["Resistance"], self.total_power()) * self.c["HitInterval"]
-        xp_bag = per_bag + min(self.c["XpPerSale"], per_bag)
+        xp_bag = per_bag * (self.c["XpPerPlanetOre"] if ore.get("Planet") else 1) + min(self.c["XpPerSale"], per_bag)
         gold = self.c["GoldBonus"]  # pago na hora, sempre a 100%
         planet = ore.get("Planet")
         options = [(planet_walk(planet), 1.0)] if planet else [

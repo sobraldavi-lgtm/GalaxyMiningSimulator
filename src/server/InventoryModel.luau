@@ -1029,7 +1029,7 @@ end
 -- ---------- Salvamento ----------
 -- O treino de poder é por sessão (GDD) e não é salvo.
 
-local SAVE_VERSION = 3
+local SAVE_VERSION = 4
 
 -- Equipados + pets salvos ainda não restaurados (não se perdem se o passe não foi verificado).
 function InventoryModel:PetsToSave()
@@ -1157,6 +1157,10 @@ function InventoryModel.fromData(config, data, monetization)
 			if mission.Id == config.ContractsAfter then missionIndex = index + 1 end
 		end
 	end
+	-- Até a versão 3 a licença de Brainrot vinha logo depois da de Recreio (missão 16).
+	-- Quem já tinha passado dela volta à primeira das três missões inseridas ali;
+	-- licenças que o jogador já tem concluem na hora.
+	if count(data.Version) == 3 and missionIndex > 16 then missionIndex = 16 end
 	inventory.missionIndex = math.clamp(missionIndex, 1, #config.Missions + 1)
 	inventory.missionProgress = count(data.MissionProgress)
 	inventory.rebirths = count(data.Rebirths)

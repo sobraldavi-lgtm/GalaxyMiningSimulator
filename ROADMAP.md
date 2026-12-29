@@ -57,15 +57,21 @@
    ferramentas e mochilas antigas, estátuas que falam, pula-pulas e coleção por mundo na loja e na
    mochila. Brainrot continua o último; preços e poder dele subiram ≈ 1.000 vezes e o teto de bônus
    foi a +15.000%. Verificado no simulador; testes no Studio pendentes.
-13. Top 50 global (28/12/2026): praça com três quadros nos oito mundos (mais ricos, mais renascidos,
-   mais rápidos a zerar), janela com a lista completa e cronômetro da campanha. Campanha jogada por
-   100 bots no simulador (docs/RELATORIO-BOTS.md); mudanças de balanceamento sugeridas lá esperam
-   decisão. Testes no Studio pendentes.
-14. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+13. Top 50 global (28/12/2026): praça com três quadros em todos os mundos (mais ricos, mais renascidos e,
+   desde 29/12, mais tempo de jogo) e janela com a lista completa. Campanha jogada por 100 bots no
+   simulador (docs/RELATORIO-BOTS.md). Testes no Studio pendentes.
+14. Mudanças sugeridas pelos bots (29/12/2026): segurar para minerar, minério de planeta com XP em dobro
+   e Abismo do Oeste no nível 4. Testes no Studio pendentes.
+15. Pixelônia, Pijâmia e Festolândia (29/12/2026), entre Recreio e Brainrot: 9 minérios, 12 ferramentas,
+   12 mochilas, 15 pets originais (3 Secretos), 3 ovos, missões 16 a 18 e brinquedos sem recompensa
+   (fliperama, pista de dança, gravidade baixa, bexigas e velas). Brainrot continua o último; preços e
+   poder dele subiram e o teto de bônus dos pets foi a +125.000%. Verificado no simulador; testes no
+   Studio pendentes.
+16. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 
-Planetas além de Terra Nova, os sete planetas atuais, pilotagem livre, evolução de criaturas, incubação
+Planetas além de Terra Nova, os dez planetas atuais, pilotagem livre, evolução de criaturas, incubação
 e sistemas avançados. Unicórnio permanece no catálogo futuro.
 Os números do GDD são hipóteses para testes, não compromissos definitivos.
 
