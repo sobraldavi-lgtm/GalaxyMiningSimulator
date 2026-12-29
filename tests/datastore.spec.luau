@@ -110,14 +110,13 @@ equal(P.Save(player, { Credits = 1 }), false, "Produção sem DataStore: salvame
 MockStore.storeError = nil
 equal(MockStore.data.player_99.Data.Credits, 900, "Dados preservados")
 
--- 15. Top 50: grava por jogador, lê do maior e do menor, limita a quantidade.
+-- 15. Top 50: grava por jogador, lê do maior para o menor, limita a quantidade.
 local T = newServer("server-T")
 for index = 1, 60 do equal(T.SubmitScore("Lifetime", index, index * 100 + 0.9), true, "Grava " .. index) end
 local top = T.TopScores("Lifetime", 50)
 equal(#top, 50, "No máximo 50")
 equal(top[1].UserId, 60, "Maior valor em primeiro")
 equal(top[1].Value, 6000, "Valor inteiro")
-equal(T.TopScores("Lifetime", 50, true)[1].UserId, 1, "Mais rápidos: menor valor em primeiro")
 -- 16. Falha momentânea: a gravação avisa que não gravou e a leitura não vira lista vazia.
 MockStore.alwaysFail = true
 equal(T.SubmitScore("Lifetime", 1, 999999), false, "Falha ao gravar é informada")

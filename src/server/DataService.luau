@@ -265,14 +265,13 @@ function DataService.SubmitScore(name: string, userId: number, value: number): b
 	return ok
 end
 
--- Devolve até `count` entradas { UserId, Value }, do maior para o menor (ou do
--- menor para o maior com lowest); nil se o DataStore não está disponível, false se
--- a leitura falhou agora.
-function DataService.TopScores(name: string, count: number, lowest: boolean?)
+-- Devolve até `count` entradas { UserId, Value }, do maior para o menor; nil se o
+-- DataStore não está disponível, false se a leitura falhou agora.
+function DataService.TopScores(name: string, count: number)
 	local ordered = board(name)
 	if not ordered then return nil end
 	local ok, entries = pcall(function()
-		local pages = ordered:GetSortedAsync(lowest == true, count)
+		local pages = ordered:GetSortedAsync(false, count)
 		return pages:GetCurrentPage()
 	end)
 	if not ok then return false end

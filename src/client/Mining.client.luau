@@ -1,4 +1,4 @@
--- Mineração por cliques: painel do alvo, placas dos depósitos e números de dano.
+-- Mineração por cliques (ou segurando): painel do alvo, placas dos depósitos e números de dano.
 -- Visual "Companhia de Mineração Orion": chapas opacas, placas osso com texto
 -- tinta, dano em fonte de instrumento e nenhum brilho pulsante. As regras de
 -- clique (tolerância em volta do depósito e bloqueio pela HUD) não mudam.
@@ -622,11 +622,15 @@ local function findTarget(screenPosition, fromTouch)
 	return nearestDeposit(hit.Position)
 end
 
-local lastSent = -math.huge
+-- O quadro nunca cai exatamente nos 0,2 s: adianta até um quadro e desconta no
+-- golpe seguinte, para segurar render os 5 golpes por segundo que o servidor aceita.
+local FRAME = 0.035
+local nextSend = 0
 local function requestAction(action, piece)
 	if playerGui:GetAttribute("GalaxyMenuOpen") then return end
-	if os.clock() - lastSent >= Config.HitInterval then
-		lastSent = os.clock()
+	local now = os.clock()
+	if now >= nextSend - FRAME then
+		nextSend = math.max(now, nextSend) + Config.HitInterval
 		remote:FireServer(action, piece)
 	end
 end
@@ -667,18 +671,68 @@ local function nearestPiece()
 	return best
 end
 
-touchButton.Activated:Connect(function()
+-- Segurar para minerar: enquanto o botão do mouse, o dedo, o R2 ou o botão
+-- "Minerar" continuar apertado, o golpe se repete no ritmo do jogo. O servidor
+-- valida cada golpe como um clique comum. Segurar no vazio não treina sozinho.
+local held -- { Kind = "mouse" | "touch" | "gamepad" | "button", Position }
+local nextHold = 0
+local function hold(kind, position)
+	held = { Kind = kind, Position = position }
+	nextHold = os.clock() + Config.HitInterval
+end
+local function release(kind)
+	if held and (not kind or held.Kind == kind) then held = nil end
+end
+local function repeatHold()
+	local now = os.clock()
+	if not held or now < nextHold then return end
+	if GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() or playerGui:GetAttribute("GalaxyMenuOpen") then
+		held = nil
+		return
+	end
+	nextHold = math.max(nextHold + Config.HitInterval, now + Config.HitInterval / 2)
+	if held.Kind == "button" then
+		if activePiece and activePiece:IsDescendantOf(workspace) then requestAction("HitOnly", activePiece) end
+		return
+	end
+	local position = held.Position
+	if held.Kind == "mouse" then
+		position = UserInputService:GetMouseLocation()
+	elseif held.Kind == "gamepad" then
+		position = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize / 2
+	end
+	local piece = position and findTarget(position, held.Kind == "touch")
+	if piece then
+		selectPiece(piece)
+		requestAction("Hit", piece)
+	end
+end
+
+local function pressButton()
 	if activePiece and activePiece:IsDescendantOf(workspace) then
 		requestAction("HitOnly", activePiece)
 	else
 		status.Text = "Toque em um depósito primeiro."
 		messageUntil = os.clock() + 1.5
 	end
+end
+local function isPress(input)
+	return input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1
+end
+touchButton.InputBegan:Connect(function(input)
+	if not isPress(input) then return end
+	pressButton()
+	hold("button")
 end)
+touchButton.InputEnded:Connect(function(input)
+	if isPress(input) then release("button") end
+end)
+touchButton.Activated:Connect(pressButton) -- controle/teclado; o toque já bateu ao encostar
 
 -- Seleção local a 10 Hz: mirar em um depósito não envia mensagens pela rede.
 local elapsed = 0
 RunService.Heartbeat:Connect(function(dt)
+	repeatHold()
 	elapsed += dt
 	if elapsed < 0.1 then
 		return
@@ -711,6 +765,7 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 
 player.CharacterAdded:Connect(function()
+	release()
 	selectPiece(nil)
 	-- Resistência e inventário do servidor são preservados após renascer.
 end)
@@ -740,19 +795,45 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		local position = UserInputService:GetMouseLocation()
-		if not overHud(position) then mine(position) end
+		if not overHud(position) then
+			mine(position)
+			hold("mouse")
+		end
 	elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
 		local camera = workspace.CurrentCamera
 		if camera and not GuiService.SelectedObject then
 			mine(camera.ViewportSize / 2)
+			hold("gamepad")
 		end
 	end
 end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		release("mouse")
+	elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
+		release("gamepad")
+	end
+end)
+UserInputService.WindowFocusReleased:Connect(function() release() end)
 -- TouchTap evita minerar ao arrastar a câmera ou usar o controle de movimento.
 UserInputService.TouchTap:Connect(function(positions, processed)
 	if not processed and #positions == 1 and not GuiService.MenuIsOpen and not overHud(positions[1], true)
 		and not playerGui:GetAttribute("GalaxyMenuOpen") then
 		mine(positions[1], true)
+	end
+end)
+-- Dedo parado sobre o minério: o Roblox avisa ao segurar e de novo ao soltar.
+UserInputService.TouchLongPress:Connect(function(positions, state, processed)
+	if state == Enum.UserInputState.Begin then
+		if not processed and #positions == 1 and not GuiService.MenuIsOpen and not overHud(positions[1], true)
+			and not playerGui:GetAttribute("GalaxyMenuOpen") and findTarget(positions[1], true) then
+			mine(positions[1], true)
+			hold("touch", positions[1])
+		end
+	elseif state == Enum.UserInputState.Change then
+		if held and held.Kind == "touch" and positions[1] then held.Position = positions[1] end
+	else
+		release("touch")
 	end
 end)
 

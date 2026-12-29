@@ -25,8 +25,8 @@ end
 function View.time(seconds: number): string
 	seconds = math.floor(seconds)
 	local hours, minutes = seconds // 3600, seconds % 3600 // 60
-	if hours > 0 then return string.format("%dh %02dmin %02ds", hours, minutes, seconds % 60) end
-	return string.format("%dmin %02ds", minutes, seconds % 60)
+	if hours > 0 then return string.format("%s h %02d min", Theme.format(hours), minutes) end
+	return string.format("%d min %02d s", minutes, seconds % 60)
 end
 
 function View.value(category, value: number): string
@@ -49,13 +49,8 @@ function View.mine(category, list, state): string
 		if entry.U == me then return string.format("Você: %dº · %s", rank, View.value(category, entry.V)) end
 	end
 	local value = state and state[category.Snapshot] or 0
-	if category.Kind == "time" then
-		if state and state.PlaySeconds == nil then return "Seu perfil é de antes do cronômetro: este tempo não foi medido" end
-		if value <= 0 then
-			return "Zere a campanha para entrar" .. (state and " · você jogou " .. View.time(state.PlaySeconds) or "")
-		end
-	elseif value <= 0 then
-		return category.Id == "Rebirths" and "Renasça uma vez para entrar" or "Venda minérios para entrar"
+	if value <= 0 then
+		return ({ Rebirths = "Renasça uma vez para entrar", PlayTime = "Continue jogando para entrar" })[category.Id] or "Venda minérios para entrar"
 	end
 	local last = list[View.Size]
 	if last then

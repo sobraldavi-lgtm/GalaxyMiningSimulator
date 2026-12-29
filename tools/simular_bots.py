@@ -3,13 +3,13 @@
 
 Uso (na raiz do projeto, depois do rojo build):
   python3 tools/simular_bots.py [--bots 100] [--servidores 5] [--horas 24] [--saida build/bots.json]
-      [--troca "texto antigo=>texto novo"]... [--segurar] [--perfil Renascedor] [--renascer 999]
+      [--troca "texto antigo=>texto novo"]... [--clicar] [--perfil Renascedor] [--renascer 999]
       [--venda-automatica sim|nao]
 
 Cada servidor é um processo com os scripts reais de src/server e o mapa do .rbxlx
 (tools/simulador). --troca altera um script só nesta execução, para medir o efeito
-de uma mudança; --segurar imagina um botão "segurar para minerar" (4,8 golpes/s sem
-cansar a mão). Não substitui o Studio nem jogadores de verdade: o ritmo de
+de uma mudança. Os bots seguram o botão para minerar (4,8 golpes/s); --clicar volta ao
+clique a clique, no ritmo e no cansaço de cada perfil. Não substitui o Studio nem jogadores de verdade: o ritmo de
 clique, os menus e o gosto de cada perfil são suposições, listadas em PERFIS.
 """
 import argparse, json, os, random, statistics, sys
@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "simulador"))
 import simular
 
-# Dez jeitos de jogar × dez bots. Números: cliques/s, segundos por menu, desvio ao
+# Dez jeitos de jogar × dez bots. Números: cliques/s (só com --clicar), segundos por menu, desvio ao
 # andar, erro ao julgar o minério, quanto guarda para a próxima licença, tentativas
 # por ovo, ganho mínimo para ir à loja, chance de passear entre viagens.
 PERFIS = {
@@ -40,7 +40,7 @@ APELIDOS = ("Pedro Lia Caio Bia Davi Nina Theo Duda Igor Malu Enzo Lara Hugo Cor
 FINAIS = ["Mina", "Broca", "Pedrada", "Cometa", "Coxinha", "Pato", "Lunar", "Turbo", "Pixel", "67"]
 
 
-def perfis(total, semente, segurar=False, perfil=None, renascer=None, auto=None):
+def perfis(total, semente, clicar=False, perfil=None, renascer=None, auto=None):
     rnd = random.Random(semente)
     nomes = [a + b for a in APELIDOS for b in FINAIS]
     rnd.shuffle(nomes)
@@ -60,7 +60,7 @@ def perfis(total, semente, segurar=False, perfil=None, renascer=None, auto=None)
             shortcut=tipo in ("Otimizador", "Apressado") or rnd.random() < 0.6, tidy=tipo != "Distraído" and rnd.random() < 0.8,
             meteors=rnd.random() < (0.3 if tipo == "Apressado" else 0.6), attention=1 if tipo == "Guiado" else round(rnd.uniform(0.4, 1), 2),
             intro=round(rnd.uniform(6, 40)), perks=ordem))
-        if segurar:
+        if not clicar:
             out[-1].update(cps=4.8, stamina=out[-1]["stamina"] * 4)
         if renascer is not None:
             out[-1]["rebirths"] = renascer
@@ -151,13 +151,13 @@ def main():
     ap.add_argument("--semente", type=int, default=67)
     ap.add_argument("--saida", default="build/bots.json")
     ap.add_argument("--troca", action="append", default=[])
-    ap.add_argument("--segurar", action="store_true")
+    ap.add_argument("--clicar", action="store_true")
     ap.add_argument("--perfil", choices=list(PERFIS))
     ap.add_argument("--renascer", type=int)
     ap.add_argument("--venda-automatica", choices=("sim", "nao"))
     a = ap.parse_args()
     dados = rodar(a.bots, a.servidores, a.horas, a.semente, [tuple(t.split("=>", 1)) for t in a.troca],
-                  segurar=a.segurar, perfil=a.perfil, renascer=a.renascer,
+                  clicar=a.clicar, perfil=a.perfil, renascer=a.renascer,
                   auto=None if a.venda_automatica is None else a.venda_automatica == "sim")
     Path(a.saida).write_text(json.dumps(dados, ensure_ascii=False))
     resumo(dados)

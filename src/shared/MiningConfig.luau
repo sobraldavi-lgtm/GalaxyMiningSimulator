@@ -91,6 +91,7 @@ return table.freeze({
 	-- de balanceamento escolhidas com o usuário para testar (ajustar após testes).
 	Progression = table.freeze({
 		XpPerOre = 1,
+		XpPerPlanetOre = 2, -- minérios fora de Terra Nova ensinam mais (ver docs/RELATORIO-BOTS.md)
 		XpPerSale = 10, -- máximo por venda; limitado à quantidade de minérios vendidos
 		LevelXp = table.freeze({ 0, 100, 250, 450, 700 }),
 		LevelStepAfter = 300, -- hipótese: XP extra por nível depois do 5
@@ -98,8 +99,8 @@ return table.freeze({
 		LevelRewards = table.freeze({
 			[2] = "Minas do Leste disponíveis",
 			[3] = "Transmissor da caverna azul",
-			[4] = "Segundo espaço de pet",
-			[5] = "Abismo do Oeste disponível",
+			[4] = "Abismo do Oeste e segundo espaço de pet",
+			[5] = "Venda automática",
 			[8] = "Terceiro espaço de pet e licença para Vulkar",
 			[12] = "Licença para Cryon",
 			[16] = "Licença para Nebulon",
@@ -189,7 +190,7 @@ return table.freeze({
 	}),
 	-- Top 50 global (docs/GDD.md, "Top 50 global"). Só apresentação: não dá prêmio.
 	-- Store = nome do OrderedDataStore; Snapshot = campo do estado do jogador;
-	-- Lowest = o menor valor vence (tempo). Valor 0 nunca entra no ranking.
+	-- o maior valor vence e valor 0 nunca entra no ranking.
 	Ranking = table.freeze({
 		Size = 50,
 		Categories = table.freeze({
@@ -197,8 +198,8 @@ return table.freeze({
 				Detail = "Créditos ganhos em toda a vida", Kind = "credits", Icon = "coin", Color = "#F2B632" }),
 			table.freeze({ Id = "Rebirths", Store = "Rebirths", Snapshot = "Rebirths", Name = "Mais renascidos",
 				Detail = "Quantas vezes renasceu", Kind = "count", Icon = "rebirth", Color = "#4FB3A5" }),
-			table.freeze({ Id = "Finish", Store = "Finish", Snapshot = "FinishSeconds", Name = "Mais rápidos", Lowest = true,
-				Detail = "Tempo de jogo até a última missão", Kind = "time", Icon = "clock", Color = "#FF7EB6" }),
+			table.freeze({ Id = "PlayTime", Store = "PlayTime", Snapshot = "PlaySeconds", Name = "Mais tempo de jogo",
+				Detail = "Horas minerando pela galáxia", Kind = "time", Icon = "clock", Color = "#FF7EB6" }),
 		}),
 	}),
 	-- Prêmio diário (calendário de 7 dias, dia UTC). Créditos × bônus de venda do
@@ -263,7 +264,7 @@ return table.freeze({
 			Ores = table.freeze({ "Silver", "Gold", "Emerald" }),
 			Center = table.freeze({ 105, -134 }), Size = table.freeze({ 42, 32 }), Exit = table.freeze({ 70, -134 }),
 			Description = "Prata cósmica, ouro estelar e esmeralda alienígena." }),
-		table.freeze({ Id = "West", Name = "Abismo do Oeste", Color = "#FF4D8D", Price = 15000, Level = 5, Requires = "East",
+		table.freeze({ Id = "West", Name = "Abismo do Oeste", Color = "#FF4D8D", Price = 15000, Level = 4, Requires = "East",
 			Ores = table.freeze({ "Ruby", "Obsidian", "Diamond" }),
 			Center = table.freeze({ -105, -134 }), Size = table.freeze({ 42, 32 }), Exit = table.freeze({ -70, -134 }),
 			Description = "Rubi solar, obsidiana negra e diamante galáctico." }),

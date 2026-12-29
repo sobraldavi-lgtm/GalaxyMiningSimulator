@@ -5618,7 +5618,7 @@
           "CastShadow": false
         }
       },
-      "BoardFinish": {
+      "BoardPlayTime": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -7259,7 +7259,7 @@
                       ]
                     ]
                   },
-                  "Text": "clique para minerar",
+                  "Text": "segure para minerar",
                   "TextColor3": [
                     0.36,
                     0.35,
@@ -7751,7 +7751,7 @@
                       ]
                     ]
                   },
-                  "Text": "clique para minerar",
+                  "Text": "segure para minerar",
                   "TextColor3": [
                     0.36,
                     0.35,
@@ -8243,7 +8243,7 @@
                       ]
                     ]
                   },
-                  "Text": "clique para minerar",
+                  "Text": "segure para minerar",
                   "TextColor3": [
                     0.36,
                     0.35,

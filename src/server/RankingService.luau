@@ -21,7 +21,7 @@ local MAX_VALUE = 9e18 -- o OrderedDataStore guarda inteiros de 64 bits
 local NAME_BATCH = 100
 
 -- Valor de um jogador na categoria, lido do inventário (autoridade do servidor).
-local FIELDS = { Lifetime = "lifetimeCredits", Rebirths = "rebirths", Finish = "finishSeconds" }
+local FIELDS = { Lifetime = "lifetimeCredits", Rebirths = "rebirths", PlayTime = "playSeconds" }
 local function valueOf(category, inventory): number
 	return math.clamp(math.floor(inventory[FIELDS[category.Id]] or 0), 0, MAX_VALUE)
 end
@@ -74,7 +74,7 @@ end
 
 -- Junta as entradas gravadas com os jogadores deste servidor (valor ao vivo) e
 -- ordena. Empate: menor UserId primeiro, para a ordem não ficar trocando.
-function Service.Merge(category, stored, live, size: number)
+function Service.Merge(stored, live, size: number)
 	local values = {}
 	for _, entry in ipairs(stored) do
 		if entry.UserId and entry.Value > 0 then values[entry.UserId] = entry.Value end
@@ -85,10 +85,7 @@ function Service.Merge(category, stored, live, size: number)
 	local list = {}
 	for id, value in pairs(values) do table.insert(list, { U = id, V = value }) end
 	table.sort(list, function(a, b)
-		if a.V ~= b.V then
-			if category.Lowest then return a.V < b.V end
-			return a.V > b.V
-		end
+		if a.V ~= b.V then return a.V > b.V end
 		return a.U < b.U
 	end)
 	while #list > size do table.remove(list) end
@@ -99,11 +96,11 @@ local folder
 local function refresh(inventories)
 	local lists, ids, seen = {}, {}, {}
 	for _, category in ipairs(ranking.Categories) do
-		local stored = DataService.TopScores(category.Store, ranking.Size, category.Lowest == true)
+		local stored = DataService.TopScores(category.Store, ranking.Size)
 		if stored == false then continue end -- falha momentânea: mantém o último publicado
 		local live = {}
 		for player, inventory in pairs(inventories) do live[player.UserId] = valueOf(category, inventory) end
-		local list = Service.Merge(category, stored or {}, live, ranking.Size)
+		local list = Service.Merge(stored or {}, live, ranking.Size)
 		lists[category.Id] = list
 		for _, entry in ipairs(list) do
 			if not seen[entry.U] then

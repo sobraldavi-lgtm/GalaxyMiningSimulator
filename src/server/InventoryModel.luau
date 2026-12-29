@@ -62,10 +62,7 @@ function InventoryModel.new(config, monetization)
 		autoSell = false,
 		contracts = {},
 		perks = {},
-		-- Tempo de jogo em segundos (só online) e o tempo em que a última missão
-		-- terminou. playSeconds = nil: perfil antigo, sem medição desde o começo.
-		playSeconds = 0,
-		finishSeconds = 0,
+		playSeconds = 0, -- tempo de jogo em segundos, só online
 	}, InventoryModel)
 end
 
@@ -692,24 +689,16 @@ function InventoryModel:Progress(kind, target, amount)
 		self.missionIndex += 1
 		self.missionProgress = 0
 		table.insert(completed, mission)
-		if self.missionIndex > #self.config.Missions then self:MarkFinished() end
 	end
 	-- Ao terminar a campanha, os contratos repetíveis aparecem.
 	self:FillContracts()
 	return completed
 end
 
--- ---------- Tempo de jogo (ranking "Mais rápidos") ----------
+-- ---------- Tempo de jogo (ranking "Mais tempo de jogo") ----------
 
 function InventoryModel:AddPlayTime(seconds)
-	if self.playSeconds and seconds > 0 then self.playSeconds += seconds end
-end
-
--- Zerou: guarda o tempo da primeira vez. Perfis de antes da medição não concorrem.
-function InventoryModel:MarkFinished()
-	if self.finishSeconds == 0 and self.playSeconds and self.playSeconds > 0 then
-		self.finishSeconds = math.max(1, math.floor(self.playSeconds))
-	end
+	if seconds > 0 then self.playSeconds += seconds end
 end
 
 -- Coleta com progressão: XP e missão de mineração.
@@ -717,7 +706,8 @@ function InventoryModel:Mine(oreType)
 	if not self:Add(oreType) then
 		return false, nil, {}
 	end
-	local levelUp = self:AddXp(self.config.Progression.XpPerOre)
+	local progression = self.config.Progression
+	local levelUp = self:AddXp(self.config.Ores[oreType].Planet and progression.XpPerPlanetOre or progression.XpPerOre)
 	local completed = self:Progress("Mine", oreType)
 	for _, contract in ipairs(self:UpdateContracts("Mine", oreType, 1)) do
 		table.insert(completed, contract)
@@ -1079,8 +1069,7 @@ function InventoryModel:Serialize()
 		AutoSell = self.autoSell,
 		Contracts = cloneContracts(self.contracts),
 		Perks = table.clone(self.perks),
-		PlaySeconds = self.playSeconds and math.floor(self.playSeconds) or nil,
-		FinishSeconds = self.finishSeconds,
+		PlaySeconds = math.floor(self.playSeconds),
 	}
 end
 
@@ -1173,9 +1162,7 @@ function InventoryModel.fromData(config, data, monetization)
 	inventory.rebirths = count(data.Rebirths)
 	inventory.lifetimeCredits = count(data.LifetimeCredits)
 	inventory.purchases = count(data.Purchases)
-	-- Salvamento sem PlaySeconds: o começo não foi medido, então não há tempo justo.
-	inventory.playSeconds = data.PlaySeconds ~= nil and count(data.PlaySeconds) or nil
-	inventory.finishSeconds = count(data.FinishSeconds)
+	inventory.playSeconds = count(data.PlaySeconds)
 	inventory:SetSettings(data.Settings)
 	if type(data.Perks) == "table" then
 		for _, perk in ipairs(config.Perks) do
@@ -1251,8 +1238,7 @@ function InventoryModel:Snapshot()
 		RebirthCost = self:RebirthCost(),
 		SaleMultiplier = self:GetSaleMultiplier(),
 		LifetimeCredits = self.lifetimeCredits,
-		PlaySeconds = self.playSeconds,
-		FinishSeconds = self.finishSeconds,
+		PlaySeconds = math.floor(self.playSeconds),
 		Settings = table.clone(self.settings),
 		Pity = table.clone(self.pity),
 		DailyStreak = self.dailyStreak,

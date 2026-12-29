@@ -53,6 +53,7 @@ local function newBot(p)
 		journal = {}, denied = {}, zones = {}, missions = {}, eggs = 0, dupes = 0, eggCredits = 0, trips = 0, levelWait = {}, droughts = {},
 		hitsSum = 0, oresMined = 0, meteors = 0, meteorWait = 0, autoSales = 0, meteorsFailed = 0 }
 	local state, result, planet = nil, nil, "TerraNova"
+	local function finished() return state.MissionIndex > #Config.Missions end
 	local t0, lastBuy = nil, 0
 	local player
 	local function clock() return Sim.now - t0 end
@@ -218,7 +219,7 @@ local function newBot(p)
 				refused = 0
 				if result.Remaining == 0 then
 					bot.oresMined += 1
-					if state.FinishSeconds > 0 then break end
+					if finished() then break end
 				end
 			elseif result and result.Message and result.Message:find("obstáculo", 1, true) then
 				bot.blocked += 1
@@ -524,7 +525,7 @@ local function newBot(p)
 		while not state do task.wait(1) Sim.fireServer(STATE, player) end
 		spend("parado", p.intro) -- cena de entrada e olhar o mapa
 		if state.DailyAvailable then menu(1) act("ClaimDaily") end
-		while state.FinishSeconds == 0 do
+		while not finished() do
 			doMission()
 			if state.AutoSellUnlocked and p.auto and not state.AutoSell then menu(0.6) act("SetAutoSell", true) end
 			local tries = 0
@@ -537,12 +538,12 @@ local function newBot(p)
 			bot.rounds = (bot.rounds or 0) + 1
 			if hits > (bot.worstHits or 0) then bot.worstHits, bot.worstOre = hits, Config.Ores[ore].Name end
 			mineUntilFull(ore)
-			if state.FinishSeconds > 0 then break end
+			if finished() then break end
 			if state.Full or not state.AutoSell or bagPays() then sell(ore) end
 			if rng:NextNumber() < p.wander then spend("parado", rng:NextNumber(10, 45)) end
 		end
 		note("fim", "zerou")
-		bot.finish = state.FinishSeconds
+		bot.finish = state.PlaySeconds
 		bot.done = true
 		running -= 1
 		Sim.removePlayer(player)

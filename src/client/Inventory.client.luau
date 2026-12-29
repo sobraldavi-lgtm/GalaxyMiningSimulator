@@ -2303,8 +2303,8 @@ local function showTutorial()
 	header.Size = UDim2.new(1, -32, 1, 0)
 	Theme.fitText(header, 20, 12)
 	local steps = {
-		{ "gem", TEAL, UserInputService.TouchEnabled and "Siga a linha laranja até a mina e toque nos minérios."
-			or "Siga a linha laranja até a mina e clique nos minérios." },
+		{ "gem", TEAL, UserInputService.TouchEnabled and "Siga a linha laranja até a mina, toque num minério e segure."
+			or "Siga a linha laranja até a mina, clique num minério e segure." },
 		{ "coin", MUSTARD, "Mochila cheia? A linha leva você até a venda." },
 		{ "shop", ORANGE, "Gaste na Loja Orion: ferramenta e mochila melhores." },
 		{ "egg", PLUM, "Abra um ovo no OVNI. O primeiro pet já dá bônus." },

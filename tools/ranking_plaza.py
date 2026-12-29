@@ -9,7 +9,7 @@ import math
 HALF_WIDTH, HALF_DEPTH = 20, 8  # área ocupada, para reservar o espaço
 BOARD_W, BOARD_H = 11.4, 12
 # Ordem da esquerda para a direita (Config.Ranking.Categories).
-BOARDS = ("Lifetime", "Rebirths", "Finish")
+BOARDS = ("Lifetime", "Rebirths", "PlayTime")
 WHITE, INK = (0.98, 0.98, 0.95), (0.1, 0.11, 0.12)
 
 # floor/edge = piso; frame = moldura; head/ink = letreiro e sua tinta.

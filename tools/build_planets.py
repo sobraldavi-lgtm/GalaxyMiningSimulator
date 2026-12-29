@@ -327,7 +327,7 @@ def ore_billboard(code, name):
     tag["Code"]["$properties"]["ZIndex"] = 3
     plate["Tag"] = tag
     nm = label(name, INK, udim2(1, -64, 0.6, 0), pos=udim2(0, 58, 0, 3), align="Left")
-    hint = label("clique para minerar", (0.36, 0.35, 0.32), udim2(1, -64, 0.32, 0), pos=udim2(0, 58, 0.6, 0),
+    hint = label("segure para minerar", (0.36, 0.35, 0.32), udim2(1, -64, 0.32, 0), pos=udim2(0, 58, 0.6, 0),
                  font="GothamMedium", align="Left")
     for node in (nm, hint):
         node["$properties"]["ZIndex"] = 3

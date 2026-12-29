@@ -39,6 +39,10 @@ equal(done[1].Id, "FirstContact", "Missão Primeiro contato")
 equal(player.credits, 50, "Recompensa de 50 Créditos")
 equal(player.fragments, 1, "Recompensa de 1 Fragmento")
 equal(player.xp, 6, "6 minérios = 6 XP")
+local traveler = InventoryModel.new(Config)
+traveler.capacity = 1000
+traveler:Mine("Emberite")
+equal(traveler.xp, Config.Progression.XpPerPlanetOre, "Minério de planeta dá XP em dobro")
 print("PASS: missão de mineração, XP e recompensa.")
 
 -- Missão 2: vender (10 XP por venda).
@@ -391,28 +395,15 @@ equal(select(1, maxed:BuyPerk("Capacity")), false, "Não passa do nível máximo
 print("PASS: loja de Fragmentos.")
 
 
--- Cronômetro do ranking "Mais rápidos": conta só online, para ao zerar e é salvo.
+-- Tempo de jogo do Top 50: conta só online, não volta e é salvo.
 local runner = InventoryModel.new(Config)
 runner:AddPlayTime(90.5)
 runner:AddPlayTime(-30)
-equal(runner.playSeconds, 90.5, "Tempo negativo não volta o cronômetro")
-runner.missionIndex = #Config.Missions
-local last = Config.Missions[#Config.Missions]
-equal(runner.finishSeconds, 0, "Ainda não zerou")
-runner:Progress(last.Kind, last.Target, last.Count)
-equal(runner.finishSeconds, 90, "Zerou aos 90 segundos")
-runner:AddPlayTime(500)
-runner:MarkFinished()
-equal(runner.finishSeconds, 90, "O tempo da primeira vez não muda")
-local reloaded = InventoryModel.fromData(Config, runner:Serialize())
-equal(reloaded.playSeconds, 590, "Tempo de jogo salvo")
-equal(reloaded.finishSeconds, 90, "Tempo ao zerar salvo")
--- Perfil de antes do cronômetro: sem medição justa, não concorre nem depois de salvar.
+equal(runner.playSeconds, 90.5, "Tempo negativo não volta o relógio")
+equal(runner:Snapshot().PlaySeconds, 90, "Estado do jogador em segundos inteiros")
+equal(InventoryModel.fromData(Config, runner:Serialize()).playSeconds, 90, "Tempo de jogo salvo")
 local old = InventoryModel.fromData(Config, { Credits = 10 })
-equal(old.playSeconds, nil, "Perfil antigo sem cronômetro")
+equal(old.playSeconds, 0, "Perfil antigo começa a contar agora")
 old:AddPlayTime(60)
-old.missionIndex = #Config.Missions
-old:Progress(last.Kind, last.Target, last.Count)
-equal(old.finishSeconds, 0, "Perfil antigo não entra em Mais rápidos")
-equal(InventoryModel.fromData(Config, old:Serialize()).playSeconds, nil, "Continua fora depois de salvar")
-print("PASS: cronômetro do Top 50.")
+equal(InventoryModel.fromData(Config, old:Serialize()).playSeconds, 60, "E continua contando depois de salvar")
+print("PASS: tempo de jogo do Top 50.")

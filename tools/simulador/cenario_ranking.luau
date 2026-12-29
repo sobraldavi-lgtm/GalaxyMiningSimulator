@@ -9,7 +9,7 @@ for i = 1, 60 do
 	Sim.names[id] = HERO[(i - 1) % 10 + 1] .. (i > 10 and " " .. (i - 1) // 10 + 1 or "")
 	store("Lifetime"):SetAsync(tostring(id), math.floor(9.4e12 / i ^ 2.2))
 	if i <= 24 then store("Rebirths"):SetAsync(tostring(id), 25 - i) end
-	if i <= 58 then store("Finish"):SetAsync(tostring(id), 11000 + i * 317) end
+	if i <= 58 then store("PlayTime"):SetAsync(tostring(id), 900000 - i * 13217) end
 end
 Sim.start()
 local gui, player = LocalPlayer.PlayerGui, LocalPlayer
@@ -26,17 +26,19 @@ local json = game:GetService("HttpService")
 local data = RS.LeaderboardData
 local rich = json:JSONDecode(data:GetAttribute("Lifetime"))
 assert(#rich == 50 and rich[1].U == 7001 and rich[1].V > rich[2].V and rich[50].U == 7050, "Top 50 de Créditos errado")
-local fast = json:JSONDecode(data:GetAttribute("Finish"))
-assert(#fast == 50 and fast[1].V == 11317 and fast[1].V < fast[2].V, "Mais rápidos deveria começar pelo menor tempo")
+local played = json:JSONDecode(data:GetAttribute("PlayTime"))
+assert(#played == 50 and played[1].V == 886783 and played[1].V > played[2].V, "Mais tempo de jogo deveria começar por quem jogou mais")
 assert(#json:JSONDecode(data:GetAttribute("Rebirths")) == 24 and data:GetAttribute("Global") == true)
 
 -- Um jogador do servidor passa todo mundo: entra com o valor ao vivo.
 local Inventory = require(game:GetService("ServerScriptService"):FindFirstChild("InventoryService", true))
 local inventory = Inventory.GetInventory(player)
-inventory.lifetimeCredits, inventory.rebirths = 9.6e12 // 1, 3
+inventory.lifetimeCredits, inventory.rebirths, inventory.playSeconds = 9.6e12 // 1, 3, 1000000
 Inventory.Publish(player, "", "info")
 Sim.run(91)
 assert(json:JSONDecode(data:GetAttribute("Lifetime"))[1].U == player.UserId, "valor ao vivo não entrou na lista")
+local live = json:JSONDecode(data:GetAttribute("PlayTime"))[1]
+assert(live.U == player.UserId and live.V > 1000000, "o tempo ao vivo não entrou na lista")
 
 -- Com todas as áreas abertas, para o servidor não mandar de volta a Terra Nova.
 inventory.credits, inventory.xp = 1e13, 1e7
@@ -74,7 +76,7 @@ assert(window and gui:GetAttribute("GalaxyMenuOpen"), "a janela não abriu")
 local content = window.Body.Content
 assert(content:FindFirstChild("Rank50") and not content:FindFirstChild("Rank51"), "faltam linhas na janela")
 Sim.shot("top50-janela")
-Sim.fire(window.Body.Tabs["Mais rápidos"].Activated)
+Sim.fire(window.Body.Tabs["Mais tempo de jogo"].Activated)
 Sim.run(0.4)
 assert(window.Body.Content.Rank50.Visible)
 Sim.shot("top50-janela-tempo")

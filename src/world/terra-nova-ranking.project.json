@@ -422,7 +422,7 @@
         "CastShadow": false
       }
     },
-    "BoardFinish": {
+    "BoardPlayTime": {
       "$className": "Part",
       "$properties": {
         "Anchored": true,

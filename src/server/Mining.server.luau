@@ -159,14 +159,19 @@ local function hasLineOfSight(character, origin, deposit)
 end
 
 local states = {}
-local lastRequests = {}
+-- Segurar o clique manda um golpe a cada 0,2 s, mas a rede não entrega no compasso.
+-- Um golpe adiantado em até JITTER passa e empurra o próximo: a média continua no
+-- máximo de um golpe por HitInterval, por mais rápido que o cliente mande.
+local JITTER = 0.08
+local nextHitAt = {}
 
 remote.OnServerEvent:Connect(function(player, action, target)
 	local now = os.clock()
-	if now - (lastRequests[player] or -math.huge) < Config.HitInterval then
+	local due = nextHitAt[player] or 0
+	if now < due - JITTER then
 		return
 	end
-	lastRequests[player] = now
+	nextHitAt[player] = math.max(now, due) + Config.HitInterval
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -259,6 +264,6 @@ end)
 
 Players.PlayerRemoving:Connect(function(player)
 	states[player] = nil
-	lastRequests[player] = nil
+	nextHitAt[player] = nil
 	Meteors.Forget(player)
 end)
