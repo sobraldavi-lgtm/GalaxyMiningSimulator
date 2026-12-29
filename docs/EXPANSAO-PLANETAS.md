@@ -87,6 +87,7 @@ Filhos obrigatórios de cada planeta (nomes exatos, usados pelo servidor e clien
 | `OreDeposits` | Folder → `<OreId>` (Folder) → `Base0..2`, `Sample0..2` (Parts), `Name` | mesma convenção de `TerraNova.OreDeposits` |
 | `MeteorSite` | Model com `Pad` (disco) e `Board` (placar) | cratera do meteoro |
 | `Ranking` | Model com `BoardLifetime`, `BoardRebirths`, `BoardPlayTime` e `Terminal` | praça do Top 50; prompt `OpenRanking` |
+| `Pit` | Model com `Lever`, `Return`, `Cage`, `Wheel` e `RecordBoard` | entrada do Buraco Sem Fundo; prompt `OpenPit` (`tools/build_pit.py`) |
 | `Signs` | Model | placas legíveis |
 | `Art` | Model (`$path` → `planet-<id>-art.project.json`) | cenário decorativo |
 

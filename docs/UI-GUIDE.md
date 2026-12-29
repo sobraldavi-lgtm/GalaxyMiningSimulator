@@ -105,6 +105,11 @@ Tudo que anima respeita **Movimento reduzido**.
 - **Reforço:** linha própria na Mochila, com cinco marcas, e no cartão "Próxima compra" quando é a melhor compra. Cada nível é um anel
   dourado na ponta do cabo.
 - **Relíquias:** terceira aba da Mochila, com o retrato dos onze guardiões e quais já caíram.
+- **Descida** (`Pit.client.luau`): a HUD da superfície some. Em cima ficam andar, relógio, recorde e o que já dá para levar; embaixo, a mão de cartas.
+  Na parada, só as cartas na tela, com o botão verde dizendo quanto se leva subindo agora. "Desistir" pede confirmação.
+- **Resultado da descida:** mostra a próxima estrela e a próxima porta com barra, e o botão "Descer de novo" é o maior.
+- **Céu** (`Sky.client.luau`): Constelações (o próximo ponto de cada desenho mostra o preço), Expedições e Diário. O botão da barra acende quando há estrela
+  ao alcance ou pet esperando. Nas missões do Céu, tocar no rastreador abre a aba certa.
 - **Brinquedos dos mundos** (`WorldToys.client.luau`): fliperama, pista de dança, bexigas e velas. Só neste
   cliente e sem recompensa. Movimento reduzido e Gráficos leves tiram confete, fogos e brilhos.
 
@@ -113,6 +118,8 @@ Tudo que anima respeita **Movimento reduzido**.
 | Ação | Teclado/mouse | Controle | Toque |
 | --- | --- | --- | --- |
 | Loja / Mochila / Missões / Ajustes | L / B / M / P | Seleção na barra | Botões da barra |
+| Céu / Top 50 | C / T | Seleção na barra | Botões da barra |
+| Carta na parada do Buraco | 1 a 4 | Seleção e A | Toque na carta |
 | Minerar | Clique ou segurar | R2 ou segurar | Toque ou segurar; botão Minerar |
 | Fechar janela | X ou clique fora | B | X ou toque fora |
 | Interagir com terminal | E (segurar quando indicado) | X | Tocar na tecla do prompt |

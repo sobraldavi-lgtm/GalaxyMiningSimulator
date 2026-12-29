@@ -747,15 +747,17 @@ do robô-jogador (docs/RELATORIO-JOGADOR.md); números em docs/BALANCEAMENTO.md:
 
 ## Top 50 global — 28/12/2026 (pedido do usuário)
 
-Uma praça com três quadros em cada um dos onze mundos, perto do pouso, com a cara do mundo.
+Uma praça com três quadros em cada um dos onze mundos, perto do pouso, com a cara do mundo. O quarto, "Mais fundo", fica na placa ao
+lado do elevador do Buraco. A janela (tecla T) mostra os quatro.
 
 | Quadro | O que conta | Vence |
 | --- | --- | --- |
 | Mais ricos | Créditos ganhos em toda a vida (não o saldo) | o maior |
 | Mais renascidos | número de renascimentos | o maior |
 | Mais tempo de jogo | tempo com o jogador dentro do jogo | o maior |
+| Mais fundo (29/12/2026) | andar mais fundo do Buraco Sem Fundo | o maior |
 
-- As três medidas foram escolhidas para premiar jeitos diferentes de jogar: juntar, recomeçar e
+- As medidas foram escolhidas para premiar jeitos diferentes de jogar: juntar, recomeçar e
   voltar sempre. São números que só o servidor calcula.
 - **Mais tempo de jogo** (29/12/2026) entrou no lugar de "Mais rápidos", a pedido do usuário. Conta só o
   tempo online e é salvo com o progresso.
@@ -784,6 +786,34 @@ difícil, e expandir. Decisões (números em `MiningConfig.luau` e em docs/BALAN
 - **Estrelas de pet:** pet repetido sobe uma estrela no que você já tem (até 5), cada uma com +10% do bônus dele, e continua
   devolvendo parte do preço.
 - **Eventos do servidor:** a cada 330 s, entre dois meteoros, um de cinco: Febre do Ouro, Chuva de Estrelas, Feira da Orion, Turbo Coletivo ou Hora do Estudo.
-- **42 missões** (eram 20): cada planeta tem abrir a licença, uma tarefa do mundo e o guardião.
+- **42 missões** (eram 20; hoje são 57): cada planeta tem abrir a licença, uma tarefa do mundo e o guardião.
 - **Mais difícil:** ferramentas, mochilas, ovos e licenças de Vulkar em diante custam mais, e renascer triplica de preço a cada vez.
+- Nada disso é vendido por Robux.
+
+## Buraco Sem Fundo, Céu e expedições — 29/12/2026 (pedido do usuário)
+
+O usuário pediu um jogo viciante, muito mais longo de zerar, maior e com surpresa. "Viciante" aqui é vontade de tentar só mais uma vez:
+nada é vendido, nada pune quem some por uma semana e nenhuma carta sai por Robux. Números em `MiningConfig.luau`
+(`Pit`, `Sky`, `Expeditions`) e em docs/BALANCEAMENTO.md.
+
+- **Buraco Sem Fundo:** uma torre torta de madeira em cada um dos onze mundos, com um elevador para dentro do chão. Abre com as Minas do Leste. Cada
+  descida é diferente: quebrar todas as pedras do andar antes do relógio acabar devolve segundos e o elevador desce mais um.
+- **Seis tipos de andar:** Pedreira, Pedrinhas, Pedregulho (bata no ponto que brilha), Cofre (tesouro triplo), Desabamento (fuja da sombra) e, a cada
+  25 andares, o **Rochedo**, um chefão de pedra com bigode e capacete.
+- **Subir ou continuar?** A cada 5 andares o relógio para. O jogador escolhe uma de três cartas e segue, ou sobe com tudo. Se o tempo acabar, só metade do tesouro fica.
+- **16 cartas** de três raridades, sorteadas na hora e válidas só naquela descida (Golpe em Eco, Amigo Imaginário, Tudo ou Nada, Golpe 67…). Às vezes a
+  **Toupeira Toninha** propõe uma troca.
+- **Sempre tem fim:** cada andar vencido na mesma descida endurece a pedra em 4%. A próxima começa 20 andares acima do recorde.
+- **Perder ensina:** cada derrota para um Rochedo ainda não vencido dá +15% de força contra ele, até seis vezes.
+- **Trava dos mundos:** além de nível, Créditos e guardião, a licença do planeta seguinte pede um andar (25 para Vulkar, 50 para Cryon, … 250 para Brainrot).
+- **Núcleos:** a moeda do buraco. Só sai de lá e das expedições, e só serve para as constelações. Não é vendida.
+- **Céu, constelações:** três desenhos de seis estrelas cada (Gato Maior: força; Toupeira do Norte: o buraco; Porquinho: riqueza). As estrelas valem para
+  sempre, até depois de renascer, e fechar o desenho dá um bônus extra.
+- **Céu, expedições:** pets fora de uso viajam por 15 minutos, 1, 4 ou 8 horas, também com o jogo fechado. O prêmio é combinado na saída e espera o tempo que for.
+- **Céu, diário:** cada Rochedo guarda uma página do diário de quem cavou tudo aquilo. A última está no andar 300, onde a história do ORBI termina.
+  Quem chega lá ganha +25% de poder e um cachecol que todos no servidor veem.
+- **Fim da campanha:** passou de vencer o guardião de Brainrot para chegar ao andar 300. São **57 missões** (eram 42). Brainrot continua o último planeta,
+  com os minérios mais fortes. Depois do 300 o buraco continua, valendo o quadro "Mais fundo".
+- **Quarto quadro do Top 50:** "Mais fundo", na placa ao lado do elevador e na janela (tecla T).
+- **Mais difícil:** licenças, ferramentas, mochilas, ovos e guardiões de Vulkar em diante ficaram mais caros ou mais fortes.
 - Nada disso é vendido por Robux.

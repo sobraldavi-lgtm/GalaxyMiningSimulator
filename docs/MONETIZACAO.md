@@ -37,6 +37,7 @@ sair; o tempo restante é salvo com o progresso. Comprar de novo soma 15 minutos
   aleatórios. Fragmentos só compram as melhorias determinísticas da Loja de Fragmentos.
 - **Não há pets pagos** nem ovos pagos. Se quiser vender um pet no futuro, ele deve
   ser um pet específico e garantido (sem sorteio).
+- O Boost de Mineração não vale dentro do Buraco Sem Fundo: recorde de andar não se compra. Núcleos também não são vendidos.
 - Os boosts e o VIP aceleram ganhos de Créditos obtidos jogando; não vendem Créditos.
   Por isso também ajudam no Top 50 (Mais ricos). Hoje o ranking não dá
   prêmio; se um dia der, separe quem usou boost.

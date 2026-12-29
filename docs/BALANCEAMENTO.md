@@ -9,7 +9,7 @@ jogadores reais; ajuste depois dos primeiros testes.
 - Golpes necessários = ⌈resistência ÷ poder total⌉ (GDD). Intervalo mínimo de **0,2 s**
   entre golpes aceitos pelo servidor; alcance de **18 studs** com linha de visão.
 - Poder total = poder da ferramenta × (1 + 4% por reforço) × (1 + bônus dos pets, máx. +170.000%) × (1 + Núcleo
-  Estelar) × (1 + relíquias) × (Boost de Mineração ×2, se ativo) × (evento Turbo Coletivo) + treino (cliques, até o limite da mochila).
+  Estelar) × (1 + relíquias) × (1 + constelações + cachecol) × (Boost de Mineração ×2, se ativo) × (evento Turbo Coletivo) + treino (cliques, até o limite da mochila).
 - Depósitos renovam imediatamente (decisão do usuário); cada jogador tem o próprio progresso.
 
 | Minério | Área | Resistência | Peso | Venda |
@@ -17,15 +17,15 @@ jogadores reais; ajuste depois dos primeiros testes.
 | Ferro espacial / Cobre lunar / Cristal azul | Campo Inicial | 10 / 25 / 60 | 1 / 2 / 3 | 5 / 12 / 30 |
 | Prata / Ouro / Esmeralda | Minas do Leste | 120 / 250 / 500 | 4 / 5 / 6 | 60 / 120 / 250 |
 | Rubi / Obsidiana / Diamante | Abismo do Oeste | 1.000 / 2.000 / 4.000 | 8 / 10 / 12 | 500 / 1.000 / 2.200 |
-| Brasa vulcânica / Magmita / Pirônio | Vulkar | 30.000 / 60.000 / 110.000 | 14 / 16 / 18 | 16.500 / 35.000 / 72.000 |
+| Brasa vulcânica / Magmita / Pirônio | Vulkar | 30.000 / 60.000 / 130.000 | 14 / 16 / 18 | 16.500 / 35.000 / 72.000 |
 | Gelita / Criolita / Aurório | Cryon | 180.000 / 320.000 / 550.000 | 20 / 22 / 25 | 115.000 / 210.000 / 370.000 |
 | Prismita / Pedra do vazio / Asterita | Nebulon | 850.000 / 1.400.000 / 2.300.000 | 28 / 32 / 36 | 590.000 / 1.000.000 / 1.800.000 |
 | Queijita / Ketchupita / Bacônio | Lanchônia | 3,2 mi / 6 mi / 11 mi | 45 / 50 / 56 | 3 mi / 5,8 mi / 12 mi |
 | Sabonita / Espumita / Patolita | Banhônia | 22 mi / 45 mi / 85 mi | 63 / 71 / 80 | 24 mi / 48 mi / 95 mi |
 | Borrachita / Gizita / Notadezita | Recreio | 180 mi / 370 mi / 720 mi | 90 / 102 / 115 | 210 mi / 430 mi / 870 mi |
 | Moedita / Pixelita / Vidaextrita | Pixelônia | 1,6 bi / 3,3 bi / 6,6 bi | 130 / 146 / 165 | 2 bi / 4,2 bi / 8,6 bi |
-| Travesseirita / Cobertita / Sonhonita | Pijâmia | 16 bi / 32 bi / 64 bi | 190 / 215 / 245 | 19 bi / 39 bi / 80 bi |
-| Confetita / Balonita / Brigadeirita | Festolândia | 155 bi / 310 bi / 620 bi | 290 / 325 / 365 | 205 bi / 360 bi / 730 bi |
+| Travesseirita / Cobertita / Sonhonita | Pijâmia | 16 bi / 32 bi / 75 bi | 190 / 215 / 245 | 19 bi / 39 bi / 80 bi |
+| Confetita / Balonita / Brigadeirita | Festolândia | 155 bi / 310 bi / 740 bi | 290 / 325 / 365 | 205 bi / 360 bi / 730 bi |
 | Bananita / Auralita / Sessentassetita | Brainrot | 1,7 tri / 10 tri / 67 tri | 400 / 500 / 670 | 1,9 tri / 12 tri / 67 tri |
 
 Valor ÷ resistência cresce levemente nos planetas (0,55 na Brasa vulcânica, igual ao Diamante, até 0,78 na Asterita; ≈ 1 a 1,3 da Lanchônia a Festolândia e ≈ 1 em Brainrot), então
@@ -53,16 +53,16 @@ peso importa menos e o minério mais forte deixava de ser o que mais rende no fi
 | Campo Inicial | livre | ao norte do spawn |
 | Minas do Leste | nível 2 + 1.000 Créditos | ≈ depois das primeiras melhorias |
 | Abismo do Oeste | Minas do Leste + nível 3 + 18.000 Créditos | fim do conteúdo de Terra Nova |
-| Vulkar (planeta) | Abismo do Oeste + nível 8 + 2.800.000 Créditos + guardião de Terra Nova | licença no Hangar |
-| Cryon (planeta) | Vulkar + nível 12 + 42.000.000 Créditos + guardião de Vulkar | licença no Hangar |
-| Nebulon (planeta) | Cryon + nível 16 + 220.000.000 Créditos + guardião de Cryon | licença no Hangar |
-| Lanchônia (planeta) | Nebulon + nível 20 + 1,1 bi Créditos + guardião de Nebulon | licença no Hangar |
-| Banhônia (planeta) | Lanchônia + nível 24 + 8,8 bi Créditos + guardião da Lanchônia | licença no Hangar |
-| Recreio (planeta) | Banhônia + nível 28 + 75 bi Créditos + guardião da Banhônia | licença no Hangar |
-| Pixelônia (planeta) | Recreio + nível 32 + 740 bi Créditos + guardião do Recreio | licença no Hangar |
-| Pijâmia (planeta) | Pixelônia + nível 36 + 7,2 tri Créditos + guardião de Pixelônia | licença no Hangar |
-| Festolândia (planeta) | Pijâmia + nível 40 + 70 tri Créditos + guardião de Pijâmia | licença no Hangar |
-| Brainrot (planeta) | Festolândia + nível 44 + 1 qua Créditos + guardião de Festolândia | licença no Hangar |
+| Vulkar (planeta) | Abismo do Oeste + nível 8 + 3.500.000 Créditos + guardião de Terra Nova + andar 25 do Buraco | licença no Hangar |
+| Cryon (planeta) | Vulkar + nível 12 + 63.000.000 Créditos + guardião de Vulkar + andar 50 do Buraco | licença no Hangar |
+| Nebulon (planeta) | Cryon + nível 16 + 370.000.000 Créditos + guardião de Cryon + andar 75 do Buraco | licença no Hangar |
+| Lanchônia (planeta) | Nebulon + nível 20 + 1,9 bi Créditos + guardião de Nebulon + andar 100 do Buraco | licença no Hangar |
+| Banhônia (planeta) | Lanchônia + nível 24 + 15 bi Créditos + guardião da Lanchônia + andar 125 do Buraco | licença no Hangar |
+| Recreio (planeta) | Banhônia + nível 28 + 130 bi Créditos + guardião da Banhônia + andar 150 do Buraco | licença no Hangar |
+| Pixelônia (planeta) | Recreio + nível 32 + 1,3 tri Créditos + guardião do Recreio + andar 175 do Buraco | licença no Hangar |
+| Pijâmia (planeta) | Pixelônia + nível 36 + 14 tri Créditos + guardião de Pixelônia + andar 200 do Buraco | licença no Hangar |
+| Festolândia (planeta) | Pijâmia + nível 40 + 150 tri Créditos + guardião de Pijâmia + andar 225 do Buraco | licença no Hangar |
+| Brainrot (planeta) | Festolândia + nível 44 + 2 qua Créditos + guardião de Festolândia + andar 250 do Buraco | licença no Hangar |
 
 Os planetas são áreas (`Config.Zones` com `Planet`): a licença é comprada no Hangar
 (Terra Nova ou terminal da nave de um planeta), com a mesma validação das outras áreas.
@@ -81,16 +81,16 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 
 | Planeta | Ferramentas (poder / preço) | Mochilas (carga / limite de treino / preço) |
 | --- | --- | --- |
-| Vulkar | Perfurador Vulcânico 7.000 / 8,7 mi; Martelo de Magma 10.000 / 14 mi; Lança Piroclástica 14.000 / 22 mi | Cinzas 4.300 / 185 / 6,5 mi; Lava 5.100 / 203 / 11 mi; Ígnea 6.000 / 222 / 17 mi |
-| Cryon | Broca Criogênica 20.000 / 56 mi; Pico de Gelo Eterno 28.000 / 78 mi; Emissor Boreal 40.000 / 110 mi | Geada 7.000 / 242 / 46 mi; Glacial 8.200 / 263 / 65 mi; Boreal 9.600 / 285 / 94 mi |
-| Nebulon | Cortador Prismático 55.000 / 300 mi; Martelo do Vazio 80.000 / 410 mi; Emissor de Asterita 115.000 / 560 mi | Prismática 11.200 / 308 / 240 mi; Vazio 13.000 / 332 / 330 mi; Asterita 15.000 / 357 / 460 mi |
-| Lanchônia | Broca Salsichau 170.000 / 1,5 bi; Lâmina Sashimiau 250.000 / 2,2 bi; Martelo Hipoburger 370.000 / 3,6 bi; Picareta Coxinha Real 550.000 / 5,6 bi | Salsichau 19.000 / 385 / 1,2 bi; Fritouriço 22.500 / 410 / 1,6 bi; Hipoburger 26.500 / 440 / 2,4 bi; Rei Coxinha 31.000 / 475 / 3,8 bi |
-| Banhônia | Emissor Patonildo 900.000 / 13 bi; Broca Papelúcio 1,35 mi / 24 bi; Martelo Desentupolvo 2 mi / 34 bi; Emissor Chuveirante 3 mi / 58 bi | Patonildo 37.000 / 510 / 9,5 bi; Papelúcio 43.500 / 550 / 14 bi; Desentupolvo 51.000 / 590 / 26 bi; Chuveirante 60.000 / 635 / 37 bi |
-| Recreio | Broca Lapirafa 4,5 mi / 140 bi; Martelo Colacol 7 mi / 220 bi; Lâmina Dicionáguia 11 mi / 370 bi; Picareta Prova Surpresa 16 mi / 550 bi | Mochiluga 71.000 / 680 / 90 bi; Colacol 83.000 / 730 / 150 bi; Dicionáguia 97.000 / 785 / 240 bi; Prova Surpresa 115.000 / 845 / 400 bi |
-| Pixelônia | Martelo Joystinha 24 mi / 1,4 tri; Broca Cartuchorro 37 mi / 2,2 tri; Lâmina Miaupixel 57 mi / 3,7 tri; Picareta Chefão Final 86 mi / 5,6 tri | Controlagarto 125.000 / 900 / 910 bi; Cartuchorro 138.000 / 960 / 1,5 tri; Miaupixel 153.000 / 1.020 / 2,4 tri; Chefão Final 170.000 / 1.090 / 3,9 tri |
-| Pijâmia | Martelo Pantufoca 130 mi / 13 tri; Emissor Abajuruja 200 mi / 21 tri; Broca Bocejacaré 310 mi / 34 tri; Picareta Monstro da Cama 470 mi / 56 tri | Contovelha 185.000 / 1.160 / 8,7 tri; Abajuruja 205.000 / 1.240 / 15 tri; Bocejacaré 226.000 / 1.320 / 24 tri; Monstro da Cama 250.000 / 1.410 / 38 tri |
-| Festolândia | Emissor Cornetucano 720 mi / 130 tri; Martelo Presentatu 1,1 bi / 210 tri; Lâmina Pinhacórnio 1,7 bi / 340 tri; Picareta Bolossal 2,6 bi / 530 tri | Bexigau 275.000 / 1.500 / 84 tri; Presentatu 305.000 / 1.600 / 140 tri; Pinhacórnio 340.000 / 1.710 / 230 tri; Bolossal 385.000 / 1.830 / 360 tri |
-| Brainrot | Martelo Sapoleone 6,7 bi / 2,1 qua; Broca Espaguetini 24 bi / 5,7 qua; Emissor Vacalini 110 bi / 18 qua; Picareta 67 670 bi / 68 qua | Pombolini 420.000 / 2.000 / 1,5 qua; Sapoleone 500.000 / 2.700 / 3,4 qua; Espaguetini 580.000 / 4.000 / 10 qua; 67 670.000 / 6.700 / 34 qua |
+| Vulkar | Perfurador Vulcânico 7.000 / 13 mi; Martelo de Magma 10.000 / 21 mi; Lança Piroclástica 14.000 / 33 mi | Cinzas 4.300 / 185 / 9,8 mi; Lava 5.100 / 203 / 16 mi; Ígnea 6.000 / 222 / 26 mi |
+| Cryon | Broca Criogênica 20.000 / 110 mi; Pico de Gelo Eterno 28.000 / 150 mi; Emissor Boreal 40.000 / 210 mi | Geada 7.000 / 242 / 87 mi; Glacial 8.200 / 263 / 120 mi; Boreal 9.600 / 285 / 180 mi |
+| Nebulon | Cortador Prismático 55.000 / 510 mi; Martelo do Vazio 80.000 / 700 mi; Emissor de Asterita 115.000 / 950 mi | Prismática 11.200 / 308 / 410 mi; Vazio 13.000 / 332 / 560 mi; Asterita 15.000 / 357 / 780 mi |
+| Lanchônia | Broca Salsichau 170.000 / 2,6 bi; Lâmina Sashimiau 250.000 / 3,7 bi; Martelo Hipoburger 370.000 / 6,1 bi; Picareta Coxinha Real 550.000 / 9,5 bi | Salsichau 19.000 / 385 / 2 bi; Fritouriço 22.500 / 410 / 2,7 bi; Hipoburger 26.500 / 440 / 4,1 bi; Rei Coxinha 31.000 / 475 / 6,5 bi |
+| Banhônia | Emissor Patonildo 900.000 / 22 bi; Broca Papelúcio 1,35 mi / 41 bi; Martelo Desentupolvo 2 mi / 58 bi; Emissor Chuveirante 3 mi / 99 bi | Patonildo 37.000 / 510 / 16 bi; Papelúcio 43.500 / 550 / 24 bi; Desentupolvo 51.000 / 590 / 44 bi; Chuveirante 60.000 / 635 / 63 bi |
+| Recreio | Broca Lapirafa 4,5 mi / 250 bi; Martelo Colacol 7 mi / 400 bi; Lâmina Dicionáguia 11 mi / 670 bi; Picareta Prova Surpresa 16 mi / 990 bi | Mochiluga 71.000 / 680 / 160 bi; Colacol 83.000 / 730 / 270 bi; Dicionáguia 97.000 / 785 / 430 bi; Prova Surpresa 115.000 / 845 / 720 bi |
+| Pixelônia | Martelo Joystinha 24 mi / 2,9 tri; Broca Cartuchorro 37 mi / 4,6 tri; Lâmina Miaupixel 57 mi / 7,8 tri; Picareta Chefão Final 86 mi / 12 tri | Controlagarto 125.000 / 900 / 1,9 tri; Cartuchorro 138.000 / 960 / 3,2 tri; Miaupixel 153.000 / 1.020 / 5 tri; Chefão Final 170.000 / 1.090 / 8,2 tri |
+| Pijâmia | Martelo Pantufoca 130 mi / 26 tri; Emissor Abajuruja 200 mi / 42 tri; Broca Bocejacaré 310 mi / 68 tri; Picareta Monstro da Cama 470 mi / 110 tri | Contovelha 185.000 / 1.160 / 17 tri; Abajuruja 205.000 / 1.240 / 30 tri; Bocejacaré 226.000 / 1.320 / 48 tri; Monstro da Cama 250.000 / 1.410 / 76 tri |
+| Festolândia | Emissor Cornetucano 720 mi / 250 tri; Martelo Presentatu 1,1 bi / 400 tri; Lâmina Pinhacórnio 1,7 bi / 650 tri; Picareta Bolossal 2,6 bi / 1 qua | Bexigau 275.000 / 1.500 / 160 tri; Presentatu 305.000 / 1.600 / 270 tri; Pinhacórnio 340.000 / 1.710 / 440 tri; Bolossal 385.000 / 1.830 / 680 tri |
+| Brainrot | Martelo Sapoleone 6,7 bi / 4,2 qua; Broca Espaguetini 24 bi / 11 qua; Emissor Vacalini 110 bi / 36 qua; Picareta 67 670 bi / 140 qua | Pombolini 420.000 / 2.000 / 3 qua; Sapoleone 500.000 / 2.700 / 6,8 qua; Espaguetini 580.000 / 4.000 / 20 qua; 67 670.000 / 6.700 / 68 qua |
 
 - Ovos com Créditos (nunca com Robux): Estelar 75, Cometa 600, Supernova 2.500, com
   chances visíveis, primeiro pet garantido (Gato) e garantia de Raro+ na 10ª abertura.
@@ -98,16 +98,16 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 
 | Ovo | Preço | Planeta | Chances (bônus de poder) |
 | --- | --- | --- | --- |
-| Ovo de Magma | 1,6 mi | Vulkar | Dinossauro 60% (+50%), Cérbero 32% (+65%), Fênix 8% (+85%, Lendário) |
-| Ovo Glacial | 9 mi | Cryon | Pinguim 60% (+60%), Urso-polar 32% (+80%), Raposa Boreal 8% (+105%, Lendário) |
-| Ovo Prismático | 51 mi | Nebulon | Coruja 60% (+95%), Capivara 32% (+120%), Dragão Galáctico 8% (+160%, Lendário) |
-| Ovo Lanche | 240 mi | Lanchônia | Salsichau 45% (+150%), Fritouriço 30% (+170%), Sashimiau 17% (+210%, Épico), Hipoburger 7% (+280%, Lendário), Rei Coxinha I 1% (+400%, Secreto) |
-| Ovo de Espuma | 2,2 bi | Banhônia | Patonildo 45% (+260%), Papelúcio 30% (+300%), Desentupolvo 17% (+370%, Épico), Banhossauro 7% (+500%, Lendário), Dom Chuveirante 1% (+750%, Secreto) |
-| Ovo de Caderno | 20 bi | Recreio | Lapirafa 45% (+480%), Mochiluga 30% (+550%), Colacol 17% (+700%, Épico), Dicionáguia 7% (+950%, Lendário), Prova Surpresa 1% (+1.500%, Secreto) |
-| Ovo de Pixel | 180 bi | Pixelônia | Controlagarto 45% (+900%), Joystinha 30% (+1.050%), Cartuchorro 17% (+1.350%, Épico), Miaupixel 7% (+1.850%, Lendário), Chefão Final 1% (+2.900%, Secreto) |
-| Ovo de Travesseiro | 1,8 tri | Pijâmia | Contovelha 45% (+1.700%), Pantufoca 30% (+2.000%), Abajuruja 17% (+2.600%, Épico), Bocejacaré 7% (+3.500%, Lendário), Monstro da Cama 1% (+5.600%, Secreto) |
-| Ovo de Festa | 17 tri | Festolândia | Bexigau 45% (+3.300%), Cornetucano 30% (+3.800%), Presentatu 17% (+5.000%, Épico), Pinhacórnio 7% (+6.800%, Lendário), Bolossal 1% (+11.000%, Secreto) |
-| Ovo Brainrot | 240 tri | Brainrot | Pombolini Tenisini 45% (+12.000%), Sapoleone Torradini 30% (+14.500%), Polvorino Espaguetini 17% (+19.000%, Épico), Vacalini Foguetini 7% (+27.000%, Lendário), Don Sessentassete 1% (+67.000%, Secreto) |
+| Ovo de Magma | 2,4 mi | Vulkar | Dinossauro 60% (+50%), Cérbero 32% (+65%), Fênix 8% (+85%, Lendário) |
+| Ovo Glacial | 17 mi | Cryon | Pinguim 60% (+60%), Urso-polar 32% (+80%), Raposa Boreal 8% (+105%, Lendário) |
+| Ovo Prismático | 87 mi | Nebulon | Coruja 60% (+95%), Capivara 32% (+120%), Dragão Galáctico 8% (+160%, Lendário) |
+| Ovo Lanche | 410 mi | Lanchônia | Salsichau 45% (+150%), Fritouriço 30% (+170%), Sashimiau 17% (+210%, Épico), Hipoburger 7% (+280%, Lendário), Rei Coxinha I 1% (+400%, Secreto) |
+| Ovo de Espuma | 3,7 bi | Banhônia | Patonildo 45% (+260%), Papelúcio 30% (+300%), Desentupolvo 17% (+370%, Épico), Banhossauro 7% (+500%, Lendário), Dom Chuveirante 1% (+750%, Secreto) |
+| Ovo de Caderno | 36 bi | Recreio | Lapirafa 45% (+480%), Mochiluga 30% (+550%), Colacol 17% (+700%, Épico), Dicionáguia 7% (+950%, Lendário), Prova Surpresa 1% (+1.500%, Secreto) |
+| Ovo de Pixel | 380 bi | Pixelônia | Controlagarto 45% (+900%), Joystinha 30% (+1.050%), Cartuchorro 17% (+1.350%, Épico), Miaupixel 7% (+1.850%, Lendário), Chefão Final 1% (+2.900%, Secreto) |
+| Ovo de Travesseiro | 3,6 tri | Pijâmia | Contovelha 45% (+1.700%), Pantufoca 30% (+2.000%), Abajuruja 17% (+2.600%, Épico), Bocejacaré 7% (+3.500%, Lendário), Monstro da Cama 1% (+5.600%, Secreto) |
+| Ovo de Festa | 32 tri | Festolândia | Bexigau 45% (+3.300%), Cornetucano 30% (+3.800%), Presentatu 17% (+5.000%, Épico), Pinhacórnio 7% (+6.800%, Lendário), Bolossal 1% (+11.000%, Secreto) |
+| Ovo Brainrot | 480 tri | Brainrot | Pombolini Tenisini 45% (+12.000%), Sapoleone Torradini 30% (+14.500%), Polvorino Espaguetini 17% (+19.000%, Épico), Vacalini Foguetini 7% (+27.000%, Lendário), Don Sessentassete 1% (+67.000%, Secreto) |
 
   Cada ovo de planeta custa ≈ 2–4 min de mineração na fase dele (abrir 3 de uma vez).
 - **Espaços de pet:** 1 no início, 2 no nível 4 (GDD), 3 no nível 8; +2 com o passe.
@@ -121,17 +121,17 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 
 | Mundo | Guardião | Vida (1 jogador) | Relíquia |
 | --- | --- | --- | --- |
-| Terra Nova | Mãe do Gato | 1,5 mi | Coleira Gigante |
-| Vulkar | Cérbero-Mor | 6,9 mi | Osso de Lava |
-| Cryon | Urso Geleira | 25 mi | Cachecol Polar |
-| Nebulon | Dragão do Vazio | 99 mi | Escama do Vazio |
-| Lanchônia | Rei Coxinha XV | 730 mi | Coroa Crocante |
-| Banhônia | Dom Chuveirante em Pessoa | 6,2 bi | Registro de Ouro |
-| Recreio | Prova Final | 59 bi | Boletim Azul |
-| Pixelônia | Chefão Final (de Verdade) | 600 bi | Ficha Infinita |
-| Pijâmia | Pai do Monstro da Cama | 6,1 tri | Chinelo Voador |
-| Festolândia | Bolossal de Casamento | 66 tri | Vela Eterna |
-| Brainrot | Don Sessentassete Supremo | 32 qua | O Terceiro Número |
+| Terra Nova | Mãe do Gato | 1,7 mi | Coleira Gigante |
+| Vulkar | Cérbero-Mor | 8,3 mi | Osso de Lava |
+| Cryon | Urso Geleira | 32 mi | Cachecol Polar |
+| Nebulon | Dragão do Vazio | 130 mi | Escama do Vazio |
+| Lanchônia | Rei Coxinha XV | 1,1 bi | Coroa Crocante |
+| Banhônia | Dom Chuveirante em Pessoa | 9,3 bi | Registro de Ouro |
+| Recreio | Prova Final | 94 bi | Boletim Azul |
+| Pixelônia | Chefão Final (de Verdade) | 1 tri | Ficha Infinita |
+| Pijâmia | Pai do Monstro da Cama | 11 tri | Chinelo Voador |
+| Festolândia | Bolossal de Casamento | 130 tri | Vela Eterna |
+| Brainrot | Don Sessentassete Supremo | 74 qua | O Terceiro Número |
 
 | Item | Regra | Por quê |
 | --- | --- | --- |
@@ -148,10 +148,31 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 | Eventos (`WorldEvents`) | um a cada 330 s, por 75 s | caem entre dois meteoros |
 | Estrela do chão | 1,5 vez o melhor minério viável | vale a corrida, não vale ficar esperando |
 
+## Buraco Sem Fundo, constelações e expedições (29/12/2026)
+
+A força de um andar é o poder com que ele gasta exatamente o tempo que devolve; entre os pontos ela cresce por igual.
+
+| Andar | 25 | 50 | 75 | 100 | 125 | 150 | 175 | 200 | 225 | 250 | 275 | 300 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Força | 22 mil | 105 mil | 400 mil | 1,6 mi | 10,5 mi | 87 mi | 860 mi | 8,9 bi | 100 bi | 2 tri | 200 tri | 5 qua |
+| Abre | Vulkar | Cryon | Nebulon | Lanchônia | Banhônia | Recreio | Pixelônia | Pijâmia | Festolândia | Brainrot | — | o fim |
+
+| Item | Regra | Por quê |
+| --- | --- | --- |
+| Relógio | começa em 60 s; +7 s por andar, +18 s a mais no Rochedo; teto de 90 s | nos bots, uma descida dura cerca de 4 min: cabe "mais uma" |
+| Pressão (`Pressure`) | +4% de pedra por andar vencido na mesma descida | nenhuma descida é infinita, por mais forte que se seja |
+| Começo | 20 andares acima do recorde, ou onde a força alcança, o que for mais raso | a parte difícil chega rápido |
+| Tempo esgotado | fica metade do tesouro (75% com uma estrela) | faz a pergunta "subo agora?" pesar sem zerar o esforço |
+| Derrota para o Rochedo (`LessonPower`) | +15% de força contra ele, até 6 vezes | dois dos 100 bots tinham travado no 300 |
+| Núcleos | 1 por andar, mais 1 a cada 50 de profundidade; dobro em andar inédito, 7 vezes no Rochedo, triplo no Cofre | o caminho novo paga melhor que repetir |
+| Estrelas (`Sky`) | 10, 40, 120, 350, 1.000 e 2.800 Núcleos em cada constelação | a primeira sai na primeira ou segunda descida; a última é meta de quem já zerou |
+| Expedições | 15 min, 1 h, 4 h ou 8 h; as longas pagam menos por minuto | ajuda quem volta amanhã sem punir quem não volta |
+| Cachecol da Vó | +25% de poder, no andar 300 | lembrança que os outros veem |
+
 ## Progressão
 
 - XP: 1 por minério em Terra Nova, 2 nos planetas (desde 29/12/2026), até 10 por venda. Níveis 0/100/250/450/700 XP, depois +300 por nível.
-- 42 missões de ORBI (eram 20); os 3 contratos repetíveis abrem depois da 7ª (transmissor) e correm
+- 57 missões de ORBI (eram 42); os 3 contratos repetíveis abrem depois da 7ª (transmissor) e correm
   junto com o resto da campanha.
 - Prêmio diário (7 dias), venda automática no nível 5 (80% do valor).
 - Renascer: 50.000 × 3ⁿ Créditos (era 50.000 × (n + 1)), +25% nas vendas por renascimento.
@@ -165,30 +186,29 @@ Créditos/s, a venda que render mais (Estação a 20 s, posto a 7 s com 95%, ter
 planeta pela distância da planta, ou venda automática a partir do nível 5), veios dourados
 pela média, compra sempre o item mais barato disponível (próxima ferramenta,
 próxima mochila, próxima área, ovos da fase) e pets "típicos" por fase (ex.: 3 Ovos de
-Magma → Dinossauro + Cérbero + Panda = +147%). Sem treino, perks, boosts, renascimento, reforço, rachadura, estrelas, relíquias, tempo de luta nem
+Magma → Dinossauro + Cérbero + Panda = +147%). Antes de cada licença, três descidas no Buraco para alcançar o andar
+pedido, com as estrelas que os Núcleos pagam. Sem treino, perks, boosts, renascimento, reforço, rachadura, estrelas de pet, relíquias, tempo de luta nem
 Robux (cenário conservador). Sai com erro se alguma meta falhar. Resultado atual:
 
 | Etapa | Tempo (acumulado) | Duração da fase |
 | --- | --- | --- |
 | Minas do Leste | 2,1 min | — |
 | Abismo do Oeste | 6,1 min | — |
-| Licença de Vulkar | 24,4 min | Terra Nova: 24,4 min |
-| Licença de Cryon | 50,9 min | Vulkar: 26,5 min |
-| Licença de Nebulon | 1h25 | Cryon: 34,9 min |
-| Licença da Lanchônia | 2h06 | Nebulon: 40,7 min |
-| Licença da Banhônia | 2h48 | Lanchônia: 42,5 min |
-| Licença do Recreio | 3h35 | Banhônia: 46,4 min |
-| Licença de Pixelônia | 4h24 | Recreio: 49,0 min |
-| Licença de Pijâmia | 5h11 | Pixelônia: 46,8 min |
-| Licença de Festolândia | 5h57 | Pijâmia: 46,4 min |
-| Licença de Brainrot | 6h42 | Festolândia: 45,3 min |
-| Última compra (Picareta 67) | 7h13 | Brainrot: 30,7 min |
+| Licença de Vulkar | 36,4 min | Terra Nova: 36,4 min |
+| Licença de Cryon | 1h22 | Vulkar: 46,3 min |
+| Licença de Nebulon | 2h18 | Cryon: 56,3 min |
+| Licença da Lanchônia | 3h17 | Nebulon: 58,9 min |
+| Licença da Banhônia | 4h18 | Lanchônia: 60,2 min |
+| Licença do Recreio | 5h26 | Banhônia: 68,8 min |
+| Licença de Pixelônia | 6h34 | Recreio: 67,4 min |
+| Licença de Pijâmia | 7h46 | Pixelônia: 72,2 min |
+| Licença de Festolândia | 9h01 | Pijâmia: 75,3 min |
+| Licença de Brainrot | 10h20 | Festolândia: 78,6 min |
+| Última compra (Picareta 67) | 10h52 | Brainrot: 31,7 min |
 
-- Era 4h58 até a última compra. Os 100 bots, que usam tudo o que a simulação ignora, dão a medida melhor: docs/RELATORIO-BOTS.md.
-- Ferramentas dos planetas: cada uma em 2,6 a 6,9 min desde a compra anterior.
-- Golpes por minério (poder real da simulação ao chegar → no fim da fase): Banhônia 6/12/22 → 1/2/3; Recreio 6/11/22 → 1/2/3;
-  Pixelônia 5/11/21 → 1/2/3; Pijâmia 5/10/20 → 1/1/2; Festolândia 5/10/19 → 1/1/2; Brainrot 5/28/187 → 1/1/1 (a Sessentassetita pede as
-  ferramentas do próprio planeta).
+- Era 7h13 até a última compra, e agora a campanha só termina no andar 300, que a simulação não joga. Os 100 bots, que usam tudo o que ela
+  ignora, dão a medida melhor: docs/RELATORIO-BOTS.md.
+- Ferramentas dos planetas: cada uma em 4 a 9,8 min desde a compra anterior.
 - Como em Terra Nova, dentro de um planeta o minério mais forte que o jogador já quebra
   costuma render mais; os minérios mais fracos servem para contratos e para quem
   acabou de chegar.

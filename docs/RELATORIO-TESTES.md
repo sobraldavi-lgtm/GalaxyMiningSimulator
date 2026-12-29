@@ -352,6 +352,39 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     `require(game.ServerScriptService.Server.WorldEventService).Play("StarRain")`.
 70. **Save da versão anterior:** as missões continuam no mesmo ponto; quem já tinha zerado volta para a última luta.
 
+71. **Buraco, entrada:** com as Minas do Leste abertas, apertar E no elevador da torre torta: mapa da profundidade, força, Núcleos e "Descer".
+72. **Buraco, descida:** quebrar as pedras de alguns andares; o relógio sobe a cada andar, as paredes mudam e a HUD da superfície some.
+73. **Buraco, parada:** no andar 5, escolher uma carta; na parada seguinte, subir pelo botão verde: o tesouro entra e o resultado aparece.
+74. **Buraco, Rochedo:** no andar 25, seguir o ponto que brilha e sair das sombras. Perder uma vez: aparece a lição de +15%.
+75. **Buraco, interrupções:** morrer, sair do jogo e perder a conexão no meio de uma descida. Ao voltar, o recorde e o tesouro ganho continuam lá.
+76. **Buraco com 2 ou mais jogadores:** cada um no próprio poço, sem ver nem atrapalhar o outro.
+77. **Céu, constelações:** tecla C, acender a primeira estrela e conferir o poder na HUD. Renascer: a estrela continua acesa.
+78. **Céu, expedições:** depois do Abismo do Oeste, mandar um pet no Passeio, sair do jogo e voltar 15 minutos depois: "Receber" está lá.
+79. **Céu, diário e fundo:** cada Rochedo libera uma página. No andar 300, o cachecol aparece no personagem para os outros jogadores.
+80. **Quadro "Mais fundo":** na placa ao lado do elevador e na quarta aba do Top 50.
+81. **Save da versão anterior:** as missões continuam no mesmo ponto, com as novas do Buraco pelo caminho.
+
+## Entrega: Buraco Sem Fundo (29/12/2026)
+
+"Simulador" é o Roblox imitado em `tools/simulador`, com os scripts reais do jogo. Não é o Studio.
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Andares, cartas, paradas, Rochedo, lição, tesouro, constelações, expedições, salvamento v6 e missões da versão 5 | `tests/pit.spec.luau` executado | Passou |
+| Licenças pedem o andar; entrada no mapa dos onze mundos | `tests/progression.spec.luau` e `tests/planets.spec.luau` executados | Passou |
+| Portões, dois jogadores ao mesmo tempo, pedra do outro, cartas inválidas, tempo esgotado, renascer e sair no meio | simulador, `cenario_buraco` | Passou |
+| Acender estrela, mandar e receber pet, diário e cachecol pela janela | simulador, `cenario_buraco` | Passou |
+| Pedras do servidor e pedras na tela iguais a cada golpe | simulador, `cenario_buraco` | Passou, depois de corrigir um defeito (abaixo) |
+| Guia aponta para o Buraco quando falta só o andar; quatro quadros do Top 50; vencer o guardião sem o andar não abre a licença | simulador, `cenario_planetas`, `cenario_ranking` e `cenario_guardiao` | Passou |
+| Aparência da descida, do Rochedo, das janelas, da placa e do cachecol | imagens do simulador (PC, celular deitado e em pé) | Conferido na imagem |
+| Economia | `tools/simulate_economy.py` | última compra às 10h52 (hipótese) |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Execução no Roblox Studio | passos 71 a 81 | **Não executado** |
+
+Defeito encontrado e corrigido nesta entrega: ao vencer um andar, o aviso de "pedra quebrada" podia chegar depois das pedras do andar seguinte e
+apagar da tela uma pedra que ainda existia no servidor. O relógio corria com uma pedra invisível. O aviso agora diz de que andar é, e o
+cenário falha com o código antigo.
+
 ## Entrega: guardiões da galáxia (29/12/2026)
 
 "Simulador" é o Roblox imitado em `tools/simulador`, com os scripts reais do jogo. Não é o Studio.

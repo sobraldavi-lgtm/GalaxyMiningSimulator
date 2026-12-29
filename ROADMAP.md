@@ -70,7 +70,10 @@
 16. Guardiões da galáxia (29/12/2026): onze chefões com relíquias, rachadura, reforço de ferramenta, estrelas de pet,
    cinco eventos do servidor, 42 missões e campanha mais longa. Verificado no simulador (cenario_guardiao, cenario_chuva,
    cenario_reforco) e com 100 bots; testes no Studio pendentes.
-17. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+17. Buraco Sem Fundo (29/12/2026): descidas com cartas, Rochedos e recorde nos onze mundos, constelações, expedições de pets, diário da
+   Vó Órbita, quadro "Mais fundo", 57 missões e campanha bem mais longa. Verificado no simulador (cenario_buraco) e com 100 bots;
+   testes no Studio pendentes.
+18. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 

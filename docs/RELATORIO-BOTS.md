@@ -5,7 +5,102 @@ do servidor e o mapa são os do jogo. O ritmo de clique, o tempo nos menus e as 
 são suposições minhas, listadas em `PERFIS`, no arquivo `tools/simular_bots.py`. Os tempos servem para
 comparar uma opção com outra; o tempo de um jogador real pode ser bem diferente.
 
-## Rodada atual: guardiões e campanha mais longa (29/12/2026)
+## Rodada atual: Buraco Sem Fundo (29/12/2026)
+
+Com o Buraco, as constelações, as expedições, 57 missões, a trava por andar nas licenças e o fim da campanha no andar 300.
+
+**LoloCoxinha zerou primeiro, em 7h08 de jogo**, 36 minutos antes de HugoCoxinha. Os 100 bots zeraram, sem erro nem aviso no servidor. O tempo
+do meio foi 10h05 e o último, CoraBroca (perfil Econômico), levou 15h17. Na rodada anterior: 4h34, 6h27 e 8h37.
+
+| Lugar | Bot | Jeito de jogar | Tempo |
+| --- | --- | --- | --- |
+| 1º | LoloCoxinha | Otimizador | 7h08min34s |
+| 2º | HugoCoxinha | Renascedor | 7h45min02s |
+| 3º | YaraCoxinha | Colecionador | 7h47min22s |
+| 4º | RuiPedrada | Colecionador | 7h51min19s |
+| 5º | MelBroca | Renascedor | 8h03min07s |
+
+| Jeito de jogar (10 bots cada) | Melhor | Do meio | Do meio na rodada anterior |
+| --- | --- | --- | --- |
+| Otimizador | 7h08 | 9h01 | 4h56 |
+| Renascedor | 7h45 | 9h03 | 5h12 |
+| Colecionador | 7h47 | 9h11 | 5h02 |
+| Ferramenteiro | 8h15 | 9h20 | 5h29 |
+| Apressado | 9h16 | 9h42 | 7h41 |
+| Guiado | 9h45 | 10h41 | 6h49 |
+| Celular | 9h12 | 11h15 | 6h28 |
+| Distraído | 9h08 | 11h23 | 7h13 |
+| Mochileiro | 10h50 | 11h43 | 7h01 |
+| Econômico | 11h08 | 12h44 | 7h27 |
+
+### A jornada do primeiro
+
+| Mundo | LoloCoxinha abriu | Bot do meio |
+| --- | --- | --- |
+| Minas do Leste | 0h03 | 0h04 |
+| Abismo do Oeste | 0h09 | 0h10 |
+| Vulkar | 0h31 | 0h45 |
+| Cryon | 0h52 | 1h34 |
+| Nebulon | 1h28 | 2h23 |
+| Lanchônia | 2h01 | 3h08 |
+| Banhônia | 2h44 | 3h58 |
+| Recreio | 3h22 | 4h54 |
+| Pixelônia | 3h56 | 5h48 |
+| Pijâmia | 4h37 | 6h38 |
+| Festolândia | 5h14 | 7h29 |
+| Brainrot | 5h53 | 8h28 |
+| Zerou (andar 300) | 7h08 | 10h05 |
+
+Foram 80.238 golpes, 20.268 minérios, 57 ovos, 35 reforços e 23 descidas, que somaram 1h43. As dificuldades dele:
+
+1. **Os guardiões:** 11 derrotas em 22 lutas. Só o de Terra Nova, o Urso Geleira e o Bolossal caíram de primeira. Don Sessentassete Supremo
+   precisou de quatro tentativas, quase meia hora.
+2. **O relógio do Buraco:** em 10 das 23 descidas o tempo acabou antes de ele subir.
+3. **Quinze minutos sem comprar nada na Lanchônia**, juntando para a licença da Banhônia.
+
+### O Buraco
+
+| O que medi | Resultado |
+| --- | --- |
+| Tempo dos bots no Buraco | 26% (minerando fora dele, 54%) |
+| Descidas por bot, do meio | 40 |
+| Duração de uma descida | 3min54s |
+| Como terminam | 65% sobem por escolha, 35% com o tempo esgotado |
+| Derrotas para um Rochedo inédito, somando os 100 bots | de 9 a 25 em cada um até o andar 275; 127 no do andar 300 |
+| Constelações acesas ao zerar | 16 de 18 estrelas |
+| Expedições por bot | 69 |
+
+As cartas mais escolhidas foram Golpe em Eco, Bola de Neve e Braço de Broca. Pé de Coelho e Capacete de Panela quase não saem: o bot dá pouco valor a
+tesouro e a tontura. Uma pessoa pode pensar diferente.
+
+### O que mudou
+
+| Medida | Rodada anterior | Agora |
+| --- | --- | --- |
+| Tempo do primeiro a zerar | 4h34 | 7h08 |
+| Tempo do meio | 6h27 | 10h05 |
+| Tempo por planeta, do meio | 26 a 38 min | 46 a 54 min |
+| Tempo em Brainrot, do meio | 46 min | 1h45 |
+| Tempo entre uma missão e outra (do meio) | 4,7 min | 3,7 min |
+| Mais de 10 min sem nenhuma novidade (do meio) | 1 vez em 6h27 | 7 vezes em 10h05 |
+| Pior trecho sem comprar | 28 min | 48 min |
+
+As duas colunas foram medidas agora com o mesmo programa, por isso duas linhas diferem um pouco da tabela da rodada anterior.
+
+### O que ainda atrapalha
+
+- **Há mais trechos parados que antes.** Quase um terço deles está em Brainrot, na subida do andar 250 ao 300. A missão final, "Mais água no feijão", leva 51 minutos
+  no bot do meio. É o fim do jogo e eu esperava que pesasse, mas é o primeiro lugar em que mexeria se alguém real reclamar.
+- **Mochila antes de ferramenta** continua sendo um dos jeitos mais lentos: o Mochileiro passa 16 vezes por mais de 10 minutos sem novidade.
+- **Guardar tudo para a licença** deixou de ser o pior caminho: o Apressado ficou em quinto lugar entre os jeitos.
+- **Dom Chuveirante e Prova Final** são os guardiões que mais derrubam, com 2,1 e 2,2 lutas por bot.
+
+### Como cheguei a esta rodada
+
+Na primeira tentativa, 91 dos 100 zeraram. Dois ficaram presos no andar 299 sem força para o último Rochedo, e por isso perder para ele agora ensina.
+Os outros sete eram um defeito do robô, que juntava dinheiro e não comprava a última ferramenta. Os números acima são da segunda.
+
+## Rodada anterior: guardiões e campanha mais longa (29/12/2026)
 
 Com os onze guardiões, 42 missões, rachadura, reforço de ferramenta, estrelas de pet, eventos do servidor e preços maiores.
 
