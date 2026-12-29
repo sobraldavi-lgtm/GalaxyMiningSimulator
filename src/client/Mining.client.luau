@@ -243,17 +243,31 @@ local function oreLocked(oreType)
 	return not unlocked:find("," .. zone.Id .. ",", 1, true)
 end
 
--- Dados do alvo: minério (Config.Ores) ou meteoro, cuja vida já é contada em golpes.
+local guardianById = {}
+for _, guardian in ipairs(Config.Guardians) do guardianById[guardian.Id] = guardian end
+-- Dados do alvo: minério (Config.Ores) ou alvo de evento (Event): meteoro, guardião
+-- ou gerador do escudo. Counted = a vida já é contada em golpes.
 local function definitionOf(piece)
 	if not piece then return nil end
 	if piece:GetAttribute("Meteor") then
-		return { Name = Config.Meteor.Name, Color = Config.Meteor.Color, Resistance = piece:GetAttribute("MaxHits") or 1, Meteor = true }
+		return { Name = Config.Meteor.Name, Color = Config.Meteor.Color, Resistance = piece:GetAttribute("MaxHits") or 1, Event = "Meteor", Counted = true, Icon = "meteor" }
+	end
+	if piece:GetAttribute("GuardianTotem") then
+		return { Name = "Gerador do escudo", Color = "#5AC8FF", Resistance = piece:GetAttribute("MaxHits") or 1, Event = "Totem", Counted = true, Icon = "bolt" }
+	end
+	local guardian = guardianById[piece:GetAttribute("Guardian")]
+	if guardian then
+		return { Name = guardian.Name, Color = guardian.Color, Resistance = piece:GetAttribute("MaxHealth") or 1, Event = "Guardian", Icon = "crown" }
 	end
 	return Config.Ores[piece:GetAttribute("OreType")]
 end
--- O meteoro é largo: o alcance conta até a superfície (mesma regra do servidor).
+-- Meteoro e guardião são largos: o alcance conta até a superfície (mesma regra do servidor).
 local function reachOf(piece)
-	return Config.Reach + (piece:GetAttribute("Meteor") and piece.Size.X / 2 or 0)
+	return Config.Reach + (piece:GetAttribute("OreType") and 0 or piece.Size.X / 2)
+end
+-- Vida atual de um alvo de evento (outros jogadores também batem nele).
+local function eventLife(piece)
+	return piece:GetAttribute("Remaining") or piece:GetAttribute("Health")
 end
 
 local function refreshPlate(entry)
@@ -425,11 +439,15 @@ local activeBase
 local activePiece
 local remainingByBase = {}
 local messageUntil = 0
+-- Sem alvo, o painel só fica na tela para dar um recado (na luta, quem dá é a barra do guardião).
+local function messageShowing()
+	return os.clock() < messageUntil and not playerGui:GetAttribute("GalaxyBossBar")
+end
 local barTween
 local steady = P.Teal -- barra de resistência normal
 local orange = P.Orange -- pouca resistência restante / fora de alcance
 
-local meteorTarget = false
+local eventTarget -- definição do alvo de evento selecionado (meteoro, guardião, gerador)
 local goldBases = {} -- depósitos dourados para este jogador
 -- O guia da missão "Veio dourado" aponta para o último que apareceu.
 local goldPointer = Instance.new("ObjectValue")
@@ -442,7 +460,8 @@ local function setBar(remaining, maximum)
 	end
 	local ratio = maximum > 0 and math.clamp(remaining / maximum, 0, 1) or 0
 	hpText.Text = maximum > 1 and (Theme.compact(remaining) .. " / " .. Theme.compact(maximum)) or ""
-	local hits = maximum > 1 and (meteorTarget and remaining or hitsFor(remaining)) or nil
+	local hits = maximum > 1 and (eventTarget and eventTarget.Counted and remaining or hitsFor(remaining)) or nil
+	if eventTarget and eventTarget.Event == "Guardian" then hits = nil end -- o golpe nele tem teto: a conta sairia errada
 	currentHits = hits and ("   faltam " .. Theme.format(hits) .. (hits == 1 and " golpe" or " golpes")) or ""
 	updateTool()
 	local color = ratio <= 0.3 and orange or steady
@@ -474,24 +493,24 @@ local function setTitle(definition, piece)
 	local color = Color3.fromHex(gold and Config.GoldVein.Color or definition.Color or "#FFFFFF")
 	title.Text = gold and "Veio dourado: " .. definition.Name or definition.Name
 	title.TextColor3 = color:Lerp(P.Chalk, 0.5)
-	setBadge(color, definition.Meteor and "meteor" or ArtStyle.oreIcon(piece:GetAttribute("OreType")))
+	setBadge(color, definition.Icon or ArtStyle.oreIcon(piece:GetAttribute("OreType")))
 end
 
-local shownMeteor -- último Remaining mostrado (outros jogadores também batem)
+local shownLife -- última vida mostrada do alvo de evento
 local function selectPiece(piece)
 	local definition = definitionOf(piece)
 	local index = piece and piece:GetAttribute("DepositIndex")
 	local base
-	if definition and definition.Meteor then
+	if definition and definition.Event then
 		base = piece
 	elseif definition and index ~= nil then
 		base = piece.Parent:FindFirstChild("Base" .. index)
 	end
 	local changed = base ~= activeBase
-	meteorTarget = base ~= nil and definition.Meteor == true
+	eventTarget = base ~= nil and definition.Event and definition or nil
 	activeBase = base
 	activePiece = piece
-	panel.Visible = base ~= nil or os.clock() < messageUntil
+	panel.Visible = base ~= nil or messageShowing()
 	if not base then
 		for _, outline in ipairs(outlines) do
 			outline.Enabled = false
@@ -515,17 +534,18 @@ local function selectPiece(piece)
 	outlines[2].Enabled = false
 	for outlineIndex, part in ipairs({ base, sample }) do
 		local outline = outlines[outlineIndex]
-		-- No meteoro o contorno segue a arte local (a peça do servidor fica oculta).
-		outline.Adornee = meteorTarget and playerGui:FindFirstChild("GalaxyMeteorArt") and playerGui.GalaxyMeteorArt.Value or part
+		-- Meteoro e guardião: o contorno segue a arte local (a peça do servidor fica oculta).
+		local art = eventTarget and playerGui:FindFirstChild("Galaxy" .. eventTarget.Event .. "Art")
+		outline.Adornee = art and art.Value or part
 		outline.OutlineColor = color
 		outline.FillColor = color
 		outline.Enabled = true
 	end
 	if changed then setTitle(definition, piece) end
-	if meteorTarget then
-		local remaining = piece:GetAttribute("Remaining") or definition.Resistance
-		if changed or remaining ~= shownMeteor then
-			shownMeteor = remaining
+	if eventTarget then
+		local remaining = eventLife(piece) or definition.Resistance
+		if changed or remaining ~= shownLife then
+			shownLife = remaining
 			setBar(remaining, definition.Resistance)
 		end
 	elseif changed then
@@ -646,6 +666,12 @@ local function inReach(piece)
 	return root ~= nil and piece:IsDescendantOf(workspace) and (piece.Position - root.Position).Magnitude <= reachOf(piece)
 end
 
+-- Quem mostra a rachadura é Crack.client; aqui ela só decide o depósito preferido.
+local function crackedBase()
+	local pointer = playerGui:FindFirstChild("GalaxyCrack")
+	return pointer and pointer.Value
+end
+
 local function nearestPiece()
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if not root then return nil end
@@ -654,8 +680,19 @@ local function nearestPiece()
 	local planets = workspace:FindFirstChild("Planets")
 	for _, planet in ipairs(planets and planets:GetChildren() or {}) do table.insert(worlds, planet) end
 	for _, world in ipairs(worlds) do
-		-- Meteoro ao alcance ganha dos depósitos: é um evento curto.
+		-- Geradores, guardião e meteoro ao alcance ganham dos depósitos: são lutas curtas.
 		local site = world:FindFirstChild("MeteorSite")
+		local boss = site and site:FindFirstChild("Guardian")
+		if boss then
+			local nearest, near
+			for index = 1, Config.Guardian.Totems do
+				local totem = site:FindFirstChild("Totem" .. index)
+				local distance = totem and (totem.Position - root.Position).Magnitude
+				if totem and inReach(totem) and (not near or distance < near) then nearest, near = totem, distance end
+			end
+			if nearest then return nearest end
+			if inReach(boss) then return boss end
+		end
 		local rock = site and site:FindFirstChild("Meteor")
 		if rock and inReach(rock) then return rock end
 		local ores = world:FindFirstChild("OreDeposits")
@@ -668,6 +705,9 @@ local function nearestPiece()
 			end
 		end
 	end
+	-- Rachadura acesa ao alcance vale mais que o depósito mais perto.
+	local crack = crackedBase()
+	if best and crack and inReach(crack) then return crack end
 	return best
 end
 
@@ -738,7 +778,7 @@ RunService.Heartbeat:Connect(function(dt)
 		return
 	end
 	elapsed = 0
-	panel.Visible = activeBase ~= nil or os.clock() < messageUntil
+	panel.Visible = activeBase ~= nil or messageShowing()
 	local inputType = UserInputService:GetLastInputType()
 	if playerGui:GetAttribute("GalaxyMenuOpen") then return end
 	if GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() then
@@ -756,7 +796,7 @@ RunService.Heartbeat:Connect(function(dt)
 		selectPiece(findTarget(UserInputService:GetMouseLocation()))
 	elseif playerGui:GetAttribute("GalaxyShopOpen") then
 		return
-	elseif activePiece and inReach(activePiece) then
+	elseif activePiece and inReach(activePiece) and not (eventTarget and eventTarget.Event == "Guardian" and activePiece:GetAttribute("Phase") == "shield") then
 		selectPiece(activePiece)
 	else
 		-- No toque não há mouse para mirar: vale o depósito mais perto ao alcance.
@@ -843,7 +883,8 @@ remote.OnClientEvent:Connect(function(result)
 		remainingByBase[result.Target] = result.Remaining == 0 and result.Maximum or result.Remaining
 		local turnedGold = result.Gold == true and not goldBases[result.Target]
 		local goldChanged = (result.Gold == true) ~= (goldBases[result.Target] == true)
-		if not result.Meteor then
+		local event = result.Meteor or result.Guardian
+		if not event then
 			goldBases[result.Target] = result.Gold == true or nil
 			if result.Gold then
 				goldPointer.Value = result.Target
@@ -857,7 +898,7 @@ remote.OnClientEvent:Connect(function(result)
 		end
 		if activeBase == result.Target then
 			local ready = remainingByBase[result.Target]
-			setBar(ready, result.Maximum)
+			setBar(event and result.Remaining or ready, result.Maximum)
 			flashOutline()
 		end
 		local target = result.Target
@@ -907,10 +948,12 @@ remote.OnClientEvent:Connect(function(result)
 			text.TextSize = broke and 28 or 22
 			text.TextStrokeTransparency = 0
 			text.TextStrokeColor3 = P.Shadow
-			text.TextColor3 = broke and P.Mustard or P.Chalk
+			text.TextColor3 = broke and P.Mustard or result.Cracked and P.Orange or P.Chalk
 			text.Text = result.GoldCredits and ("+" .. Theme.compact(result.GoldCredits) .. " Cr")
 				or result.Meteor and broke and "Meteoro quebrado!"
-				or broke and ("+1 " .. result.Name) or ("-" .. Theme.compact(result.Damage))
+				or result.Totem and (broke and "Gerador quebrado!" or result.Remaining .. " de " .. result.Maximum)
+				or result.Guardian and broke and "Derrubado!"
+				or broke and ("+1 " .. result.Name) or ("-" .. Theme.compact(result.Damage) .. (result.Cracked and "!" or ""))
 			text.Parent = popup
 			local pop = Instance.new("UIScale")
 			pop.Parent = text

@@ -7307,6 +7307,231 @@
           "CanTouch": false,
           "CastShadow": false
         }
+      },
+      "Gong": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            0.4,
+            4.6,
+            4.6
+          ],
+          "Position": [
+            24076.196,
+            4.1,
+            27.888
+          ],
+          "Color": [
+            0.86,
+            0.63,
+            0.2
+          ],
+          "Material": "Metal",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            0,
+            234.782,
+            0
+          ],
+          "Shape": "Cylinder",
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "GongBoss": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            0.8,
+            1.5,
+            1.5
+          ],
+          "Position": [
+            24076.196,
+            4.1,
+            27.888
+          ],
+          "Color": [
+            0.95,
+            0.78,
+            0.36
+          ],
+          "Material": "Metal",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            0,
+            234.782,
+            0
+          ],
+          "Shape": "Cylinder",
+          "CanCollide": false,
+          "CanQuery": false,
+          "CanTouch": false,
+          "CastShadow": false
+        }
+      },
+      "GongBeam": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            7.4,
+            0.6,
+            0.7
+          ],
+          "Position": [
+            24076.196,
+            7.2,
+            27.888
+          ],
+          "Color": [
+            0.45,
+            0.17,
+            0.13
+          ],
+          "Material": "Wood",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            0,
+            144.782,
+            0
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "GongPostL": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            0.6,
+            6.6,
+            0.6
+          ],
+          "Position": [
+            24078.729,
+            3.7,
+            29.676
+          ],
+          "Color": [
+            0.45,
+            0.17,
+            0.13
+          ],
+          "Material": "Wood",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            0,
+            144.782,
+            0
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "GongRopeL": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            0.16,
+            1.1,
+            0.16
+          ],
+          "Position": [
+            24077.013,
+            6.6,
+            28.465
+          ],
+          "Color": [
+            0.914,
+            0.882,
+            0.812
+          ],
+          "Material": "Fabric",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            0,
+            144.782,
+            0
+          ],
+          "CanCollide": false,
+          "CanQuery": false,
+          "CanTouch": false,
+          "CastShadow": false
+        }
+      },
+      "GongPostR": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            0.6,
+            6.6,
+            0.6
+          ],
+          "Position": [
+            24073.664,
+            3.7,
+            26.101
+          ],
+          "Color": [
+            0.45,
+            0.17,
+            0.13
+          ],
+          "Material": "Wood",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            0,
+            144.782,
+            0
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "GongRopeR": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            0.16,
+            1.1,
+            0.16
+          ],
+          "Position": [
+            24075.379,
+            6.6,
+            27.312
+          ],
+          "Color": [
+            0.914,
+            0.882,
+            0.812
+          ],
+          "Material": "Fabric",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            0,
+            144.782,
+            0
+          ],
+          "CanCollide": false,
+          "CanQuery": false,
+          "CanTouch": false,
+          "CastShadow": false
+        }
       }
     },
     "Ranking": {

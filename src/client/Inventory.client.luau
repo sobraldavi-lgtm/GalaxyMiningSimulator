@@ -168,8 +168,29 @@ local function bestCapacity(s)
 	return best
 end
 
--- Item mais barato ainda não obtido (ferramentas e mochilas só se forem melhores).
+-- Compra que mais ajuda agora: o ganho (ferramenta vale mais que mochila) dividido
+-- pelo que ainda falta juntar. Com vários itens no saldo, ganha o mais forte.
+local FIRST_PET_GAIN, BACKPACK_WEIGHT = 0.6, 0.45
+local function toolFactor(level) return 1 + level * Config.Reinforce.Bonus end
+-- O reforço da ferramenta em uso entra na conta como qualquer compra.
+local function reinforceGoal(s)
+	if not s.ReinforceCost then return nil end
+	return { Kind = "Reinforce", Id = "Reinforce" .. s.ToolId .. s.ToolLevel, Name = "Reforço +" .. s.ToolLevel + 1, Price = s.ReinforceCost,
+		Icon = ArtStyle.ToolIcon[ArtStyle.toolFamily(s.ToolName)], Portrait = s.ToolId, Color = MUSTARD,
+		Detail = s.ToolName .. ", poder +" .. math.round((s.ToolLevel + 1) * Config.Reinforce.Bonus * 100) .. "%" }
+end
 local function nextGoal(s)
+	local best, bestScore
+	local function consider(goal, gain)
+		local score = gain / (math.max(goal.Price - s.Credits, 0) + goal.Price * 0.05 + s.Credits * 0.1 + 1)
+		if not best or score > bestScore then best, bestScore = goal, score end
+	end
+	local power = s.ToolPower * toolFactor(s.ToolLevel) + s.TrainingPower
+	local reinforce = reinforceGoal(s)
+	-- Na missão do reforço o cartão ensina o reforço, e não outra compra.
+	local mission = Config.Missions[s.MissionIndex]
+	if reinforce and mission and mission.Kind == "Reinforce" then return reinforce end
+	if reinforce then consider(reinforce, math.log((s.ToolPower * toolFactor(s.ToolLevel + 1) + s.TrainingPower) / math.max(power, 1))) end
 	for _, goal in ipairs(goals) do
 		local owned
 		if goal.Kind == "Backpack" then
@@ -180,9 +201,14 @@ local function nextGoal(s)
 		else
 			owned = s.OwnedUpgrades[goal.Id] or goal.Power <= s.ToolPower
 		end
-		if not owned then return goal end
+		if not owned then
+			local gain = goal.Kind == "Egg" and FIRST_PET_GAIN
+				or goal.Kind == "Backpack" and BACKPACK_WEIGHT * math.log(goal.Capacity / math.max(bestCapacity(s), 1))
+				or math.log((goal.Power + s.TrainingPower) / math.max(power, 1))
+			consider(goal, gain)
+		end
 	end
-	return nil
+	return best
 end
 
 local function isGamepad()
@@ -313,7 +339,7 @@ local goalButton = Theme.action(goalCard, "Abrir loja", ORANGE, { Size = UDim2.n
 local goalBadge
 local goalBadgeKey
 local goalMode = "goal"
-local goalKind -- tipo do item da meta atual (Egg, Tool, Backpack)
+local goalKind -- tipo do item da meta atual (Egg, Tool, Backpack, Reinforce)
 
 -- ---------- Notificações empilhadas ----------
 local toasts = Instance.new("Frame")
@@ -415,7 +441,10 @@ end
 
 local function notify(message, tone)
 	if not message or message == "" then return end
+	if tone == "power" and playerGui:GetAttribute("GalaxyBossBar") then return end -- treino não interrompe a luta
 	local style = tones[tone] or tones.info
+	-- Números longos do servidor viram "88.000" ou "1,2 bi".
+	message = message:gsub("%d%d%d%d+", function(digits) return Theme.compact(tonumber(digits)) end)
 	toastOrder += 1
 	local toast = Instance.new("Frame")
 	toast.Name = "Toast"
@@ -744,6 +773,76 @@ local function worldGrids(body, order, list, planetOf, cell, make)
 	return notes
 end
 
+-- Bancada de reforço: a ferramenta da mão, os anéis que ela já tem e o próximo.
+local function forgeRow(body, order)
+	local row = Instance.new("Frame")
+	row.Name = "Forge"
+	row.LayoutOrder = order
+	row.Size = UDim2.new(1, 0, 0, 84)
+	card(row)
+	row.Parent = body
+	local picture = Instance.new("Frame")
+	picture.BackgroundTransparency = 1
+	picture.Position = UDim2.fromOffset(12, 11)
+	picture.Size = UDim2.fromOffset(56, 56)
+	picture.Parent = row
+	local name = text(row, "", 17, CHALK, DISPLAY)
+	name.TextXAlignment = Enum.TextXAlignment.Left
+	name.Position = UDim2.fromOffset(80, 8)
+	name.Size = UDim2.new(1, -262, 0, 22)
+	Theme.fitText(name, 17, 9)
+	local rings, setRings = Theme.pips(row, 11, #Config.Reinforce.Costs)
+	rings.Position = UDim2.fromOffset(80, 33)
+	local detail = text(row, "", 13, DUST)
+	detail.TextXAlignment = Enum.TextXAlignment.Left
+	detail.Position = UDim2.fromOffset(80, 54)
+	detail.Size = UDim2.new(1, -262, 0, 18)
+	Theme.fitText(detail, 13, 8)
+	local price = text(row, "", 14, MUSTARD, MONO)
+	price.AnchorPoint = Vector2.new(1, 0)
+	price.Position = UDim2.new(1, -10, 0, 6)
+	price.Size = UDim2.fromOffset(160, 20)
+	Theme.fitText(price, 14, 8)
+	local button = Theme.action(row, "Reforçar", ORANGE, { Size = UDim2.fromOffset(160, 44), TextSize = 16 })
+	button.Name = "Reinforce"
+	button.AnchorPoint = Vector2.new(1, 1)
+	button.Position = UDim2.new(1, -10, 1, -10)
+	button.Activated:Connect(function()
+		if state and state.ReinforceCost then remote:FireServer("Reinforce") end
+	end)
+	-- Tela estreita: o botão desce para uma linha só dele.
+	local function fit()
+		local narrow = row.AbsoluteSize.X > 0 and row.AbsoluteSize.X < 440
+		row.Size = UDim2.new(1, 0, 0, narrow and 138 or 84)
+		name.Size = UDim2.new(1, narrow and -92 or -262, 0, 22)
+		detail.Size = UDim2.new(1, narrow and -92 or -262, 0, 18)
+		button.Size = narrow and UDim2.new(1, -20, 0, 44) or UDim2.fromOffset(160, 44)
+		price.Position = narrow and UDim2.new(1, -10, 0, 30) or UDim2.new(1, -10, 0, 6)
+	end
+	row:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	task.defer(fit)
+	local shown
+	return function(s)
+		local maximum, bonus = #Config.Reinforce.Costs, Config.Reinforce.Bonus
+		if shown ~= s.ToolId then
+			shown = s.ToolId
+			picture:ClearAllChildren()
+			Portrait.show(picture, "Tool", s.ToolId, { Size = 56, Color = MUSTARD })
+		end
+		name.Text = s.ToolName .. (s.ToolLevel > 0 and " +" .. s.ToolLevel or "")
+		setRings(s.ToolLevel)
+		local open = s.Zones[Config.Reinforce.Zone] == true
+		detail.Text = not open and "Reforço abre no Abismo do Oeste"
+			or not Config.Upgrades[s.ToolId] and "Compre uma ferramenta na loja"
+			or s.ToolLevel >= maximum and "No máximo: poder +" .. math.round(maximum * bonus * 100) .. "%"
+			or string.format("Poder +%d%%, vai a +%d%%", math.round(s.ToolLevel * bonus * 100), math.round((s.ToolLevel + 1) * bonus * 100))
+		price.Text = s.ReinforceCost and credits(s.ReinforceCost) or ""
+		local ready = s.ReinforceCost ~= nil and s.Credits >= s.ReinforceCost
+		Theme.setText(button, s.ReinforceCost and "Reforçar" or s.ToolLevel >= maximum and "Completa" or "Fechado")
+		Theme.setTint(button, ready and ORANGE or C.Gray)
+	end
+end
+
 -- ----- Mochila: Minérios -----
 local function buildOres(body)
 	local summary = Instance.new("Frame")
@@ -792,6 +891,7 @@ local function buildOres(body)
 	wideAction(body, 2, "Ir vender", "pin", TEAL, function()
 		locate("SaleStation", "Counter", "a Estação de Venda")
 	end)
+	local updateForge = forgeRow(body, 3)
 
 	view.update = function(s)
 		cargoValue.Text = Theme.compact(s.Weight) .. "/" .. Theme.compact(s.Capacity)
@@ -815,6 +915,7 @@ local function buildOres(body)
 		end
 		worthValue.Text = credits(worth)
 		gearValue.Text = s.ToolName
+		updateForge(s)
 	end
 end
 
@@ -872,8 +973,11 @@ local function buildPets(body)
 		name.Size = UDim2.new(1, -8, 0, 24)
 		Theme.fitText(name, 18, 10)
 		local bonus = text(petCard, "+" .. math.round(pet.Bonus * 100) .. "% de poder", 13, MOSS, MONO)
-		bonus.Position = UDim2.fromOffset(4, 112)
-		bonus.Size = UDim2.new(1, -8, 0, 18)
+		bonus.Position = UDim2.fromOffset(4, 110)
+		bonus.Size = UDim2.new(1, -8, 0, 16)
+		local stars, setStars = Theme.pips(petCard, 8, Config.PetStars.Max)
+		stars.AnchorPoint = Vector2.new(0.5, 0)
+		stars.Position = UDim2.new(0.5, 0, 0, 128)
 		local rarity = stamp(petCard, Theme.upper(pet.Rarity), rarityColor, 10)
 		rarity.Position = UDim2.fromOffset(6, 6)
 		rarity.Size = UDim2.fromOffset(72, 16)
@@ -898,7 +1002,7 @@ local function buildPets(body)
 				remote:FireServer("EquipPet", pet.Id)
 			end
 		end)
-		cards[pet.Id] = { pet = pet, look = look, locked = locked, button = button, edge = edge, name = name, inUse = inUse,
+		cards[pet.Id] = { pet = pet, look = look, locked = locked, button = button, edge = edge, name = name, inUse = inUse, bonus = bonus, stars = stars, setStars = setStars,
 			rim = rarityColor:Lerp(SHADOW, 0.35) }
 		if pet.Rarity == "Secreto" then
 			-- Secreto: brilho que dá a volta na moldura.
@@ -922,9 +1026,9 @@ local function buildPets(body)
 		for _, step in ipairs(Config.PetSlots.ByLevel) do
 			if not nextSlot and s.Level < step.Level then nextSlot = step end
 		end
-		introText.Text = string.format("Vagas %d/%d. Bônus +%d%% (teto %d%%).%s", used, slots,
-			math.round((s.PetBonus or 0) * 100), math.round(Config.PetSlots.BonusCap * 100),
-			nextSlot and string.format("\nNova vaga no nível %d.", nextSlot.Level) or "")
+		introText.Text = string.format("Vagas %d/%d. Bônus +%d%% de poder.%s", used, slots, math.round((s.PetBonus or 0) * 100),
+			nextSlot and string.format("\nNova vaga no nível %d. Pet repetido vira estrela.", nextSlot.Level)
+				or string.format("\nPet repetido vira estrela: +%d%% cada, até %d.", math.round(Config.PetStars.Bonus * 100), Config.PetStars.Max))
 		for _, note in ipairs(notes) do
 			local owned = 0
 			for _, pet in ipairs(note.list) do if s.OwnedPets[pet.Id] then owned += 1 end end
@@ -939,6 +1043,10 @@ local function buildPets(body)
 			entry.inUse.Visible = equipped
 			entry.name.Text = owned and entry.pet.Name or "Não resgatado"
 			entry.name.TextColor3 = owned and CHALK or DUST
+			local earned = s.PetStars and s.PetStars[id] or 0
+			entry.stars.Visible = owned
+			entry.setStars(earned)
+			entry.bonus.Text = "+" .. math.round(entry.pet.Bonus * (1 + earned * Config.PetStars.Bonus) * 100) .. "% de poder"
 			entry.edge.Color = entry.secret and entry.rim or equipped and ORANGE or entry.rim
 			entry.edge.Thickness = (equipped or entry.secret) and 3 or 2
 			if equipped then
@@ -955,6 +1063,84 @@ local function buildPets(body)
 				Theme.setTint(entry.button, C.Gray)
 			end
 		end
+	end
+end
+
+-- ----- Mochila: Relíquias (álbum dos guardiões vencidos) -----
+local function buildRelics(body)
+	local intro = sectionWell(body, 1, 64)
+	local introText = text(intro, "", 14, CHALK)
+	introText.TextXAlignment = Enum.TextXAlignment.Left
+	introText.Position = UDim2.fromOffset(16, 4)
+	introText.Size = UDim2.new(1, -32, 1, -11)
+	Theme.fitText(introText, 14, 9)
+	local holder = gridHolder(body, 2, UDim2.fromOffset(150, 214))
+	local cards = {}
+	for index, guardian in ipairs(Config.Guardians) do
+		local color = Color3.fromHex(guardian.Color)
+		local planet = ArtStyle.planet(guardian.Id)
+		local relicCard = Instance.new("Frame")
+		relicCard.Name = guardian.Id
+		relicCard.LayoutOrder = index
+		local face, edge = card(relicCard)
+		relicCard.Parent = holder
+		local portrait, look = Portrait.show(relicCard, "Guardian", guardian.Id, { Size = 84, Color = color })
+		portrait.AnchorPoint = Vector2.new(0.5, 0)
+		portrait.Position = UDim2.new(0.5, 0, 0, 24)
+		portrait.ZIndex = 2
+		local where = stamp(relicCard, planet and planet.Name or guardian.Id, planet and Color3.fromHex(planet.Color) or BONE, 11)
+		where.Position = UDim2.fromOffset(6, 5)
+		where.Size = UDim2.new(1, -12, 0, 16)
+		where.ZIndex = 4
+		Theme.fitText(where, 11, 8)
+		local name = text(relicCard, "", 16, CHALK, DISPLAY)
+		name.Position = UDim2.fromOffset(4, 110)
+		name.Size = UDim2.new(1, -8, 0, 20)
+		Theme.fitText(name, 16, 9)
+		local detail = text(relicCard, "", 12, DUST)
+		detail.Position = UDim2.fromOffset(6, 130)
+		detail.Size = UDim2.new(1, -12, 0, 30)
+		Theme.fitText(detail, 12, 8)
+		local button = Theme.action(relicCard, "", ORANGE, { Size = UDim2.new(1, -16, 0, 38), TextSize = 14 })
+		button.AnchorPoint = Vector2.new(0.5, 1)
+		button.Position = UDim2.new(0.5, 0, 1, -11)
+		button.Activated:Connect(function()
+			local here = Players.LocalPlayer:GetAttribute("CurrentPlanet") or "TerraNova"
+			local world = here == "TerraNova" and workspace:FindFirstChild("TerraNova")
+				or workspace:FindFirstChild("Planets") and workspace.Planets:FindFirstChild(here)
+			if here == guardian.Id then
+				local site = world and world:FindFirstChild("MeteorSite")
+				locatePart(site and site:FindFirstChild("Gong"), "o gongo da cratera")
+			elseif here == "TerraNova" then
+				locate("Hangar", "LandingPad", "o Hangar para ir a " .. (planet and planet.Name or guardian.Id))
+			else
+				locatePart(world and world:FindFirstChild("ShipTerminal"), "a nave para ir a " .. (planet and planet.Name or guardian.Id))
+			end
+		end)
+		cards[guardian.Id] = { guardian = guardian, look = look, face = face, edge = edge, name = name, detail = detail, button = button, color = color }
+	end
+	view.update = function(s)
+		local relics, owned, gilded = s.Relics or {}, 0, 0
+		for id, entry in pairs(cards) do
+			local tier = relics[id]
+			local power = math.round((tier == 2 and Config.Guardian.GoldRelicPower or Config.Guardian.RelicPower) * 100)
+			if tier then owned += 1 end
+			if tier == 2 then gilded += 1 end
+			entry.look:Silhouette(not tier)
+			entry.name.Text = tier and entry.guardian.Relic or entry.guardian.Name
+			entry.name.TextColor3 = tier == 2 and MUSTARD or tier and CHALK or DUST
+			entry.detail.Text = tier and string.format("+%d%% de poder%s", power, tier == 2 and ", dourada" or ". Vença sem apanhar para dourar.")
+				or (s.Lessons and s.Lessons[id]) and string.format("Você já aprendeu parte dos golpes: +%d%% nele.", math.round(s.Lessons[id] * Config.Guardian.LessonPower * 100))
+				or "Toque o gongo da cratera."
+			entry.detail.TextColor3 = tier and CHALK or DUST
+			entry.edge.Color = tier == 2 and MUSTARD or tier and entry.color or SHADOW
+			entry.edge.Thickness = tier and 2 or 1
+			entry.face.BackgroundColor3 = tier and GRAPHITE:Lerp(entry.color, 0.25) or EMPTY
+			Theme.setText(entry.button, tier == 2 and "Lutar de novo" or tier and "Dourar" or "Enfrentar")
+			Theme.setTint(entry.button, tier and C.Gray or ORANGE)
+		end
+		introText.Text = string.format("Relíquias %d/%d, douradas %d. Juntas: +%d%% de poder para sempre.\nVencer o guardião de um mundo libera a licença do próximo.",
+			owned, #Config.Guardians, gilded, math.round((s.RelicBonus or 0) * 100))
 	end
 end
 
@@ -1303,7 +1489,7 @@ local function buildRebirth(body)
 		Theme.fitText(list, 14, 8)
 	end
 	column(0, "PERDE", BRICK, { "Créditos e carga", "Ferramentas", "Mochilas", "Treino da sessão" })
-	column(0.5, "FICA", MOSS, { "Pets", "Nível e XP", "Missões e fragmentos", "Bônus de venda, que soma" })
+	column(0.5, "FICA", MOSS, { "Pets, estrelas e relíquias", "Nível, licenças e missões", "Fragmentos e melhorias", "Bônus de venda, que soma" })
 
 	local confirmUntil = 0
 	local button = Theme.action(body, "Renascer", ORANGE, { Size = UDim2.new(1, 0, 0, 56), Icon = "rebirth", TextSize = 22 })
@@ -1885,15 +2071,16 @@ local function openMenu(name)
 		end
 		buildRanking(body)
 	elseif hasTabs then
-		for index, tab in ipairs({ "Minérios", "Pets" }) do
-			fileTab(parts.Tabs, index, tab, backpackTab == tab, function()
+		for index, tab in ipairs({ "Minérios", "Pets", "Relíquias" }) do
+			local tabButton = fileTab(parts.Tabs, index, tab, backpackTab == tab, function()
 				if backpackTab ~= tab then
 					backpackTab = tab
 					openMenu("Mochila")
 				end
 			end)
+			tabButton.Size = UDim2.new(1 / 3, -6, 0, tabButton.Size.Y.Offset)
 		end
-		if backpackTab == "Minérios" then buildOres(body) else buildPets(body) end
+		if backpackTab == "Minérios" then buildOres(body) elseif backpackTab == "Pets" then buildPets(body) else buildRelics(body) end
 	elseif name == "Missões" then
 		buildMissions(body)
 	elseif name == "Renascer" then
@@ -1931,6 +2118,13 @@ end
 goalButton.Activated:Connect(function()
 	if goalMode == "full" then
 		locate("SaleStation", "Counter", "a Estação de Venda")
+	elseif goalKind == "Reinforce" then
+		-- O reforço é feito ali mesmo; sem saldo, mostra a ferramenta na Mochila.
+		if state and state.ReinforceCost and state.Credits >= state.ReinforceCost then
+			remote:FireServer("Reinforce")
+		else
+			toggleMenu("Mochila")
+		end
 	else
 		-- Abre a loja já na aba do item da meta.
 		local categories = { Egg = "Pets", Tool = "Tools", Backpack = "Backpacks" }
@@ -2099,7 +2293,8 @@ function layout()
 		entry.chip.Size = UDim2.fromOffset(wide and 168 or 128, 28)
 	end
 	toasts.AnchorPoint = Vector2.new(0.5, 0)
-	toasts.Position = wide and UDim2.new(0.5, 0, 0, 96) or UDim2.new(0.5, 0, 0, split and 94 or 168)
+	local boss = playerGui:GetAttribute("GalaxyBossBar") and not wide and 66 or 0 -- a barra do guardião fica em cima
+	toasts.Position = wide and UDim2.new(0.5, 0, 0, 96 + boss) or UDim2.new(0.5, 0, 0, (split and 94 or 168) + boss)
 	toasts.Size = UDim2.new(1, -40, 0, 168)
 	local toastLimit = toasts:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", toasts)
 	toastLimit.MaxSize = Vector2.new(400, 168)
@@ -2155,6 +2350,7 @@ end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 currencies:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
+playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(layout)
 
 local function updateGoal(s)
 	local full = s.Full == true
@@ -2178,7 +2374,7 @@ local function updateGoal(s)
 		goalMode = "goal"
 		goalKind = goal.Kind
 		key = goal.Id
-		goalHeader.Text = "Próxima compra"
+		goalHeader.Text = goal.Kind == "Reinforce" and (s.Credits >= goal.Price and "Reforce agora" or "Próximo reforço") or "Próxima compra"
 		goalHeader.TextColor3 = DUST
 		goalName.Text = goal.Name
 		goalDetail.Text = goal.Detail
@@ -2189,7 +2385,8 @@ local function updateGoal(s)
 		Theme.tween(goalFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
 		goalStroke.Color = ratio >= 1 and MOSS or SHADOW
 		goalStroke.Thickness = ratio >= 1 and 2 or 1
-		Theme.setText(goalButton, ratio >= 1 and "Comprar" or "Abrir loja")
+		Theme.setText(goalButton, goal.Kind == "Reinforce" and (ratio >= 1 and "Reforçar" or "Ver ferramenta")
+			or ratio >= 1 and "Comprar" or "Abrir loja")
 		Theme.setTint(goalButton, ORANGE)
 	else
 		goalMode = "goal"
@@ -2210,7 +2407,7 @@ local function updateGoal(s)
 		local kind = full and "pack" or goal and goal.Icon or "star"
 		local color = full and BRICK or goal and goal.Color or MUSTARD
 		if goal and not full then
-			goalBadge = Portrait.show(goalBadgeHolder, goal.Kind, goal.Id, { Size = 48, Color = color })
+			goalBadge = Portrait.show(goalBadgeHolder, goal.Portrait and "Tool" or goal.Kind, goal.Portrait or goal.Id, { Size = 48, Color = color })
 		else
 			goalBadge = Theme.badge(goalBadgeHolder, kind, color, 48)
 		end
@@ -2412,10 +2609,19 @@ local function revealOne(holder, hatch, x, size)
 	local top = size * 0.56
 	line(Theme.upper(pet.Rarity), 18 * scale + 4, INK, top, 26 * scale + 4, rarityColor)
 	line(pet.Name, 44 * scale + 6, CHALK, top + 32 * scale + 4, 48 * scale + 6)
-	local detail = hatch.Duplicate and ("Repetido. +" .. Theme.compact(hatch.Refund) .. " Cr")
+	local detail = hatch.StarUp and ("Estrela nova! +" .. math.round(pet.Bonus * (1 + hatch.Stars * Config.PetStars.Bonus) * 100) .. "% de poder")
+		or hatch.Duplicate and ("Repetido. +" .. Theme.compact(hatch.Refund) .. " Cr")
 		or ("Novo. +" .. math.round(pet.Bonus * 100) .. "% de poder")
-	local detailLabel = line(detail, 20 * scale + 4, hatch.Duplicate and DUST or MUSTARD, top + 82 * scale + 8, 24 * scale + 6)
+	local detailLabel = line(detail, 20 * scale + 4, hatch.Duplicate and not hatch.StarUp and DUST or MUSTARD, top + 82 * scale + 8, 24 * scale + 6)
 	detailLabel.Font = MONO
+	if hatch.Duplicate then
+		local stars, setStars = Theme.pips(holder, 14 * scale + 2, Config.PetStars.Max)
+		stars.AnchorPoint = Vector2.new(0.5, 0)
+		stars.Position = UDim2.new(x, 0, 0.42, size * 0.5 - 24 * scale - 4) -- sobre o pé do retrato: cabe no celular deitado
+		stars.ZIndex = 5
+		setStars(hatch.Stars or 0)
+		if hatch.StarUp then Theme.pop(stars, 0.4) end
+	end
 	if hatch.Pity then
 		line("RARO GARANTIDO", 14 * scale + 4, INK, -size * 0.75, 22 * scale + 4, MUSTARD)
 	end
@@ -2619,7 +2825,7 @@ local function updateAlerts(s)
 	local zoneReady = false
 	for _, zone in ipairs(Config.Zones) do
 		if zone.Price > 0 and not (s.Zones and s.Zones[zone.Id]) and s.Level >= zone.Level and s.Credits >= zone.Price
-			and (not zone.Requires or zone.Requires == "Starter" or (s.Zones and s.Zones[zone.Requires])) then
+			and not ArtStyle.guardianInTheWay(zone, s) and (not zone.Requires or zone.Requires == "Starter" or (s.Zones and s.Zones[zone.Requires])) then
 			zoneReady = true
 		end
 	end
@@ -2665,6 +2871,7 @@ ClientState.Subscribe(function(snapshot)
 		task.delay(6, function()
 			while playerGui:GetAttribute("GalaxyCutscene") do task.wait(0.25) end
 			task.wait(6) -- deixa o jogador se situar depois da cena de entrada
+			while playerGui:GetAttribute("GalaxyBossBar") do task.wait(1) end -- nunca no meio de uma luta
 			if state and state.DailyAvailable and not currentMenu and not playerGui:GetAttribute("GalaxyMenuOpen")
 				and not stage:FindFirstChild("Tutorial") then
 				openMenu("Prêmio")

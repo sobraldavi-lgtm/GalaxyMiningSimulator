@@ -126,6 +126,9 @@ function publish(player, message, tone, extra)
 	if player:GetAttribute("EquippedTool") ~= snapshot.ToolId then
 		player:SetAttribute("EquippedTool", snapshot.ToolId)
 	end
+	if player:GetAttribute("ToolLevel") ~= snapshot.ToolLevel then
+		player:SetAttribute("ToolLevel", snapshot.ToolLevel)
+	end
 	if player:GetAttribute("EquippedPet") ~= snapshot.EquippedPet then
 		player:SetAttribute("EquippedPet", snapshot.EquippedPet)
 	end
@@ -153,6 +156,7 @@ function publish(player, message, tone, extra)
 		logMissions(player, inventory, extra.Missions)
 		snapshot.LevelUp = extra.LevelUp
 		snapshot.Hatches = extra.Hatches
+		snapshot.Relic = extra.Relic -- guardião vencido agora: a HUD mostra a relíquia
 		if extra.Missions and #extra.Missions > 0 then
 			local list = {}
 			for _, mission in ipairs(extra.Missions) do
@@ -259,6 +263,59 @@ function Service.RewardMeteor(player)
 		{ LevelUp = levelUp, Missions = missions })
 end
 
+-- Quebrou o depósito com a rachadura acesa (só conta para missão).
+function Service.BreakCrack(player)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local missions = inventory:Progress("Crack")
+	if #missions > 0 then publish(player, nil, nil, { Missions = missions }) end
+end
+
+function Service.RewardGuardian(player, id, perfect)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local prize, levelUp, missions = inventory:DefeatGuardian(id, perfect)
+	if not prize then return end
+	logReward(player, inventory, prize.Credits, "Guardian")
+	local guardian = InventoryModel.FindGuardian(Config, id)
+	local message = guardian.Name .. " vencido! +" .. prize.Credits .. " Créditos"
+		.. (prize.Fragments > 0 and " e +" .. prize.Fragments .. " Fragmentos" or "") .. "."
+	publish(player, message, "sale", { LevelUp = levelUp, Missions = missions,
+		Relic = { Id = id, Credits = prize.Credits, Fragments = prize.Fragments, First = prize.First, Gilded = prize.Gilded } })
+	if prize.First or prize.Gilded then task.spawn(Service.SaveNow, player) end
+end
+
+-- Derrota para um guardião: o jogador aprende os golpes dele. Devolve o bônus novo.
+function Service.LearnGuardian(player, id)
+	local inventory = getInventory(player)
+	return inventory and inventory:LearnLesson(id) or 0
+end
+
+-- Poder contra um guardião: o de mineração mais o que as derrotas ensinaram.
+function Service.GetGuardianPower(player, id)
+	local inventory = getInventory(player)
+	return inventory and inventory:GetMiningPower() * (1 + inventory:LessonBonus(id)) or 0
+end
+
+-- Estrela pega na Chuva de Estrelas.
+function Service.RewardShard(player)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local credits = inventory:CollectShard()
+	logReward(player, inventory, credits, "StarRain")
+	publish(player, "Estrela! +" .. credits .. " Créditos.", "pickup")
+end
+
+-- Evento de mundo em andamento (nil = nenhum): vale para todos, inclusive quem entrar agora.
+local worldEvent
+function Service.SetWorldEvent(event)
+	worldEvent = event
+	for player, inventory in pairs(inventories) do
+		inventory.worldEvent = event
+		publish(player)
+	end
+end
+
 local function alive(player)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -337,6 +394,7 @@ local function load(player)
 		return
 	end
 	local inventory = InventoryModel.fromData(Config, data, Monetization)
+	inventory.worldEvent = worldEvent
 	inventories[player] = inventory
 	-- Passo 1 do funil para quem ainda está no tutorial (o Roblox conta cada
 	-- jogador uma vez por passo), inclusive saves anteriores à analytics.
@@ -451,6 +509,13 @@ function handleAction(player, action, argument, extra)
 		if ok then task.spawn(save, player, false) end
 		return
 	end
+	if action == "Reinforce" then
+		if now - (lastBackpack[player] or -math.huge) < 0.4 then return end
+		lastBackpack[player] = now
+		local ok, message = inventory:Reinforce()
+		publish(player, message, ok and "success" or "error", { Missions = ok and inventory:Progress("Reinforce") or nil, Reinforced = ok or nil })
+		return
+	end
 	if action == "SetAutoSell" then
 		if now - (lastSettings[player] or -math.huge) < 0.5 then return end
 		lastSettings[player] = now
@@ -486,6 +551,7 @@ function handleAction(player, action, argument, extra)
 		end)
 		local missions = ok and inventory:Progress("Pet", results[1].PetId) or nil
 		if ok then
+			for _, mission in ipairs(inventory:Progress("Hatch", argument, amount)) do table.insert(missions, mission) end
 			for _, contract in ipairs(inventory:UpdateContracts("Hatch", nil, amount)) do
 				table.insert(missions, contract)
 			end

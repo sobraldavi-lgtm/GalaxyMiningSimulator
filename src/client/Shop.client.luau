@@ -666,11 +666,15 @@ local function refresh()
 					(allRare or left == 1) and not zoneLocked and "#" .. P.Mustard:ToHex() or DUST_HEX, pity)
 				priceColor = state.Credits >= item.Price and P.Mustard or P.Dust
 			elseif item.Kind == "Tool" then
-				card.primary.Text = "Poder " .. Theme.compact(item.Power) .. delta(item.Power, state.ToolPower)
+				card.primary.Text = "Poder " .. Theme.compact(item.Power) .. delta(item.Power, state.ToolPower * (1 + (state.ToolLevel or 0) * Config.Reinforce.Bonus))
 				card.secondary.Text = "Ferramenta"
 				if state.OwnedUpgrades[item.Id] then
 					local current = state.ToolPower == item.Power
 					label, color, highlight = current and "Em uso" or "Comprada", P.Graphite, current
+					if current then
+						card.primary.Text = "Poder " .. Theme.compact(item.Power * (1 + (state.ToolLevel or 0) * Config.Reinforce.Bonus))
+						if (state.ToolLevel or 0) > 0 then card.secondary.Text = "Reforçada +" .. state.ToolLevel end
+					end
 					priceText, priceColor = "no estoque", P.Dust
 				elseif item.Power <= state.ToolPower then
 					label, color = "Superada", C.Gray

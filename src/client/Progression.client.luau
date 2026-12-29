@@ -255,7 +255,12 @@ game:GetService("ProximityPromptService").PromptShown:Connect(function()
 end)
 
 -- Texto aparece letra a letra (máquina de escrever), como uma transmissão.
+local heldLine -- fala que chegou no meio de uma luta: espera a barra do guardião sair
 local function say(text)
+	if playerGui:GetAttribute("GalaxyBossBar") then
+		heldLine = text
+		return
+	end
 	dialogToken += 1
 	local token = dialogToken
 	dialog.Visible = true
@@ -281,6 +286,17 @@ local function say(text)
 		if token == dialogToken then hideDialog() end
 	end)
 end
+
+playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(function()
+	if playerGui:GetAttribute("GalaxyBossBar") then
+		hideDialog()
+		return
+	end
+	local line, token = heldLine, dialogToken
+	heldLine = nil
+	-- Só se nada mais novo tiver sido dito nesse meio-tempo.
+	if line then task.delay(2.5, function() if token == dialogToken then say(line) end end) end
+end)
 
 -- ---------- Celebrações (fila para não sobrepor) ----------
 local queue = {}
@@ -396,7 +412,7 @@ local function layout()
 	trackerLimit.MaxSize = Vector2.new(wide and 250 or 420, 104)
 	-- Canto inferior livre para o botão Minerar no celular.
 	testChip.AnchorPoint = wide and Vector2.new(1, 1) or split and Vector2.zero or Vector2.new(0, 1)
-	testChip.Position = wide and UDim2.new(1, -10, 1, -10) or split and UDim2.fromOffset(8, 112) or UDim2.new(0, 12, 1, -80)
+	testChip.Position = wide and UDim2.new(1, -10, 1, -10) or split and UDim2.fromOffset(8, 124) or UDim2.new(0, 12, 1, -80)
 	trackerHeader.Visible = wide
 	trackerGoal.Visible = wide
 	trackerBadgeHolder.Position = wide and UDim2.fromOffset(10, 28) or UDim2.fromOffset(6, 1)
@@ -424,9 +440,10 @@ local cargoFull = false
 
 local testMode = false
 local function updateChip()
-	testChip.Visible = testMode and not playerGui:GetAttribute("GalaxyDrawerOpen")
+	testChip.Visible = testMode and not playerGui:GetAttribute("GalaxyDrawerOpen") and not playerGui:GetAttribute("GalaxyBossBar")
 end
 playerGui:GetAttributeChangedSignal("GalaxyDrawerOpen"):Connect(updateChip)
+playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(updateChip)
 
 ClientState.Subscribe(function(s)
 	-- Barra de XP
@@ -494,6 +511,18 @@ ClientState.Subscribe(function(s)
 			})
 		end
 	end
+	if s.Relic then
+		-- Relíquia nova, relíquia que virou dourada ou só mais uma vitória.
+		local guardian = ArtStyle.guardian(s.Relic.Id)
+		local power = s.Relic.Gilded and Config.Guardian.GoldRelicPower or Config.Guardian.RelicPower
+		task.delay(1.6, celebrate, { -- depois do "GUARDIÃO VENCIDO!"
+			Title = (s.Relic.First or s.Relic.Gilded) and guardian.Relic or "Guardião vencido",
+			Detail = (s.Relic.First or s.Relic.Gilded)
+				and string.format("%s: +%d%% de poder para sempre", s.Relic.Gilded and "Relíquia dourada" or "Relíquia", math.round(power * 100))
+				or "+" .. Theme.compact(s.Relic.Credits) .. " Cr   +" .. s.Relic.Fragments .. " frag.",
+			Icon = "crown", Color = Color3.fromHex(guardian.Color), Confetti = 36, Pitch = 0.9,
+		})
+	end
 	if s.LevelUp then
 		local reward = Config.Progression.LevelRewards[s.LevelUp]
 		celebrate({
@@ -552,7 +581,8 @@ local function planetStatus(planet, s)
 		info.previousOk = previous == nil or zoneIsFree(previous) or zones[previous.Id] == true
 		info.levelOk = (s and s.Level or 1) >= zone.Level
 		info.creditsOk = (s and s.Credits or 0) >= zone.Price
-		info.ready = info.previousOk and info.levelOk and info.creditsOk
+		info.guardian = ArtStyle.guardianInTheWay(zone, s)
+		info.ready = info.previousOk and info.levelOk and info.creditsOk and not info.guardian
 	end
 	return info
 end
@@ -561,6 +591,7 @@ local function blockReason(info, s)
 	local zone = info.zone
 	if not info.previousOk and info.previous then return "Libere " .. info.previous.Name end
 	if not info.levelOk then return "Nível " .. zone.Level end
+	if info.guardian then return "Vença " .. info.guardian.Name end
 	if not info.creditsOk then
 		return "Faltam " .. Theme.compact(zone.Price - (s and s.Credits or 0)) .. " Cr"
 	end
@@ -974,6 +1005,9 @@ refreshHangar = function()
 			}
 			if info.previous then
 				table.insert(parts, info.previous.Name .. (info.previousOk and " (ok)" or " (falta)"))
+			end
+			if zone.Guardian then
+				table.insert(parts, ArtStyle.guardian(zone.Guardian).Name .. (info.guardian and " (falta vencer)" or " (vencido)"))
 			end
 			entry.detail.Text = "Exige " .. table.concat(parts, ", ") .. "."
 			entry.detail.TextColor3 = info.ready and P.Moss or P.Dust

@@ -20,6 +20,7 @@ local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local BONE = Color3.fromHex("#E9E1CF")
 local ORION = Color3.fromHex("#F26B1D")
 local DUST = Color3.fromHex("#8C8478")
+local REINFORCED = Color3.fromHex("#FFC93C")
 
 local function lowGraphics()
 	return playerGui:GetAttribute("GalaxyLowGraphics") == true
@@ -107,6 +108,24 @@ local function attach(player, celebrate)
 			weld.Parent = part
 		end
 	end
+	-- Reforço: um anel dourado por nível, empilhados num pino na ponta de baixo do
+	-- cabo, que é a parte da ferramenta que a câmera de trás enxerga.
+	local level = player:GetAttribute("ToolLevel") or 0
+	for index = level > 0 and 0 or 1, level do
+		local ring = Instance.new("Part")
+		ring.Name = index == 0 and "Pino" or "Reforco"
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Size = index == 0 and Vector3.new(0.3 + level * 0.17, 0.14, 0.14) or Vector3.new(0.1, 0.56 - index * 0.04, 0.56 - index * 0.04)
+		ring.Color = index == 0 and DUST or REINFORCED
+		ring.Material = index == 0 and Enum.Material.Metal or Enum.Material.Neon
+		ring.Anchored, ring.Massless = false, true
+		ring.CanCollide, ring.CanQuery, ring.CanTouch, ring.CastShadow = false, false, false, false
+		ring.CFrame = grip * CFrame.new(0, index == 0 and -0.75 - level * 0.085 or -0.72 - index * 0.17, 0) * CFrame.Angles(0, 0, math.rad(90))
+		ring.Parent = model
+		local hold = Instance.new("WeldConstraint")
+		hold.Part0, hold.Part1 = handle, ring
+		hold.Parent = ring
+	end
 	-- Solda principal com C0 animável (balanço do golpe).
 	local localGrip = handle:GetAttribute("Local")
 	local weld = Instance.new("Weld")
@@ -166,7 +185,18 @@ local function track(player)
 	end
 	player.CharacterAdded:Connect(onCharacter)
 	player.CharacterRemoving:Connect(function() clear(player) end)
-	player:GetAttributeChangedSignal("EquippedTool"):Connect(function() attach(player, true) end)
+	-- Trocar de ferramenta zera o reforço: os dois atributos mudam juntos, um desenho só.
+	local queued = false
+	local function changed()
+		if queued then return end
+		queued = true
+		task.defer(function()
+			queued = false
+			attach(player, true)
+		end)
+	end
+	player:GetAttributeChangedSignal("EquippedTool"):Connect(changed)
+	player:GetAttributeChangedSignal("ToolLevel"):Connect(changed)
 	if player.Character then task.spawn(onCharacter, player.Character) end
 end
 

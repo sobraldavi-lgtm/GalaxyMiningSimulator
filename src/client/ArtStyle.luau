@@ -180,7 +180,7 @@ end
 
 -- Ícone de cada tipo de missão de ORBI.
 local missionIcons = { Mine = "pickaxe", Sell = "coin", Buy = "shop", Pet = "pet", Transmitter = "robot",
-	Gold = "gem", Zone = "pin", Meteor = "meteor" }
+	Gold = "gem", Zone = "pin", Meteor = "meteor", Crack = "crack", Guardian = "crown", Hatch = "egg", Star = "star", Reinforce = "pickaxe" }
 function ArtStyle.missionIcon(kind: string?): string
 	return kind and missionIcons[kind] or "mission"
 end
@@ -195,6 +195,15 @@ local function short(n)
 	end
 	return tostring(math.floor(n))
 end
+-- Guardião que ainda tranca a licença desta área (nil se não há ou já foi vencido).
+local guardianById = {}
+for _, guardian in ipairs(Config.Guardians) do guardianById[guardian.Id] = guardian end
+function ArtStyle.guardian(id) return guardianById[id] end
+function ArtStyle.guardianInTheWay(zone, s)
+	if not zone.Guardian or (s and s.Relics and s.Relics[zone.Guardian]) then return nil end
+	return guardianById[zone.Guardian]
+end
+
 function ArtStyle.missionProgress(mission, s)
 	if mission.Kind == "Transmitter" and s.Level < Config.Progression.CaveLevel then
 		return s.Level, Config.Progression.CaveLevel, "Nível " .. s.Level .. "/" .. Config.Progression.CaveLevel
@@ -202,6 +211,7 @@ function ArtStyle.missionProgress(mission, s)
 	local zone = mission.Kind == "Zone" and zoneById[mission.Target]
 	if zone then
 		if s.Level < zone.Level then return s.Level, zone.Level, "Nível " .. s.Level .. "/" .. zone.Level end
+		if ArtStyle.guardianInTheWay(zone, s) then return 0, 1, "Falta o guardião" end
 		return s.Credits, zone.Price, short(math.min(s.Credits, zone.Price)) .. " de " .. short(zone.Price) .. " Cr"
 	end
 	return s.MissionProgress, mission.Count, math.min(s.MissionProgress, mission.Count) .. "/" .. mission.Count

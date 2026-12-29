@@ -163,6 +163,35 @@ end
 
 -- Quem continua depois de zerar passa dos quatrilhões; daí em diante, quintilhões e sextilhões.
 local COMPACT_UNITS = { { 1e21, " sex" }, { 1e18, " qui" }, { 1e15, " qua" }, { 1e12, " tri" }, { 1e9, " bi" }, { 1e6, " mi" } }
+-- Fileira de estrelas de pet: losangos cheios (ganhas) e vazados (por ganhar).
+function Theme.pips(parent, size, maximum)
+	local row = Instance.new("Frame")
+	row.Name = "Estrelas"
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.fromOffset(maximum * size * 1.5, size * 1.5)
+	local pips = {}
+	for index = 1, maximum do
+		local pip = Instance.new("Frame")
+		pip.AnchorPoint = Vector2.new(0.5, 0.5)
+		pip.Position = UDim2.new((index - 0.5) / maximum, 0, 0.5, 0)
+		pip.Size = UDim2.fromOffset(size, size)
+		pip.Rotation = 45
+		pip.BorderSizePixel = 0
+		pip.ZIndex = 4
+		Theme.round(pip, 2)
+		Theme.stroke(pip, Theme.Color.Shadow, 1)
+		pip.Parent = row
+		pips[index] = pip
+	end
+	row.Parent = parent
+	return row, function(count)
+		for index, pip in ipairs(pips) do
+			pip.BackgroundColor3 = index <= count and Theme.Color.Gold or Theme.Color.Graphite
+			pip.BackgroundTransparency = index <= count and 0 or 0.35
+		end
+	end
+end
+
 function Theme.compact(value): string
 	local number = tonumber(value) or 0
 	if math.abs(number) < 1000000 then
@@ -1456,6 +1485,28 @@ iconDrawers.petCloud = function(p, accent, ink, light)
 	petFace(p, 11, 4.5)
 end
 -- Meteoro caindo: pedra com cauda.
+-- Coroa: guardiões e relíquias.
+iconDrawers.crown = function(p, accent, ink, light)
+	p:fill(3, 6, 6, 14, C.Gold, 1, -14)
+	p:fill(13, 3, 6, 16, C.Gold, 1)
+	p:fill(23, 6, 6, 14, C.Gold, 1, 14)
+	p:layer()
+	p:fill(4, 15, 24, 11, C.Gold, 2)
+	p:mark(4.5, 22, 23, 3, shade(C.Gold, 0.35), 0)
+	p:mark(14, 17, 4, 4, accent, 0, 45)
+	p:mark(8, 17.5, 3, 3, light, 0, 45)
+	p:mark(21, 17.5, 3, 3, light, 0, 45)
+end
+-- Rachadura acesa numa pedra.
+iconDrawers.crack = function(p, accent, ink, light)
+	p:fill(4, 6, 24, 21, C.SteelGray, 7)
+	p:layer()
+	p:mark(16, 6, 3, 8, accent, 0, 24)
+	p:mark(13, 11, 3, 8, accent, 0, -38)
+	p:mark(15.5, 16.5, 3, 9, accent, 0, 20)
+	p:mark(18, 11, 2.4, 6, C.Gold, 0, -60)
+	p:mark(9.5, 18, 2.4, 6, C.Gold, 0, 55)
+end
 iconDrawers.meteor = function(p, accent, ink, light)
 	p:fill(17, 1, 4, 15, C.Gold, 1, 45)
 	p:fill(22, 5, 4, 13, accent, 1, 45)

@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Theme = require(script.Parent:WaitForChild("VisualTheme"))
+local ArtStyle = require(script.Parent:WaitForChild("ArtStyle"))
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local remote = ClientState.Remote
@@ -74,6 +75,8 @@ local ARRIVE_DISTANCE = 14
 local missionTargets = {
 	Buy = { "Shop", "PurchaseDesk", "Loja Orion" },
 	Pet = { "PetShop", "Terminal", "OVNI de resgate" },
+	Hatch = { "PetShop", "Terminal", "OVNI de resgate" },
+	Star = { "PetShop", "Terminal", "OVNI de resgate" },
 	Transmitter = { "Cave", "Transmitter", "Transmissor da caverna" },
 }
 
@@ -298,6 +301,19 @@ local function resolve(origin)
 		if vein and vein.Value and vein.Value:IsDescendantOf(workspace) then return vein.Value, "Veio dourado" end
 		return nearestOpenDeposit(here, origin, state), "Quebre um depósito para achar o veio"
 	end
+	if mission and mission.Kind == "Crack" then
+		local crack = playerGui:FindFirstChild("GalaxyCrack")
+		if crack and crack.Value and crack.Value:IsDescendantOf(workspace) then return crack.Value, "Bata na rachadura" end
+		return nearestOpenDeposit(here, origin, state), "Minere para achar a rachadura"
+	end
+	if mission and mission.Kind == "Guardian" then
+		local where = planetById[mission.Target]
+		if mission.Target ~= here then
+			return shipTarget(here), (mission.Target == "TerraNova" and "Volte pela nave" or "Viaje até " .. (where and where.Name or mission.Target)) .. ": " .. mission.Goal
+		end
+		local site = planetModel(here) and planetModel(here):FindFirstChild("MeteorSite")
+		return site and (site:FindFirstChild("Guardian") or site:FindFirstChild("Gong")), mission.Goal
+	end
 	if mission and mission.Kind == "Meteor" then
 		local site = planetModel(here) and planetModel(here):FindFirstChild("MeteorSite")
 		local stage = site and site:GetAttribute("State")
@@ -307,7 +323,7 @@ local function resolve(origin)
 		-- Com nível e Créditos, vai até a compra; antes disso, o caminho é minerar.
 		local zone = zoneById[mission.Target]
 		local ready = zone and state.Level >= zone.Level and state.Credits >= zone.Price
-			and (not zone.Requires or zoneOpen(zoneById[zone.Requires], state))
+			and (not zone.Requires or zoneOpen(zoneById[zone.Requires], state)) and not ArtStyle.guardianInTheWay(zone, state)
 		if ready then
 			if zone.Planet then return shipTarget("TerraNova") or shipTarget(here), mission.Goal end
 			if away then return shipTarget(here), "Volte pela nave: " .. mission.Goal end

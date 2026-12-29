@@ -219,11 +219,13 @@ local function layout()
 	local wide = size.X >= 900 and size.Y >= 520
 	local split = not wide and size.X >= 560
 	strip.AnchorPoint = (wide or split) and Vector2.new(1, 0) or Vector2.new(0.5, 0)
-	strip.Position = wide and UDim2.new(1, -14, 0, 186) or split and UDim2.new(1, -10, 0, 96) or UDim2.new(0.5, 34, 0, 162)
+	strip.Position = wide and UDim2.new(1, -14, 0, 186) or split and UDim2.new(1, -10, 0, 96)
+		or UDim2.new(0.5, 34, 0, playerGui:GetAttribute("GalaxyBossBar") and 232 or 162)
 	strip.Size = wide and UDim2.fromOffset(250, 46) or split and UDim2.new(0.36, 0, 0, 46) or UDim2.new(1, -92, 0, 46)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 layout()
+playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(layout)
 
 strip.Activated:Connect(function()
 	local site = siteOf(player:GetAttribute("CurrentPlanet") or "TerraNova")

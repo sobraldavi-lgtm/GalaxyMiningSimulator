@@ -39,6 +39,7 @@ function InventoryModel.new(config, monetization)
 		trainingClicks = 0,
 		toolName = "Extrator Básico",
 		toolId = "Basic",
+		toolLevel = 0, -- reforços da ferramenta equipada (Config.Reinforce)
 		backpackName = starting.Name,
 		ownedUpgrades = {},
 		ownedPets = {},
@@ -63,6 +64,10 @@ function InventoryModel.new(config, monetization)
 		contracts = {},
 		perks = {},
 		playSeconds = 0, -- tempo de jogo em segundos, só online
+		petStars = {}, -- [pet] = estrelas ganhas com repetidos (Config.PetStars)
+		relics = {}, -- [mundo] = 1 (guardião vencido) ou 2 (vencido sem levar golpe)
+		lessons = {}, -- [mundo] = derrotas seguidas contra o guardião (Config.Guardian.LessonPower)
+		worldEvent = nil, -- evento do servidor em andamento (Config.WorldEvents); não salvo
 	}, InventoryModel)
 end
 
@@ -176,13 +181,22 @@ function InventoryModel:GetPetSlots()
 	return slots + self:PassBonus("ExtraSlots")
 end
 
--- Soma dos bônus dos pets equipados, limitada a PetSlots.BonusCap (+500% com os planetas).
+-- Bônus de um pet com as estrelas que ele já tem.
+function InventoryModel:PetValue(id)
+	local pet = findPet(self.config, id)
+	return pet and pet.Bonus * (1 + (self.petStars[id] or 0) * self.config.PetStars.Bonus) or 0
+end
+
+function InventoryModel:TotalStars()
+	local total = 0
+	for _, stars in pairs(self.petStars) do total += stars end
+	return total
+end
+
+-- Soma dos bônus dos pets equipados, com estrelas, limitada a PetSlots.BonusCap.
 function InventoryModel:GetPetBonus()
 	local total = 0
-	for _, id in ipairs(self.equippedPets) do
-		local pet = findPet(self.config, id)
-		if pet then total += pet.Bonus end
-	end
+	for _, id in ipairs(self.equippedPets) do total += self:PetValue(id) end
 	return math.min(math.round(total * 1000) / 1000, self.config.PetSlots.BonusCap)
 end
 
@@ -195,14 +209,79 @@ function InventoryModel:TrimPets()
 	local slots = self:GetPetSlots()
 	if #self.equippedPets <= slots then return end
 	table.sort(self.equippedPets, function(a, b)
-		return findPet(self.config, a).Bonus > findPet(self.config, b).Bonus
+		return self:PetValue(a) > self:PetValue(b)
 	end)
 	while #self.equippedPets > slots do table.remove(self.equippedPets) end
 end
 
+-- ---------- Relíquias e evento de mundo ----------
+
+local function findGuardian(config, id)
+	for _, guardian in ipairs(config.Guardians) do
+		if guardian.Id == id then return guardian end
+	end
+	return nil
+end
+
+-- Poder permanente das relíquias dos guardiões vencidos.
+function InventoryModel:RelicBonus()
+	local settings = self.config.Guardian
+	local total = 0
+	for _, tier in pairs(self.relics) do
+		total += tier >= 2 and settings.GoldRelicPower or settings.RelicPower
+	end
+	return math.round(total * 100) / 100
+end
+
+-- Cada derrota para um guardião ensina os golpes dele: mais dano só contra ele, até vencer.
+function InventoryModel:LessonBonus(id)
+	return (self.lessons[id] or 0) * self.config.Guardian.LessonPower
+end
+
+function InventoryModel:LearnLesson(id)
+	if not findGuardian(self.config, id) then return 0 end
+	self.lessons[id] = math.min((self.lessons[id] or 0) + 1, self.config.Guardian.LessonMax)
+	return self:LessonBonus(id)
+end
+
+-- Fator do evento em andamento para um campo (Sale, Power, Xp, GoldFactor); 1 sem evento.
+function InventoryModel:EventFactor(field)
+	return self.worldEvent and self.worldEvent[field] or 1
+end
+
 function InventoryModel:GetMiningPower()
-	local multiplier = (1 + self:GetPetBonus()) * (1 + self:PerkBonus("Power")) * self:BoostMultiplier("Mining")
-	return math.round(self.power * multiplier * 100) / 100 + self:GetTrainingPower()
+	local multiplier = (1 + self:GetPetBonus()) * (1 + self:PerkBonus("Power")) * (1 + self:RelicBonus())
+		* self:BoostMultiplier("Mining") * self:EventFactor("Power")
+	local tool = self.power * (1 + self.toolLevel * self.config.Reinforce.Bonus)
+	return math.round(tool * multiplier * 100) / 100 + self:GetTrainingPower()
+end
+
+-- Preço do próximo reforço da ferramenta equipada; nil sem ferramenta comprada ou no máximo.
+function InventoryModel:ReinforceCost()
+	local tool = self.config.Upgrades[self.toolId]
+	local share = self.config.Reinforce.Costs[self.toolLevel + 1]
+	return tool and share and math.round(tool.Price * share) or nil
+end
+
+function InventoryModel:Reinforce()
+	local settings = self.config.Reinforce
+	if not self:IsZoneUnlocked(settings.Zone) then
+		return false, "O reforço abre junto com o Abismo do Oeste."
+	end
+	if not self.config.Upgrades[self.toolId] then
+		return false, "Compre uma ferramenta na loja para reforçar."
+	end
+	local cost = self:ReinforceCost()
+	if not cost then
+		return false, self.toolName .. " já está com +" .. #settings.Costs .. ", o máximo."
+	end
+	if self.credits < cost then
+		return false, "Créditos insuficientes: faltam " .. (cost - self.credits) .. "."
+	end
+	self.credits -= cost
+	self.toolLevel += 1
+	return true, string.format("%s +%d! Poder da ferramenta: +%d%%.", self.toolName, self.toolLevel,
+		math.round(self.toolLevel * settings.Bonus * 100))
 end
 
 -- Multiplicador de capacidade: Bolsos Dimensionais + passe Mochila Dimensional.
@@ -350,9 +429,15 @@ function InventoryModel:HatchOne(egg, roll)
 	local duplicate = self.ownedPets[petId] == true
 	local refund = 0
 	local equipped = false
+	local stars, starUp = self.petStars[petId] or 0, false
 	if duplicate then
 		refund = math.floor(egg.Price * config.DuplicateRefund)
 		self.credits += refund
+		if stars < config.PetStars.Max then
+			stars += 1
+			starUp = true
+			self.petStars[petId] = stars
+		end
 	else
 		self.ownedPets[petId] = true
 		-- Pet novo: ocupa um espaço livre ou substitui o equipado mais fraco, se for melhor.
@@ -362,17 +447,17 @@ function InventoryModel:HatchOne(egg, roll)
 		else
 			local weakest, weakestIndex
 			for index, id in ipairs(self.equippedPets) do
-				local other = findPet(config, id)
-				if not weakest or other.Bonus < weakest.Bonus then weakest, weakestIndex = other, index end
+				local value = self:PetValue(id)
+				if not weakest or value < weakest then weakest, weakestIndex = value, index end
 			end
-			if weakest and pet.Bonus > weakest.Bonus then
+			if weakest and pet.Bonus > weakest then
 				self.equippedPets[weakestIndex] = petId
 				equipped = true
 			end
 		end
 	end
 	return { Egg = egg.Id, PetId = petId, Duplicate = duplicate, Refund = refund,
-		Equipped = equipped, Pity = pityTriggered }
+		Equipped = equipped, Pity = pityTriggered, Stars = stars, StarUp = starUp }
 end
 
 -- Abre `count` ovos (1 ou MultiOpen). Cobra tudo antes; devolve a lista de resultados.
@@ -401,12 +486,15 @@ function InventoryModel:HatchEggs(eggId, count, roll)
 		local result = self:HatchOne(egg, roll)
 		table.insert(results, result)
 		local pet = findPet(self.config, result.PetId)
-		table.insert(names, pet.Name .. (result.Duplicate and "" or " (novo)"))
+		table.insert(names, pet.Name .. (result.StarUp and " (+1 estrela)" or result.Duplicate and "" or " (novo)"))
 	end
 	local message
 	if count == 1 then
 		local pet = findPet(self.config, results[1].PetId)
-		if results[1].Duplicate then
+		if results[1].StarUp then
+			message = string.format("%s repetido: agora com %d de %d estrelas! +%d Créditos devolvidos.", pet.Name,
+				results[1].Stars, self.config.PetStars.Max, results[1].Refund)
+		elseif results[1].Duplicate then
 			message = pet.Name .. " repetido: +" .. results[1].Refund .. " Créditos devolvidos."
 		else
 			message = "Nasceu " .. pet.Name .. " (" .. pet.Rarity .. ")!" .. (results[1].Equipped and " Equipado." or "")
@@ -438,7 +526,7 @@ function InventoryModel:EquipPet(id)
 	end
 	table.insert(self.equippedPets, id)
 	self.savedPets = nil
-	return true, pet.Name .. " equipado: +" .. math.round(pet.Bonus * 100) .. "% de poder."
+	return true, pet.Name .. " equipado: +" .. math.round(self:PetValue(id) * 100) .. "% de poder."
 end
 
 -- id = nil guarda todos os pets.
@@ -465,7 +553,7 @@ function InventoryModel:EquipBest()
 	if #owned == 0 then
 		return false, "Abra um ovo no OVNI para conseguir seu primeiro pet."
 	end
-	table.sort(owned, function(a, b) return a.Bonus > b.Bonus end)
+	table.sort(owned, function(a, b) return self:PetValue(a.Id) > self:PetValue(b.Id) end)
 	self.savedPets = nil
 	table.clear(self.equippedPets)
 	for index = 1, math.min(#owned, self:GetPetSlots()) do
@@ -537,7 +625,9 @@ function InventoryModel:HasPlanetLicense(planetId)
 	return false, result
 end
 
--- Desbloqueia uma área: exige a anterior, o nível e os Créditos (nesta ordem).
+InventoryModel.FindGuardian = findGuardian
+
+-- Desbloqueia uma área: exige a anterior, o nível, o guardião e os Créditos (nesta ordem).
 function InventoryModel:UnlockZone(id)
 	local zone = findZone(self.config, id)
 	if not zone then
@@ -551,6 +641,10 @@ function InventoryModel:UnlockZone(id)
 	end
 	if self:GetLevel() < zone.Level then
 		return false, zone.Name .. " exige nível " .. zone.Level .. " de explorador."
+	end
+	if zone.Guardian and not self.relics[zone.Guardian] then
+		return false, string.format("%s guarda a rota. Vença na cratera de %s para comprar esta licença.",
+			findGuardian(self.config, zone.Guardian).Name, findPlanet(self.config, zone.Guardian).Name)
 	end
 	if self.credits < zone.Price then
 		return false, "Faltam " .. (zone.Price - self.credits) .. " Créditos para liberar " .. zone.Name .. "."
@@ -585,7 +679,7 @@ function InventoryModel:Sell(rate)
 	for oreType, count in pairs(self.items) do
 		earned += self.config.Ores[oreType].Value * count
 	end
-	earned = math.floor(earned * self:GetSaleMultiplier() * self:BoostMultiplier("Coins") * (rate or 1))
+	earned = math.floor(earned * self:GetSaleMultiplier() * self:BoostMultiplier("Coins") * self:EventFactor("Sale") * (rate or 1))
 	self.credits += earned
 	self.lifetimeCredits += earned
 	table.clear(self.items)
@@ -615,6 +709,7 @@ function InventoryModel:Purchase(upgradeId)
 		self.power = upgrade.Power
 		self.toolName = upgrade.Name
 		self.toolId = upgradeId
+		self.toolLevel = 0
 	else
 		return false, "Tipo de melhoria inválido."
 	end
@@ -667,6 +762,12 @@ function InventoryModel:MissionSatisfied(mission)
 		return self.purchases > 0
 	elseif mission.Kind == "Zone" then
 		return self:IsZoneUnlocked(mission.Target)
+	elseif mission.Kind == "Guardian" then
+		return self.relics[mission.Target] ~= nil
+	elseif mission.Kind == "Star" then
+		return self:TotalStars() >= mission.Count
+	elseif mission.Kind == "Reinforce" then
+		return self.toolLevel >= mission.Count
 	end
 	return self.missionProgress >= mission.Count
 end
@@ -707,7 +808,8 @@ function InventoryModel:Mine(oreType)
 		return false, nil, {}
 	end
 	local progression = self.config.Progression
-	local levelUp = self:AddXp(self.config.Ores[oreType].Planet and progression.XpPerPlanetOre or progression.XpPerOre)
+	local levelUp = self:AddXp((self.config.Ores[oreType].Planet and progression.XpPerPlanetOre or progression.XpPerOre)
+		* self:EventFactor("Xp"))
 	local completed = self:Progress("Mine", oreType)
 	for _, contract in ipairs(self:UpdateContracts("Mine", oreType, 1)) do
 		table.insert(completed, contract)
@@ -723,7 +825,8 @@ function InventoryModel:RollGold(value)
 	local settings = self.config.GoldVein
 	self.goldMisses = (self.goldMisses or 0) + 1
 	local mission = self:CurrentMission()
-	if (mission and mission.Kind == "Gold") or value < settings.Chance or self.goldMisses >= settings.PityOres then
+	local guided = mission and mission.Kind == "Gold" and mission.Count == 1 -- só a primeira, que ensina
+	if guided or value < settings.Chance * self:EventFactor("GoldFactor") or self.goldMisses >= settings.PityOres then
 		self.goldMisses = 0
 		return true
 	end
@@ -753,6 +856,32 @@ function InventoryModel:RewardMeteor()
 	return paid, settings.Fragments, levelUp, self:Progress("Meteor")
 end
 
+-- Estrela pega no chão durante a Chuva de Estrelas.
+function InventoryModel:CollectShard()
+	local paid = math.floor(self:BestViableOre().Value * self.config.WorldEvents.ShardOres * self:GetSaleMultiplier())
+	reward(self, paid)
+	return paid
+end
+
+-- Guardião vencido. perfect = não levou nenhum golpe. A primeira vitória em cada
+-- mundo paga mais, dá a relíquia e abre a rota; repetir ainda pode dourar a relíquia.
+-- Devolve { Credits, Fragments, First, Gilded }, nível novo e missões.
+function InventoryModel:DefeatGuardian(id, perfect)
+	local settings = self.config.Guardian
+	if not findGuardian(self.config, id) then return nil end
+	local before = self.relics[id]
+	local first = before == nil
+	local gilded = perfect == true and before ~= 2
+	self.relics[id] = (gilded or before == 2) and 2 or 1
+	self.lessons[id] = nil
+	local paid = math.floor(self:BestViableOre().Value * (first and settings.FirstOres or settings.RepeatOres) * self:GetSaleMultiplier())
+	reward(self, paid)
+	local fragments = (first and settings.FirstFragments or 0) + (gilded and settings.PerfectFragments or 0)
+	self.fragments += fragments
+	local levelUp = self:AddXp(first and settings.FirstXp or settings.RepeatXp)
+	return { Credits = paid, Fragments = fragments, First = first, Gilded = gilded }, levelUp, self:Progress("Guardian", id)
+end
+
 -- Venda com progressão. Devolve Créditos ganhos, nível novo e missões.
 -- A XP da venda é limitada à quantidade de minérios vendidos: vender um
 -- minério por vez não rende mais XP do que minerar (evita farm de XP).
@@ -778,8 +907,10 @@ function InventoryModel:CanUseTransmitter()
 	return mission ~= nil and mission.Kind == "Transmitter" and self:GetLevel() >= self.config.Progression.CaveLevel
 end
 
+-- Cresce Growth vezes a cada renascimento, para renascer sem parar não valer a pena.
 function InventoryModel:RebirthCost()
-	return self.config.Rebirth.BaseCost * (self.rebirths + 1)
+	local settings = self.config.Rebirth
+	return math.floor(math.min(settings.BaseCost * settings.Growth ^ self.rebirths, 1e15))
 end
 
 -- Renascer: reinicia a economia da partida e soma bônus permanente de venda.
@@ -801,6 +932,7 @@ function InventoryModel:Rebirth()
 	self.trainingClicks = 0
 	self.toolName = "Extrator Básico"
 	self.toolId = "Basic"
+	self.toolLevel = 0
 	self.ownedUpgrades = {}
 	self.rebirths += 1
 	return true, string.format("Renascimento nº %d! Vendas agora rendem +%d%%.", self.rebirths,
@@ -1029,7 +1161,7 @@ end
 -- ---------- Salvamento ----------
 -- O treino de poder é por sessão (GDD) e não é salvo.
 
-local SAVE_VERSION = 4
+local SAVE_VERSION = 5
 
 -- Equipados + pets salvos ainda não restaurados (não se perdem se o passe não foi verificado).
 function InventoryModel:PetsToSave()
@@ -1049,6 +1181,7 @@ function InventoryModel:Serialize()
 		BackpackId = self.backpackId,
 		OwnedBackpacks = table.clone(self.ownedBackpacks),
 		ToolId = self.toolId,
+		ToolLevel = self.toolLevel,
 		OwnedUpgrades = table.clone(self.ownedUpgrades),
 		OwnedPets = table.clone(self.ownedPets),
 		EquippedPets = self:PetsToSave(),
@@ -1070,6 +1203,9 @@ function InventoryModel:Serialize()
 		Contracts = cloneContracts(self.contracts),
 		Perks = table.clone(self.perks),
 		PlaySeconds = math.floor(self.playSeconds),
+		PetStars = table.clone(self.petStars),
+		Relics = table.clone(self.relics),
+		Lessons = table.clone(self.lessons),
 	}
 end
 
@@ -1116,10 +1252,29 @@ function InventoryModel.fromData(config, data, monetization)
 		inventory.power = tool.Power
 		inventory.toolName = tool.Name
 		inventory.toolId = data.ToolId
+		inventory.toolLevel = math.min(count(data.ToolLevel), #config.Reinforce.Costs)
 	end
 	if type(data.OwnedPets) == "table" then
 		for id, owned in pairs(data.OwnedPets) do
 			if owned == true and findPet(config, id) then inventory.ownedPets[id] = true end
+		end
+	end
+	if type(data.PetStars) == "table" then
+		for id, stars in pairs(data.PetStars) do
+			local value = math.min(count(stars), config.PetStars.Max)
+			if inventory.ownedPets[id] and value > 0 then inventory.petStars[id] = value end
+		end
+	end
+	if type(data.Relics) == "table" then
+		for id, tier in pairs(data.Relics) do
+			local value = math.min(count(tier), 2)
+			if type(id) == "string" and findGuardian(config, id) and value > 0 then inventory.relics[id] = value end
+		end
+	end
+	if type(data.Lessons) == "table" then
+		for id, lost in pairs(data.Lessons) do
+			local value = math.min(count(lost), config.Guardian.LessonMax)
+			if type(id) == "string" and findGuardian(config, id) and value > 0 then inventory.lessons[id] = value end
 		end
 	end
 	inventory.xp = count(data.Xp)
@@ -1153,14 +1308,21 @@ function InventoryModel.fromData(config, data, monetization)
 	-- Até a versão 2 a campanha tinha 5 missões; quem a terminou (índice 6) já fez o
 	-- transmissor e segue da missão seguinte. As duas inseridas antes não são cobradas.
 	if count(data.Version) < 3 and missionIndex >= 6 then
-		for index, mission in ipairs(config.Missions) do
-			if mission.Id == config.ContractsAfter then missionIndex = index + 1 end
-		end
+		missionIndex = table.find(config.LegacyMissions, config.ContractsAfter) + 1
 	end
 	-- Até a versão 3 a licença de Brainrot vinha logo depois da de Recreio (missão 16).
 	-- Quem já tinha passado dela volta à primeira das três missões inseridas ali;
 	-- licenças que o jogador já tem concluem na hora.
 	if count(data.Version) == 3 and missionIndex > 16 then missionIndex = 16 end
+	-- Até a versão 4 eram 20 missões. Cada uma continua com o mesmo Id na campanha nova;
+	-- quem já tinha terminado tudo ganha a última luta para fazer.
+	if count(data.Version) < 5 then
+		local id = config.LegacyMissions[math.max(missionIndex, 1)]
+		missionIndex = #config.Missions
+		for index, mission in ipairs(config.Missions) do
+			if mission.Id == id then missionIndex = index end
+		end
+	end
 	inventory.missionIndex = math.clamp(missionIndex, 1, #config.Missions + 1)
 	inventory.missionProgress = count(data.MissionProgress)
 	inventory.rebirths = count(data.Rebirths)
@@ -1217,6 +1379,11 @@ function InventoryModel:Snapshot()
 		EquippedPet = self.equippedPets[1],
 		PetSlots = self:GetPetSlots(),
 		PetBonus = self:GetPetBonus(),
+		PetStars = table.clone(self.petStars),
+		Stars = self:TotalStars(),
+		Relics = table.clone(self.relics),
+		RelicBonus = self:RelicBonus(),
+		Lessons = table.clone(self.lessons),
 		Zones = table.clone(self.zones),
 		Boosts = table.clone(self.boosts),
 		Passes = table.clone(self.passes),
@@ -1230,6 +1397,8 @@ function InventoryModel:Snapshot()
 		TrainingClicks = self.trainingClicks,
 		ToolName = self.toolName,
 		ToolId = self.toolId,
+		ToolLevel = self.toolLevel,
+		ReinforceCost = self:IsZoneUnlocked(self.config.Reinforce.Zone) and self:ReinforceCost() or nil,
 		BackpackName = self.backpackName,
 		Level = level,
 		Xp = self.xp,

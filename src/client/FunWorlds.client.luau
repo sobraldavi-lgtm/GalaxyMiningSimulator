@@ -11,7 +11,8 @@ local TweenService = game:GetService("TweenService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local PetModels = require(script.Parent:WaitForChild("PetModels"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
-local Theme = require(script.Parent:WaitForChild("VisualTheme"))
+local GuardianModels = require(script.Parent:WaitForChild("GuardianModels"))
+local TalkBubble = require(script.Parent:WaitForChild("TalkBubble"))
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
@@ -78,52 +79,7 @@ folder.Name = "GalaxyStatues"
 folder.Parent = workspace
 
 local statues = {} -- do planeta atual
-local bubble = Instance.new("BillboardGui")
-bubble.Name = "GalaxyStatueTalk"
-bubble.Size = UDim2.fromOffset(250, 74)
-bubble.LightInfluence = 0
-bubble.MaxDistance = 90
-bubble.AlwaysOnTop = true
-bubble.ResetOnSpawn = false
-bubble.Enabled = false
-bubble.Parent = playerGui
-local bubbleScale = Instance.new("UIScale")
-do
-	local card = Instance.new("Frame")
-	card.Name = "Card"
-	card.AnchorPoint = Vector2.new(0.5, 1)
-	card.Position = UDim2.new(0.5, 0, 1, -12)
-	card.Size = UDim2.new(1, -10, 1, -18)
-	card.BackgroundColor3 = Color3.fromHex("#FFFDF8")
-	Theme.round(card, 12)
-	local edge = Instance.new("UIStroke")
-	edge.Color = Color3.fromHex("#1B1A20")
-	edge.Thickness = 3
-	edge.Parent = card
-	bubbleScale.Parent = card
-	local tail = Instance.new("Frame")
-	tail.Name = "Tail"
-	tail.AnchorPoint = Vector2.new(0.5, 0.5)
-	tail.Position = UDim2.new(0.5, 0, 1, 1)
-	tail.Size = UDim2.fromOffset(14, 14)
-	tail.Rotation = 45
-	tail.BorderSizePixel = 0
-	tail.BackgroundColor3 = Color3.fromHex("#1B1A20")
-	tail.ZIndex = 0
-	tail.Parent = card
-	local line = Instance.new("TextLabel")
-	line.Name = "Line"
-	line.BackgroundTransparency = 1
-	line.Position = UDim2.fromOffset(10, 5)
-	line.Size = UDim2.new(1, -20, 1, -10)
-	line.Font = Theme.Font.Label
-	line.TextColor3 = Color3.fromHex("#1B1A20")
-	line.TextSize = 17
-	line.TextWrapped = true
-	line.ZIndex = 2
-	line.Parent = card
-	card.Parent = bubble
-end
+local bubble = TalkBubble.new("GalaxyStatueTalk", 90)
 
 local function raise(pedestal, planetId)
 	local pet = petById[pedestal.Name]
@@ -132,32 +88,15 @@ local function raise(pedestal, planetId)
 	local plain = table.clone(pet)
 	plain.Rarity = "Comum"
 	local model, k = PetModels.build(plain)
-	local scale = pedestal.Size.Y * (pet.Rarity == "Secreto" and 2.4 or 1.7)
-	local bottom, top = math.huge, -math.huge
-	for _, part in ipairs(model:GetChildren()) do
-		local frame, half = part.CFrame, part.Size / 2
-		local reach = math.abs(frame.RightVector.Y) * half.X + math.abs(frame.UpVector.Y) * half.Y + math.abs(frame.LookVector.Y) * half.Z
-		bottom, top = math.min(bottom, frame.Position.Y - reach), math.max(top, frame.Position.Y + reach)
-	end
-	local ground = pedestal.CFrame * CFrame.new(0, pedestal.Size.Y / 2 - bottom * scale, 0)
-	local statue = { id = pet.Id, position = pedestal.Position, reach = pedestal.Size.X / 2, items = {}, moving = {}, talked = 0, line = 0 }
-	for _, part in ipairs(model:GetChildren()) do
-		local swing = k.motion[part]
-		part.Size *= scale
-		part.CFrame = ground * (part.CFrame.Rotation + part.CFrame.Position * scale)
-		part.CastShadow = false
-		local item = { part = part, base = part.CFrame }
-		if swing then
-			item.swing, item.center = swing, ground * CFrame.new(swing.center * scale)
-			table.insert(statue.moving, item)
-		end
-		table.insert(statue.items, item)
-	end
+	local giant = GuardianModels.enlarge(model, k, pedestal.Size.Y * (pet.Rarity == "Secreto" and 2.4 or 1.7))
+	local ground = pedestal.CFrame * CFrame.new(0, pedestal.Size.Y / 2, 0)
+	for _, item in ipairs(giant.items) do item.part.CFrame = ground * item.rest end
+	local statue = { id = pet.Id, position = pedestal.Position, reach = pedestal.Size.X / 2, ground = ground, giant = giant, talked = 0, line = 0 }
 	local mouth = Instance.new("Attachment")
 	mouth.Name = "Talk"
 	mouth.Parent = pedestal
 	statue.mouth = mouth
-	statue.talkHeight = math.min(pedestal.Size.Y + (top - bottom) * scale + 3.4, 11) - pedestal.Size.Y / 2
+	statue.talkHeight = math.min(pedestal.Size.Y + giant.height + 3.4, 11) - pedestal.Size.Y / 2
 	model.Name = "Statue" .. pet.Id
 	model.Parent = folder
 	statue.planet = planetId
@@ -167,7 +106,7 @@ end
 local speaking
 local function hush()
 	speaking = nil
-	bubble.Enabled = false
+	bubble:Hush()
 end
 local activePlanet
 local function enter(planetId)
@@ -208,15 +147,7 @@ local function talk(statue, now)
 	local toward = root and (root.Position - statue.position) * Vector3.new(1, 0, 1) or Vector3.zero
 	if toward.Magnitude > 0.1 then toward = toward.Unit * math.min(statue.reach, toward.Magnitude) end
 	statue.mouth.Position = statue.mouth.Parent.CFrame:PointToObjectSpace(statue.position + toward + Vector3.new(0, statue.talkHeight, 0))
-	bubble.Adornee = statue.mouth
-	bubble.Card.Line.Text = lines[statue.line]
-	bubble.Enabled = true
-	if playerGui:GetAttribute("GalaxyReduceMotion") then
-		bubbleScale.Scale = 1
-	else
-		bubbleScale.Scale = 0.4
-		TweenService:Create(bubbleScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-	end
+	bubble:Say(statue.mouth, lines[statue.line])
 end
 
 -- ---------- Pula-pulas ----------
@@ -277,14 +208,9 @@ RunService.Heartbeat:Connect(function(dt)
 		local since = statue.hop and (now - statue.hop) / 0.6
 		local lift = since and since < 1 and math.abs(math.sin(since * math.pi * 2)) * (1 - since) * 2.6 or 0
 		if since and since >= 1 then statue.hop = nil end
-		for _, item in ipairs(since and statue.items or statue.moving) do
-			local frame, swing = item.base, item.swing
-			if swing then
-				local turn = CFrame.fromAxisAngle(swing.axis, math.sin(now * swing.speed * 0.5 + swing.phase) * swing.amp * 0.7)
-				frame = item.center * turn * item.center:Inverse() * frame
-			end
+		for _, item in ipairs(since and statue.giant.items or statue.giant.moving) do
 			table.insert(parts, item.part)
-			table.insert(frames, frame + Vector3.new(0, lift, 0))
+			table.insert(frames, statue.ground * GuardianModels.sway(item, now, 0.5, 0.7) + Vector3.new(0, lift, 0))
 		end
 	end
 	if #parts > 0 then workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged) end

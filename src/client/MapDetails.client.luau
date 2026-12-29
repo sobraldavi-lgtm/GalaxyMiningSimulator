@@ -388,7 +388,7 @@ local zones = {
 	{ "Caverna Azul", "Tem um sinal estranho aqui dentro", { "Cave", "BackWall" }, 14, PAL.Petrol },
 	{ "Posto de Venda", "Paga 90% do preço, sem caminhada", { "SalePosts", "PostEast", "Counter" }, 11, PAL.Mustard },
 	{ "Posto de Venda", "Paga 90% do preço, sem caminhada", { "SalePosts", "PostWest", "Counter" }, 11, PAL.Mustard },
-	{ "Cratera", "Meteoros caem aqui de tempos em tempos", { "MeteorSite", "Pad" }, 16, PAL.Brick },
+	{ "Cratera", "Toque o gongo para chamar o guardião", { "MeteorSite", "Pad" }, 16, PAL.Brick },
 	{ "Mina de Terra Nova", "Ferro, cobre e cristal", { "MiningAreas", "MiningPlatform" }, 38, PAL.Orange },
 	{ "Loja Orion", "Ferramentas, mochilas e ovos", { "Shop", "Floor" }, 30, PAL.Mustard },
 	{ "Estação de Venda", "Minério vira Créditos", { "SaleStation", "Counter" }, 22, PAL.Moss },
@@ -437,7 +437,7 @@ for _, planet in ipairs(Config.Planets) do
 			end
 		end
 		local list = {
-			{ "Cratera de " .. planet.Name, "Meteoros caem aqui de tempos em tempos", { "MeteorSite", "Pad" }, 16, color },
+			{ "Cratera de " .. planet.Name, "Toque o gongo para chamar o guardião", { "MeteorSite", "Pad" }, 16, color },
 			{ "Pouso de " .. planet.Name, "A nave leva de volta ao Hangar", { "ArrivalPad" }, 14, color },
 			{ "Mina de " .. planet.Name, #ores > 0 and table.concat(ores, ", ") or planet.Subtitle,
 				{ "MiningPlatform" }, 40, color },
@@ -564,6 +564,7 @@ local currentZone
 local announced = false -- a chegada ao jogo já tem a placa de Terra Nova
 local bannerToken = 0
 local function showZone(zone)
+	if playerGui:GetAttribute("GalaxyBossBar") then return end -- o lugar é da barra do guardião
 	bannerToken += 1
 	local token = bannerToken
 	zoneTitle.Text = zone[1]
@@ -589,6 +590,10 @@ local function showZone(zone)
 		end)
 	end)
 end
+
+playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(function()
+	if playerGui:GetAttribute("GalaxyBossBar") then banner.Visible = false end
+end)
 
 local zoneClock = 0
 local lastPlanet

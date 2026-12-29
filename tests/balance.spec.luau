@@ -20,7 +20,8 @@ check(tools[1].Power > Config.Power, "primeira ferramenta supera o poder inicial
 for index = 2, #tools do
 	local previous, current = tools[index - 1], tools[index]
 	check(current.Price > previous.Price, current.Id .. " custa mais que " .. previous.Id)
-	check(current.Power > previous.Power, current.Id .. " tem mais poder que " .. previous.Id)
+	check(current.Power > previous.Power * (1 + #Config.Reinforce.Costs * Config.Reinforce.Bonus) * 1.02,
+		current.Id .. " é melhor que " .. previous.Id .. " no reforço máximo")
 end
 print("PASS: " .. #tools .. " ferramentas com preço e poder crescentes.")
 

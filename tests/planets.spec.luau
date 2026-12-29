@@ -32,7 +32,7 @@ for _, id in ipairs({ "Vulkar", "Cryon", "Nebulon", "Lanchonia", "Banhonia", "Re
 	end
 end
 equal(InventoryModel.FindPlanet(Config, "TerraNova").Zone, nil, "Terra Nova sem licença")
-equal(Config.PetSlots.BonusCap, 1250, "Teto de bônus +125.000%")
+equal(Config.PetSlots.BonusCap, 1700, "Teto de bônus +170.000%")
 print("PASS: catálogo dos planetas.")
 
 -- ---------- Licença por nível, preço e ordem ----------
@@ -51,6 +51,11 @@ p.zones.East, p.zones.West = true, true
 p.xp = xpFor(zone("Vulkar").Level) - 1
 equal(select(1, p:UnlockZone("Vulkar")), false, "Vulkar exige nível " .. zone("Vulkar").Level)
 p.xp = xpFor(zone("Vulkar").Level)
+ok, message = p:UnlockZone("Vulkar")
+equal(ok, false, "Vulkar exige vencer o guardião de Terra Nova")
+equal(message:find("Mãe do Gato", 1, true) ~= nil, true, "Mensagem cita o guardião")
+equal(p.credits, 10 ^ 9, "Recusa por guardião não cobra")
+p.relics.TerraNova = 1
 p.credits = zone("Vulkar").Price - 1
 equal(select(1, p:UnlockZone("Vulkar")), false, "Vulkar exige o preço completo")
 equal(p.credits, zone("Vulkar").Price - 1, "Recusa não cobra")
@@ -61,6 +66,7 @@ equal(p:CanTravel("Vulkar"), true, "Viagem a Vulkar liberada")
 equal(select(1, p:UnlockZone("Vulkar")), false, "Não cobra duas vezes")
 equal(select(1, p:CanTravel("Cryon")), false, "Cryon ainda bloqueado")
 p.credits = 10 ^ 9
+p.relics.Vulkar, p.relics.Cryon = 1, 1
 equal(select(1, p:UnlockZone("Nebulon")), false, "Nebulon exige Cryon antes")
 p.xp = xpFor(zone("Cryon").Level) - 1
 equal(select(1, p:UnlockZone("Cryon")), false, "Cryon exige nível " .. zone("Cryon").Level)
@@ -142,6 +148,8 @@ meme.credits, meme.xp = last.Price * 100, xpFor(last.Level)
 equal(select(1, meme:UnlockZone("Brainrot")), false, "Sem Festolândia não libera Brainrot")
 equal(meme.credits, last.Price * 100, "Recusa de Brainrot não cobra")
 for _, area in ipairs(Config.Zones) do if area.Id ~= "Brainrot" then meme.zones[area.Id] = true end end
+equal(select(1, meme:UnlockZone("Brainrot")), false, "Brainrot exige vencer o guardião de Festolândia")
+meme.relics.Festolandia = 1
 equal(select(1, meme:HatchEgg("BrainrotEgg")), false, "Ovo Brainrot bloqueado sem a licença")
 equal(meme:BuyBackpack("Dust33"), false, "Mochila 67 exige licença")
 equal(select(1, meme:Purchase("Tool32")), false, "Picareta 67 exige licença")
@@ -173,6 +181,8 @@ for _, spec in ipairs({
 }) do
 	local area = zone(spec.id)
 	equal(area.Requires, previous, spec.id .. " vem depois de " .. previous)
+	equal(area.Guardian, previous, spec.id .. " exige o guardião de " .. previous)
+	traveler.relics[previous] = 1
 	traveler.credits, traveler.xp = area.Price * 100, xpFor(area.Level) - 1
 	equal(select(1, traveler:UnlockZone(spec.id)), false, spec.id .. " exige nível " .. area.Level)
 	traveler.xp = xpFor(area.Level)
@@ -210,18 +220,18 @@ equal(kept.ownedPets.ReiCoxinha and kept.ownedPets.ChefaoFinal and kept.ownedPet
 equal(kept:IsZoneUnlocked("Festolandia"), true, "Licença de Festolândia salva")
 print("PASS: Lanchônia, Banhônia, Recreio, Pixelônia, Pijâmia e Festolândia: licença, ovo, ferramenta, mochila e salvamento.")
 
--- ---------- Teto de bônus de pets (+125.000%) ----------
+-- ---------- Teto de bônus de pets (+170.000%) ----------
 local tamer = InventoryModel.new(Config, Monetization)
-for _, pet in ipairs(Config.Pets) do tamer.ownedPets[pet.Id] = true end
+for _, pet in ipairs(Config.Pets) do tamer.ownedPets[pet.Id] = true tamer.petStars[pet.Id] = Config.PetStars.Max end
 tamer.xp = xpFor(10)
 tamer:SetPass("PetSlots", true)
 tamer:EquipBest()
 equal(#tamer.equippedPets, tamer:GetPetSlots(), "Todos os espaços ocupados")
 equal(tamer.equippedPets[1], "SixSeven", "Don Sessentassete é o melhor pet")
--- 670 + 270 + 190 + 145 + 120 = 1395 → limitado a 1250.
-equal(tamer:GetPetBonus(), Config.PetSlots.BonusCap, "Bônus limitado a +125.000%")
+-- Com cinco estrelas: 1,5 × (670 + 270 + 190 + 145 + 120) = 2.092 → limitado a 1.700.
+equal(tamer:GetPetBonus(), Config.PetSlots.BonusCap, "Bônus limitado a +170.000%")
 equal(tamer:GetMiningPower(), Config.Power * (1 + Config.PetSlots.BonusCap), "Poder com bônus máximo")
-print("PASS: teto de bônus de +125.000%.")
+print("PASS: teto de bônus de +170.000%.")
 
 -- ---------- Equipamento dos planetas ----------
 local gear = InventoryModel.new(Config, Monetization)
@@ -270,9 +280,16 @@ equal(legacy:Snapshot().Zones.Vulkar, nil, "Snapshot sem Vulkar")
 local older = InventoryModel.fromData(Config, { Version = 3, MissionIndex = 18, Zones = { East = true, Brainrot = true } }, Monetization)
 equal(older:CurrentMission().Id, "ToPixelonia", "Save da versão 3 retoma em Pixelônia")
 older.zones.Pixelonia, older.zones.Pijamia, older.zones.Festolandia = true, true, true
-equal(#older:Progress(nil), 4, "Licenças já compradas concluem juntas")
-equal(InventoryModel.fromData(Config, { Version = 3, MissionIndex = 9 }, Monetization).missionIndex, 9, "Quem estava antes não muda")
-equal(InventoryModel.fromData(Config, { Version = 4, MissionIndex = 21 }, Monetization):CurrentMission(), nil, "Campanha nova concluída continua concluída")
+equal(#older:Progress(nil), 1, "Licença já comprada conclui na hora")
+equal(older:CurrentMission().Id, "MidPixelonia", "E segue para a missão nova do mundo")
+equal(InventoryModel.fromData(Config, { Version = 3, MissionIndex = 9 }, Monetization):CurrentMission().Id, "WestAbyss", "Quem estava antes não muda de missão")
+-- Versão 4 (20 missões): cada missão antiga leva à de mesmo Id; quem tinha zerado ganha a última luta.
+for index, id in ipairs(Config.LegacyMissions) do
+	equal(InventoryModel.fromData(Config, { Version = 4, MissionIndex = index }, Monetization):CurrentMission().Id, id, "Missão antiga " .. index)
+end
+local finished = InventoryModel.fromData(Config, { Version = 4, MissionIndex = 21, Xp = 20000 }, Monetization)
+equal(finished:CurrentMission().Id, "BossBrainrot", "Quem tinha zerado volta para a última luta")
+equal(#finished.contracts, Config.Contracts.Slots, "E continua com os contratos abertos")
 -- Dados adulterados: licença de planeta com valor não booleano e área inexistente são descartados.
 local tampered = InventoryModel.fromData(Config, { Zones = { Vulkar = "sim", Plutao = true } }, Monetization)
 equal(tampered:IsZoneUnlocked("Vulkar"), false, "Licença adulterada descartada")

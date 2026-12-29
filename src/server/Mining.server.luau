@@ -3,6 +3,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Inventory = require(script.Parent:WaitForChild("InventoryService"))
 local Meteors = require(script.Parent:WaitForChild("MeteorService"))
+local Guardians = require(script.Parent:WaitForChild("GuardianService"))
+local WorldEvents = require(script.Parent:WaitForChild("WorldEventService"))
 
 -- O cliente envia a ação e, para golpes, o alvo. O servidor controla o progresso.
 -- O canal é criado antes de Inventory.Init (que pode esperar o DataStore),
@@ -13,6 +15,8 @@ remote.Name = "MiningRequest"
 remote.Parent = ReplicatedStorage
 Inventory.Init()
 Meteors.Start()
+Guardians.Start()
+WorldEvents.Start()
 
 -- Depósitos registrados (peça → depósito). Minérios de Terra Nova ficam em
 -- TerraNova.OreDeposits; minérios de uma área com Planet = P ficam em
@@ -158,6 +162,26 @@ local function hasLineOfSight(character, origin, deposit)
 	return false
 end
 
+-- Rachadura: para cada jogador, um depósito do trio que ele está minerando recebe
+-- mais dano. Depois de algumas quebras ela pula para outro do mesmo trio.
+local cracks = {} -- jogador → { Ore, Deposit, Left }
+local crackRandom = Random.new()
+local function crackOf(player, deposit)
+	local crack = cracks[player]
+	if crack and crack.Ore == deposit.OreType and crack.Left > 0 then return crack, false end
+	-- Trio na ordem Base0..Base2; a nova rachadura nunca repete o depósito anterior.
+	local previous = crack and crack.Ore == deposit.OreType and crack.Deposit
+	local options = {}
+	for part, other in pairs(byPart) do
+		if part == other.Base and other.OreType == deposit.OreType and other ~= previous then table.insert(options, other) end
+	end
+	table.sort(options, function(a, b) return a.Base.Name < b.Base.Name end)
+	if #options == 0 then return nil, false end
+	crack = { Ore = deposit.OreType, Deposit = options[crackRandom:NextInteger(1, #options)], Left = Config.Crack.Breaks }
+	cracks[player] = crack
+	return crack, true
+end
+
 local states = {}
 -- Segurar o clique manda um golpe a cada 0,2 s, mas a rede não entrega no compasso.
 -- Um golpe adiantado em até JITTER passa e empurra o próximo: a média continua no
@@ -196,6 +220,13 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		remote:FireClient(player, result)
 		return
 	end
+	-- Guardião e geradores do escudo dele.
+	if Guardians.IsTarget(target) then
+		local result = Guardians.Hit(player, target, root)
+		if result.Damage and action == "Hit" then Inventory.Train(player) end
+		remote:FireClient(player, result)
+		return
+	end
 	local deposit = byPart[target]
 	if not deposit or not insideDeposits(target) then
 		return
@@ -229,7 +260,9 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		state = { Remaining = deposit.Definition.Resistance }
 		playerStates[deposit.Base] = state
 	end
-	local power = Inventory.GetPower(player)
+	local crack = crackOf(player, deposit)
+	local cracked = crack ~= nil and crack.Deposit == deposit
+	local power = Inventory.GetPower(player) * (cracked and Config.Crack.Factor or 1)
 	local nextRemaining = math.max(0, math.round((state.Remaining - power) * 100) / 100)
 	local damage = math.round((state.Remaining - nextRemaining) * 100) / 100
 	if nextRemaining == 0 and not Inventory.Add(player, deposit.OreType) then
@@ -244,6 +277,11 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		-- De vez em quando o depósito volta dourado, só para este jogador.
 		gold = Inventory.RollGold(player)
 		playerStates[deposit.Base] = gold and { Remaining = deposit.Definition.Resistance, Gold = true } or nil
+		if cracked then
+			crack.Left -= 1
+			Inventory.BreakCrack(player)
+			crack = crackOf(player, deposit) -- acabou aqui: já sorteia o próximo, para o cliente mostrar
+		end
 	end
 	if action == "Hit" then
 		Inventory.Train(player)
@@ -256,8 +294,11 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		Maximum = deposit.Definition.Resistance,
 		Gold = gold, -- o depósito está dourado agora (só apresentação)
 		GoldCredits = goldCredits,
+		Cracked = cracked, -- este golpe acertou a rachadura
+		Crack = crack and crack.Deposit.Base, -- onde ela está agora
 		Message = state.Remaining == 0
 			and "Extração concluída! +1 minério. Pode continuar minerando."
+			or cracked and "Na rachadura: dano " .. string.format("%.1f", Config.Crack.Factor):gsub("%.", ",") .. " vezes maior!"
 			or "Golpe aceito: poder " .. power,
 	})
 end)
@@ -265,5 +306,7 @@ end)
 Players.PlayerRemoving:Connect(function(player)
 	states[player] = nil
 	nextHitAt[player] = nil
+	cracks[player] = nil
 	Meteors.Forget(player)
+	Guardians.Forget(player)
 end)

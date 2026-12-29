@@ -694,6 +694,231 @@
         "CanTouch": false,
         "CastShadow": false
       }
+    },
+    "Gong": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.4,
+          4.6,
+          4.6
+        ],
+        "Position": [
+          24.997,
+          4.1,
+          -51.05
+        ],
+        "Color": [
+          0.86,
+          0.63,
+          0.2
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          220.101,
+          0
+        ],
+        "Shape": "Cylinder",
+        "CanQuery": false,
+        "CastShadow": false
+      }
+    },
+    "GongBoss": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.8,
+          1.5,
+          1.5
+        ],
+        "Position": [
+          24.997,
+          4.1,
+          -51.05
+        ],
+        "Color": [
+          0.95,
+          0.78,
+          0.36
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          220.101,
+          0
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "GongBeam": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          7.4,
+          0.6,
+          0.7
+        ],
+        "Position": [
+          24.997,
+          7.2,
+          -51.05
+        ],
+        "Color": [
+          0.45,
+          0.17,
+          0.13
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          130.101,
+          0
+        ],
+        "CanQuery": false,
+        "CastShadow": false
+      }
+    },
+    "GongPostL": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.6,
+          6.6,
+          0.6
+        ],
+        "Position": [
+          26.993,
+          3.7,
+          -48.678
+        ],
+        "Color": [
+          0.45,
+          0.17,
+          0.13
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          130.101,
+          0
+        ],
+        "CanQuery": false,
+        "CastShadow": false
+      }
+    },
+    "GongRopeL": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.16,
+          1.1,
+          0.16
+        ],
+        "Position": [
+          25.641,
+          6.6,
+          -50.285
+        ],
+        "Color": [
+          0.914,
+          0.882,
+          0.812
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          130.101,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "GongPostR": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.6,
+          6.6,
+          0.6
+        ],
+        "Position": [
+          23.0,
+          3.7,
+          -53.421
+        ],
+        "Color": [
+          0.45,
+          0.17,
+          0.13
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          130.101,
+          0
+        ],
+        "CanQuery": false,
+        "CastShadow": false
+      }
+    },
+    "GongRopeR": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.16,
+          1.1,
+          0.16
+        ],
+        "Position": [
+          24.352,
+          6.6,
+          -51.815
+        ],
+        "Color": [
+          0.914,
+          0.882,
+          0.812
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          130.101,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
     }
   }
 }

@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Inventory = require(script.Parent:WaitForChild("InventoryService"))
+local Guardians = require(script.Parent:WaitForChild("GuardianService"))
 
 local Service = {}
 local settings = Config.Meteor
@@ -28,12 +29,11 @@ local function siteOf(planetId)
 	return world and world:FindFirstChild("MeteorSite")
 end
 
-local function playersIn(planetId)
-	local count = 0
+local function anyoneIn(planetId)
 	for _, player in ipairs(Players:GetPlayers()) do
-		if Inventory.IsReady(player) and (player:GetAttribute("CurrentPlanet") or "TerraNova") == planetId then count += 1 end
+		if Inventory.IsReady(player) and (player:GetAttribute("CurrentPlanet") or "TerraNova") == planetId then return true end
 	end
-	return count
+	return false
 end
 
 local function announce(site, state, at)
@@ -49,10 +49,10 @@ local function announceAll(state, at)
 	end
 end
 
-local function land(site, planetId, endsAt)
+local function land(site, endsAt)
 	local pad = site:FindFirstChild("Pad")
 	if not pad then return end
-	local maximum = math.min(settings.MaxHits, settings.Hits + settings.HitsPerExtraPlayer * math.max(0, playersIn(planetId) - 1))
+	local maximum = settings.Hits
 	local rock = Instance.new("Part")
 	rock.Name = "Meteor"
 	rock.Anchored = true
@@ -80,6 +80,12 @@ function Service.Hit(player, rock, root)
 	-- Alcance até a superfície: a pedra é larga, o centro fica longe dos pés.
 	if (root.Position - rock.Position).Magnitude > Config.Reach + SIZE.X / 2 then
 		return { Message = "Aproxime-se do meteoro." }
+	end
+	-- A vida cresce quando outro jogador começa a bater, e não com quem só passa pelo mundo.
+	if not meteor.Hits[player] and next(meteor.Hits) then
+		local extra = math.min(settings.HitsPerExtraPlayer, settings.MaxHits - rock:GetAttribute("MaxHits"))
+		rock:SetAttribute("MaxHits", rock:GetAttribute("MaxHits") + extra)
+		rock:SetAttribute("Remaining", rock:GetAttribute("Remaining") + extra)
 	end
 	meteor.Hits[player] = (meteor.Hits[player] or 0) + 1
 	local remaining = rock:GetAttribute("Remaining") - 1
@@ -130,8 +136,13 @@ function Service.Start()
 			for _, planet in ipairs(Config.Planets) do
 				local site = siteOf(planet.Id)
 				if site then
-					if playersIn(planet.Id) > 0 then
-						land(site, planet.Id, endsAt)
+					-- Guardião na cratera: o meteoro cai em cima dele e quem lutava leva o prêmio.
+					local struck = Guardians.MeteorStrike(planet.Id, settings.MinHits)
+					if struck then
+						announce(site, "broken", endsAt)
+						for _, helper in ipairs(struck) do Inventory.RewardMeteor(helper) end
+					elseif anyoneIn(planet.Id) then
+						land(site, endsAt)
 					else
 						announce(site, "gone", endsAt)
 					end
