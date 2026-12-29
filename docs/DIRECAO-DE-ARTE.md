@@ -136,6 +136,8 @@ todos, sempre pode ser pulada (botão, Espaço, Enter ou B) e respeita "Moviment
   recompensa e sem atrapalhar a mina.
 - **Rosto em tudo:** todo minério tem olhos e faz careta ao levar um golpe; ferramentas e mochilas dos mundos
   antigos levam o bicho do planeta. O rosto olha para a câmera e nunca some no veio dourado.
+- **Guardiões gigantes** (`GuardianModels.luau`): os bichos do mundo em versão exagerada (a mãe do gato, a coxinha rei, a prova final), com
+  andar pesado, braços que anunciam o golpe e falas curtas. Vermelho no chão é só perigo.
 - **Coleção por mundo:** loja, minérios e pets agrupados em faixas com a cor e o ícone do planeta.
 - **Retratos** (`Portrait.luau`): a interface mostra o modelo 3D do item, nunca ícone genérico.
 - **Janelas:** cabeçalho na cor da janela; sem códigos decorativos ("LJ-01").

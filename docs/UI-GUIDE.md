@@ -97,6 +97,14 @@ Tudo que anima respeita **Movimento reduzido**.
 
 - **Hangar com onze mundos:** o mapa escolhe quantas colunas usar para os planetas ficarem o maior possível
   em cada formato de tela.
+- **Luta do guardião** (`Guardian.client.luau`): barra com nome, vida, tempo e a ordem do momento, à direita dos mostradores no PC e abaixo da
+  missão no celular em pé. Durante a luta somem a faixa do lugar, o rádio do ORBI, os avisos de treino e o painel sem alvo.
+  Tudo que vai machucar aparece antes em vermelho no chão, com cerquinha na beira para ler em qualquer cor de piso.
+- **Rachadura** (`Crack.client.luau`): riscos acesos na pedra, brasas e placa "Dano 1,5x".
+- **Evento do servidor** (`WorldEvents.client.luau`): faixa com ícone, nome, efeito e tempo, abaixo da faixa do meteoro.
+- **Reforço:** linha própria na Mochila, com cinco marcas, e no cartão "Próxima compra" quando é a melhor compra. Cada nível é um anel
+  dourado na ponta do cabo.
+- **Relíquias:** terceira aba da Mochila, com o retrato dos onze guardiões e quais já caíram.
 - **Brinquedos dos mundos** (`WorldToys.client.luau`): fliperama, pista de dança, bexigas e velas. Só neste
   cliente e sem recompensa. Movimento reduzido e Gráficos leves tiram confete, fogos e brilhos.
 

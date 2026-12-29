@@ -9,7 +9,7 @@ mochila → vender → comprar ferramentas e mochilas → liberar áreas e plane
    cada execução da aba **Actions** do GitHub, seção *Artifacts*).
 2. Abra o arquivo no Roblox Studio e clique em **Play** (F5). **Use sempre o arquivo
    novo, não um lugar antigo:** o Output do servidor deve mostrar
-   `[Galaxy] Versão 2026.12.15-2`. Sem essa linha, o Studio está rodando código antigo
+   `[Galaxy] Versão 2026.12.29-2`. Sem essa linha, o Studio está rodando código antigo
    (foi a causa do erro `InventoryService:128: attempt to call a nil value`).
 3. Sem acesso às APIs, o jogo roda em **modo de teste** (progresso só em memória e aviso
    "MODO DE TESTE"). Para testar o salvamento, veja "Testar o salvamento no Studio".
@@ -46,7 +46,7 @@ Para editar com sincronização ao vivo, veja "Sincronizar com o Studio" abaixo.
 Spawn no centro, livre de lojas. Cada instalação tem portal e placa próprios:
 Campo Inicial de mineração ao **norte**, Loja Orion a **oeste** (x = −140),
 Estação de Venda a **sudeste** (≈105 studs do spawn), OVNI de pets a **sudoeste**,
-Hangar a **leste** distante, praça do Top 50 perto do spawn. Dois **postos de venda** (90% do preço)
+Hangar a **leste** distante, praça do Top 50 perto do spawn. Dois **postos de venda** (95% do preço)
 ficam ao lado da mina central, e a **cratera** dos meteoros fica entre a praça e a mina. Áreas desbloqueáveis: **Minas do
 Leste** e **Abismo do Oeste**, cercadas por barreiras com requisitos na placa e
 terminal de acesso; o servidor também recusa mineração e devolve quem entra sem permissão.
@@ -58,20 +58,27 @@ planta própria, 3 minérios, terminal de venda, terminal de loja, terminal da n
 
 | Planeta | Requisitos da licença | Minérios |
 | --- | --- | --- |
-| Vulkar (vulcânico) | Abismo do Oeste + nível 8 + 2.000.000 Créditos | brasa vulcânica, magmita, pirônio |
-| Cryon (congelado) | Vulkar + nível 12 + 25.000.000 Créditos | gelita, criolita, aurório |
-| Nebulon (misterioso) | Cryon + nível 16 + 120.000.000 Créditos | prismita, pedra do vazio, asterita |
-| Lanchônia (lanchonete) | Nebulon + nível 20 + 570.000.000 Créditos | queijita, ketchupita, bacônio |
-| Banhônia (banheiro) | Lanchônia + nível 24 + 4.100.000.000 Créditos | sabonita, espumita, patolita |
-| Recreio (escola) | Banhônia + nível 28 + 34.000.000.000 Créditos | borrachita, gizita, notadezita |
-| Pixelônia (fliperama) | Recreio + nível 32 + 300.000.000.000 Créditos | moedita, pixelita, vidaextrita |
-| Pijâmia (hora de dormir) | Pixelônia + nível 36 + 2.700.000.000.000 Créditos | travesseirita, cobertita, sonhonita |
-| Festolândia (aniversário) | Pijâmia + nível 40 + 25.000.000.000.000 Créditos | confetita, balonita, brigadeirita |
-| Brainrot (o último) | Festolândia + nível 44 + 400.000.000.000.000 Créditos | bananita, auralita, sessentassetita |
+| Vulkar (vulcânico) | Abismo do Oeste + nível 8 + 2.800.000 Créditos | brasa vulcânica, magmita, pirônio |
+| Cryon (congelado) | Vulkar + nível 12 + 42.000.000 Créditos | gelita, criolita, aurório |
+| Nebulon (misterioso) | Cryon + nível 16 + 220.000.000 Créditos | prismita, pedra do vazio, asterita |
+| Lanchônia (lanchonete) | Nebulon + nível 20 + 1.100.000.000 Créditos | queijita, ketchupita, bacônio |
+| Banhônia (banheiro) | Lanchônia + nível 24 + 8.800.000.000 Créditos | sabonita, espumita, patolita |
+| Recreio (escola) | Banhônia + nível 28 + 75.000.000.000 Créditos | borrachita, gizita, notadezita |
+| Pixelônia (fliperama) | Recreio + nível 32 + 740.000.000.000 Créditos | moedita, pixelita, vidaextrita |
+| Pijâmia (hora de dormir) | Pixelônia + nível 36 + 7.200.000.000.000 Créditos | travesseirita, cobertita, sonhonita |
+| Festolândia (aniversário) | Pijâmia + nível 40 + 70.000.000.000.000 Créditos | confetita, balonita, brigadeirita |
+| Brainrot (o último) | Festolândia + nível 44 + 1.000.000.000.000.000 Créditos | bananita, auralita, sessentassetita |
 
 Os três mundos mais novos têm brinquedos, que não dão recompensa (`src/client/WorldToys.client.luau`): um
 fliperama que funciona e uma pista de dança em Pixelônia, metade da gravidade em Pijâmia, e em Festolândia
 bexigas que estouram e um bolo com velas para assoprar.
+
+Cada licença também exige vencer o **guardião** do mundo anterior. Toque o gongo da cratera para chamá-lo, desvie do
+que ficar vermelho no chão e quebre os geradores quando ele erguer o escudo. Cada vitória dá uma relíquia com poder
+permanente. Regras em `src/server/GuardianFight.luau` e `GuardianService.luau`; desenho em `src/client/Guardian.client.luau`.
+
+Entre uma compra e outra há também a **rachadura** (o depósito aceso recebe 1,5 vez o dano), o **reforço** da ferramenta
+(Mochila, de +1 a +5), as **estrelas** dos pets repetidos e um **evento do servidor** a cada 5 minutos e meio.
 
 Como viajar: vá ao **Hangar** (leste de Terra Nova) ou ao terminal da nave de um
 planeta e use o prompt **Ver nave e destinos**. O mapa galáctico mostra os planetas;
@@ -127,7 +134,7 @@ Conferir a prévia das alterações antes de aceitar a sincronização.
 **Antes do `rojo serve`, atualize a pasta local** com a versão do GitHub (no
 GitHub Desktop: *Fetch origin* e *Pull*; no terminal: `git pull`). Se o Rojo servir
 uma pasta antiga, o Studio roda o código antigo e o Output não mostra
-`[Galaxy] Versão 2026.12.15-2`.
+`[Galaxy] Versão 2026.12.29-2`.
 
 Rojo envia alterações dos arquivos locais para o Studio.
 Editar scripts gerenciados nos arquivos locais; não contar com exportação automática
@@ -228,6 +235,7 @@ luau tests/inventory.spec.luau
 luau tests/progression.spec.luau
 luau tests/premium.spec.luau
 luau tests/receipts.spec.luau
+luau tests/guardian.spec.luau
 sh tools/run_datastore_test.sh
 sh tools/run_clientstate_test.sh
 python3 tools/check_mining_sight.py   # linha de visão da mineração no mapa
@@ -243,14 +251,17 @@ python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
 python3 tools/simulador/simular.py tools/simulador/cenario_relevo.luau
 python3 tools/simulador/simular.py tools/simulador/cenario_mira.luau
 python3 tools/simulador/simular.py tools/simulador/cenario_ranking.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_guardiao.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_chuva.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_reforco.luau
 ```
 
-Para ver a campanha inteira jogada por 100 bots (uns 5 minutos; resultado em
+Para ver a campanha inteira jogada por 100 bots (uns 15 minutos; resultado em
 `docs/RELATORIO-BOTS.md`) ou medir uma mudança de balanceamento antes de fazê-la:
 
 ```
 python3 tools/simular_bots.py
-python3 tools/simular_bots.py --troca "BaseCost = 50000=>BaseCost = 200000"
+python3 tools/simular_bots.py --troca "Growth = 3,=>Growth = 2,"
 ```
 
 O visual do mapa foi aplicado uma vez com `python3 tools/restyle_retro.py` (recusa rodar

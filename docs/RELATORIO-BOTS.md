@@ -5,7 +5,111 @@ do servidor e o mapa são os do jogo. O ritmo de clique, o tempo nos menus e as 
 são suposições minhas, listadas em `PERFIS`, no arquivo `tools/simular_bots.py`. Os tempos servem para
 comparar uma opção com outra; o tempo de um jogador real pode ser bem diferente.
 
-## Rodada atual: 11 mundos (29/12/2026)
+## Rodada atual: guardiões e campanha mais longa (29/12/2026)
+
+Com os onze guardiões, 42 missões, rachadura, reforço de ferramenta, estrelas de pet, eventos do servidor e preços maiores.
+
+**Hugo67 zerou primeiro, em 4h34 de jogo**, três minutos e meio antes de EnzoPato. Os 100 bots zeraram, sem erro nem aviso no
+servidor. O tempo do meio foi 6h27 e o último, TeoBroca (perfil Apressado), levou 8h37.
+
+| Lugar | Bot | Jeito de jogar | Tempo |
+| --- | --- | --- | --- |
+| 1º | Hugo67 | Colecionador | 4h34min07s |
+| 2º | EnzoPato | Otimizador | 4h37min37s |
+| 3º | LoloCoxinha | Otimizador | 4h45min33s |
+| 4º | RuiPedrada | Colecionador | 4h46min39s |
+| 5º | MaluCoxinha | Colecionador | 4h51min03s |
+
+É a primeira vez que um Colecionador vence: com as estrelas, abrir ovo repetido passou a valer poder.
+
+| Jeito de jogar (10 bots cada) | Melhor | Do meio | Do meio na rodada anterior |
+| --- | --- | --- | --- |
+| Otimizador | 4h37 | 4h56 | 4h06 |
+| Colecionador | 4h34 | 5h02 | 4h24 |
+| Renascedor | 4h55 | 5h12 | 4h20 |
+| Ferramenteiro | 5h06 | 5h29 | 4h22 |
+| Celular | 6h11 | 6h28 | 5h15 |
+| Guiado | 6h05 | 6h49 | 5h42 |
+| Mochileiro | 6h03 | 7h01 | 5h55 |
+| Distraído | 6h00 | 7h13 | 5h20 |
+| Econômico | 6h40 | 7h27 | 6h12 |
+| Apressado | 6h18 | 7h41 | 5h14 |
+
+### A jornada do primeiro
+
+| Mundo | Hugo67 abriu | Bot do meio |
+| --- | --- | --- |
+| Minas do Leste | 0h05 | 0h04 |
+| Abismo do Oeste | 0h09 | 0h10 |
+| Vulkar | 0h33 | 0h35 |
+| Cryon | 0h50 | 0h59 |
+| Nebulon | 1h15 | 1h30 |
+| Lanchônia | 1h39 | 2h01 |
+| Banhônia | 2h05 | 2h39 |
+| Recreio | 2h30 | 3h25 |
+| Pixelônia | 2h48 | 4h02 |
+| Pijâmia | 3h18 | 4h38 |
+| Festolândia | 3h43 | 5h07 |
+| Brainrot | 4h04 | 5h44 |
+| Zerou | 4h34 | 6h27 |
+
+Foram 56.227 golpes, 20.866 minérios, 77 ovos e 14 reforços, sem renascer. As dificuldades dele:
+
+1. **Dois guardiões o venceram na primeira tentativa:** o Pai do Monstro da Cama, depois de seis golpes levados, e Don Sessentassete
+   Supremo. Com a lição da derrota, venceu os dois na segunda.
+2. **A Sessentassetita** pediu 83 golpes cada uma quando ele chegou a Brainrot.
+3. **Onze minutos sem comprar nada em Cryon**, juntando para o Emissor Boreal. Foi o único trecho acima de dez minutos.
+4. **Ovos repetidos:** 42 dos 77, e todos viraram estrela.
+
+### O que as mudanças resolveram
+
+| O que atrapalhava | Rodada anterior | Agora |
+| --- | --- | --- |
+| Bots parados por falta de nível no Abismo do Oeste | 98 de 100, até 11 min | 3 de 100, até 3 min |
+| Tempo entre uma missão e outra (do meio) | 14 min | 4,5 min |
+| Mais de 10 min sem compra, missão, licença nem guardião (do meio) | 2 vezes em 5h05 | 2 vezes em 6h27 |
+| Pior trecho sem comprar | 32 min | 28 min |
+| Ovo repetido | só devolvia Créditos | 27 estrelas por bot |
+| Mochila antes de ferramenta, comparado com o contrário | 35% mais lento | 28% mais lento |
+| Tempo do primeiro a zerar | 3h45 | 4h34 |
+| Tempo do meio | 5h05 | 6h27 |
+
+### Os guardiões
+
+| Mundo | Lutas até os 100 vencerem | Duração do meio |
+| --- | --- | --- |
+| Terra Nova | 144 | 51 s |
+| Vulkar | 131 | 60 s |
+| Cryon | 123 | 64 s |
+| Nebulon | 129 | 62 s |
+| Lanchônia | 173 | 74 s |
+| Banhônia | 191 | 82 s |
+| Recreio | 175 | 80 s |
+| Pixelônia | 179 | 73 s |
+| Pijâmia | 175 | 93 s |
+| Festolândia | 150 | 80 s |
+| Brainrot | 179 | 78 s |
+
+- Em 60% dos casos o bot venceu na primeira tentativa, e nenhum precisou de mais de sete. As lutas tomaram 5% do tempo de jogo.
+- Só 8% das relíquias vieram douradas, sem levar golpe.
+- O desvio dos bots é um sorteio com a atenção de cada perfil. Uma pessoa pode achar os golpes bem mais fáceis ou mais difíceis.
+
+### O que ainda atrapalha
+
+- **Quem guarda tudo para a licença sofre.** O Apressado do meio passou 16 vezes por mais de 10 minutos sem comprar nada, e o Mochileiro, 6 ou 7.
+  Na rodada de 8 mundos esse era um dos jeitos que venciam; agora é o mais lento, provavelmente porque o guardião pede ferramenta.
+- **Dom Chuveirante é o guardião que mais derruba:** 1,9 luta por bot, contra 1,6 da média.
+- **Mochila antes de ferramenta** ainda custa uma hora e meia. O cartão da tela agora indica a compra que mais ajuda, mas o Mochileiro
+  não olha para ele.
+- **A missão "Pedra que cai"** ainda pode levar 36 minutos para quem perde os meteoros.
+
+### Como cheguei a esta rodada
+
+Na primeira tentativa com os preços novos, 98 dos 100 bots zeraram; os outros dois ficaram presos por um defeito do robô, que não comprava a
+última ferramenta. Na segunda, todos zeraram, mas o bot do meio passou 5 vezes por mais de 10 minutos sem nada novo, contra 2 da rodada anterior,
+e um ficou 54 minutos sem comprar. O reforço de ferramenta entrou por causa disso. Os números acima são da terceira.
+
+## Rodada anterior: 11 mundos (29/12/2026)
 
 Com Pixelônia, Pijâmia e Festolândia, 20 missões e as três mudanças sugeridas na rodada anterior (segurar para
 minerar, XP em dobro nos planetas e Abismo do Oeste no nível 4).
@@ -83,8 +187,8 @@ as diferenças entre bots se comparam bem.
 - **Ovos repetidos:** quase metade dos ovos abertos.
 - **Quem compra mochila antes de ferramenta termina uma hora e meia depois** de quem faz o contrário.
 
-O que eu mudaria a seguir, sem ter medido: duas missões no meio de cada planeta e uma utilidade para o pet repetido.
-Nenhuma das duas está no jogo.
+As duas ideias que eu tinha para a rodada seguinte, missões no meio de cada planeta e uma utilidade para o pet repetido, entraram
+no jogo na rodada atual.
 
 **Correção no robô:** na primeira tentativa desta rodada, um bot passou 4 horas na missão "Pedra que cai". Ele só
 olhava para a cratera quando parava para descansar a mão, e segurando o botão descansava pouco. Agora quem está na
@@ -191,8 +295,8 @@ Voltar a Terra Nova para abrir ovos, que eu achava que seria um problema, custou
 
 ### O que pode ser alterado
 
-**Entraram no jogo em 29/12/2026:** segurar para minerar, XP em dobro nos planetas e Abismo do Oeste no nível 4.
-O resto da tabela continua só como ideia. Medi cada uma rodando os mesmos 50 bots com e sem a mudança, em
+**Entraram no jogo em 29/12/2026:** segurar para minerar, XP em dobro nos planetas, Abismo do Oeste mais cedo (hoje no nível 3) e
+renascimento que triplica de preço. O resto da tabela continua só como ideia. Medi cada uma rodando os mesmos 50 bots com e sem a mudança, em
 servidores de 10 jogadores. "Mais rápido" é a diferença do bot do meio; até 3% não quer dizer nada.
 
 | Ideia | O que mudou na medição |
@@ -222,7 +326,7 @@ python3 tools/simular_bots.py --horas 20
 python3 tools/simular_bots.py --horas 20 --bots 50 --clicar
 python3 tools/simular_bots.py --horas 20 --bots 50 --renascer 5
 python3 tools/simular_bots.py --horas 20 --bots 50 --venda-automatica nao
-python3 tools/simular_bots.py --horas 20 --bots 50 --troca "Price = 15000, Level = 4=>Price = 15000, Level = 3"
+python3 tools/simular_bots.py --horas 20 --bots 50 --troca "Price = 18000, Level = 3=>Price = 18000, Level = 4"
 ```
 
 São cinco servidores com 20 bots cada. A semente 67 cria sempre os mesmos cem perfis; `--semente 68` cria outros cem.

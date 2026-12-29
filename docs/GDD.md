@@ -705,9 +705,9 @@ em `MiningConfig.Perks`:
 
 | Melhoria | Efeito por nível | Níveis | Custo por nível (Fragmentos) |
 | --- | --- | --- | --- |
-| Bolsos Dimensionais | +10% de carga na mochila | 5 | 3, 5, 8, 12, 17 |
-| Contrato Premium | +5% de Créditos nas vendas | 5 | 3, 5, 8, 12, 17 |
-| Núcleo Estelar | +5% de poder de mineração | 5 | 3, 5, 8, 12, 17 |
+| Bolsos Dimensionais | +10% de carga na mochila | 8 | 3, 5, 8, 12, 17, 24, 32, 42 |
+| Contrato Premium | +5% de Créditos nas vendas | 8 | 3, 5, 8, 12, 17, 24, 32, 42 |
+| Núcleo Estelar | +5% de poder de mineração | 8 | 3, 5, 8, 12, 17, 24, 32, 42 |
 
 O bônus de vendas soma com o do renascimento; o de poder multiplica ferramenta e pet
 (o treino continua somado depois); a carga arredonda para baixo.
@@ -719,7 +719,7 @@ O usuário pediu uma versão publicável com monetização, substituindo a regra
 "sem monetização no MVP". Decisões (valores em `MiningConfig` e `Monetization`):
 
 - **Áreas desbloqueáveis:** Campo Inicial (livre), Minas do Leste (nível 2 + 1.000
-  Créditos) e Abismo do Oeste (Leste + nível 4 + 15.000; era nível 5 até 29/12/2026). Mineração validada por área
+  Créditos) e Abismo do Oeste (Leste + nível 3 + 18.000; era nível 5 e 15.000 até 29/12/2026). Mineração validada por área
   no servidor; barreiras físicas abertas só para quem liberou; quem entra sem permissão
   volta à entrada. Áreas não se perdem ao renascer.
 - **Espaços de pet:** 1, 2 no nível 4 (GDD) e 3 no nível 8; bônus somados até +100%.
@@ -763,3 +763,27 @@ Uma praça com três quadros em cada um dos onze mundos, perto do pouso, com a c
   boa para celular, com a sua posição ou o que falta para entrar.
 - Atualiza a cada 90 s. Quem está no servidor aparece com o valor do momento.
 - O ranking não dá prêmio.
+
+## Guardiões, rachadura, reforço, estrelas e eventos — 29/12/2026 (pedido do usuário)
+
+O usuário pediu para corrigir o que ainda atrapalhava os bots, deixar o jogo dinâmico e um pouco mais
+difícil, e expandir. Decisões (números em `MiningConfig.luau` e em docs/BALANCEAMENTO.md):
+
+- **Guardiões:** um chefão gigante por mundo, chamado no gongo da cratera. Vencer o de um mundo é exigido para
+  comprar a licença do seguinte; o de Brainrot é o fim da campanha. A luta dura até 100 s. Ele bate de três jeitos,
+  sempre avisados no chão antes: bolas que caem em círculos, onda no chão (pule) e varrida em leque. Levar um golpe
+  derruba por 2 s; ninguém perde Créditos nem carga. Com 60% de vida ele ergue um escudo, que só cai quebrando três geradores.
+- **Perder ensina:** cada derrota dá +25% de dano contra aquele guardião até vencer (no máximo seis vezes), para ninguém ficar preso.
+- **Relíquia:** cada guardião vencido dá +5% de poder para sempre, ou +10% (dourada) vencendo sem levar golpe. Dá para repetir a
+  luta em busca da dourada.
+- **Em grupo:** quem estiver na arena entra na luta, a vida do guardião cresce por ajudante e cada um recebe o seu prêmio.
+- **Rachadura:** em cada trio de depósitos do mesmo minério, um aparece rachado e recebe 1,5 vez o dano. Depois de três quebras ela pula
+  para outro. Quem ignora minera como antes.
+- **Reforço de ferramenta:** de +1 a +5, cada um com +4% de poder, pago em Créditos e feito em qualquer lugar pela Mochila. Abre com o Abismo do
+  Oeste. Vale só para a ferramenta em uso e se perde ao trocar ou renascer. É a compra menor entre uma ferramenta e a próxima.
+- **Estrelas de pet:** pet repetido sobe uma estrela no que você já tem (até 5), cada uma com +10% do bônus dele, e continua
+  devolvendo parte do preço.
+- **Eventos do servidor:** a cada 330 s, entre dois meteoros, um de cinco: Febre do Ouro, Chuva de Estrelas, Feira da Orion, Turbo Coletivo ou Hora do Estudo.
+- **42 missões** (eram 20): cada planeta tem abrir a licença, uma tarefa do mundo e o guardião.
+- **Mais difícil:** ferramentas, mochilas, ovos e licenças de Vulkar em diante custam mais, e renascer triplica de preço a cada vez.
+- Nada disso é vendido por Robux.

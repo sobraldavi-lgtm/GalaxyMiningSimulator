@@ -338,6 +338,37 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
     de novo. Ligar "Movimento reduzido" e "Gráficos leves" e repetir. Com 2 jogadores, cada um vê o seu.
 61. **Save antigo em Brainrot:** uma conta com a licença de Brainrot da versão anterior continua entrando no planeta e
     volta à missão "Insira uma ficha".
+62. **Guardião, chamada:** tocar o gongo da cratera (E, toque ou X do controle): o guardião cai, fala e a barra dele aparece sem cobrir a
+    cara. Repetir no PC e no celular, deitado e em pé.
+63. **Guardião, golpes:** sair do círculo, pular a onda e sair do leque a tempo; depois levar cada um de propósito: o boneco cai por 2 s e
+    volta a bater. Repetir com ping alto: o aviso no chão e o golpe do servidor precisam bater.
+64. **Guardião, escudo e fim:** com 60% de vida, quebrar os três geradores; vencer, ver a relíquia e comprar a licença seguinte. Deixar o tempo
+    acabar uma vez: aparece a lição de +25%.
+65. **Guardião com 2 ou mais jogadores:** todos na arena veem a mesma luta, a vida cresce e cada um recebe o prêmio. Sair no meio não trava a luta.
+66. **Rachadura:** um depósito de cada trio fica aceso, com a placa "Dano 1,5x"; depois de três quebras ela pula para outro.
+67. **Reforço:** depois do Abismo do Oeste, reforçar pelo cartão da tela e pela Mochila: os anéis dourados aparecem no cabo. Trocar de ferramenta zera.
+68. **Estrelas:** abrir ovos até repetir um pet: a estrela aparece na revelação e na aba Pets.
+69. **Eventos:** esperar 4 minutos e ver a faixa do primeiro evento; na Chuva de Estrelas, pegar as estrelas do chão. Para adiantar, no console do servidor:
+    `require(game.ServerScriptService.Server.WorldEventService).Play("StarRain")`.
+70. **Save da versão anterior:** as missões continuam no mesmo ponto; quem já tinha zerado volta para a última luta.
+
+## Entrega: guardiões da galáxia (29/12/2026)
+
+"Simulador" é o Roblox imitado em `tools/simulador`, com os scripts reais do jogo. Não é o Studio.
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Luta (golpes, desvio, escudo, prêmio, lição), relíquias, reforço, estrelas, eventos, salvamento | `tests/guardian.spec.luau` executado | Passou |
+| Missões na ordem nova e migração do save das versões 1 a 4 | `tests/progression.spec.luau` e `tests/planets.spec.luau` executados | Passou |
+| Toda ferramenta é melhor que a anterior no reforço máximo | `tests/balance.spec.luau` executado | Passou |
+| Rachadura, gongo, luta inteira, relíquia e licença | simulador, `cenario_guardiao` | Passou |
+| Chuva de Estrelas do começo ao fim e Turbo Coletivo | simulador, `cenario_chuva` | Passou |
+| Reforço pelo cartão e pela Mochila, anéis no cabo, troca de ferramenta | simulador, `cenario_reforco` | Passou |
+| Guia aponta para o gongo, a rachadura e a nave na hora certa; minerar e vender nos dez planetas | simulador, `cenario_planetas` | Passou |
+| Aparência dos onze guardiões, avisos no chão, barra, Relíquias, Mochila e Hangar | imagens do simulador (PC, celular deitado e em pé) | Conferido na imagem |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Luta com 2 ou mais jogadores | bots no mesmo servidor | Só em simulação |
+| Execução no Roblox Studio | passos 62 a 70 | **Não executado** |
 
 ## Entrega: três mundos novos e mudanças pedidas (29/12/2026)
 

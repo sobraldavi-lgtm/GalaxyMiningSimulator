@@ -33,6 +33,8 @@ que já tinham passado da missão 16 voltam a ela; licenças que o jogador já t
   mesma validação de `UnlockZone`: nível, Créditos e área anterior
   (Vulkar ← Abismo do Oeste, Cryon ← Vulkar, Nebulon ← Cryon, Lanchônia ← Nebulon, Banhônia ← Lanchônia, Recreio ← Banhônia, Pixelônia ← Recreio, Pijâmia ← Pixelônia, Festolândia ← Pijâmia, Brainrot ← Festolândia). `NoWalls = true`:
   sem paredes; quem estiver na ilha sem licença volta para Terra Nova (`Exit`).
+- **Guardião** (29/12/2026): cada licença também exige `relics[Guardian]`, isto é, ter vencido o guardião do mundo anterior
+  (`Config.Guardians`). A luta acontece na cratera (`MeteorSite`), chamada pelo `Gong`.
 - **Viagem:** ação `Travel` com o id do planeta. O servidor valida licença, vida,
   personagem e intervalo (`Config.TravelCooldown`) e teleporta para a `ArrivalPad` do
   planeta (Terra Nova: `TerraNova.Hangar.LandingPad`). Define o atributo do jogador
@@ -43,7 +45,7 @@ que já tinham passado da missão 16 voltam a ela; licenças que o jogador já t
 - Vender: o terminal de venda de cada planeta funciona como a Estação de Venda.
   Comprar ferramentas e mochilas: o terminal de loja de cada planeta funciona como a
   Loja Orion. Ovos: só no OVNI de Terra Nova; ovos com `Zone` exigem a área liberada.
-- Pets: bônus somados limitados a `PetSlots.BonusCap` (agora +125.000%). Raridade nova:
+- Pets: bônus somados limitados a `PetSlots.BonusCap` (agora +170.000%). Raridade nova:
   `Lendário`.
 - Tudo é validado no servidor; o cliente só pede e apresenta.
 
