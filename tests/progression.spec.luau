@@ -101,22 +101,35 @@ equal(player:CanUseTransmitter(), true, "Transmissor liberado no nível 3")
 equal(#player:Progress("Transmitter"), 1, "Transmissor conclui a missão 8")
 equal(#player.contracts, Config.Contracts.Slots, "Contratos abertos depois do transmissor")
 
--- Missão 9: meteoro. O prêmio segue o melhor minério que o jogador já quebra.
-equal(player:CurrentMission().Id, "StarFall", "Missão 9 ativa")
+-- Missão 9: primeira descida no Buraco Sem Fundo.
+equal(player:CurrentMission().Id, "PitFirst", "Missão 9 ativa")
+equal(#select(2, player:ReachDepth(4)), 0, "Andar 4 ainda não basta")
+equal(#select(2, player:ReachDepth(5)), 1, "Andar 5 conclui a missão 9")
+
+-- Missão 10: meteoro. O prêmio segue o melhor minério que o jogador já quebra.
+equal(player:CurrentMission().Id, "StarFall", "Missão 10 ativa")
 local fragmentsBefore, valueBefore = player.fragments, player:BestViableOre().Value
 local meteorPaid, meteorFragments, _, meteorMissions = player:RewardMeteor()
 equal(meteorPaid, valueBefore * Config.Meteor.RewardOres, "Prêmio do meteoro")
-equal(#meteorMissions, 1, "Meteoro conclui a missão 9")
+equal(#meteorMissions, 1, "Meteoro conclui a missão 10")
 equal(player.fragments, fragmentsBefore + meteorFragments + meteorMissions[1].Fragments, "Fragmentos do meteoro e da missão")
 
 -- Missões de área em sequência: as já liberadas concluem na hora.
 for _, area in ipairs(Config.Zones) do player.zones[area.Id] = true end
 equal(#player:Progress(nil), 1, "Abismo já liberado conclui na hora")
-equal(player:CurrentMission().Id, "Reinforce", "Depois do Abismo vem o reforço")
+equal(player:CurrentMission().Id, "FirstStar", "Depois do Abismo vem a primeira estrela")
+player.cores = Config.Sky[1].Stars[1].Cost
+equal(player:LightStar(Config.Sky[1].Stars[1].Id), true, "Estrela acesa")
+equal(#player:Progress(nil), 1, "A primeira estrela conclui a missão")
+equal(player:CurrentMission().Id, "Reinforce", "Depois da estrela vem o reforço")
 player.toolId, player.credits = "Tool10", 1e6
 equal(player:Reinforce(), true, "Reforço feito")
 equal(#player:Progress("Reinforce"), 1, "O primeiro reforço conclui a missão")
+equal(player:CurrentMission().Id, "FirstTrip", "Depois do reforço vem a primeira expedição")
+equal(player:SendPet("Lumini", "Walk", 0), true, "Pet enviado")
+equal(#player:Progress("Expedition"), 1, "A primeira expedição conclui a missão")
 equal(player:CurrentMission().Id, "BossTerraNova", "Agora é a vez do guardião")
+player.pitBest = 250
 -- Cada mundo: licença, missão do meio e guardião. O estado já alcançado conclui na hora.
 for _, planet in ipairs(Config.Planets) do player.relics[planet.Id] = 1 end
 player.petStars.Lumini = 5
@@ -134,14 +147,18 @@ while player:CurrentMission() and player:CurrentMission().Id ~= "SixSevenOre" do
 	end
 end
 equal(kinds.Mine and kinds.Gold and kinds.Hatch and kinds.Crack and kinds.Meteor, true, "As missões do meio são variadas")
-equal(player:CurrentMission().Id, "SixSevenOre", "Penúltima missão: Seis sete")
+equal(player:CurrentMission().Id, "SixSevenOre", "No fim de Brainrot: Seis sete")
 player.relics.Brainrot = nil
 for index = 1, 67 do
 	equal(#player:Progress("Mine", "SixSevenium"), index == 67 and 1 or 0, "Seis sete conclui na 67ª")
 end
-equal(player:CurrentMission().Id, "BossBrainrot", "Última missão: o guardião de Brainrot")
+equal(player:CurrentMission().Id, "BossBrainrot", "O último guardião")
 local _, _, finale = player:DefeatGuardian("Brainrot", false)
-equal(#finale, 1, "Vencer Don Sessentassete Supremo termina a campanha")
+equal(#finale, 1, "Vencer Don Sessentassete Supremo conclui a missão")
+equal(player:CurrentMission().Id, "Pit275", "Falta o fim da história")
+equal(#select(2, player:ReachDepth(275)), 1, "Andar 275")
+equal(#select(2, player:ReachDepth(299)), 0, "Quase lá")
+equal(#select(2, player:ReachDepth(300)), 1, "Chegar ao fundo termina a campanha")
 equal(player:CurrentMission(), nil, "Campanha concluída")
 equal(#player:Progress("Mine", "Iron"), 0, "Sem missões depois da campanha")
 print("PASS: campanha completa em sequência, estado já alcançado e nível da caverna.")

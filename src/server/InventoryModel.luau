@@ -67,6 +67,11 @@ function InventoryModel.new(config, monetization)
 		petStars = {}, -- [pet] = estrelas ganhas com repetidos (Config.PetStars)
 		relics = {}, -- [mundo] = 1 (guardião vencido) ou 2 (vencido sem levar golpe)
 		lessons = {}, -- [mundo] = derrotas seguidas contra o guardião (Config.Guardian.LessonPower)
+		pitBest = 0, -- andar mais fundo do Buraco Sem Fundo
+		pitLessons = 0, -- derrotas para o Rochedo que segura o recorde (Config.Pit.LessonPower)
+		cores = 0, -- Núcleos: moeda que só o Buraco (e as expedições) dá
+		sky = {}, -- [estrela] = true (Config.Sky)
+		expeditions = {}, -- { Pet, Option, EndsAt, Credits, Cores }
 		worldEvent = nil, -- evento do servidor em andamento (Config.WorldEvents); não salvo
 	}, InventoryModel)
 end
@@ -137,7 +142,7 @@ function InventoryModel:RestorePets()
 	local slots = self:GetPetSlots()
 	for _, id in ipairs(self.savedPets) do
 		if #self.equippedPets >= slots then break end
-		if self.ownedPets[id] and not self:IsPetEquipped(id) then table.insert(self.equippedPets, id) end
+		if self.ownedPets[id] and not self:IsPetEquipped(id) and not self:IsPetAway(id) then table.insert(self.equippedPets, id) end
 	end
 end
 
@@ -200,6 +205,13 @@ function InventoryModel:GetPetBonus()
 	return math.min(math.round(total * 1000) / 1000, self.config.PetSlots.BonusCap)
 end
 
+function InventoryModel:IsPetAway(id)
+	for _, trip in ipairs(self.expeditions) do
+		if trip.Pet == id then return true end
+	end
+	return false
+end
+
 function InventoryModel:IsPetEquipped(id)
 	return table.find(self.equippedPets, id) ~= nil
 end
@@ -230,6 +242,7 @@ function InventoryModel:RelicBonus()
 	for _, tier in pairs(self.relics) do
 		total += tier >= 2 and settings.GoldRelicPower or settings.RelicPower
 	end
+	if self:HasScarf() then total += self.config.Pit.Scarf.Power end
 	return math.round(total * 100) / 100
 end
 
@@ -244,14 +257,198 @@ function InventoryModel:LearnLesson(id)
 	return self:LessonBonus(id)
 end
 
+-- ---------- Constelações (Config.Sky) ----------
+
+-- Soma de um campo das estrelas acesas e das constelações completas.
+function InventoryModel:SkyBonus(field)
+	local total = 0
+	for _, group in ipairs(self.config.Sky) do
+		local lit = 0
+		for _, star in ipairs(group.Stars) do
+			if self.sky[star.Id] then
+				lit += 1
+				total += star[field] or 0
+			end
+		end
+		if lit == #group.Stars then total += group.Complete[field] or 0 end
+	end
+	return math.round(total * 100) / 100
+end
+
+function InventoryModel:SkyCount()
+	local total = 0
+	for _ in pairs(self.sky) do total += 1 end
+	return total
+end
+
+-- Acende uma estrela com Núcleos: só a próxima de cada constelação.
+function InventoryModel:LightStar(id)
+	for _, group in ipairs(self.config.Sky) do
+		for index, star in ipairs(group.Stars) do
+			if star.Id == id then
+				if self.sky[id] then return false, "Essa estrela já está acesa." end
+				local before = group.Stars[index - 1]
+				if before and not self.sky[before.Id] then return false, "Acenda antes a estrela anterior de " .. group.Name .. "." end
+				if self.cores < star.Cost then return false, "Faltam " .. (star.Cost - self.cores) .. " Núcleos. Eles saem do " .. self.config.Pit.Name .. "." end
+				self.cores -= star.Cost
+				self.sky[id] = true
+				self:RefreshCapacity()
+				local whole = index == #group.Stars
+				return true, whole and "Constelação " .. group.Name .. " completa! " .. star.Text .. " e " .. group.Complete.Text .. "."
+					or "Estrela acesa: " .. star.Text .. ".", whole
+			end
+		end
+	end
+	return false, "Estrela desconhecida."
+end
+
+-- ---------- Buraco Sem Fundo ----------
+
+-- A Vó dá o cachecol a quem chega ao fundo.
+function InventoryModel:HasScarf()
+	return self.pitBest >= self.config.Pit.Bottom
+end
+
+-- Força (poder de mineração) que um andar pede: igual por igual entre os pontos da
+-- configuração e, depois do último, sempre um tanto a mais por andar.
+function InventoryModel.PitPowerAt(config, depth)
+	local settings = config.Pit
+	local points = settings.Power
+	for index = 2, #points do
+		local from, to = points[index - 1], points[index]
+		if depth <= to[1] then
+			return from[2] * (to[2] / from[2]) ^ ((depth - from[1]) / (to[1] - from[1]))
+		end
+	end
+	local last = points[#points]
+	return last[2] * settings.PowerAfter ^ (depth - last[1])
+end
+
+-- Andar que combina com a força atual do jogador (sem contar cartas).
+function InventoryModel:PitLevel()
+	local power, depth = self:PitPower(), 0
+	while depth < self.pitBest + 60 and InventoryModel.PitPowerAt(self.config, depth + 1) <= power do depth += 1 end
+	return depth
+end
+
+-- De que andar a próxima descida começa, sempre logo depois de uma parada: um pouco
+-- acima do recorde, ou mais acima ainda se a força caiu (depois de renascer).
+function InventoryModel:PitStart()
+	local settings = self.config.Pit
+	return math.max(0, math.min(self.pitBest - settings.Checkpoint, self:PitLevel()) // settings.Stop * settings.Stop)
+end
+
+-- O que as constelações mudam dentro do Buraco.
+function InventoryModel:PitPerks()
+	return { Time = self:SkyBonus("PitTime"), Floor = self:SkyBonus("PitFloor"), Rerolls = self:SkyBonus("PitReroll"),
+		Treasure = self:SkyBonus("PitTreasure"), Keep = self:SkyBonus("PitKeep"), Cards = self:SkyBonus("PitCard"), Choices = self:SkyBonus("PitChoices") }
+end
+
+-- Dentro do Buraco o boost pago não vale: o recorde é o mesmo jogo para todos.
+function InventoryModel:PitPower()
+	return self:GetMiningPower(true)
+end
+
+-- Andar vencido: guarda o recorde na hora, mesmo que a descida termine mal.
+-- Devolve se é recorde e as missões concluídas.
+function InventoryModel:ReachDepth(depth)
+	if depth <= self.pitBest then return false, {} end
+	if depth // self.config.Pit.Boss > self.pitBest // self.config.Pit.Boss then self.pitLessons = 0 end -- venceu o Rochedo
+	self.pitBest = depth
+	return true, self:Progress(nil)
+end
+
+-- Força extra contra o próximo Rochedo, aprendida perdendo para ele.
+function InventoryModel:PitLesson()
+	return self.pitLessons * self.config.Pit.LessonPower
+end
+
+function InventoryModel:LearnPit()
+	self.pitLessons = math.min(self.pitLessons + 1, self.config.Pit.LessonMax)
+	return self:PitLesson()
+end
+
+-- Quanto o tesouro (contado em minérios) vale em Créditos agora.
+function InventoryModel:PitCredits(ores)
+	return math.floor(self:BestViableOre().Value * ores * self:GetSaleMultiplier())
+end
+
+-- Fim de uma descida: Núcleos, Créditos (em minérios) e XP. Devolve o prêmio e o nível novo.
+function InventoryModel:FinishPit(cores, ores, floors)
+	cores = math.floor(cores)
+	local paid = self:PitCredits(ores)
+	self.cores += cores
+	self.credits += paid
+	self.lifetimeCredits += paid
+	self.rewardedCredits = (self.rewardedCredits or 0) + paid
+	return { Cores = cores, Credits = paid }, self:AddXp(math.floor(floors * self.config.Pit.Xp * self:EventFactor("Xp")))
+end
+
+-- ---------- Expedições de pets ----------
+
+function InventoryModel:ExpeditionSlots()
+	return self.config.Expeditions.Slots + self:SkyBonus("Trips")
+end
+
+local function findOption(config, id)
+	for _, option in ipairs(config.Expeditions.Options) do
+		if option.Id == id then return option end
+	end
+	return nil
+end
+
+-- Prêmio de mandar este pet agora: { Credits, Cores }.
+function InventoryModel:ExpeditionPay(petId, optionId)
+	local settings = self.config.Expeditions
+	local pet, option = findPet(self.config, petId), findOption(self.config, optionId)
+	if not pet or not option then return nil end
+	local worth = (settings.RarityPay[pet.Rarity] or 1) + (self.petStars[petId] or 0) * settings.StarPay
+	local ores = option.Minutes * settings.OresPerMinute * option.Rate * worth
+	return { Credits = math.floor(self:BestViableOre().Value * ores * self:GetSaleMultiplier()), Cores = math.floor(option.Cores * worth) }
+end
+
+-- now = os.time() do servidor. Pet equipado sai do lado do jogador para viajar.
+function InventoryModel:SendPet(petId, optionId, now)
+	local settings = self.config.Expeditions
+	if not self:IsZoneUnlocked(settings.Zone) then return false, "As expedições abrem junto com o Abismo do Oeste." end
+	local pet, option = findPet(self.config, petId), findOption(self.config, optionId)
+	if not pet or not self.ownedPets[petId] then return false, "Você não possui esse pet." end
+	if not option then return false, "Expedição desconhecida." end
+	if self:IsPetAway(petId) then return false, pet.Name .. " já está viajando." end
+	if #self.expeditions >= self:ExpeditionSlots() then return false, "Todas as vagas de expedição estão ocupadas." end
+	local pay = self:ExpeditionPay(petId, optionId)
+	local index = table.find(self.equippedPets, petId)
+	if index then
+		table.remove(self.equippedPets, index)
+		self.savedPets = nil
+	end
+	table.insert(self.expeditions, { Pet = petId, Option = optionId, EndsAt = now + option.Minutes * 60, Credits = pay.Credits, Cores = pay.Cores })
+	return true, pet.Name .. " saiu em expedição: " .. option.Name .. "."
+end
+
+function InventoryModel:ClaimExpedition(petId, now)
+	for index, trip in ipairs(self.expeditions) do
+		if trip.Pet == petId then
+			if now < trip.EndsAt then return false, "Essa expedição ainda não voltou." end
+			table.remove(self.expeditions, index)
+			self.cores += trip.Cores
+			self.credits += trip.Credits
+			self.lifetimeCredits += trip.Credits
+			self.rewardedCredits = (self.rewardedCredits or 0) + trip.Credits
+			return true, findPet(self.config, petId).Name .. " voltou com a mochila cheia!", { Credits = trip.Credits, Cores = trip.Cores }
+		end
+	end
+	return false, "Esse pet não está viajando."
+end
+
 -- Fator do evento em andamento para um campo (Sale, Power, Xp, GoldFactor); 1 sem evento.
 function InventoryModel:EventFactor(field)
 	return self.worldEvent and self.worldEvent[field] or 1
 end
 
-function InventoryModel:GetMiningPower()
+function InventoryModel:GetMiningPower(withoutBoost)
 	local multiplier = (1 + self:GetPetBonus()) * (1 + self:PerkBonus("Power")) * (1 + self:RelicBonus())
-		* self:BoostMultiplier("Mining") * self:EventFactor("Power")
+		* (1 + self:SkyBonus("Power")) * (withoutBoost and 1 or self:BoostMultiplier("Mining")) * self:EventFactor("Power")
 	local tool = self.power * (1 + self.toolLevel * self.config.Reinforce.Bonus)
 	return math.round(tool * multiplier * 100) / 100 + self:GetTrainingPower()
 end
@@ -286,7 +483,7 @@ end
 
 -- Multiplicador de capacidade: Bolsos Dimensionais + passe Mochila Dimensional.
 function InventoryModel:CapacityFactor()
-	return 1 + self:PerkBonus("Capacity") + self:PassBonus("CapacityBonus")
+	return 1 + self:PerkBonus("Capacity") + self:PassBonus("CapacityBonus") + self:SkyBonus("Capacity")
 end
 
 -- Capacidade = mochila equipada × bônus (arredonda para baixo).
@@ -520,6 +717,9 @@ function InventoryModel:EquipPet(id)
 	if self:IsPetEquipped(id) then
 		return false, pet.Name .. " já está equipado."
 	end
+	if self:IsPetAway(id) then
+		return false, pet.Name .. " está em expedição."
+	end
 	local slots = self:GetPetSlots()
 	if #self.equippedPets >= slots then
 		return false, "Todos os " .. slots .. " espaços de pet estão ocupados. Guarde um pet primeiro."
@@ -548,7 +748,7 @@ end
 function InventoryModel:EquipBest()
 	local owned = {}
 	for _, pet in ipairs(self.config.Pets) do
-		if self.ownedPets[pet.Id] then table.insert(owned, pet) end
+		if self.ownedPets[pet.Id] and not self:IsPetAway(pet.Id) then table.insert(owned, pet) end
 	end
 	if #owned == 0 then
 		return false, "Abra um ovo no OVNI para conseguir seu primeiro pet."
@@ -646,6 +846,9 @@ function InventoryModel:UnlockZone(id)
 		return false, string.format("%s guarda a rota. Vença na cratera de %s para comprar esta licença.",
 			findGuardian(self.config, zone.Guardian).Name, findPlanet(self.config, zone.Guardian).Name)
 	end
+	if zone.Depth and self.pitBest < zone.Depth then
+		return false, string.format("O Rochedo segura a rota por baixo. Chegue ao andar %d do %s (seu recorde: %d).", zone.Depth, self.config.Pit.Name, self.pitBest)
+	end
 	if self.credits < zone.Price then
 		return false, "Faltam " .. (zone.Price - self.credits) .. " Créditos para liberar " .. zone.Name .. "."
 	end
@@ -671,6 +874,7 @@ end
 function InventoryModel:GetSaleMultiplier()
 	local rebirth = self.config.Rebirth
 	return 1 + self.rebirths * (rebirth and rebirth.SaleBonus or 0) + self:PerkBonus("Sale") + self:PassBonus("SaleBonus")
+		+ self:SkyBonus("Sale")
 end
 
 -- rate opcional (ex.: 0,8 na venda automática). O Boost de Créditos multiplica só vendas.
@@ -768,6 +972,12 @@ function InventoryModel:MissionSatisfied(mission)
 		return self:TotalStars() >= mission.Count
 	elseif mission.Kind == "Reinforce" then
 		return self.toolLevel >= mission.Count
+	elseif mission.Kind == "PitDepth" then
+		return self.pitBest >= mission.Count
+	elseif mission.Kind == "Expedition" then
+		return self.missionProgress >= mission.Count or #self.expeditions > 0 -- já tinha pet viajando
+	elseif mission.Kind == "Sky" then
+		return self:SkyCount() >= mission.Count
 	end
 	return self.missionProgress >= mission.Count
 end
@@ -826,7 +1036,7 @@ function InventoryModel:RollGold(value)
 	self.goldMisses = (self.goldMisses or 0) + 1
 	local mission = self:CurrentMission()
 	local guided = mission and mission.Kind == "Gold" and mission.Count == 1 -- só a primeira, que ensina
-	if guided or value < settings.Chance * self:EventFactor("GoldFactor") or self.goldMisses >= settings.PityOres then
+	if guided or value < settings.Chance * self:EventFactor("GoldFactor") * (1 + self:SkyBonus("Gold")) or self.goldMisses >= settings.PityOres then
 		self.goldMisses = 0
 		return true
 	end
@@ -1161,7 +1371,7 @@ end
 -- ---------- Salvamento ----------
 -- O treino de poder é por sessão (GDD) e não é salvo.
 
-local SAVE_VERSION = 5
+local SAVE_VERSION = 6
 
 -- Equipados + pets salvos ainda não restaurados (não se perdem se o passe não foi verificado).
 function InventoryModel:PetsToSave()
@@ -1206,6 +1416,11 @@ function InventoryModel:Serialize()
 		PetStars = table.clone(self.petStars),
 		Relics = table.clone(self.relics),
 		Lessons = table.clone(self.lessons),
+		PitBest = self.pitBest,
+		PitLessons = self.pitLessons,
+		Cores = self.cores,
+		Sky = table.clone(self.sky),
+		Expeditions = cloneContracts(self.expeditions),
 	}
 end
 
@@ -1277,11 +1492,33 @@ function InventoryModel.fromData(config, data, monetization)
 			if type(id) == "string" and findGuardian(config, id) and value > 0 then inventory.lessons[id] = value end
 		end
 	end
+	inventory.pitBest = count(data.PitBest)
+	inventory.pitLessons = math.min(count(data.PitLessons), config.Pit.LessonMax)
+	inventory.cores = count(data.Cores)
+	if type(data.Sky) == "table" then
+		-- Só vale a sequência: uma estrela sem a anterior acesa é descartada.
+		for _, group in ipairs(config.Sky) do
+			for _, star in ipairs(group.Stars) do
+				if data.Sky[star.Id] ~= true then break end
+				inventory.sky[star.Id] = true
+			end
+		end
+	end
+	if type(data.Expeditions) == "table" then
+		for _, trip in ipairs(data.Expeditions) do
+			if #inventory.expeditions >= inventory:ExpeditionSlots() then break end
+			if type(trip) == "table" and type(trip.Pet) == "string" and inventory.ownedPets[trip.Pet] and not inventory:IsPetAway(trip.Pet)
+				and findOption(config, trip.Option) then
+				table.insert(inventory.expeditions, { Pet = trip.Pet, Option = trip.Option, EndsAt = count(trip.EndsAt),
+					Credits = count(trip.Credits), Cores = count(trip.Cores) })
+			end
+		end
+	end
 	inventory.xp = count(data.Xp)
 	-- Versão 1 guardava um único pet (EquippedPet); versão 2 guarda a lista.
 	local equipped = type(data.EquippedPets) == "table" and data.EquippedPets or { data.EquippedPet }
 	for _, id in ipairs(equipped) do
-		if type(id) == "string" and inventory.ownedPets[id] and not inventory:IsPetEquipped(id) then
+		if type(id) == "string" and inventory.ownedPets[id] and not inventory:IsPetEquipped(id) and not inventory:IsPetAway(id) then
 			table.insert(inventory.equippedPets, id)
 		end
 	end
@@ -1316,11 +1553,16 @@ function InventoryModel.fromData(config, data, monetization)
 	if count(data.Version) == 3 and missionIndex > 16 then missionIndex = 16 end
 	-- Até a versão 4 eram 20 missões. Cada uma continua com o mesmo Id na campanha nova;
 	-- quem já tinha terminado tudo ganha a última luta para fazer.
-	if count(data.Version) < 5 then
-		local id = config.LegacyMissions[math.max(missionIndex, 1)]
-		missionIndex = #config.Missions
+	-- Na versão 5 eram 42; a 6 trouxe as do Buraco Sem Fundo, do Céu e das expedições.
+	-- Quem já tinha zerado segue para as duas últimas, que contam o fim da história.
+	if count(data.Version) < 6 then
+		local legacy = count(data.Version) < 5 and config.LegacyMissions or config.LegacyMissions5
+		local id = legacy[math.max(missionIndex, 1)]
+		local last = table.find(config.LegacyMissions5, "BossBrainrot")
+		if not id then id = count(data.Version) < 5 and "BossBrainrot" or nil end
+		missionIndex = #config.Missions + 1
 		for index, mission in ipairs(config.Missions) do
-			if mission.Id == id then missionIndex = index end
+			if mission.Id == (id or config.LegacyMissions5[last]) then missionIndex = id and index or index + 1 end
 		end
 	end
 	inventory.missionIndex = math.clamp(missionIndex, 1, #config.Missions + 1)
@@ -1384,6 +1626,15 @@ function InventoryModel:Snapshot()
 		Relics = table.clone(self.relics),
 		RelicBonus = self:RelicBonus(),
 		Lessons = table.clone(self.lessons),
+		PitBest = self.pitBest,
+		PitStart = self:PitStart(),
+		PitLevel = self:PitLevel(),
+		Cores = self.cores,
+		Sky = table.clone(self.sky),
+		Scarf = self:HasScarf(),
+		Expeditions = cloneContracts(self.expeditions),
+		ExpeditionSlots = self:ExpeditionSlots(),
+		TripOre = self:BestViableOre().Value * self:GetSaleMultiplier(), -- para a prévia do prêmio de cada expedição
 		Zones = table.clone(self.zones),
 		Boosts = table.clone(self.boosts),
 		Passes = table.clone(self.passes),

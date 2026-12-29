@@ -159,11 +159,16 @@ def _brainrot():
 RANK = {"Vulkar": (-36.2, 89.3), "Cryon": (101.4, 23.6), "Nebulon": (-54.8, 85.5), "Lanchonia": (96.7, 43), "Banhonia": (-3.2, 104.1),
         "Recreio": (-84.8, -21), "Pixelonia": (19, 65), "Pijamia": (77, 13), "Festolandia": (57, 57), "Brainrot": (39.4, 95.3)}
 
+# Entrada do Buraco Sem Fundo (build_pit.py), virada para o pouso.
+PIT = {"Vulkar": (37, 79), "Cryon": (46, 77), "Nebulon": (-89, 25), "Lanchonia": (66, -20), "Banhonia": (62, 66), "Recreio": (-77, 49),
+       "Pixelonia": (-44, 97), "Pijamia": (64, 79), "Festolandia": (6, 88), "Brainrot": (-19, 64)}
+
 LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon(), "Lanchonia": _lanchonia(),
           "Banhonia": _banhonia(), "Recreio": _recreio(),
           "Pixelonia": _pixelonia(), "Pijamia": _pijamia(), "Festolandia": _festolandia(), "Brainrot": _brainrot()}
 for _id, _at in RANK.items():
     LAYOUT[_id]["rank"] = _at
+    LAYOUT[_id]["pit"] = PIT[_id]
 METEOR_RADIUS = 13
 
 
@@ -180,7 +185,7 @@ def reserved_shapes(pid):
     px, pz = lay["pad"]
     sx, sz = lay["ship"]
     out = [("pouso", [((px + sx) / 2, (pz + sz) / 2)], 26), ("venda", [lay["sale"]], 18), ("loja", [lay["shop"]], 18),
-           ("cratera", [lay["meteor"]], METEOR_RADIUS + 7)]
+           ("cratera", [lay["meteor"]], METEOR_RADIUS + 7), ("buraco", [lay["pit"]], 13)]
     for i, floor in enumerate(lay["floors"]):
         if floor[0] == "disc":
             out.append((f"mina {i}", [floor[1]], floor[2] + 9))

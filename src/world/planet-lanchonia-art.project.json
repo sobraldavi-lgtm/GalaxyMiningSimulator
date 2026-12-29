@@ -1392,14 +1392,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            3.49,
-            18.539,
-            18.539
+            2.928,
+            15.553,
+            15.553
           ],
           "Position": [
-            12079.767,
-            2.245,
-            -41.306
+            12112.328,
+            1.964,
+            -75.408
           ],
           "Color": [
             0.9,
@@ -1423,14 +1423,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            0.981,
-            20.72,
-            20.72
+            0.823,
+            17.383,
+            17.383
           ],
           "Position": [
-            12079.767,
-            4.426,
-            -41.306
+            12112.328,
+            3.794,
+            -75.408
           ],
           "Color": [
             0.5,
@@ -1457,14 +1457,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            2.835,
-            19.193,
-            19.193
+            2.379,
+            16.102,
+            16.102
           ],
           "Position": [
-            12079.767,
-            6.171,
-            -41.306
+            12112.328,
+            5.258,
+            -75.408
           ],
           "Color": [
             0.36,
@@ -1488,14 +1488,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            15.922,
-            0.763,
-            15.922
+            13.358,
+            0.64,
+            13.358
           ],
           "Position": [
-            12079.767,
-            7.916,
-            -41.306
+            12112.328,
+            6.721,
+            -75.408
           ],
           "Color": [
             1.0,
@@ -1511,7 +1511,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            60.818,
+            22.964,
             0
           ]
         }
@@ -1521,14 +1521,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.091,
-            17.885,
-            17.885
+            0.915,
+            15.004,
+            15.004
           ],
           "Position": [
-            12079.767,
-            8.788,
-            -41.306
+            12112.328,
+            7.453,
+            -75.408
           ],
           "Color": [
             0.88,
@@ -1555,14 +1555,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            2.617,
-            18.975,
-            18.975
+            2.196,
+            15.919,
+            15.919
           ],
           "Position": [
-            12079.767,
-            10.642,
-            -41.306
+            12112.328,
+            9.009,
+            -75.408
           ],
           "Color": [
             0.9,
@@ -1586,14 +1586,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.745,
-            17.012,
-            17.012
+            1.464,
+            14.273,
+            14.273
           ],
           "Position": [
-            12079.767,
-            12.714,
-            -41.306
+            12112.328,
+            10.747,
+            -75.408
           ],
           "Color": [
             0.936,
@@ -1617,14 +1617,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.527,
-            13.086,
-            13.086
+            1.281,
+            10.979,
+            10.979
           ],
           "Position": [
-            12079.767,
-            14.241,
-            -41.306
+            12112.328,
+            12.028,
+            -75.408
           ],
           "Color": [
             0.972,
@@ -1648,14 +1648,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            0.981,
-            7.634,
-            7.634
+            0.823,
+            6.404,
+            6.404
           ],
           "Position": [
-            12079.767,
-            15.331,
-            -41.306
+            12112.328,
+            12.943,
+            -75.408
           ],
           "Color": [
             1,
@@ -1682,14 +1682,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.418,
-            0.327,
-            0.763
+            1.189,
+            0.274,
+            0.64
           ],
           "Position": [
-            12077.634,
-            15.113,
-            -36.645
+            12110.539,
+            12.76,
+            -71.498
           ],
           "Color": [
             0.98,
@@ -1710,14 +1710,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.418,
-            0.327,
-            0.763
+            1.189,
+            0.274,
+            0.64
           ],
           "Position": [
-            12074.678,
-            15.113,
-            -41.911
+            12108.058,
+            12.76,
+            -75.916
           ],
           "Color": [
             0.98,
@@ -1743,14 +1743,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.418,
-            0.327,
-            0.763
+            1.189,
+            0.274,
+            0.64
           ],
           "Position": [
-            12078.787,
-            15.113,
-            -46.337
+            12111.506,
+            12.76,
+            -79.629
           ],
           "Color": [
             0.98,
@@ -1776,14 +1776,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.418,
-            0.327,
-            0.763
+            1.189,
+            0.274,
+            0.64
           ],
           "Position": [
-            12084.257,
-            15.113,
-            -43.777
+            12116.095,
+            12.76,
+            -77.482
           ],
           "Color": [
             0.98,
@@ -1809,14 +1809,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.418,
-            0.327,
-            0.763
+            1.189,
+            0.274,
+            0.64
           ],
           "Position": [
-            12083.493,
-            15.113,
-            -37.787
+            12115.454,
+            12.76,
+            -72.456
           ],
           "Color": [
             0.98,
@@ -1841,300 +1841,6 @@
     "BroccoliTrees": {
       "$className": "Folder",
       "Stem0": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            8.859,
-            3.29,
-            3.29
-          ],
-          "Position": [
-            12135.478,
-            4.55,
-            6.69
-          ],
-          "Color": [
-            0.66,
-            0.82,
-            0.42
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": true,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Floret0_": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            8.1,
-            8.1,
-            8.1
-          ],
-          "Position": [
-            12135.478,
-            12.396,
-            6.69
-          ],
-          "Color": [
-            0.276,
-            0.552,
-            0.221
-          ],
-          "Material": "Grass",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball"
-        }
-      },
-      "Floret0_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            6.075,
-            6.075,
-            6.075
-          ],
-          "Position": [
-            12139.148,
-            9.865,
-            7.703
-          ],
-          "Color": [
-            0.306,
-            0.612,
-            0.245
-          ],
-          "Material": "Grass",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball"
-        }
-      },
-      "Floret0_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            5.822,
-            5.822,
-            5.822
-          ],
-          "Position": [
-            12132.441,
-            10.118,
-            8.968
-          ],
-          "Color": [
-            0.336,
-            0.672,
-            0.269
-          ],
-          "Material": "Grass",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball"
-        }
-      },
-      "Floret0_4": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            6.201,
-            6.201,
-            6.201
-          ],
-          "Position": [
-            12134.972,
-            9.739,
-            3.147
-          ],
-          "Color": [
-            0.366,
-            0.732,
-            0.293
-          ],
-          "Material": "Grass",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball"
-        }
-      },
-      "Stem1": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            9.516,
-            3.535,
-            3.535
-          ],
-          "Position": [
-            12037.941,
-            4.85,
-            -130.138
-          ],
-          "Color": [
-            0.66,
-            0.82,
-            0.42
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": true,
-          "Shape": "Cylinder",
-          "Orientation": [
-            0,
-            0,
-            90
-          ]
-        }
-      },
-      "Floret1_": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            8.701,
-            8.701,
-            8.701
-          ],
-          "Position": [
-            12037.941,
-            13.279,
-            -130.138
-          ],
-          "Color": [
-            0.276,
-            0.552,
-            0.221
-          ],
-          "Material": "Grass",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball"
-        }
-      },
-      "Floret1_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            6.526,
-            6.526,
-            6.526
-          ],
-          "Position": [
-            12041.883,
-            10.56,
-            -129.051
-          ],
-          "Color": [
-            0.306,
-            0.612,
-            0.245
-          ],
-          "Material": "Grass",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball"
-        }
-      },
-      "Floret1_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            6.254,
-            6.254,
-            6.254
-          ],
-          "Position": [
-            12034.678,
-            10.832,
-            -127.691
-          ],
-          "Color": [
-            0.336,
-            0.672,
-            0.269
-          ],
-          "Material": "Grass",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball"
-        }
-      },
-      "Floret1_4": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            6.662,
-            6.662,
-            6.662
-          ],
-          "Position": [
-            12037.397,
-            10.424,
-            -133.945
-          ],
-          "Color": [
-            0.366,
-            0.732,
-            0.293
-          ],
-          "Material": "Grass",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Shape": "Ball"
-        }
-      },
-      "Stem2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2165,7 +1871,7 @@
           ]
         }
       },
-      "Floret2_": {
+      "Floret0_": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2194,7 +1900,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret2_2": {
+      "Floret0_2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2223,7 +1929,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret2_3": {
+      "Floret0_3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2252,7 +1958,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret2_4": {
+      "Floret0_4": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2281,7 +1987,7 @@
           "Shape": "Ball"
         }
       },
-      "Stem3": {
+      "Stem1": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2312,7 +2018,7 @@
           ]
         }
       },
-      "Floret3_": {
+      "Floret1_": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2341,7 +2047,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret3_2": {
+      "Floret1_2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2370,7 +2076,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret3_3": {
+      "Floret1_3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2399,7 +2105,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret3_4": {
+      "Floret1_4": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2428,7 +2134,7 @@
           "Shape": "Ball"
         }
       },
-      "Stem4": {
+      "Stem2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2459,7 +2165,7 @@
           ]
         }
       },
-      "Floret4_": {
+      "Floret2_": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2488,7 +2194,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret4_2": {
+      "Floret2_2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2517,7 +2223,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret4_3": {
+      "Floret2_3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2546,7 +2252,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret4_4": {
+      "Floret2_4": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2575,7 +2281,7 @@
           "Shape": "Ball"
         }
       },
-      "Stem5": {
+      "Stem3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2606,7 +2312,7 @@
           ]
         }
       },
-      "Floret5_": {
+      "Floret3_": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2635,7 +2341,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret5_2": {
+      "Floret3_2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2664,7 +2370,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret5_3": {
+      "Floret3_3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2693,7 +2399,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret5_4": {
+      "Floret3_4": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2722,7 +2428,7 @@
           "Shape": "Ball"
         }
       },
-      "Stem6": {
+      "Stem4": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2753,7 +2459,7 @@
           ]
         }
       },
-      "Floret6_": {
+      "Floret4_": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2782,7 +2488,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret6_2": {
+      "Floret4_2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2811,7 +2517,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret6_3": {
+      "Floret4_3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2840,7 +2546,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret6_4": {
+      "Floret4_4": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2869,7 +2575,7 @@
           "Shape": "Ball"
         }
       },
-      "Stem7": {
+      "Stem5": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2900,7 +2606,7 @@
           ]
         }
       },
-      "Floret7_": {
+      "Floret5_": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2929,7 +2635,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret7_2": {
+      "Floret5_2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2958,7 +2664,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret7_3": {
+      "Floret5_3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -2987,7 +2693,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret7_4": {
+      "Floret5_4": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -3016,7 +2722,7 @@
           "Shape": "Ball"
         }
       },
-      "Stem8": {
+      "Stem6": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -3047,7 +2753,7 @@
           ]
         }
       },
-      "Floret8_": {
+      "Floret6_": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -3076,7 +2782,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret8_2": {
+      "Floret6_2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -3105,7 +2811,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret8_3": {
+      "Floret6_3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -3134,7 +2840,7 @@
           "Shape": "Ball"
         }
       },
-      "Floret8_4": {
+      "Floret6_4": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
@@ -3163,19 +2869,313 @@
           "Shape": "Ball"
         }
       },
+      "Stem7": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            6.917,
+            2.569,
+            2.569
+          ],
+          "Position": [
+            12131.67,
+            3.662,
+            -0.951
+          ],
+          "Color": [
+            0.66,
+            0.82,
+            0.42
+          ],
+          "Material": "SmoothPlastic",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": true,
+          "Shape": "Cylinder",
+          "Orientation": [
+            0,
+            0,
+            90
+          ]
+        }
+      },
+      "Floret7_": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            6.324,
+            6.324,
+            6.324
+          ],
+          "Position": [
+            12131.67,
+            9.788,
+            -0.951
+          ],
+          "Color": [
+            0.276,
+            0.552,
+            0.221
+          ],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Shape": "Ball"
+        }
+      },
+      "Floret7_2": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            4.743,
+            4.743,
+            4.743
+          ],
+          "Position": [
+            12134.535,
+            7.812,
+            -0.161
+          ],
+          "Color": [
+            0.306,
+            0.612,
+            0.245
+          ],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Shape": "Ball"
+        }
+      },
+      "Floret7_3": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            4.545,
+            4.545,
+            4.545
+          ],
+          "Position": [
+            12129.298,
+            8.01,
+            0.828
+          ],
+          "Color": [
+            0.336,
+            0.672,
+            0.269
+          ],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Shape": "Ball"
+        }
+      },
+      "Floret7_4": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            4.842,
+            4.842,
+            4.842
+          ],
+          "Position": [
+            12131.274,
+            7.713,
+            -3.718
+          ],
+          "Color": [
+            0.366,
+            0.732,
+            0.293
+          ],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Shape": "Ball"
+        }
+      },
+      "Stem8": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            9.26,
+            3.439,
+            3.439
+          ],
+          "Position": [
+            11881.839,
+            4.733,
+            62.25
+          ],
+          "Color": [
+            0.66,
+            0.82,
+            0.42
+          ],
+          "Material": "SmoothPlastic",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": true,
+          "Shape": "Cylinder",
+          "Orientation": [
+            0,
+            0,
+            90
+          ]
+        }
+      },
+      "Floret8_": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            8.466,
+            8.466,
+            8.466
+          ],
+          "Position": [
+            11881.839,
+            12.934,
+            62.25
+          ],
+          "Color": [
+            0.276,
+            0.552,
+            0.221
+          ],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Shape": "Ball"
+        }
+      },
+      "Floret8_2": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            6.35,
+            6.35,
+            6.35
+          ],
+          "Position": [
+            11885.675,
+            10.289,
+            63.308
+          ],
+          "Color": [
+            0.306,
+            0.612,
+            0.245
+          ],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Shape": "Ball"
+        }
+      },
+      "Floret8_3": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            6.085,
+            6.085,
+            6.085
+          ],
+          "Position": [
+            11878.664,
+            10.553,
+            64.631
+          ],
+          "Color": [
+            0.336,
+            0.672,
+            0.269
+          ],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Shape": "Ball"
+        }
+      },
+      "Floret8_4": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            6.482,
+            6.482,
+            6.482
+          ],
+          "Position": [
+            11881.31,
+            10.157,
+            58.546
+          ],
+          "Color": [
+            0.366,
+            0.732,
+            0.293
+          ],
+          "Material": "Grass",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Shape": "Ball"
+        }
+      },
       "Stem9": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
           "Size": [
-            6.564,
-            2.438,
-            2.438
+            8.537,
+            3.171,
+            3.171
           ],
           "Position": [
-            12039.196,
-            3.5,
-            78.432
+            11914.853,
+            4.403,
+            63.849
           ],
           "Color": [
             0.66,
@@ -3199,14 +3199,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            6.001,
-            6.001,
-            6.001
+            7.805,
+            7.805,
+            7.805
           ],
           "Position": [
-            12039.196,
-            9.314,
-            78.432
+            11914.853,
+            11.964,
+            63.849
           ],
           "Color": [
             0.276,
@@ -3228,14 +3228,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            4.501,
-            4.501,
-            4.501
+            5.854,
+            5.854,
+            5.854
           ],
           "Position": [
-            12041.915,
-            7.439,
-            79.182
+            11918.39,
+            9.525,
+            64.824
           ],
           "Color": [
             0.306,
@@ -3257,14 +3257,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            4.313,
-            4.313,
-            4.313
+            5.61,
+            5.61,
+            5.61
           ],
           "Position": [
-            12036.946,
-            7.626,
-            80.12
+            11911.927,
+            9.768,
+            66.044
           ],
           "Color": [
             0.336,
@@ -3286,14 +3286,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            4.594,
-            4.594,
-            4.594
+            5.976,
+            5.976,
+            5.976
           ],
           "Position": [
-            12038.821,
-            7.345,
-            75.807
+            11914.366,
+            9.403,
+            60.434
           ],
           "Color": [
             0.366,
@@ -3318,14 +3318,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            8.554,
-            7.699,
-            4.919
+            8.233,
+            7.41,
+            4.734
           ],
           "Position": [
-            11883.17,
-            4.349,
-            61.549
+            11990.281,
+            4.205,
+            -107.391
           ],
           "Color": [
             0.88,
@@ -3338,7 +3338,7 @@
           "CanCollide": true,
           "Orientation": [
             0,
-            304.428,
+            30.356,
             0
           ]
         }
@@ -3348,14 +3348,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.283,
-            7.742,
-            4.983
+            1.235,
+            7.451,
+            4.796
           ],
           "Position": [
-            11881.598,
-            4.349,
-            59.256
+            11987.972,
+            4.205,
+            -106.039
           ],
           "Color": [
             1,
@@ -3371,7 +3371,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            304.428,
+            30.356,
             0
           ]
         }
@@ -3381,14 +3381,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.283,
-            7.742,
-            4.983
+            1.235,
+            7.451,
+            4.796
           ],
           "Position": [
-            11883.17,
-            4.349,
-            61.549
+            11990.281,
+            4.205,
+            -107.391
           ],
           "Color": [
             1,
@@ -3404,7 +3404,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            304.428,
+            30.356,
             0
           ]
         }
@@ -3414,14 +3414,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.283,
-            7.742,
-            4.983
+            1.235,
+            7.451,
+            4.796
           ],
           "Position": [
-            11884.742,
-            4.349,
-            63.842
+            11992.59,
+            4.205,
+            -108.743
           ],
           "Color": [
             1,
@@ -3437,7 +3437,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            304.428,
+            30.356,
             0
           ]
         }
@@ -3447,80 +3447,14 @@
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.176,
-            7.485,
-            1.176
+            1.132,
+            7.204,
+            1.132
           ],
           "Position": [
-            11882.109,
-            10.114,
-            57.92
-          ],
-          "Color": [
-            1,
-            0.848,
-            0.384
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            3.77,
-            304.428,
-            12
-          ]
-        }
-      },
-      "Fry0_2": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            1.176,
-            7.485,
-            1.176
-          ],
-          "Position": [
-            11881.816,
-            10.152,
-            59.573
-          ],
-          "Color": [
-            0.932,
-            0.783,
-            0.354
-          ],
-          "Material": "SmoothPlastic",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false,
-          "CastShadow": false,
-          "Orientation": [
-            -3.777,
-            304.428,
-            8
-          ]
-        }
-      },
-      "Fry0_3": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            1.176,
-            7.485,
-            1.176
-          ],
-          "Position": [
-            11881.522,
-            9.149,
-            61.226
+            11986.725,
+            8.824,
+            -106.62
           ],
           "Color": [
             1,
@@ -3536,24 +3470,24 @@
           "CastShadow": false,
           "Orientation": [
             -2.267,
-            304.428,
-            4
+            30.356,
+            12
           ]
         }
       },
-      "Fry0_4": {
+      "Fry0_2": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.176,
-            7.485,
-            1.176
+            1.132,
+            7.204,
+            1.132
           ],
           "Position": [
-            11884.14,
-            10.637,
-            60.884
+            11988.291,
+            10.257,
+            -106.226
           ],
           "Color": [
             1,
@@ -3569,24 +3503,24 @@
           "CastShadow": false,
           "Orientation": [
             2.337,
-            304.428,
-            0
+            30.356,
+            8
           ]
         }
       },
-      "Fry0_5": {
+      "Fry0_3": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.176,
-            7.485,
-            1.176
+            1.132,
+            7.204,
+            1.132
           ],
           "Position": [
-            11883.847,
-            10.747,
-            62.537
+            11989.858,
+            10.363,
+            -105.832
           ],
           "Color": [
             1,
@@ -3602,24 +3536,24 @@
           "CastShadow": false,
           "Orientation": [
             6.231,
-            304.428,
-            -4
+            30.356,
+            4
           ]
         }
       },
-      "Fry0_6": {
+      "Fry0_4": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.176,
-            7.485,
-            1.176
+            1.132,
+            7.204,
+            1.132
           ],
           "Position": [
-            11883.554,
-            10.327,
-            64.189
+            11989.709,
+            9.958,
+            -108.368
           ],
           "Color": [
             0.926,
@@ -3635,24 +3569,24 @@
           "CastShadow": false,
           "Orientation": [
             -2.043,
-            304.428,
-            -8
+            30.356,
+            0
           ]
         }
       },
-      "Fry0_7": {
+      "Fry0_5": {
         "$className": "Part",
         "$properties": {
           "Anchored": true,
           "Size": [
-            1.176,
-            7.485,
-            1.176
+            1.132,
+            7.204,
+            1.132
           ],
           "Position": [
-            11886.171,
-            10.952,
-            63.847
+            11991.275,
+            10.56,
+            -107.974
           ],
           "Color": [
             1,
@@ -3668,7 +3602,73 @@
           "CastShadow": false,
           "Orientation": [
             4.523,
-            304.428,
+            30.356,
+            -4
+          ]
+        }
+      },
+      "Fry0_6": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            1.132,
+            7.204,
+            1.132
+          ],
+          "Position": [
+            11992.842,
+            9.287,
+            -107.579
+          ],
+          "Color": [
+            1,
+            0.87,
+            0.394
+          ],
+          "Material": "SmoothPlastic",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Orientation": [
+            4.77,
+            30.356,
+            -8
+          ]
+        }
+      },
+      "Fry0_7": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            1.132,
+            7.204,
+            1.132
+          ],
+          "Position": [
+            11992.693,
+            9.885,
+            -110.115
+          ],
+          "Color": [
+            0.948,
+            0.796,
+            0.36
+          ],
+          "Material": "SmoothPlastic",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "Orientation": [
+            6.99,
+            30.356,
             -12
           ]
         }
@@ -4766,9 +4766,9 @@
             3.6
           ],
           "Position": [
-            12006.757,
+            12090.056,
             2.2,
-            -110.943
+            -45.359
           ],
           "Color": [
             0.9,
@@ -4782,7 +4782,7 @@
           "Shape": "Cylinder",
           "Orientation": [
             0,
-            119.816,
+            239.307,
             0
           ]
         }
@@ -4797,9 +4797,9 @@
             3.6
           ],
           "Position": [
-            12010.054,
+            12086.788,
             2.2,
-            -112.832
+            -47.299
           ],
           "Color": [
             0.9,
@@ -4813,7 +4813,7 @@
           "Shape": "Cylinder",
           "Orientation": [
             0,
-            119.816,
+            239.307,
             0
           ]
         }
@@ -4828,9 +4828,9 @@
             3.0
           ],
           "Position": [
-            12008.405,
+            12088.422,
             3.8,
-            -111.888
+            -46.329
           ],
           "Color": [
             0.78,
@@ -4844,7 +4844,7 @@
           "Shape": "Cylinder",
           "Orientation": [
             0,
-            119.816,
+            239.307,
             0
           ]
         }
@@ -4859,9 +4859,9 @@
             0.6
           ],
           "Position": [
-            12011.389,
+            12091.485,
             5.3,
-            -106.682
+            -51.489
           ],
           "Color": [
             1.0,
@@ -4877,7 +4877,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            79.816,
+            199.307,
             0
           ]
         }
@@ -4892,9 +4892,9 @@
             0.6
           ],
           "Position": [
-            12010.195,
+            12090.26,
             5.3,
-            -108.764
+            -49.425
           ],
           "Color": [
             1.0,
@@ -4910,7 +4910,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            159.816,
+            279.307,
             0
           ]
         }
@@ -4925,9 +4925,9 @@
             0.6
           ],
           "Position": [
-            12009.002,
+            12089.035,
             5.3,
-            -110.847
+            -47.361
           ],
           "Color": [
             1.0,
@@ -4943,7 +4943,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            79.816,
+            199.307,
             0
           ]
         }
@@ -4958,9 +4958,9 @@
             0.6
           ],
           "Position": [
-            12007.809,
+            12087.81,
             5.3,
-            -112.929
+            -45.297
           ],
           "Color": [
             1.0,
@@ -4976,7 +4976,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            159.816,
+            279.307,
             0
           ]
         }
@@ -4991,9 +4991,9 @@
             0.6
           ],
           "Position": [
-            12006.615,
+            12086.584,
             5.3,
-            -115.011
+            -43.233
           ],
           "Color": [
             1.0,
@@ -5009,7 +5009,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            79.816,
+            199.307,
             0
           ]
         }
@@ -5024,9 +5024,9 @@
             0.6
           ],
           "Position": [
-            12005.422,
+            12085.359,
             5.3,
-            -117.093
+            -41.17
           ],
           "Color": [
             1.0,
@@ -5042,7 +5042,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            159.816,
+            279.307,
             0
           ]
         }
@@ -5057,9 +5057,9 @@
             3.6
           ],
           "Position": [
-            11869.519,
+            12084.443,
             2.2,
-            -28.144
+            87.104
           ],
           "Color": [
             0.9,
@@ -5073,7 +5073,7 @@
           "Shape": "Cylinder",
           "Orientation": [
             0,
-            162.436,
+            317.676,
             0
           ]
         }
@@ -5088,9 +5088,9 @@
             3.6
           ],
           "Position": [
-            11870.666,
+            12081.885,
             2.2,
-            -31.767
+            89.914
           ],
           "Color": [
             0.9,
@@ -5104,7 +5104,7 @@
           "Shape": "Cylinder",
           "Orientation": [
             0,
-            162.436,
+            317.676,
             0
           ]
         }
@@ -5119,9 +5119,9 @@
             3.0
           ],
           "Position": [
-            11870.093,
+            12083.164,
             3.8,
-            -29.956
+            88.509
           ],
           "Color": [
             0.78,
@@ -5135,7 +5135,7 @@
           "Shape": "Cylinder",
           "Orientation": [
             0,
-            162.436,
+            317.676,
             0
           ]
         }
@@ -5150,9 +5150,9 @@
             0.6
           ],
           "Position": [
-            11875.813,
+            12078.728,
             5.3,
-            -28.145
+            84.469
           ],
           "Color": [
             1.0,
@@ -5168,7 +5168,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            122.436,
+            277.676,
             0
           ]
         }
@@ -5183,9 +5183,9 @@
             0.6
           ],
           "Position": [
-            11873.525,
+            12080.502,
             5.3,
-            -28.869
+            86.085
           ],
           "Color": [
             1.0,
@@ -5201,7 +5201,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            202.436,
+            357.676,
             0
           ]
         }
@@ -5216,9 +5216,9 @@
             0.6
           ],
           "Position": [
-            11871.237,
+            12082.277,
             5.3,
-            -29.594
+            87.701
           ],
           "Color": [
             1.0,
@@ -5234,7 +5234,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            122.436,
+            277.676,
             0
           ]
         }
@@ -5249,9 +5249,9 @@
             0.6
           ],
           "Position": [
-            11868.949,
+            12084.051,
             5.3,
-            -30.318
+            89.317
           ],
           "Color": [
             1.0,
@@ -5267,7 +5267,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            202.436,
+            357.676,
             0
           ]
         }
@@ -5282,9 +5282,9 @@
             0.6
           ],
           "Position": [
-            11866.661,
+            12085.826,
             5.3,
-            -31.042
+            90.933
           ],
           "Color": [
             1.0,
@@ -5300,7 +5300,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            122.436,
+            277.676,
             0
           ]
         }
@@ -5315,9 +5315,9 @@
             0.6
           ],
           "Position": [
-            11864.373,
+            12087.6,
             5.3,
-            -31.766
+            92.549
           ],
           "Color": [
             1.0,
@@ -5333,7 +5333,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            202.436,
+            357.676,
             0
           ]
         }
@@ -7869,14 +7869,14 @@
             12
           ],
           "Position": [
-            12121.457,
+            11981.348,
             3.6,
-            -68.926
+            112.411
           ],
           "Color": [
-            0.904,
-            0.4,
-            0.109
+            0.889,
+            0.394,
+            0.107
           ],
           "Material": "CorrodedMetal",
           "TopSurface": "Smooth",
@@ -7884,7 +7884,7 @@
           "CanCollide": true,
           "Orientation": [
             0,
-            227.29,
+            284.841,
             0
           ]
         },
@@ -7997,9 +7997,9 @@
             0.9
           ],
           "Position": [
-            12124.837,
+            11985.795,
             0.65,
-            -65.806
+            111.232
           ],
           "Color": [
             0.173,
@@ -8015,7 +8015,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            227.29,
+            284.841,
             0
           ]
         }
@@ -8030,9 +8030,9 @@
             0.9
           ],
           "Position": [
-            12118.077,
+            11976.902,
             0.65,
-            -72.046
+            113.589
           ],
           "Color": [
             0.173,
@@ -8048,7 +8048,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            227.29,
+            284.841,
             0
           ]
         }
@@ -8063,22 +8063,22 @@
             12
           ],
           "Position": [
-            12117.464,
+            11987.204,
             3.6,
-            -59.622
+            120.669
           ],
           "Color": [
-            0.963,
-            0.929,
-            0.855
+            0.894,
+            0.863,
+            0.794
           ],
-          "Material": "Metal",
+          "Material": "CorrodedMetal",
           "TopSurface": "Smooth",
           "BottomSurface": "Smooth",
           "CanCollide": true,
           "Orientation": [
             0,
-            319.382,
+            377.283,
             0
           ]
         },
@@ -8191,9 +8191,9 @@
             0.9
           ],
           "Position": [
-            12120.459,
+            11985.838,
             0.65,
-            -63.114
+            116.277
           ],
           "Color": [
             0.173,
@@ -8209,7 +8209,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            319.382,
+            377.283,
             0
           ]
         }
@@ -8224,9 +8224,9 @@
             0.9
           ],
           "Position": [
-            12114.47,
+            11988.571,
             0.65,
-            -56.131
+            125.062
           ],
           "Color": [
             0.173,
@@ -8242,7 +8242,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            319.382,
+            377.283,
             0
           ]
         }
@@ -8257,14 +8257,14 @@
             1.7
           ],
           "Position": [
-            12116.085,
+            11979.165,
             1.8,
-            -68.61
+            118.087
           ],
           "Color": [
-            0.952,
-            0.421,
-            0.114
+            0.988,
+            0.437,
+            0.119
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -8272,8 +8272,8 @@
           "CanCollide": true,
           "Shape": "Cylinder",
           "Orientation": [
-            0.65,
-            108.261,
+            -2.403,
+            11.749,
             90
           ]
         }
@@ -8288,14 +8288,14 @@
             1.7
           ],
           "Position": [
-            12114.387,
+            11977.609,
             1.8,
-            -68.048
+            118.751
           ],
           "Color": [
-            0.169,
-            0.191,
-            0.207
+            0.179,
+            0.203,
+            0.22
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -8303,8 +8303,8 @@
           "CanCollide": true,
           "Shape": "Cylinder",
           "Orientation": [
-            -0.987,
-            80.886,
+            0.776,
+            152.978,
             90
           ]
         }
@@ -8319,14 +8319,14 @@
             1.7
           ],
           "Position": [
-            12114.631,
+            11978.014,
             1.8,
-            -69.64
+            116.942
           ],
           "Color": [
-            0.968,
-            0.428,
-            0.116
+            0.903,
+            0.4,
+            0.108
           ],
           "Material": "Metal",
           "TopSurface": "Smooth",
@@ -8334,8 +8334,8 @@
           "CanCollide": true,
           "Shape": "Cylinder",
           "Orientation": [
-            0.602,
-            49.209,
+            -2.139,
+            51.071,
             90
           ]
         }
@@ -8350,9 +8350,9 @@
             0.45
           ],
           "Position": [
-            12119.833,
+            11973.9,
             4.5,
-            -76.663
+            109.761
           ],
           "Color": [
             0.173,
@@ -8364,9 +8364,9 @@
           "BottomSurface": "Smooth",
           "CanCollide": true,
           "Orientation": [
-            0.937,
+            -0.461,
             0,
-            1.168
+            1.214
           ]
         }
       },
@@ -8380,9 +8380,9 @@
             0.35
           ],
           "Position": [
-            12119.191,
+            11973.327,
             8.3,
-            -76.942
+            110.164
           ],
           "Color": [
             1.0,
@@ -8398,7 +8398,7 @@
           "CastShadow": false,
           "Orientation": [
             -25,
-            426.55,
+            485.115,
             0
           ]
         },
@@ -8426,9 +8426,9 @@
             0.3
           ],
           "Position": [
-            12120.975,
+            11975.948,
             0.65,
-            -74.961
+            109.674
           ],
           "Color": [
             0.07,
@@ -8445,7 +8445,7 @@
           "Shape": "Cylinder",
           "Orientation": [
             0,
-            -56.131,
+            2.434,
             0
           ]
         }
@@ -8460,9 +8460,9 @@
             0.3
           ],
           "Position": [
-            12122.976,
+            11979.842,
             0.65,
-            -71.62
+            109.71
           ],
           "Color": [
             0.07,
@@ -8479,7 +8479,7 @@
           "Shape": "Cylinder",
           "Orientation": [
             0,
-            -62.375,
+            -3.81,
             0
           ]
         }
@@ -8617,7 +8617,7 @@
           "CastShadow": false,
           "Orientation": [
             0,
-            40.895,
+            4.885,
             0
           ]
         }

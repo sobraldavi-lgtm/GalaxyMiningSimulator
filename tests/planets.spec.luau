@@ -60,6 +60,10 @@ p.credits = zone("Vulkar").Price - 1
 equal(select(1, p:UnlockZone("Vulkar")), false, "Vulkar exige o preço completo")
 equal(p.credits, zone("Vulkar").Price - 1, "Recusa não cobra")
 p.credits = zone("Vulkar").Price
+ok, message = p:UnlockZone("Vulkar")
+equal(ok, false, "Vulkar exige o andar 25 do Buraco Sem Fundo")
+equal(message:find("andar 25", 1, true) ~= nil, true, "Mensagem cita o andar")
+p.pitBest = 250
 equal(p:UnlockZone("Vulkar"), true, "Libera Vulkar")
 equal(p.credits, 0, "Cobra o preço")
 equal(p:CanTravel("Vulkar"), true, "Viagem a Vulkar liberada")
@@ -153,6 +157,9 @@ meme.relics.Festolandia = 1
 equal(select(1, meme:HatchEgg("BrainrotEgg")), false, "Ovo Brainrot bloqueado sem a licença")
 equal(meme:BuyBackpack("Dust33"), false, "Mochila 67 exige licença")
 equal(select(1, meme:Purchase("Tool32")), false, "Picareta 67 exige licença")
+meme.pitBest = 249
+equal(select(1, meme:UnlockZone("Brainrot")), false, "Brainrot exige o andar 250 do Buraco Sem Fundo")
+meme.pitBest = 250
 equal(meme:UnlockZone("Brainrot"), true, "Libera Brainrot")
 equal(meme.credits, last.Price * 99, "Cobra a licença de Brainrot")
 local _, _, common = meme:HatchEgg("BrainrotEgg", function() return 0 end)
@@ -190,6 +197,7 @@ for _, spec in ipairs({
 	equal(select(1, traveler:Purchase(spec.tool)), false, "Ferramenta bloqueada sem licença de " .. spec.id)
 	equal(select(1, traveler:BuyBackpack(spec.pack)), false, "Mochila bloqueada sem licença de " .. spec.id)
 	equal(traveler:CanMineOre(area.Ores[1]), false, "Minério bloqueado sem licença de " .. spec.id)
+	traveler.pitBest = area.Depth
 	equal(traveler:UnlockZone(spec.id), true, "Libera " .. spec.id)
 	equal(traveler.credits, area.Price * 99, "Cobra a licença de " .. spec.id)
 	equal(traveler:CanTravel(spec.id), true, "Viaja a " .. spec.id)

@@ -5,6 +5,7 @@ local Inventory = require(script.Parent:WaitForChild("InventoryService"))
 local Meteors = require(script.Parent:WaitForChild("MeteorService"))
 local Guardians = require(script.Parent:WaitForChild("GuardianService"))
 local WorldEvents = require(script.Parent:WaitForChild("WorldEventService"))
+local Pit = require(script.Parent:WaitForChild("PitService"))
 
 -- O cliente envia a ação e, para golpes, o alvo. O servidor controla o progresso.
 -- O canal é criado antes de Inventory.Init (que pode esperar o DataStore),
@@ -17,6 +18,7 @@ Inventory.Init()
 Meteors.Start()
 Guardians.Start()
 WorldEvents.Start()
+Pit.Start()
 
 -- Depósitos registrados (peça → depósito). Minérios de Terra Nova ficam em
 -- TerraNova.OreDeposits; minérios de uma área com Planet = P ficam em
@@ -227,6 +229,13 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		remote:FireClient(player, result)
 		return
 	end
+	-- Pedras do Buraco Sem Fundo.
+	if Pit.IsTarget(target) then
+		local result = Pit.Hit(player, target, root)
+		if result.Damage and action == "Hit" then Inventory.Train(player) end
+		remote:FireClient(player, result)
+		return
+	end
 	local deposit = byPart[target]
 	if not deposit or not insideDeposits(target) then
 		return
@@ -262,7 +271,8 @@ remote.OnServerEvent:Connect(function(player, action, target)
 	end
 	local crack = crackOf(player, deposit)
 	local cracked = crack ~= nil and crack.Deposit == deposit
-	local power = Inventory.GetPower(player) * (cracked and Config.Crack.Factor or 1)
+	local factor = cracked and Inventory.GetCrackFactor(player) or 1
+	local power = Inventory.GetPower(player) * factor
 	local nextRemaining = math.max(0, math.round((state.Remaining - power) * 100) / 100)
 	local damage = math.round((state.Remaining - nextRemaining) * 100) / 100
 	if nextRemaining == 0 and not Inventory.Add(player, deposit.OreType) then
@@ -298,7 +308,7 @@ remote.OnServerEvent:Connect(function(player, action, target)
 		Crack = crack and crack.Deposit.Base, -- onde ela está agora
 		Message = state.Remaining == 0
 			and "Extração concluída! +1 minério. Pode continuar minerando."
-			or cracked and "Na rachadura: dano " .. string.format("%.1f", Config.Crack.Factor):gsub("%.", ",") .. " vezes maior!"
+			or cracked and "Na rachadura: dano " .. string.format("%.1f", factor):gsub("%.", ",") .. " vezes maior!"
 			or "Golpe aceito: poder " .. power,
 	})
 end)

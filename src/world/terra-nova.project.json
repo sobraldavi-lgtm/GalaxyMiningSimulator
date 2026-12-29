@@ -6790,6 +6790,9 @@
     },
     "Ranking": {
       "$path": "terra-nova-ranking.project.json"
+    },
+    "Pit": {
+      "$path": "pit-terra-nova.project.json"
     }
   }
 }

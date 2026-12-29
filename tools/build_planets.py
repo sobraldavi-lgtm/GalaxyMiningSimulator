@@ -826,6 +826,7 @@ def build(pid):
     tree["Signs"] = signs
 
     tree["Art"] = {"$path": f"planet-{pid.lower()}-art.project.json"}
+    tree["Pit"] = {"$path": f"pit-{pid.lower()}.project.json"}  # entrada do Buraco: tools/build_pit.py
     return pl, {"name": f"planet{pid}", "tree": tree}
 
 # ---------------------------------------------------------------- checagens

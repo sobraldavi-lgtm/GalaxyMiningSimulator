@@ -1,4 +1,4 @@
--- Top 50 global: três categorias (Config.Ranking) em OrderedDataStores.
+-- Top 50 global: quatro categorias (Config.Ranking) em OrderedDataStores.
 --  • Submit: envia os valores de um jogador (ao salvar), só quando mudaram.
 --  • A cada INTERVAL segundos lê o Top 50, junta quem está neste servidor com o
 --    valor ao vivo e publica em ReplicatedStorage.LeaderboardData, um atributo
@@ -20,7 +20,7 @@ local MEMORY_INTERVAL = 15 -- sem DataStore não há limite de requisições a r
 local NAME_BATCH = 100
 
 -- Valor de um jogador na categoria, lido do inventário (autoridade do servidor).
-local FIELDS = { Lifetime = "lifetimeCredits", Rebirths = "rebirths", PlayTime = "playSeconds" }
+local FIELDS = { Lifetime = "lifetimeCredits", Rebirths = "rebirths", PlayTime = "playSeconds", Depth = "pitBest" }
 local function valueOf(category, inventory): number
 	return math.max(0, math.floor(inventory[FIELDS[category.Id]] or 0))
 end

@@ -145,6 +145,13 @@ function publish(player, message, tone, extra)
 	if player:GetAttribute("UnlockedZones") ~= zoneText then
 		player:SetAttribute("UnlockedZones", zoneText)
 	end
+	-- Recorde do Buraco (bandeiras e placas) e cachecol da Vó: todos os clientes veem.
+	if player:GetAttribute("PitBest") ~= snapshot.PitBest then
+		player:SetAttribute("PitBest", snapshot.PitBest)
+	end
+	if player:GetAttribute("Scarf") ~= snapshot.Scarf then
+		player:SetAttribute("Scarf", snapshot.Scarf)
+	end
 	player:SetAttribute("VIP", snapshot.Passes.VIP == true)
 	player:SetAttribute("NebulaTrail", snapshot.Passes.NebulaTrail == true and snapshot.Settings.GalaxyHideTrail ~= true)
 	if player:GetAttribute("EquippedBackpack") ~= snapshot.BackpackId then
@@ -168,9 +175,12 @@ function publish(player, message, tone, extra)
 	end
 	snapshot.SaveMode = DataService.IsAvailable() and "cloud" or "memory"
 	snapshot.ServerDay = today()
+	snapshot.ServerTime = os.time()
 	snapshot.DailyAvailable = inventory:DailyAvailable(today())
 	if extra then
 		snapshot.DailyClaim = extra.DailyClaim
+		snapshot.StarLit = extra.StarLit -- estrela acesa agora
+		snapshot.TripDone = extra.TripDone -- expedição recebida agora: { Pet, Credits, Cores }
 		snapshot.GoTo = extra.GoTo -- compra recusada por distância: a HUD acende o caminho
 	end
 	updateLeaderstats(player, inventory)
@@ -213,6 +223,12 @@ end
 function Service.GetPower(player)
 	local inventory = getInventory(player)
 	return inventory and inventory:GetMiningPower() or 0
+end
+
+-- Dano na rachadura: a última estrela do Porquinho aumenta.
+function Service.GetCrackFactor(player)
+	local inventory = getInventory(player)
+	return Config.Crack.Factor + (inventory and inventory:SkyBonus("Crack") or 0)
 end
 
 function Service.Train(player)
@@ -295,6 +311,38 @@ end
 function Service.GetGuardianPower(player, id)
 	local inventory = getInventory(player)
 	return inventory and inventory:GetMiningPower() * (1 + inventory:LessonBonus(id)) or 0
+end
+
+-- ---------- Buraco Sem Fundo ----------
+
+function Service.GetPitPower(player)
+	local inventory = getInventory(player)
+	return inventory and inventory:PitPower() or 0
+end
+
+-- Andar inédito vencido: o recorde vale na hora, mesmo que a descida termine mal.
+function Service.ReachDepth(player, depth)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local record, missions = inventory:ReachDepth(depth)
+	if record then publish(player, nil, nil, { Missions = missions }) end
+end
+
+-- Fim da descida. Devolve { Cores, Credits } pagos.
+-- Perdeu para um Rochedo ainda não vencido: aprende. Devolve o bônus acumulado.
+function Service.LearnPit(player)
+	local inventory = getInventory(player)
+	return inventory and inventory:LearnPit() or nil
+end
+
+function Service.FinishPit(player, cores, ores, floors, record)
+	local inventory = getInventory(player)
+	if not inventory then return { Cores = 0, Credits = 0 } end
+	local prize, levelUp = inventory:FinishPit(cores, ores, floors)
+	if prize.Credits > 0 then logReward(player, inventory, prize.Credits, "Pit") end
+	publish(player, nil, nil, { LevelUp = levelUp })
+	if record then task.spawn(Service.SaveNow, player) end
+	return prize
 end
 
 -- Estrela pega na Chuva de Estrelas.
@@ -443,6 +491,10 @@ local function travel(player, inventory, planetId, now)
 		return
 	end
 	local planet = result
+	if player:GetAttribute("PitDepth") then
+		publish(player, "Suba do " .. Config.Pit.Name .. " antes de viajar.", "warning")
+		return
+	end
 	local root = alive(player)
 	if not root then
 		publish(player, "Aguarde o personagem renascer para viajar.", "warning")
@@ -514,6 +566,32 @@ function handleAction(player, action, argument, extra)
 		lastBackpack[player] = now
 		local ok, message = inventory:Reinforce()
 		publish(player, message, ok and "success" or "error", { Missions = ok and inventory:Progress("Reinforce") or nil, Reinforced = ok or nil })
+		return
+	end
+	if action == "LightStar" then
+		if typeof(argument) ~= "string" or now - (lastBackpack[player] or -math.huge) < 0.4 then return end
+		lastBackpack[player] = now
+		local ok, message, whole = inventory:LightStar(argument)
+		publish(player, message, ok and "success" or "error",
+			{ Missions = ok and inventory:Progress(nil) or nil, StarLit = ok and { Id = argument, Complete = whole } or nil })
+		if ok then task.spawn(save, player, false) end
+		return
+	end
+	if action == "SendPet" or action == "ClaimPet" then
+		if typeof(argument) ~= "string" or now - (lastPetChange[player] or -math.huge) < 0.4 then return end
+		lastPetChange[player] = now
+		if action == "SendPet" then
+			if typeof(extra) ~= "string" then return end
+			local ok, message = inventory:SendPet(argument, extra, os.time())
+			publish(player, message, ok and "pet" or "error", { Missions = ok and inventory:Progress("Expedition") or nil })
+			if ok then task.spawn(save, player, false) end
+			return
+		end
+		local ok, message, prize = inventory:ClaimExpedition(argument, os.time())
+		if ok then logReward(player, inventory, prize.Credits, "Expedition") end
+		publish(player, message, ok and "success" or "warning",
+			{ TripDone = ok and { Pet = argument, Credits = prize.Credits, Cores = prize.Cores } or nil })
+		if ok then task.spawn(save, player, false) end
 		return
 	end
 	if action == "SetAutoSell" then
@@ -827,6 +905,7 @@ function Service.Init()
 	end
 
 	Players.PlayerRemoving:Connect(function(player)
+		if Service.BeforeLeave then Service.BeforeLeave(player) end
 		save(player, true)
 		inventories[player] = nil
 		lastSnapshot[player] = nil
@@ -848,6 +927,7 @@ function Service.Init()
 		local pending = 0
 		for player in pairs(inventories) do
 			pending += 1
+			if Service.BeforeLeave then Service.BeforeLeave(player) end
 			task.spawn(function()
 				save(player, true)
 				pending -= 1

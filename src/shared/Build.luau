@@ -2,6 +2,6 @@
 -- Se o Output mostrar outra versão (ou nenhuma linha "[Galaxy] Versão"), o Studio
 -- está rodando um lugar antigo: abra o .rbxlx novo ou conecte o `rojo serve`.
 return table.freeze({
-	Version = "2026.12.29-2",
-	Label = "Guardiões da galáxia",
+	Version = "2026.12.29-3",
+	Label = "Buraco Sem Fundo",
 })

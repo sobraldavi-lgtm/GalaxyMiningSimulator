@@ -1,0 +1,2777 @@
+{
+  "name": "pit",
+  "tree": {
+    "$className": "Model",
+    "Glow": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.24,
+          11.7,
+          11.7
+        ],
+        "Position": [
+          12066.0,
+          0.66,
+          -20.0
+        ],
+        "Color": [
+          0.62,
+          0.4,
+          1
+        ],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Hole": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.24,
+          10.8,
+          10.8
+        ],
+        "Position": [
+          12066.0,
+          0.7,
+          -20.0
+        ],
+        "Color": [
+          0.02,
+          0.01,
+          0.04
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Stone": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.491,
+          0.7,
+          2.077
+        ],
+        "Position": [
+          12069.9,
+          0.85,
+          -14.8
+        ],
+        "Color": [
+          0.744,
+          0.475,
+          0.279
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -4.605,
+          -150.469,
+          2.847
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.76,
+          0.7,
+          1.81
+        ],
+        "Position": [
+          12071.678,
+          0.85,
+          -16.836
+        ],
+        "Color": [
+          0.701,
+          0.448,
+          0.263
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -0.687,
+          -117.541,
+          -1.193
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone3": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.457,
+          1.411,
+          1.891
+        ],
+        "Position": [
+          12072.474,
+          1.206,
+          -19.419
+        ],
+        "Color": [
+          0.689,
+          0.44,
+          0.258
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -6.518,
+          -94.485,
+          5.108
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone4": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.346,
+          1.629,
+          1.916
+        ],
+        "Position": [
+          12072.151,
+          1.314,
+          -22.102
+        ],
+        "Color": [
+          0.687,
+          0.439,
+          0.258
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          5.265,
+          -70.39,
+          6.021
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone5": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.768,
+          1.682,
+          2.118
+        ],
+        "Position": [
+          12070.764,
+          1.341,
+          -24.422
+        ],
+        "Color": [
+          0.73,
+          0.467,
+          0.274
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -3.702,
+          -55.497,
+          0.11
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone6": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.875,
+          1.901,
+          1.787
+        ],
+        "Position": [
+          12068.553,
+          1.451,
+          -25.977
+        ],
+        "Color": [
+          0.71,
+          0.454,
+          0.266
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -0.935,
+          -25.448,
+          -5.556
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone7": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.712,
+          1.29,
+          2.042
+        ],
+        "Position": [
+          12065.901,
+          1.145,
+          -26.499
+        ],
+        "Color": [
+          0.69,
+          0.441,
+          0.259
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -2.411,
+          -1.143,
+          -4.145
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone8": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.866,
+          1.469,
+          2.151
+        ],
+        "Position": [
+          12063.266,
+          1.234,
+          -25.897
+        ],
+        "Color": [
+          0.698,
+          0.446,
+          0.262
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -3.894,
+          18.613,
+          -0.201
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone9": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.596,
+          1.378,
+          2.269
+        ],
+        "Position": [
+          12061.104,
+          1.189,
+          -24.276
+        ],
+        "Color": [
+          0.708,
+          0.452,
+          0.266
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -6.882,
+          49.054,
+          7.659
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone10": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.84,
+          1.632,
+          1.826
+        ],
+        "Position": [
+          12059.788,
+          1.316,
+          -21.915
+        ],
+        "Color": [
+          0.687,
+          0.439,
+          0.258
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -3.422,
+          73.745,
+          -1.515
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone11": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.468,
+          1.814,
+          2.266
+        ],
+        "Position": [
+          12059.547,
+          1.407,
+          -19.223
+        ],
+        "Color": [
+          0.688,
+          0.439,
+          0.258
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -4.355,
+          104.81,
+          -3.404
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone12": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.492,
+          1.824,
+          2.221
+        ],
+        "Position": [
+          12060.421,
+          1.412,
+          -16.665
+        ],
+        "Color": [
+          0.691,
+          0.442,
+          0.259
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          5.581,
+          123.697,
+          7.003
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone13": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.588,
+          1.439,
+          1.752
+        ],
+        "Position": [
+          12062.26,
+          1.219,
+          -14.684
+        ],
+        "Color": [
+          0.724,
+          0.463,
+          0.272
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0.476,
+          137.411,
+          -4.099
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone14": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.795,
+          1.765,
+          2.172
+        ],
+        "Position": [
+          12064.745,
+          1.382,
+          -13.622
+        ],
+        "Color": [
+          0.742,
+          0.474,
+          0.278
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          3.937,
+          172.729,
+          -7.467
+        ],
+        "CanQuery": false
+      }
+    },
+    "Stone15": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2.602,
+          0.7,
+          2.041
+        ],
+        "Position": [
+          12067.448,
+          0.85,
+          -13.663
+        ],
+        "Color": [
+          0.733,
+          0.468,
+          0.275
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          -6.247,
+          184.355,
+          -0.22
+        ],
+        "CanQuery": false
+      }
+    },
+    "Leg": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.95,
+          17.507,
+          0.95
+        ],
+        "Position": [
+          12060.47,
+          8.45,
+          -21.04
+        ],
+        "Color": [
+          0.571,
+          0.384,
+          0.218
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          23.129,
+          85.997,
+          0
+        ],
+        "CanQuery": false,
+        "CastShadow": true
+      }
+    },
+    "Foot": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.7,
+          2.1,
+          2.1
+        ],
+        "Position": [
+          12057.04,
+          0.75,
+          -21.28
+        ],
+        "Color": [
+          0.693,
+          0.443,
+          0.26
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Leg2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.95,
+          17.144,
+          0.95
+        ],
+        "Position": [
+          12067.11,
+          8.45,
+          -26.02
+        ],
+        "Color": [
+          0.578,
+          0.389,
+          0.221
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          20.094,
+          -3.309,
+          0
+        ],
+        "CanQuery": false,
+        "CastShadow": true
+      }
+    },
+    "Foot2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.7,
+          2.1,
+          2.1
+        ],
+        "Position": [
+          12067.28,
+          0.75,
+          -28.96
+        ],
+        "Color": [
+          0.717,
+          0.458,
+          0.269
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Leg3": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.95,
+          17.507,
+          0.95
+        ],
+        "Position": [
+          12065.45,
+          8.45,
+          -14.4
+        ],
+        "Color": [
+          0.541,
+          0.364,
+          0.207
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          23.129,
+          167.742,
+          0
+        ],
+        "CanQuery": false,
+        "CastShadow": true
+      }
+    },
+    "Foot3": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.7,
+          2.1,
+          2.1
+        ],
+        "Position": [
+          12064.72,
+          0.75,
+          -11.04
+        ],
+        "Color": [
+          0.726,
+          0.464,
+          0.272
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Leg4": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.95,
+          17.144,
+          0.95
+        ],
+        "Position": [
+          12072.09,
+          8.45,
+          -19.38
+        ],
+        "Color": [
+          0.554,
+          0.372,
+          0.211
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          20.094,
+          -102.951,
+          0
+        ],
+        "CanQuery": false,
+        "CastShadow": true
+      }
+    },
+    "Foot4": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.7,
+          2.1,
+          2.1
+        ],
+        "Position": [
+          12074.96,
+          0.75,
+          -18.72
+        ],
+        "Color": [
+          0.746,
+          0.477,
+          0.28
+        ],
+        "Material": "Sandstone",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "BraceL": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.5,
+          9.509,
+          0.5
+        ],
+        "Position": [
+          12062.455,
+          7.645,
+          -17.96
+        ],
+        "Color": [
+          0.375,
+          0.24,
+          0.135
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          68.13,
+          44.319,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "RailL": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.55,
+          6.5,
+          0.55
+        ],
+        "Position": [
+          12063.792,
+          11.67,
+          -18.344
+        ],
+        "Color": [
+          0.373,
+          0.238,
+          0.135
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          90.0,
+          36.87,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "BraceR": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.5,
+          9.477,
+          0.5
+        ],
+        "Position": [
+          12069.455,
+          7.645,
+          -23.21
+        ],
+        "Color": [
+          0.368,
+          0.235,
+          0.133
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          68.052,
+          31.412,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "RailR": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.55,
+          6.5,
+          0.55
+        ],
+        "Position": [
+          12068.992,
+          11.67,
+          -22.244
+        ],
+        "Color": [
+          0.368,
+          0.235,
+          0.133
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          90.0,
+          36.87,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "RailBack": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.5,
+          9.533,
+          0.5
+        ],
+        "Position": [
+          12063.293,
+          8.128,
+          -23.27
+        ],
+        "Color": [
+          0.355,
+          0.227,
+          0.128
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          66.089,
+          119.751,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "RailFront": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.6,
+          6.506,
+          0.6
+        ],
+        "Position": [
+          12068.414,
+          11.67,
+          -17.748
+        ],
+        "Color": [
+          0.372,
+          0.238,
+          0.134
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          95.68,
+          125.277,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Deck": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          0.5,
+          6
+        ],
+        "Position": [
+          12066.56,
+          16.7,
+          -20.42
+        ],
+        "Color": [
+          0.562,
+          0.378,
+          0.214
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -139.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Bearing": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          2.6,
+          0.5
+        ],
+        "Position": [
+          12065.9,
+          18.2,
+          -21.3
+        ],
+        "Color": [
+          0.366,
+          0.234,
+          0.132
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Roof": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          4.4,
+          0.4,
+          6.4
+        ],
+        "Position": [
+          12065.16,
+          21.1,
+          -19.37
+        ],
+        "Color": [
+          0.837,
+          0.195,
+          0.156
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          -32
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Bearing2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          2.6,
+          0.5
+        ],
+        "Position": [
+          12067.22,
+          18.2,
+          -19.54
+        ],
+        "Color": [
+          0.358,
+          0.229,
+          0.129
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Roof2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          4.4,
+          0.4,
+          6.4
+        ],
+        "Position": [
+          12067.96,
+          21.1,
+          -21.47
+        ],
+        "Color": [
+          0.845,
+          0.196,
+          0.157
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          32
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Wheel": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.7,
+          4.2,
+          4.2
+        ],
+        "Position": [
+          12066.56,
+          19.1,
+          -20.42
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -53.13,
+          0
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "WheelRim": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.5,
+          4.7,
+          4.7
+        ],
+        "Position": [
+          12066.56,
+          19.1,
+          -20.42
+        ],
+        "Color": [
+          0.86,
+          0.2,
+          0.16
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -53.13,
+          0
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Axle": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          3,
+          0.6,
+          0.6
+        ],
+        "Position": [
+          12066.56,
+          19.1,
+          -20.42
+        ],
+        "Color": [
+          0.78,
+          0.66,
+          0.44
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -53.13,
+          0
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Rope": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.24,
+          10.312,
+          0.24
+        ],
+        "Position": [
+          12066.36,
+          11.75,
+          -20.27
+        ],
+        "Color": [
+          0.78,
+          0.66,
+          0.44
+        ],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          2.779,
+          126.87,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CageFloor": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.4,
+          5.2,
+          5.2
+        ],
+        "Position": [
+          12066.0,
+          1.1,
+          -20.0
+        ],
+        "Color": [
+          0.532,
+          0.358,
+          0.203
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanQuery": false
+      }
+    },
+    "CageRing": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.35,
+          5.2,
+          5.2
+        ],
+        "Position": [
+          12066.0,
+          6.1,
+          -20.0
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CageBar": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.22,
+          4.8,
+          0.22
+        ],
+        "Position": [
+          12068.376,
+          3.6,
+          -19.661
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CageBar2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.22,
+          4.8,
+          0.22
+        ],
+        "Position": [
+          12067.92,
+          3.6,
+          -21.44
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CageBar3": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.22,
+          4.8,
+          0.22
+        ],
+        "Position": [
+          12066.339,
+          3.6,
+          -22.376
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CageBar4": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.22,
+          4.8,
+          0.22
+        ],
+        "Position": [
+          12064.56,
+          3.6,
+          -21.92
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CageBar5": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.22,
+          4.8,
+          0.22
+        ],
+        "Position": [
+          12063.624,
+          3.6,
+          -20.339
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CageBar6": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.22,
+          4.8,
+          0.22
+        ],
+        "Position": [
+          12064.08,
+          3.6,
+          -18.56
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CageBar7": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.22,
+          4.8,
+          0.22
+        ],
+        "Position": [
+          12065.661,
+          3.6,
+          -17.624
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Lantern": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.8,
+          1.1,
+          0.8
+        ],
+        "Position": [
+          12066.0,
+          5.2,
+          -20.0
+        ],
+        "Color": [
+          1,
+          0.78,
+          0.36
+        ],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true
+      },
+      "Light": {
+        "$className": "PointLight",
+        "$properties": {
+          "Brightness": 1.4,
+          "Range": 18,
+          "Color": [
+            0.78,
+            0.6,
+            1
+          ]
+        }
+      }
+    },
+    "LeverBase": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1.8,
+          2
+        ],
+        "Position": [
+          12074.64,
+          1.3,
+          -19.48
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "DiamondPlate",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanQuery": false
+      }
+    },
+    "Lever": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.4,
+          3,
+          0.4
+        ],
+        "Position": [
+          12074.64,
+          3.1,
+          -19.48
+        ],
+        "Color": [
+          0.93,
+          0.89,
+          0.79
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          -24
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "LeverKnob": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          1,
+          1
+        ],
+        "Position": [
+          12075.12,
+          4.5,
+          -19.84
+        ],
+        "Color": [
+          0.86,
+          0.2,
+          0.16
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true
+      }
+    },
+    "SignPost": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.6,
+          10.0,
+          0.6
+        ],
+        "Position": [
+          12066.32,
+          5.4,
+          -11.24
+        ],
+        "Color": [
+          0.348,
+          0.222,
+          0.126
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0.0,
+          0.0,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "SignPost2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.6,
+          10.0,
+          0.6
+        ],
+        "Position": [
+          12073.68,
+          5.4,
+          -16.76
+        ],
+        "Color": [
+          0.365,
+          0.233,
+          0.132
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0.0,
+          0.0,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Plank": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          9.6,
+          2.2,
+          0.4
+        ],
+        "Position": [
+          12070.24,
+          11.4,
+          -13.68
+        ],
+        "Color": [
+          0.826,
+          0.192,
+          0.154
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          -3
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      },
+      "LetteringFront": {
+        "$className": "SurfaceGui",
+        "$properties": {
+          "Face": "Front",
+          "SizingMode": "PixelsPerStud",
+          "PixelsPerStud": 34,
+          "MaxDistance": 240,
+          "LightInfluence": 0.3
+        },
+        "Title": {
+          "$className": "TextLabel",
+          "$properties": {
+            "Size": {
+              "UDim2": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ]
+              ]
+            },
+            "Text": "BURACO",
+            "TextColor3": [
+              0.93,
+              0.89,
+              0.79
+            ],
+            "TextScaled": true,
+            "TextWrapped": true,
+            "Font": "Oswald",
+            "BackgroundTransparency": 1
+          },
+          "Padding": {
+            "$className": "UIPadding",
+            "$properties": {
+              "PaddingLeft": {
+                "UDim": [
+                  0.05,
+                  0
+                ]
+              },
+              "PaddingRight": {
+                "UDim": [
+                  0.05,
+                  0
+                ]
+              },
+              "PaddingTop": {
+                "UDim": [
+                  0.08,
+                  0
+                ]
+              },
+              "PaddingBottom": {
+                "UDim": [
+                  0.08,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "LetteringBack": {
+        "$className": "SurfaceGui",
+        "$properties": {
+          "Face": "Back",
+          "SizingMode": "PixelsPerStud",
+          "PixelsPerStud": 34,
+          "MaxDistance": 240,
+          "LightInfluence": 0.3
+        },
+        "Title": {
+          "$className": "TextLabel",
+          "$properties": {
+            "Size": {
+              "UDim2": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ]
+              ]
+            },
+            "Text": "BURACO",
+            "TextColor3": [
+              0.93,
+              0.89,
+              0.79
+            ],
+            "TextScaled": true,
+            "TextWrapped": true,
+            "Font": "Oswald",
+            "BackgroundTransparency": 1
+          },
+          "Padding": {
+            "$className": "UIPadding",
+            "$properties": {
+              "PaddingLeft": {
+                "UDim": [
+                  0.05,
+                  0
+                ]
+              },
+              "PaddingRight": {
+                "UDim": [
+                  0.05,
+                  0
+                ]
+              },
+              "PaddingTop": {
+                "UDim": [
+                  0.08,
+                  0
+                ]
+              },
+              "PaddingBottom": {
+                "UDim": [
+                  0.08,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "Plank2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          11.4,
+          2.2,
+          0.4
+        ],
+        "Position": [
+          12070.24,
+          8.9,
+          -13.68
+        ],
+        "Color": [
+          0.946,
+          0.905,
+          0.803
+        ],
+        "Material": "WoodPlanks",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          2.5
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      },
+      "LetteringFront": {
+        "$className": "SurfaceGui",
+        "$properties": {
+          "Face": "Front",
+          "SizingMode": "PixelsPerStud",
+          "PixelsPerStud": 34,
+          "MaxDistance": 240,
+          "LightInfluence": 0.3
+        },
+        "Title": {
+          "$className": "TextLabel",
+          "$properties": {
+            "Size": {
+              "UDim2": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ]
+              ]
+            },
+            "Text": "SEM FUNDO",
+            "TextColor3": [
+              0.13,
+              0.1,
+              0.14
+            ],
+            "TextScaled": true,
+            "TextWrapped": true,
+            "Font": "Oswald",
+            "BackgroundTransparency": 1
+          },
+          "Padding": {
+            "$className": "UIPadding",
+            "$properties": {
+              "PaddingLeft": {
+                "UDim": [
+                  0.05,
+                  0
+                ]
+              },
+              "PaddingRight": {
+                "UDim": [
+                  0.05,
+                  0
+                ]
+              },
+              "PaddingTop": {
+                "UDim": [
+                  0.08,
+                  0
+                ]
+              },
+              "PaddingBottom": {
+                "UDim": [
+                  0.08,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "LetteringBack": {
+        "$className": "SurfaceGui",
+        "$properties": {
+          "Face": "Back",
+          "SizingMode": "PixelsPerStud",
+          "PixelsPerStud": 34,
+          "MaxDistance": 240,
+          "LightInfluence": 0.3
+        },
+        "Title": {
+          "$className": "TextLabel",
+          "$properties": {
+            "Size": {
+              "UDim2": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ]
+              ]
+            },
+            "Text": "SEM FUNDO",
+            "TextColor3": [
+              0.13,
+              0.1,
+              0.14
+            ],
+            "TextScaled": true,
+            "TextWrapped": true,
+            "Font": "Oswald",
+            "BackgroundTransparency": 1
+          },
+          "Padding": {
+            "$className": "UIPadding",
+            "$properties": {
+              "PaddingLeft": {
+                "UDim": [
+                  0.05,
+                  0
+                ]
+              },
+              "PaddingRight": {
+                "UDim": [
+                  0.05,
+                  0
+                ]
+              },
+              "PaddingTop": {
+                "UDim": [
+                  0.08,
+                  0
+                ]
+              },
+              "PaddingBottom": {
+                "UDim": [
+                  0.08,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "RecordFrame": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          6.6,
+          7.4,
+          0.5
+        ],
+        "Position": [
+          12062.96,
+          5.1,
+          -9.72
+        ],
+        "Color": [
+          0.353,
+          0.225,
+          0.127
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -127.13,
+          -2
+        ],
+        "CanQuery": false
+      }
+    },
+    "RecordBoard": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          6.8,
+          0.3
+        ],
+        "Position": [
+          12063.18,
+          5.1,
+          -9.56
+        ],
+        "Color": [
+          0.12,
+          0.11,
+          0.14
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -127.13,
+          -2
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "RecordLeg": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.6,
+          1.4,
+          0.6
+        ],
+        "Position": [
+          12061.52,
+          0.95,
+          -7.64
+        ],
+        "Color": [
+          0.357,
+          0.228,
+          0.129
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -127.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "RecordLeg2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.6,
+          1.4,
+          0.6
+        ],
+        "Position": [
+          12064.52,
+          0.95,
+          -11.64
+        ],
+        "Color": [
+          0.353,
+          0.225,
+          0.127
+        ],
+        "Material": "Wood",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -127.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Dirt": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          3.1,
+          4.6
+        ],
+        "Position": [
+          12055.84,
+          1.6,
+          -17.88
+        ],
+        "Color": [
+          0.36,
+          0.25,
+          0.19
+        ],
+        "Material": "Ground",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          9,
+          -143.13,
+          -8
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true
+      }
+    },
+    "Dirt2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          2.48,
+          3.68
+        ],
+        "Position": [
+          12055.76,
+          1.38,
+          -21.32
+        ],
+        "Color": [
+          0.36,
+          0.25,
+          0.19
+        ],
+        "Material": "Ground",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          9,
+          -106.13,
+          -8
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true
+      }
+    },
+    "Dirt3": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          3.4,
+          2.108,
+          3.128
+        ],
+        "Position": [
+          12052.96,
+          1.248,
+          -18.72
+        ],
+        "Color": [
+          0.36,
+          0.25,
+          0.19
+        ],
+        "Material": "Ground",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          9,
+          -69.13,
+          -8
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true
+      }
+    },
+    "CartBox": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          4.6,
+          2.2,
+          3.2
+        ],
+        "Position": [
+          12071.6,
+          2.5,
+          -28.2
+        ],
+        "Color": [
+          0.2,
+          0.2,
+          0.23
+        ],
+        "Material": "CorrodedMetal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -119.13,
+          0
+        ],
+        "CanQuery": false
+      }
+    },
+    "CartLoad": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          0.5,
+          2.6
+        ],
+        "Position": [
+          12071.6,
+          3.6,
+          -28.2
+        ],
+        "Color": [
+          0.2,
+          0.15,
+          0.24
+        ],
+        "Material": "Slate",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -119.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Core": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.95,
+          0.95,
+          0.95
+        ],
+        "Position": [
+          12070.84,
+          4.05,
+          -27.38
+        ],
+        "Color": [
+          0.62,
+          0.4,
+          1
+        ],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          38,
+          -143.13,
+          41
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true
+      }
+    },
+    "Core2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.95,
+          0.95,
+          0.95
+        ],
+        "Position": [
+          12072.12,
+          4.05,
+          -27.84
+        ],
+        "Color": [
+          0.62,
+          0.4,
+          1
+        ],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          38,
+          -112.13,
+          41
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true
+      }
+    },
+    "Core3": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.95,
+          0.95,
+          0.95
+        ],
+        "Position": [
+          12072.04,
+          4.05,
+          -29.28
+        ],
+        "Color": [
+          0.62,
+          0.4,
+          1
+        ],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          38,
+          -81.13,
+          41
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true
+      }
+    },
+    "Core4": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.95,
+          0.95,
+          0.95
+        ],
+        "Position": [
+          12070.96,
+          4.05,
+          -28.72
+        ],
+        "Color": [
+          0.62,
+          0.4,
+          1
+        ],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          38,
+          -50.13,
+          41
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true
+      }
+    },
+    "CartWheel": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.4,
+          1.5,
+          1.5
+        ],
+        "Position": [
+          12069.92,
+          1.2,
+          -28.44
+        ],
+        "Color": [
+          0.1,
+          0.1,
+          0.11
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -29.13,
+          0
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CartWheel2": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.4,
+          1.5,
+          1.5
+        ],
+        "Position": [
+          12072.68,
+          1.2,
+          -29.76
+        ],
+        "Color": [
+          0.1,
+          0.1,
+          0.11
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -29.13,
+          0
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CartWheel3": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.4,
+          1.5,
+          1.5
+        ],
+        "Position": [
+          12070.6,
+          1.2,
+          -26.7
+        ],
+        "Color": [
+          0.1,
+          0.1,
+          0.11
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -29.13,
+          0
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "CartWheel4": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.4,
+          1.5,
+          1.5
+        ],
+        "Position": [
+          12073.36,
+          1.2,
+          -28.02
+        ],
+        "Color": [
+          0.1,
+          0.1,
+          0.11
+        ],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -29.13,
+          0
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Mug": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.55,
+          0.5,
+          0.5
+        ],
+        "Position": [
+          12073.72,
+          2.45,
+          -19.54
+        ],
+        "Color": [
+          0.93,
+          0.89,
+          0.79
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Coffee": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          0.05,
+          0.42,
+          0.42
+        ],
+        "Position": [
+          12073.72,
+          2.72,
+          -19.54
+        ],
+        "Color": [
+          0.3,
+          0.17,
+          0.09
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          90
+        ],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      }
+    },
+    "Return": {
+      "$className": "Part",
+      "$properties": {
+        "Anchored": true,
+        "Size": [
+          3,
+          0.2,
+          3
+        ],
+        "Position": [
+          12074.7,
+          0.8,
+          -10.9
+        ],
+        "Color": [
+          0.62,
+          0.4,
+          1
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [
+          0,
+          -143.13,
+          0
+        ],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "Transparency": 1
+      }
+    }
+  }
+}

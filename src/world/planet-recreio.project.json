@@ -170,6 +170,936 @@
           "CastShadow": false
         }
       },
+      "Cliff0": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12.796,
+            7.683,
+            7.679
+          ],
+          "Position": [
+            16959.459,
+            3.341,
+            1.46
+          ],
+          "Color": [
+            0.521,
+            0.5,
+            0.344
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -1.871,
+            89.475,
+            -2.809
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff1": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            18.978,
+            9.811,
+            6.113
+          ],
+          "Position": [
+            16952.132,
+            4.406,
+            38.308
+          ],
+          "Color": [
+            0.663,
+            0.5,
+            0.313
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -3.479,
+            75.866,
+            2.975
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff2": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12.125,
+            8.409,
+            7.128
+          ],
+          "Position": [
+            16945.245,
+            3.705,
+            59.702
+          ],
+          "Color": [
+            0.625,
+            0.5,
+            0.321
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -4.191,
+            67.655,
+            -1.49
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff3": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            16.659,
+            6.859,
+            6.997
+          ],
+          "Position": [
+            16928.237,
+            2.929,
+            91.754
+          ],
+          "Color": [
+            0.526,
+            0.5,
+            0.343
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -0.753,
+            54.416,
+            -0.736
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff4": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            16.526,
+            5.515,
+            6.54
+          ],
+          "Position": [
+            16911.039,
+            2.257,
+            114.986
+          ],
+          "Color": [
+            0.694,
+            0.5,
+            0.306
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            3.578,
+            44.0,
+            7.679
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff5": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12.956,
+            3.24,
+            6.804
+          ],
+          "Position": [
+            16876.117,
+            1.12,
+            140.184
+          ],
+          "Color": [
+            0.72,
+            0.5,
+            0.3
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -3.448,
+            28.501,
+            -0.063
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff6": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12.455,
+            8.707,
+            9.584
+          ],
+          "Position": [
+            16848.646,
+            3.854,
+            151.264
+          ],
+          "Color": [
+            0.709,
+            0.5,
+            0.302
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            0.177,
+            17.827,
+            5.505
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff7": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12.95,
+            4.076,
+            7.137
+          ],
+          "Position": [
+            16815.738,
+            1.538,
+            155.998
+          ],
+          "Color": [
+            0.711,
+            0.5,
+            0.302
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            2.155,
+            5.761,
+            5.816
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff8": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            18.365,
+            3.434,
+            7.021
+          ],
+          "Position": [
+            16784.778,
+            1.217,
+            158.132
+          ],
+          "Color": [
+            0.71,
+            0.5,
+            0.302
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            3.25,
+            -5.499,
+            -6.686
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff9": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            17.556,
+            9.629,
+            7.906
+          ],
+          "Position": [
+            16749.107,
+            4.314,
+            149.969
+          ],
+          "Color": [
+            0.614,
+            0.5,
+            0.324
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            5.829,
+            -18.745,
+            -3.711
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff10": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12.89,
+            3.569,
+            8.75
+          ],
+          "Position": [
+            16720.644,
+            1.284,
+            133.244
+          ],
+          "Color": [
+            0.503,
+            0.5,
+            0.348
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            4.209,
+            -30.777,
+            4.713
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff11": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12.381,
+            7.758,
+            6.994
+          ],
+          "Position": [
+            16695.676,
+            3.379,
+            120.788
+          ],
+          "Color": [
+            0.501,
+            0.5,
+            0.349
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -0.737,
+            -40.817,
+            6.42
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff12": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            15.694,
+            9.171,
+            8.495
+          ],
+          "Position": [
+            16673.847,
+            4.086,
+            97.503
+          ],
+          "Color": [
+            0.694,
+            0.5,
+            0.306
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -0.317,
+            -52.3,
+            3.206
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff13": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            14.51,
+            5.23,
+            6.076
+          ],
+          "Position": [
+            16653.539,
+            2.115,
+            59.532
+          ],
+          "Color": [
+            0.704,
+            0.5,
+            0.304
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -2.109,
+            -67.88,
+            -3.992
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff14": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            13.363,
+            6.563,
+            7.655
+          ],
+          "Position": [
+            16644.959,
+            2.781,
+            39.076
+          ],
+          "Color": [
+            0.603,
+            0.5,
+            0.326
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            4.023,
+            -75.854,
+            -2.807
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff15": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            18.232,
+            6.835,
+            8.95
+          ],
+          "Position": [
+            16641.157,
+            2.917,
+            -2.792
+          ],
+          "Color": [
+            0.692,
+            0.5,
+            0.306
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -1.4,
+            -91.007,
+            7.381
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff16": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            16.036,
+            8.037,
+            8.927
+          ],
+          "Position": [
+            16644.697,
+            3.518,
+            -27.341
+          ],
+          "Color": [
+            0.705,
+            0.5,
+            0.303
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -3.298,
+            -99.985,
+            3.861
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff17": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            17.727,
+            3.205,
+            8.599
+          ],
+          "Position": [
+            16657.838,
+            1.102,
+            -64.654
+          ],
+          "Color": [
+            0.522,
+            0.5,
+            0.344
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            0.79,
+            -114.456,
+            -0.031
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff18": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            18.993,
+            9.869,
+            7.109
+          ],
+          "Position": [
+            16674.524,
+            4.435,
+            -95.501
+          ],
+          "Color": [
+            0.612,
+            0.5,
+            0.324
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -5.057,
+            -127.275,
+            -3.329
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff19": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            13.092,
+            4.82,
+            9.196
+          ],
+          "Position": [
+            16693.124,
+            1.91,
+            -113.407
+          ],
+          "Color": [
+            0.566,
+            0.5,
+            0.334
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -0.913,
+            -136.698,
+            -5.105
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff20": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12.186,
+            4.811,
+            9.797
+          ],
+          "Position": [
+            16724.395,
+            1.905,
+            -140.978
+          ],
+          "Color": [
+            0.603,
+            0.5,
+            0.326
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            4.156,
+            -151.796,
+            1.577
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff21": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            14.866,
+            4.731,
+            9.138
+          ],
+          "Position": [
+            16750.262,
+            1.865,
+            -150.548
+          ],
+          "Color": [
+            0.694,
+            0.5,
+            0.306
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -5.322,
+            -161.717,
+            -1.561
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff22": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            16.261,
+            4.486,
+            9.536
+          ],
+          "Position": [
+            16783.569,
+            1.743,
+            -154.711
+          ],
+          "Color": [
+            0.509,
+            0.5,
+            0.347
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            4.653,
+            -173.938,
+            6.182
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff23": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            13.653,
+            4.776,
+            8.996
+          ],
+          "Position": [
+            16821.872,
+            1.888,
+            -155.701
+          ],
+          "Color": [
+            0.705,
+            0.5,
+            0.303
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -5.557,
+            -187.996,
+            1.712
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff24": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            12.872,
+            3.706,
+            6.502
+          ],
+          "Position": [
+            16849.779,
+            1.353,
+            -147.055
+          ],
+          "Color": [
+            0.678,
+            0.5,
+            0.309
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -3.642,
+            -198.701,
+            5.371
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff25": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            14.378,
+            7.479,
+            7.997
+          ],
+          "Position": [
+            16874.053,
+            3.239,
+            -138.292
+          ],
+          "Color": [
+            0.643,
+            0.5,
+            0.317
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -4.689,
+            -208.168,
+            -5.803
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff26": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            13.725,
+            4.167,
+            9.264
+          ],
+          "Position": [
+            16908.322,
+            1.584,
+            -115.694
+          ],
+          "Color": [
+            0.659,
+            0.5,
+            0.314
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            -2.862,
+            -223.115,
+            -6.301
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff27": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            14.784,
+            9.781,
+            6.295
+          ],
+          "Position": [
+            16928.435,
+            4.391,
+            -92.903
+          ],
+          "Color": [
+            0.536,
+            0.5,
+            0.341
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            3.668,
+            -234.12,
+            6.304
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff28": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            16.251,
+            8.876,
+            8.873
+          ],
+          "Position": [
+            16941.735,
+            3.938,
+            -70.213
+          ],
+          "Color": [
+            0.714,
+            0.5,
+            0.301
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            3.085,
+            -243.647,
+            -3.041
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
+      "Cliff29": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [
+            17.519,
+            8.138,
+            7.73
+          ],
+          "Position": [
+            16952.847,
+            3.569,
+            -38.194
+          ],
+          "Color": [
+            0.538,
+            0.5,
+            0.34
+          ],
+          "Material": "WoodPlanks",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "Orientation": [
+            3.581,
+            -255.97,
+            -6.303
+          ],
+          "CanQuery": false,
+          "CastShadow": false
+        }
+      },
       "Crack0": {
         "$className": "Part",
         "$properties": {
@@ -13059,6 +13989,9 @@
     },
     "Art": {
       "$path": "planet-recreio-art.project.json"
+    },
+    "Pit": {
+      "$path": "pit-recreio.project.json"
     }
   }
 }

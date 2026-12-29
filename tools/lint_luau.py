@@ -52,7 +52,7 @@ def lint(path):
         for m in re.finditer(r'\blocal\s+((?:\w+\s*(?::\s*[\w?.|<>{} ]+)?\s*,\s*)*\w+)',l):
             for part in m.group(1).split(','):
                 decl(part.split(':')[0].strip(),ln)
-        for m in re.finditer(r'\bfor\s+([\w\s,]+?)\s+(?:in|=)',l):
+        for m in re.finditer(r'\bfor\s+([\w\s,]+?)\s+(?:in\b|=)',l):
             for part in m.group(1).split(','): decl(part.strip(),ln)
         for m in re.finditer(r'\bfunction\s*[\w.:]*\s*\(([^)]*)\)',l):
             for part in m.group(1).split(','):
@@ -85,7 +85,7 @@ def lint(path):
             for m in pat.finditer(l):
                 before=l[:m.start()].rstrip(); after=l[m.end():].lstrip()
                 if before.endswith('.') or before.endswith(':'): continue
-                if re.match(r'=(?!=)',after) and (before.endswith('{') or before.endswith(',')): continue
+                if re.match(r'=(?!=)',after) and (before.endswith('{') or before.endswith(',') or before=='' and after.rstrip().endswith(',')): continue
                 problems.append(f'{path}:{ln}: "{name}" usado antes de ser declarado (linha {dl})')
                 break
     return problems

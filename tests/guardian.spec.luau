@@ -278,7 +278,7 @@ print("PASS: reforço da ferramenta.")
 hero.ownedPets.Lumini, hero.petStars.Lumini = true, 3
 hero.worldEvent = event("Turbo")
 local data = hero:Serialize()
-equal(data.Version, 5, "Formato 5")
+equal(data.Version, InventoryModel.SaveVersion, "Formato atual")
 local back = InventoryModel.fromData(Config, data)
 equal(back.relics.TerraNova, 2, "Relíquia dourada salva")
 equal(back.petStars.Lumini, 3, "Estrelas salvas")
