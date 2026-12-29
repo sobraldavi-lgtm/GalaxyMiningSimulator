@@ -778,6 +778,7 @@ local function cardButton(parent, id, row, index)
 	return button
 end
 
+local stopNews -- { Depth, Text }: recorde ou Rochedo vencido na chegada a esta parada, vira o título dela
 local function drawStop()
 	if stopBody then stopBody:Destroy() end
 	table.clear(picks)
@@ -785,6 +786,7 @@ local function drawStop()
 	setMole(stopScreen.Visible and view.Deal ~= nil)
 	playerGui:SetAttribute("GalaxyPitStop", stopScreen.Visible or nil)
 	if not stopScreen.Visible then return end
+	shout.Visible = false -- o letreiro ficaria embolado atrás das cartas
 	local size = gui.AbsoluteSize
 	local row = size.X < 640 -- celular em pé: cartas deitadas, uma embaixo da outra
 	local options = view.Options or {}
@@ -801,10 +803,11 @@ local function drawStop()
 	scale.Scale = math.min(1.08, (size.X - 16) / width, (size.Y - (row and 96 or size.Y < 500 and 70 or 110)) / height)
 	scale.Parent = stopBody
 	local first = view.Cleared == 0
-	local title = words(stopBody, first and "Escolha a primeira carta" or "Parada no andar " .. view.Depth, 32, C.White, Theme.Font.Hero, MIDDLE)
+	local news = stopNews and stopNews.Depth == view.Depth and stopNews.Text
+	local title = words(stopBody, first and "Escolha a primeira carta" or news or "Parada no andar " .. view.Depth, 32, news and C.Gold or C.White, Theme.Font.Hero, MIDDLE)
 	title.Size = UDim2.new(1, 0, 0, 36)
 	Theme.fitText(title, 32, 14)
-	local detail = words(stopBody, first and "Presente da Toupeira do Norte" or "Escolha uma carta e continue, ou suba com tudo", 17, C.Bone, Theme.Font.Body, MIDDLE)
+	local detail = words(stopBody, first and "Presente da Toupeira do Norte" or (news and "Parada no andar " .. view.Depth .. ". " or "") .. "Escolha uma carta e continue, ou suba com tudo", 17, C.Bone, Theme.Font.Body, MIDDLE)
 	detail.Position = UDim2.fromOffset(0, 36)
 	detail.Size = UDim2.new(1, 0, 0, 22)
 	Theme.fitText(detail, 17, 10)
@@ -1238,6 +1241,7 @@ function handlers.cleared(message)
 	pop.TextStrokeColor3 = C.Shadow
 	TweenService:Create(pop, TweenInfo.new(reduced() and 0.01 or 0.7), { Position = UDim2.new(0.5, 0, 0, 80) }):Play()
 	Debris:AddItem(pop, 0.9)
+	stopNews = message.Boss and { Depth = message.Depth, Text = "ROCHEDO VENCIDO!" } or message.New and not handlers.told and { Depth = message.Depth, Text = "RECORDE NOVO!" } or nil
 	if message.New and not handlers.told then
 		handlers.told = true
 		announce("RECORDE NOVO!", "Andar inédito paga em dobro", C.Gold, 1.6)
