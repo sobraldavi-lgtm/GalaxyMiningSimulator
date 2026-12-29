@@ -61,6 +61,10 @@ jobs:
         if: always()
         run: luau tests/guardian.spec.luau
 
+      - name: Testes de regra - Buraco Sem Fundo, constelações e expedições
+        if: always()
+        run: luau tests/pit.spec.luau
+
       - name: Testes de balanceamento (progressão crescente, chances, ovos dos planetas)
         if: always()
         run: luau tests/balance.spec.luau
@@ -93,7 +97,7 @@ jobs:
           ls -la build
 
       # O jogo inteiro (servidor + cliente) num Roblox simulado: cena de entrada completa e pulada.
-      - name: Simulação do jogo (entrada, relevo, mira, meteoros, Top 50, brinquedos, guardião e eventos)
+      - name: Simulação do jogo (entrada, relevo, mira, meteoros, Top 50, brinquedos, guardião, eventos e Buraco)
         if: always()
         run: |
           python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
@@ -107,9 +111,11 @@ jobs:
           python3 tools/simulador/simular.py tools/simulador/cenario_reforco.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_eventos.luau & eventos=$!
           python3 tools/simulador/simular.py tools/simulador/cenario_guardiao.luau & guardiao=$!
+          python3 tools/simulador/simular.py tools/simulador/cenario_buraco.luau & buraco=$!
           python3 tools/simulador/simular.py tools/simulador/cenario_meteoro_perdido.luau
           wait $eventos
           wait $guardiao
+          wait $buraco
 
       # Dez bots, um de cada perfil, por uma hora virtual: o jogo continua andando com vários jogadores.
       - name: Bots jogando (amostra)

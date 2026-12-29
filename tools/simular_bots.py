@@ -66,6 +66,11 @@ def perfis(total, semente, clicar=False, perfil=None, renascer=None, auto=None):
             meteors=rnd.random() < (0.3 if tipo == "Apressado" else 0.6), attention=1 if tipo == "Guiado" else round(rnd.uniform(0.4, 1), 2),
             intro=round(rnd.uniform(6, 40)), perks=ordem))
         out[-1].update(dodge=REFLEXO[tipo][0], crack=REFLEXO[tipo][1], brave=round(rnd.uniform(0.75, 1.1), 2))
+        # Buraco: de quanto em quanto tempo desce por gosto, por onde começa o Céu e a expedição preferida.
+        ceu = ["Cat", "Mole", "Pig"]
+        gosto = random.Random(semente * 7919 + i)  # sorteio à parte: não muda o resto do perfil
+        gosto.shuffle(ceu)
+        out[-1].update(pitEvery=round(gosto.uniform(240, 900)), sky=ceu, trip=gosto.choice(["Walk", "Walk", "Trip"]))
         if not clicar:
             out[-1].update(cps=4.8, stamina=out[-1]["stamina"] * 4)
         if renascer is not None:

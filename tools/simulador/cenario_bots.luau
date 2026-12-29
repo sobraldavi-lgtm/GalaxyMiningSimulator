@@ -14,6 +14,10 @@ Sim.freezeWorld()
 local RS = game:GetService("ReplicatedStorage")
 local Config = require(RS.Shared.MiningConfig)
 local STATE, MINING, FIGHT, EVENT = RS.InventoryState, RS.MiningRequest, RS.GuardianEvent, RS.WorldEvent
+local PIT = RS.PitRequest
+local pitPowerAt = require(game:GetService("ServerScriptService"):FindFirstChild("InventoryModel", true)).PitPowerAt
+local cardById = {}
+for _, card in ipairs(Config.Pit.Cards) do cardById[card.Id] = card end
 local guardianOf = {}
 for _, guardian in ipairs(Config.Guardians) do guardianOf[guardian.Id] = guardian end
 local world, planets = workspace.TerraNova, workspace.Planets
@@ -27,6 +31,7 @@ local places = { TerraNova = { arrival = Vector3.new(150, 4, 27), ship = world.H
 		{ counter = world.SalePosts.PostWest.Counter, rate = Config.SalePost.Rate, name = "posto" } } } }
 local ovni, transmitter = world.PetShop.Terminal, world.Cave.Transmitter
 local worldOf, bases, zoneOf = {}, {}, {}
+places.TerraNova.pit = world.Pit
 for index, zone in ipairs(Config.Zones) do
 	for _, ore in ipairs(zone.Ores) do
 		worldOf[ore] = zone.Planet or "TerraNova"
@@ -37,7 +42,7 @@ for index, zone in ipairs(Config.Zones) do
 	if zone.Planet then
 		local model = planets[zone.Planet]
 		places[zone.Planet] = { arrival = model.ArrivalPad.Position + Vector3.new(0, 4, 0), ship = model.ShipTerminal.Position,
-			shop = model.ShopTerminal.Position, site = model.MeteorSite, sales = { { counter = model.SaleStation.Counter, rate = 1, name = "venda" } } }
+			shop = model.ShopTerminal.Position, site = model.MeteorSite, pit = model.Pit, sales = { { counter = model.SaleStation.Counter, rate = 1, name = "venda" } } }
 	end
 end
 local tools, packIndex, eggs, petById = {}, {}, Config.Eggs, {}
@@ -55,7 +60,8 @@ local function newBot(p)
 		journal = {}, denied = {}, zones = {}, missions = {}, eggs = 0, dupes = 0, eggCredits = 0, trips = 0, levelWait = {}, droughts = {},
 		hitsSum = 0, oresMined = 0, meteors = 0, meteorWait = 0, autoSales = 0, meteorsFailed = 0,
 		fights = {}, quiet = {}, stars = 0, shards = 0, crackHits = 0, struck = 0 }
-	bot.time.guardiao, bot.time.evento = 0, 0
+	bot.time.guardiao, bot.time.evento, bot.time.buraco = 0, 0, 0
+	bot.dives, bot.sky, bot.tripsPets, bot.cards = {}, 0, 0, {}
 	local state, result, planet = nil, nil, "TerraNova"
 	local function finished() return state.MissionIndex > #Config.Missions end
 	local t0, lastBuy = nil, 0
@@ -70,11 +76,19 @@ local function newBot(p)
 	end
 	local function note(kind, text) news() table.insert(bot.journal, { math.floor(clock()), kind, text }) end
 
+	local pitView, pitOver, shadows = nil, nil, {} -- descida: última foto, resultado e sombras no chão
 	local announced = {} -- golpes do guardião ainda não respondidos
 	local function hear(remote, value)
 		if remote == MINING then result = value return end
 		if remote == FIGHT then
 			if value.Kind == "attack" then table.insert(announced, value)
+			elseif value.Kind == "struck" then bot.struck += 1 end
+			return
+		end
+		if remote == PIT then
+			if value.View then pitView = value.View end
+			if value.Kind == "over" then pitOver = value
+			elseif value.Kind == "warn" then table.insert(shadows, value)
 			elseif value.Kind == "struck" then bot.struck += 1 end
 			return
 		end
@@ -308,6 +322,171 @@ local function newBot(p)
 		if won then note("guardiao", guardian.Name) end
 		bot.time.guardiao += Sim.now - started
 		return won
+	end
+
+	-- ---------- Buraco Sem Fundo ----------
+	local lastDive -- { power, at, gained }
+	-- Andar que falta para a missão ou para a próxima licença.
+	local function depthWanted()
+		local mission = Config.Missions[state.MissionIndex]
+		if mission and mission.Kind == "PitDepth" and state.PitBest < mission.Count then return mission.Count end
+		if mission and mission.Kind == "Sky" then return state.PitBest + 5 end -- precisa de Núcleos
+		for _, zone in ipairs(Config.Zones) do
+			if not (zone.Price == 0 or state.Zones[zone.Id]) then
+				return zone.Depth and state.PitBest < zone.Depth and state.Credits >= zone.Price * 0.35 and zone.Depth or nil
+			end
+		end
+		return nil
+	end
+	local function wantsDive()
+		if not state.Zones.East or not places[planet].pit then return false end
+		local wanted = depthWanted()
+		if not wanted and clock() - (lastDive and lastDive.at or 0) < p.pitEvery then return false end
+		-- De tempos em tempos desce só pelos Núcleos e pelas cartas, mesmo sem chance de recorde.
+		if clock() - (lastDive and lastDive.at or 0) > p.pitEvery then return true end
+		if pitPowerAt(Config, state.PitBest + 6) > state.Power * 1.7 * p.brave then return false end
+		-- Depois de uma descida ruim, volta mais forte (ou depois de um tempo).
+		return not lastDive or lastDive.gained >= 4 or state.Power >= lastDive.power * 1.15 or clock() - lastDive.at > 540
+	end
+	-- Nota de cada carta para quem entende o jogo; o erro do perfil embaralha.
+	local WORTH = { Glass = 9, Wind = 8, Friend = 8, SixSeven = 7.5, Echo = 7, Snow = 7, Arm = 6.5, Eye = 6, Dynamite = 6, Express = 5.5, Shell = 5, Spark = 4.5,
+		Coffee = 4.5, Clock = 4, Pan = 3.5, Rabbit = 3 }
+	local function choose()
+		local best, bestScore
+		for index, id in ipairs(pitView.Options) do
+			local score = WORTH[id] * rng:NextNumber(1 - p.error * 2, 1 + p.error * 2)
+			if id == "Clock" and pitView.Time < 20 then score *= 2 end
+			if id == "Coffee" and pitView.Cleared < 8 then score *= 1.4 end
+			if not best or score > bestScore then best, bestScore = index, score end
+		end
+		local deal = pitView.Deal
+		if deal and (deal.Id == "Time" and pitView.Time < 18 or deal.Id == "Epic" and pitView.Cleared < 9 or deal.Id == "Double" and pitView.Time > 50) and rng:NextNumber() < p.attention then return "Deal", deal.Card or "Deal" end
+		return best, pitView.Options[best]
+	end
+	-- Vale descer mais cinco? Conta de cabeça: golpes que faltam contra o tempo que sobra.
+	local function goOn()
+		local force = 1 + 0.3 * (pitView.Cards.Arm or 0) + (pitView.Cards.Glass or 0) + 0.25 * ((pitView.Cards.Echo or 0) + (pitView.Cards.Friend or 0) + (pitView.Cards.Eye or 0))
+			+ 0.03 * (pitView.Cards.Snow or 0) * pitView.Cleared
+		local time = pitView.Time
+		for floor = pitView.Depth + 1, pitView.Depth + 5 do
+			local boss = floor % Config.Pit.Boss == 0
+			time -= pitPowerAt(Config, floor) * pitView.Pressure * (1 + Config.Pit.Pressure) ^ (floor - pitView.Depth - 1) * (boss and Config.Pit.BossBlows * 0.65 or Config.Pit.Blows) / (state.Power * force) / (p.cps * 0.8) + 0.8
+			-- Na borda do recorde vale arriscar: andar novo conta mesmo se o tempo acabar.
+			-- Subiu da outra vez sem recorde? Agora vai até o Rochedo: a derrota ensina.
+			if time < 0 then return pitView.Depth + 5 > pitView.Best and (time > -25 * (p.brave - 0.5) or lastDive ~= nil and lastDive.gained == 0) end
+			time = math.min(Config.Pit.MaxTime, time + Config.Pit.FloorTime + (boss and Config.Pit.BossTime or 0))
+		end
+		return true
+	end
+	local function dive()
+		local pit = places[planet].pit
+		local started, from, power = Sim.now, state.PitBest, state.Power
+		walk(pit.Lever.Position, 6)
+		menu(0.6)
+		pitView, pitOver = nil, nil
+		table.clear(shadows)
+		Sim.fireServer(PIT, player, "Enter")
+		if not pitView then return end
+		local shaft
+		for _, model in ipairs(workspace.PitShafts:GetChildren()) do if flat(model.Lift.Position, root().Position) < 20 then shaft = model end end
+		local center = shaft.Lift.Position
+		local aim, dodgeAt, stops = nil, nil, 0
+		while not pitOver do
+			if pitView.Phase == "stop" then
+				stops += 1
+				spend("menu", rng:NextNumber(0.8, 1.6) * p.menu)
+				local first = stops == 1 and pitView.Cleared == 0
+				if not first and not goOn() then
+					Sim.fireServer(PIT, player, "Leave")
+				else
+					local choice, id = choose()
+					bot.cards[id] = (bot.cards[id] or 0) + 1
+					Sim.fireServer(PIT, player, "Pick", choice)
+				end
+				aim = nil
+				task.wait(0.3)
+			elseif workspace:GetServerTimeNow() < (pitView.LandsAt or 0) then
+				task.wait(0.1)
+			else
+				if dodgeAt and Sim.now >= dodgeAt then
+					dodgeAt = nil
+					local at = root().Position
+					local side = at.X > center.X and -1 or 1
+					place(Vector3.new(center.X + side * 3.4, 604, center.Z + rng:NextNumber(-1, 4)))
+				end
+				for _ in ipairs(shadows) do if rng:NextNumber() < p.dodge then dodgeAt = Sim.now + rng:NextNumber(0.3, 0.8) end end
+				table.clear(shadows)
+				local lost = aim and not aim.Parent
+				if not aim or lost or aim:GetAttribute("PitSpot") and not aim:GetAttribute("Hot") and rng:NextNumber() < p.crack * 0.45 then
+					local previous = aim
+					aim = nil
+					for _, piece in ipairs(shaft:GetChildren()) do
+						if piece:GetAttribute("PitRock") and (not aim or piece:GetAttribute("Hot")) then aim = piece end
+					end
+					if previous and aim then task.wait(rng:NextNumber(0.1, 0.4)) end -- vira para a próxima pedra
+				end
+				if aim and aim.Parent then
+					result = nil
+					Sim.fireServer(MINING, player, "Hit", aim)
+					if result and result.Damage then bot.clicks += 1 end
+				end
+				task.wait(math.max(0.205, rng:NextNumber(0.7, 1.3) / p.cps))
+			end
+		end
+		spend("menu", p.menu) -- olha o resultado
+		lastDive = { power = power, at = clock(), gained = state.PitBest - from }
+		bot.time.buraco += Sim.now - started
+		table.insert(bot.dives, { math.floor(clock()), pitView.Start, pitOver.Depth, state.PitBest - from, pitOver.Prize.Cores, pitOver.Result, math.floor(Sim.now - started), power, planet })
+		if pitOver.Record then note("buraco", "andar " .. state.PitBest) else news() end
+	end
+
+	-- Estrelas: a mais barata que o bolso paga, na ordem de gosto do perfil.
+	local function lightStars()
+		while true do
+			local best
+			for _, groupId in ipairs(p.sky) do
+				for _, group in ipairs(Config.Sky) do
+					if group.Id == groupId then
+						for _, star in ipairs(group.Stars) do
+							if not state.Sky[star.Id] then
+								if star.Cost <= state.Cores and (not best or star.Cost < best.Cost) then best = star end
+								break
+							end
+						end
+					end
+				end
+			end
+			if not best then return end
+			menu(0.8)
+			act("LightStar", best.Id)
+			if not state.Sky[best.Id] then return end
+			bot.sky += 1
+			note("ceu", best.Text)
+		end
+	end
+
+	-- Expedições: recebe quem voltou e manda o melhor pet parado.
+	local function expeditions()
+		if not state.Zones[Config.Expeditions.Zone] then return end
+		for _, trip in ipairs(state.Expeditions) do
+			if os.time() >= trip.EndsAt then
+				menu(0.6)
+				act("ClaimPet", trip.Pet)
+				if state.TripDone then bot.tripsPets += 1 news() end
+			end
+		end
+		if #state.Expeditions >= state.ExpeditionSlots then return end
+		local away, best = {}, nil
+		for _, trip in ipairs(state.Expeditions) do away[trip.Pet] = true end
+		for id in pairs(state.OwnedPets) do
+			if not away[id] and not table.find(state.EquippedPets, id) and (not best or petById[id].Bonus > petById[best].Bonus) then best = id end
+		end
+		local mission = Config.Missions[state.MissionIndex]
+		if not best and mission and mission.Kind == "Expedition" then best = state.EquippedPets[#state.EquippedPets] end
+		if best then
+			menu(0.8)
+			act("SendPet", best, p.trip)
+		end
 	end
 
 	-- Mochila grande demora a encher: volta antes se o que carrega já paga a próxima compra
@@ -579,6 +758,7 @@ local function newBot(p)
 			bot.levelWait[zone.Id][2] = math.floor(clock()) - bot.levelWait[zone.Id][1]
 		end
 		local canZone = zone and state.Level >= zone.Level and credits >= zone.Price and (not zone.Guardian or state.Relics[zone.Guardian] ~= nil)
+			and state.PitBest >= (zone.Depth or 0)
 		local reserve = 0 -- quanto guardar para a licença
 		if zone and state.Level >= zone.Level - 1 then reserve = zone.Price * p.saver end
 		local kind = p.kind
@@ -611,6 +791,8 @@ local function newBot(p)
 			-- Sem retorno em Créditos, mas o guardião ainda é forte demais: compra poder.
 			local guard = guardianAhead()
 			if not toolPick and guard and not strongEnough(guardianOf[guard]) then toolPick = bestTool(credits) end
+			-- Parou de descer: poder também vence andar, mesmo sem render mais Créditos.
+			if not toolPick and lastDive and lastDive.gained == 0 then toolPick = bestTool(credits * 0.5) end
 			local candidate = bestPack(credits - (toolPick and toolPick.def.Price or 0))
 			if candidate and payback(state.Power, state.Capacity * candidate.Capacity / Config.Backpacks[currentPack()].Capacity, candidate.Price) < 900 then packPick = candidate end
 		elseif kind == "Mochileiro" then
@@ -683,6 +865,14 @@ local function newBot(p)
 	local function doMission()
 		local mission = Config.Missions[state.MissionIndex]
 		if not mission then return end
+		local tries = 0
+		while tries < 5 and wantsDive() do
+			tries += 1
+			dive()
+			lightStars()
+			if finished() then return end
+		end
+		mission = Config.Missions[state.MissionIndex]
 		-- Guardião: enfrenta quando a missão pede ou quando a próxima licença está perto.
 		-- Fraco demais, espera ficar mais forte; depois de uns doze minutos, tenta assim mesmo.
 		local guard = guardianAhead()
@@ -744,6 +934,8 @@ local function newBot(p)
 			local tries = 0
 			while tries < 6 and shopping() do tries += 1 end
 			if state.Fragments >= 3 then buyPerks() end
+			lightStars()
+			expeditions()
 			target.price = nextGoal()
 			local ore = pickOre()
 			local hits = hitsFor(ore, state.Power)
@@ -780,7 +972,7 @@ for _, bot in ipairs(list) do
 	print("BOT\t" .. json:JSONEncode({ name = bot.name, kind = bot.kind, finish = bot.finish or 0, clicks = bot.clicks, blocked = bot.blocked,
 		time = bot.time, journal = bot.journal, denied = bot.denied, zones = bot.zones, missions = bot.missions, eggs = bot.eggs, dupes = bot.dupes,
 		eggCredits = bot.eggCredits, trips = bot.trips, levelWait = bot.levelWait, droughts = bot.droughts, rounds = bot.rounds, hitsSum = bot.hitsSum,
-		oresMined = bot.oresMined, meteors = bot.meteors, meteorsFailed = bot.meteorsFailed, autoSales = bot.autoSales, fights = bot.fights, quiet = bot.quiet, stars = bot.stars, reinforced = bot.reinforced or 0, shards = bot.shards, crackHits = bot.crackHits, struck = bot.struck, relics = s.Relics, relicBonus = s.RelicBonus, worstHits = bot.worstHits or 0, tooHard = bot.tooHard or 0, eggTrips = bot.eggTrips or 0, eggTripTime = bot.eggTripTime or 0,
+		oresMined = bot.oresMined, meteors = bot.meteors, meteorsFailed = bot.meteorsFailed, autoSales = bot.autoSales, fights = bot.fights, quiet = bot.quiet, stars = bot.stars, reinforced = bot.reinforced or 0, shards = bot.shards, dives = bot.dives, sky = bot.sky, petTrips = bot.tripsPets, cards = bot.cards, pitBest = s.PitBest, cores = s.Cores, crackHits = bot.crackHits, struck = bot.struck, relics = s.Relics, relicBonus = s.RelicBonus, worstHits = bot.worstHits or 0, tooHard = bot.tooHard or 0, eggTrips = bot.eggTrips or 0, eggTripTime = bot.eggTripTime or 0,
 		worstOre = bot.worstOre or "", level = s.Level, lifetime = s.LifetimeCredits, rebirths = s.Rebirths, power = s.Power, petBonus = s.PetBonus,
 		pets = owned, secret = secret, equipped = equipped, tool = s.ToolName, pack = s.BackpackName, mission = s.MissionIndex, fragments = s.Fragments,
 		playSeconds = s.PlaySeconds or 0 }))
