@@ -4,6 +4,7 @@
 -- do lugar, de modelos importados ou de plugins — não do projeto Rojo.
 -- Erros como "Asset type does not match requested type" costumam vir de um ID
 -- de Decal usado como Image/Texture, ou de um ID de outro tipo (som, malha).
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 if not RunService:IsStudio() then
 	return
@@ -29,12 +30,25 @@ local function contentText(value)
 	return ok and text or ""
 end
 
+-- O próprio Roblox põe objetos no lugar durante o Play: o PlayerModule (controles e câmera) e
+-- o avatar de cada jogador, com roupas, animações e scripts. Não são do projeto nem são antigos.
+local function fromRoblox(object: Instance): boolean
+	local parent: Instance? = object
+	while parent and parent ~= game do
+		if parent.Name == "PlayerModule" or parent.Name == "RbxCharacterSounds" then return true end
+		if parent:IsA("Model") and Players:GetPlayerFromCharacter(parent) then return true end
+		parent = parent.Parent
+	end
+	return false
+end
+
 task.delay(3, function()
 	local found, watched = 0, 0
 	for _, serviceName in ipairs(SERVICES) do
 		local ok, service = pcall(game.GetService, game, serviceName)
 		if not ok or not service then continue end
 		for _, object in ipairs(service:GetDescendants()) do
+			if fromRoblox(object) then continue end
 			for _, property in ipairs(PROPERTIES) do
 				local readOk, value = pcall(function() return (object :: any)[property] end)
 				if not readOk or value == nil then continue end
@@ -54,6 +68,23 @@ task.delay(3, function()
 			end
 		end
 	end
+	-- Peça antiga ao lado da nova, com o mesmo nome e outra classe: sobra de uma versão anterior
+	-- do cenário num lugar salvo. O Rojo remove ao conectar (tools/limpar_sobras.py).
+	local leftovers, example = 0, ""
+	for _, rootName in ipairs({ "TerraNova", "Planets" }) do
+		local root = workspace:FindFirstChild(rootName)
+		for _, object in ipairs(root and root:GetDescendants() or {}) do
+			local first = object.Parent and object.Parent:FindFirstChild(object.Name)
+			if first and first ~= object and first.ClassName ~= object.ClassName then
+				leftovers += 1
+				if example == "" then example = object:GetFullName() end
+			end
+		end
+	end
+	if leftovers > 0 then
+		warn(string.format("[AssetAudit] Este lugar guarda peças de versões antigas do cenário (%d repetidas, ex.: %s)."
+			.. " Atualize a pasta do projeto, conecte o Rojo e aceite a remoção.", leftovers, example))
+	end
 	-- Scripts fora das pastas do projeto Rojo podem rodar código antigo.
 	-- Uma a uma: pasta ausente viraria um nil no meio da lista e esconderia as seguintes.
 	local managed = {}
@@ -70,7 +101,7 @@ task.delay(3, function()
 		local ok, service = pcall(game.GetService, game, serviceName)
 		if not ok or not service then continue end
 		for _, object in ipairs(service:GetDescendants()) do
-			if not object:IsA("LuaSourceContainer") or object:IsA("ModuleScript") then continue end
+			if not object:IsA("LuaSourceContainer") or object:IsA("ModuleScript") or fromRoblox(object) then continue end
 			local inside = false
 			for _, root in ipairs(managed) do
 				if root and (object == root or object:IsDescendantOf(root)) then inside = true break end

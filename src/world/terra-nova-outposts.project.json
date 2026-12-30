@@ -2,10 +2,13 @@
   "name": "outposts",
   "tree": {
     "$className": "Model",
+    "$ignoreUnknownInstances": false,
     "PostEast": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Floor": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -37,6 +40,7 @@
       },
       "Counter": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -65,6 +69,7 @@
         },
         "Panel": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -74,6 +79,7 @@
           },
           "Screen": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -108,6 +114,7 @@
             },
             "Text": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -134,6 +141,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -167,6 +175,7 @@
       },
       "CounterTop": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -197,6 +206,7 @@
       },
       "Bin": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -227,6 +237,7 @@
       },
       "BinLoad": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -260,6 +271,7 @@
       },
       "Ore0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -293,6 +305,7 @@
       },
       "Ore1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -326,6 +339,7 @@
       },
       "Ore2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -359,6 +373,7 @@
       },
       "PoleL": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -390,6 +405,7 @@
       },
       "PoleR": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -421,6 +437,7 @@
       },
       "Awning0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -452,6 +469,7 @@
       },
       "Awning1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -483,6 +501,7 @@
       },
       "Awning2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -514,6 +533,7 @@
       },
       "Awning3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -545,6 +565,7 @@
       },
       "Awning4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -576,6 +597,7 @@
       },
       "Lamp": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -608,6 +630,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -622,6 +645,7 @@
       },
       "Status": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -650,6 +674,7 @@
       },
       "Sign": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -682,6 +707,7 @@
         },
         "LetteringFront": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -691,6 +717,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -713,6 +740,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -739,6 +767,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -770,6 +799,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -809,6 +839,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -840,6 +871,7 @@
         },
         "LetteringBack": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -849,6 +881,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -871,6 +904,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -897,6 +931,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -928,6 +963,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -967,6 +1003,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -999,6 +1036,7 @@
       },
       "SignFrame": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1032,6 +1070,7 @@
       },
       "Crate": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1063,8 +1102,10 @@
     },
     "PostWest": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Floor": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1096,6 +1137,7 @@
       },
       "Counter": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1124,6 +1166,7 @@
         },
         "Panel": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -1133,6 +1176,7 @@
           },
           "Screen": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -1167,6 +1211,7 @@
             },
             "Text": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -1193,6 +1238,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -1226,6 +1272,7 @@
       },
       "CounterTop": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1256,6 +1303,7 @@
       },
       "Bin": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1286,6 +1334,7 @@
       },
       "BinLoad": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1319,6 +1368,7 @@
       },
       "Ore0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1352,6 +1402,7 @@
       },
       "Ore1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1385,6 +1436,7 @@
       },
       "Ore2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1418,6 +1470,7 @@
       },
       "PoleL": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1449,6 +1502,7 @@
       },
       "PoleR": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1480,6 +1534,7 @@
       },
       "Awning0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1511,6 +1566,7 @@
       },
       "Awning1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1542,6 +1598,7 @@
       },
       "Awning2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1573,6 +1630,7 @@
       },
       "Awning3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1604,6 +1662,7 @@
       },
       "Awning4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1635,6 +1694,7 @@
       },
       "Lamp": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1667,6 +1727,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -1681,6 +1742,7 @@
       },
       "Status": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1709,6 +1771,7 @@
       },
       "Sign": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1741,6 +1804,7 @@
         },
         "LetteringFront": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -1750,6 +1814,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -1772,6 +1837,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -1798,6 +1864,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -1829,6 +1896,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -1868,6 +1936,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -1899,6 +1968,7 @@
         },
         "LetteringBack": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -1908,6 +1978,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -1930,6 +2001,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -1956,6 +2028,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -1987,6 +2060,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -2026,6 +2100,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -2058,6 +2133,7 @@
       },
       "SignFrame": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2091,6 +2167,7 @@
       },
       "Crate": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [

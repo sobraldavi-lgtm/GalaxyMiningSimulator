@@ -1,6 +1,7 @@
 {
   "name": "TerraNovaWorldArt",
   "tree": {
-    "$className": "Model"
+    "$className": "Model",
+    "$ignoreUnknownInstances": false
   }
 }

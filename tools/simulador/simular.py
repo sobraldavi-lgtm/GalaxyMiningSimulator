@@ -9,6 +9,7 @@ O cenário (arquivo Luau) controla o relógio com Sim.start/Sim.run e pode salva
 quadros com Sim.shot(nome). Os quadros viram imagens com tools/simulador/desenhar.mjs.
 A API do Roblox (classes, propriedades e enums) vem de globalTypes.d.luau, do
 projeto luau-lsp; propriedade inexistente gera erro. Não substitui o Studio.
+A variável LUGAR troca o .rbxlx (por exemplo, um lugar com sobras de versões antigas).
 """
 import os, re, subprocess, sys, tempfile, urllib.request
 import xml.etree.ElementTree as ET
@@ -88,7 +89,7 @@ def lua(s):
 
 
 def cena(fontes):
-    raiz = ET.parse(RAIZ / "build/GalaxyMiningSimulator.rbxlx").getroot()
+    raiz = ET.parse(os.environ.get("LUGAR") or RAIZ / "build/GalaxyMiningSimulator.rbxlx").getroot()
     linhas = []
     cont = [0]
 

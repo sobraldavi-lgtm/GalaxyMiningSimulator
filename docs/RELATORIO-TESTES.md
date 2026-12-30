@@ -372,6 +372,26 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 87. **Som:** música muda ao trocar de mundo, entrar no Buraco e lutar; Música e Efeitos se desligam separadamente em Ajustes.
 88. **Save da versão anterior:** quem já tinha vencido o andar 300 continua com a campanha concluída.
 
+## Primeiro teste no Studio: a cena de entrada travava (30/12/2026)
+
+O usuário abriu o próprio lugar salvo (`fe.rbxl`), sincronizou a versão `2026.12.30-1` pelo Rojo
+e apertou Play. A cortina da cena de entrada fechou e não abriu mais; "Pular" não respondia.
+
+| O que apareceu | Causa | Correção |
+| --- | --- | --- |
+| `GetPivot is not a valid member of Folder "…Hangar.OrionScout"` (Cutscene:294) e tela travada | O lugar guardava uma nave de versão antiga (Folder) ao lado da nova (Model). A cena pegou a antiga e parou antes de ligar "Pular" e a vigia | A cena procura a nave que tem casco; "Pular" e a vigia ligam antes de qualquer montagem, e uma falha no meio mostra o erro e devolve o jogo na hora |
+| Peças antigas misturadas ao mapa | O Rojo guarda o que encontra a mais, a não ser que o projeto diga o contrário. Empilhando as 15 versões do `main` que ainda compilam, sobram até 1.807 objetos | `$ignoreUnknownInstances: false` em todo o cenário (`tools/limpar_sobras.py`): conectar o Rojo remove as sobras. A auditoria avisa se ainda houver |
+| Dois céus no Lighting | O modelo "Baseplate" do Studio traz céu e efeitos próprios | Durante o jogo só valem os do projeto |
+| Chão muito escuro no editor: brilho mediano 27 de 255 | Terra Nova usava cerca de metade da luz ambiente dos outros mundos | Luz ambiente no nível dos outros mundos. **Conferir no Play**: o simulador desenha mais claro que o Roblox |
+| `Script fora do projeto Rojo: …PlayerModule, Animate, Health, RbxCharacterSounds` | São do próprio Roblox | A auditoria ignora |
+| `rbxassetid://203785492 … Asset type does not match` | Não está no projeto nem em nenhum objeto que a auditoria lê | Nada a corrigir no jogo |
+| `DataStore falhou no Studio` | Lugar ainda não publicado | Esperado: o progresso fica só na memória |
+
+O simulador não pegou esse erro porque aceitava qualquer método em qualquer classe e porque sempre
+partia de um lugar limpo. Agora ele só aceita os métodos que a classe tem no Roblox, e dois cenários
+novos cobrem o caso: `cenario_sobras` (lugar com peças antigas) e `cenario_tropeco` (a cena quebra
+no meio). Os dois reprovam a versão anterior. A correção **ainda não foi vista no Studio**.
+
 ## Entrega: o fim do Buraco, desafio do dia, som e medição (30/12/2026)
 
 | Verificação | Como | Resultado |

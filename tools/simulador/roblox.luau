@@ -425,14 +425,15 @@ INST.__index = function(self, key)
 	local v = d.props[key]
 	if v ~= nil then return v end
 	if key == "Parent" then return d.parent elseif key == "ClassName" then return d.class elseif key == "Name" then return d.class end
-	if methods[key] then return methods[key] end
+	-- Só vale o método que a classe tem no Roblox: Folder:GetPivot() quebra lá e tem de quebrar aqui.
+	if methods[key] and propType(d.class, key) == "method" then return methods[key] end
 	if readers[key] then local r = readers[key](self, d) if r ~= nil then return r end end
 	local kind = propType(d.class, key)
 	if kind == "signal" then return getSig(self, key) end
 	if kind and kind ~= "method" then return defaultOf(d.class, key, kind) end
 	local child = methods.FindFirstChild(self, key)
 	if child then return child end
-	error((kind == "method" and "método sem simulação: " or "") .. tostring(key) .. " is not a valid member of " .. d.class .. ' "' .. methods.GetFullName(self) .. '"', 2)
+	error((kind == "method" and not methods[key] and "método sem simulação: " or "") .. tostring(key) .. " is not a valid member of " .. d.class .. ' "' .. methods.GetFullName(self) .. '"', 2)
 end
 INST.__newindex = function(self, key, value)
 	local d = data[self]
@@ -581,11 +582,12 @@ function methods.ClearAllChildren(self) for _, c in ipairs(table.clone(data[self
 function methods.Clone(self)
 	local d, map = data[self], {}
 	local function copy(x)
+		if data[x].props.Archivable == false then return nil end -- como no Roblox: não se clona
 		local n = create(data[x].class)
 		data[n].props = table.clone(data[x].props)
 		data[n].attrs = table.clone(data[x].attrs)
 		map[x] = n
-		for _, c in ipairs(data[x].children) do setParent(copy(c), n) end
+		for _, c in ipairs(data[x].children) do local child = copy(c) if child then setParent(child, n) end end
 		return n
 	end
 	local root = copy(self)

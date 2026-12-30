@@ -2,10 +2,13 @@
   "name": "OrionWayfinding",
   "tree": {
     "$className": "Model",
+    "$ignoreUnknownInstances": false,
     "Mine": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Foot": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -37,6 +40,7 @@
       },
       "Stem": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -68,6 +72,7 @@
       },
       "Face": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -98,6 +103,7 @@
         },
         "Lettering": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -107,6 +113,7 @@
           },
           "Text": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -141,6 +148,7 @@
       },
       "Trim": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -173,8 +181,10 @@
     },
     "Commerce": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Foot": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -206,6 +216,7 @@
       },
       "Stem": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -237,6 +248,7 @@
       },
       "Face": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -267,6 +279,7 @@
         },
         "Lettering": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -276,6 +289,7 @@
           },
           "Text": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -310,6 +324,7 @@
       },
       "Trim": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -342,8 +357,10 @@
     },
     "Pets": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Foot": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -375,6 +392,7 @@
       },
       "Stem": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -406,6 +424,7 @@
       },
       "Face": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -436,6 +455,7 @@
         },
         "Lettering": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -445,6 +465,7 @@
           },
           "Text": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -479,6 +500,7 @@
       },
       "Trim": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -511,8 +533,10 @@
     },
     "East": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Foot": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -544,6 +568,7 @@
       },
       "Stem": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -575,6 +600,7 @@
       },
       "Face": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -605,6 +631,7 @@
         },
         "Lettering": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -614,6 +641,7 @@
           },
           "Text": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -648,6 +676,7 @@
       },
       "Trim": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -680,8 +709,10 @@
     },
     "SaleFork": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Foot": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -713,6 +744,7 @@
       },
       "Stem": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -744,6 +776,7 @@
       },
       "Face": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -774,6 +807,7 @@
         },
         "Lettering": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -783,6 +817,7 @@
           },
           "Text": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -817,6 +852,7 @@
       },
       "Trim": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -849,8 +885,10 @@
     },
     "HangarFork": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Face": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -881,6 +919,7 @@
         },
         "Lettering": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -890,6 +929,7 @@
           },
           "Text": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -924,6 +964,7 @@
       },
       "Trim": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,

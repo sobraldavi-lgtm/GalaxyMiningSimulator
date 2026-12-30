@@ -2,10 +2,13 @@
   "name": "Frontier",
   "tree": {
     "$className": "Folder",
+    "$ignoreUnknownInstances": false,
     "Serra": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Pedra1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -39,6 +42,7 @@
       },
       "Pedra2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -72,6 +76,7 @@
       },
       "Pedra3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -105,6 +110,7 @@
       },
       "Pedra4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -138,6 +144,7 @@
       },
       "Pedra5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -171,6 +178,7 @@
       },
       "Pedra6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -204,6 +212,7 @@
       },
       "Pedra7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -237,6 +246,7 @@
       },
       "Pedra8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -270,6 +280,7 @@
       },
       "Pedra9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -303,6 +314,7 @@
       },
       "Pedra10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -336,6 +348,7 @@
       },
       "Pedra11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -369,6 +382,7 @@
       },
       "Pedra12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -402,6 +416,7 @@
       },
       "Pedra13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -435,6 +450,7 @@
       },
       "Pedra14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -468,6 +484,7 @@
       },
       "Pedra15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -501,6 +518,7 @@
       },
       "Pedra16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -534,6 +552,7 @@
       },
       "Pedra17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -567,6 +586,7 @@
       },
       "Pedra18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -600,6 +620,7 @@
       },
       "Pedra19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -633,6 +654,7 @@
       },
       "Pedra20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -666,6 +688,7 @@
       },
       "Pedra21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -699,6 +722,7 @@
       },
       "Pedra22": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -732,6 +756,7 @@
       },
       "Pedra23": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -765,6 +790,7 @@
       },
       "Pedra24": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -798,6 +824,7 @@
       },
       "Pedra25": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -831,6 +858,7 @@
       },
       "Pedra26": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -864,6 +892,7 @@
       },
       "Pedra27": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -897,6 +926,7 @@
       },
       "Pedra28": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -930,6 +960,7 @@
       },
       "Pedra29": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -963,6 +994,7 @@
       },
       "Pedra30": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -996,6 +1028,7 @@
       },
       "Pedra31": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1029,6 +1062,7 @@
       },
       "Pedra32": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1062,6 +1096,7 @@
       },
       "Pedra33": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1095,6 +1130,7 @@
       },
       "Pedra34": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1128,6 +1164,7 @@
       },
       "Pedra35": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1161,6 +1198,7 @@
       },
       "Pedra36": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1194,6 +1232,7 @@
       },
       "Pedra37": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1227,6 +1266,7 @@
       },
       "Pedra38": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1260,6 +1300,7 @@
       },
       "Pedra39": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1293,6 +1334,7 @@
       },
       "Pedra40": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1326,6 +1368,7 @@
       },
       "Pedra41": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1359,6 +1402,7 @@
       },
       "Pedra42": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1392,6 +1436,7 @@
       },
       "Pedra43": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1425,6 +1470,7 @@
       },
       "Pedra44": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1458,6 +1504,7 @@
       },
       "Pedra45": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1491,6 +1538,7 @@
       },
       "Pedra46": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1524,6 +1572,7 @@
       },
       "Ombro47": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1557,6 +1606,7 @@
       },
       "Ombro48": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1590,6 +1640,7 @@
       },
       "Ombro49": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1623,6 +1674,7 @@
       },
       "Ombro50": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1656,6 +1708,7 @@
       },
       "Ombro51": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1689,6 +1742,7 @@
       },
       "Ombro52": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1722,6 +1776,7 @@
       },
       "Ombro53": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1755,6 +1810,7 @@
       },
       "Ombro54": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1788,6 +1844,7 @@
       },
       "Face55": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1821,6 +1878,7 @@
       },
       "Face56": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1854,6 +1912,7 @@
       },
       "Face57": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1887,6 +1946,7 @@
       },
       "Face58": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1920,6 +1980,7 @@
       },
       "Face59": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1953,6 +2014,7 @@
       },
       "Face60": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1986,6 +2048,7 @@
       },
       "Face61": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2019,6 +2082,7 @@
       },
       "Face62": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2052,6 +2116,7 @@
       },
       "Face63": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2085,6 +2150,7 @@
       },
       "Face64": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2118,6 +2184,7 @@
       },
       "Face65": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2151,6 +2218,7 @@
       },
       "Face66": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2184,6 +2252,7 @@
       },
       "Face67": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2217,6 +2286,7 @@
       },
       "Face68": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2250,6 +2320,7 @@
       },
       "Face69": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2283,6 +2354,7 @@
       },
       "Face70": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2316,6 +2388,7 @@
       },
       "Face71": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2349,6 +2422,7 @@
       },
       "Face72": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2382,6 +2456,7 @@
       },
       "Face73": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2415,6 +2490,7 @@
       },
       "Face74": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2448,6 +2524,7 @@
       },
       "Face75": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2481,6 +2558,7 @@
       },
       "Face76": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2514,6 +2592,7 @@
       },
       "Face77": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2547,6 +2626,7 @@
       },
       "Face78": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2580,6 +2660,7 @@
       },
       "Face79": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2613,6 +2694,7 @@
       },
       "Face80": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2646,6 +2728,7 @@
       },
       "Verga81": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2679,6 +2762,7 @@
       },
       "Verga82": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2712,6 +2796,7 @@
       },
       "Verga83": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2745,6 +2830,7 @@
       },
       "Verga84": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2778,6 +2864,7 @@
       },
       "Verga85": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2811,6 +2898,7 @@
       },
       "Verga86": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2844,6 +2932,7 @@
       },
       "Verga87": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2877,6 +2966,7 @@
       },
       "Verga88": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2910,6 +3000,7 @@
       },
       "Verga89": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2943,6 +3034,7 @@
       },
       "Verga90": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2976,6 +3068,7 @@
       },
       "Verga91": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3009,6 +3102,7 @@
       },
       "Verga92": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3042,6 +3136,7 @@
       },
       "Verga93": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3075,6 +3170,7 @@
       },
       "Escora94": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3108,6 +3204,7 @@
       },
       "Escora95": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3141,6 +3238,7 @@
       },
       "Travessa96": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3174,6 +3272,7 @@
       },
       "LampadaGaleria97": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3201,6 +3300,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -3215,6 +3315,7 @@
       },
       "LampadaGaleria98": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3242,6 +3343,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -3257,8 +3359,10 @@
     },
     "PocoOrion": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Perna1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3292,6 +3396,7 @@
       },
       "Sapata2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3325,6 +3430,7 @@
       },
       "Perna3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3358,6 +3464,7 @@
       },
       "Sapata4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3391,6 +3498,7 @@
       },
       "Perna5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3424,6 +3532,7 @@
       },
       "Sapata6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3457,6 +3566,7 @@
       },
       "Perna7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3490,6 +3600,7 @@
       },
       "Sapata8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3523,6 +3634,7 @@
       },
       "Cinta9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3556,6 +3668,7 @@
       },
       "Diagonal10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3589,6 +3702,7 @@
       },
       "Cinta11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3622,6 +3736,7 @@
       },
       "Diagonal12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3655,6 +3770,7 @@
       },
       "Cinta13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3688,6 +3804,7 @@
       },
       "Diagonal14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3721,6 +3838,7 @@
       },
       "Cinta15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3754,6 +3872,7 @@
       },
       "Diagonal16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3787,6 +3906,7 @@
       },
       "Cinta17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3820,6 +3940,7 @@
       },
       "Diagonal18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3853,6 +3974,7 @@
       },
       "Cinta19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3886,6 +4008,7 @@
       },
       "Diagonal20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3919,6 +4042,7 @@
       },
       "Cinta21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3952,6 +4076,7 @@
       },
       "Diagonal22": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3985,6 +4110,7 @@
       },
       "Cinta23": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4018,6 +4144,7 @@
       },
       "Diagonal24": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4051,6 +4178,7 @@
       },
       "Cinta25": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4084,6 +4212,7 @@
       },
       "Diagonal26": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4117,6 +4246,7 @@
       },
       "Cinta27": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4150,6 +4280,7 @@
       },
       "Diagonal28": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4183,6 +4314,7 @@
       },
       "Cinta29": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4216,6 +4348,7 @@
       },
       "Diagonal30": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4249,6 +4382,7 @@
       },
       "Cinta31": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4282,6 +4416,7 @@
       },
       "Diagonal32": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4315,6 +4450,7 @@
       },
       "Cinta33": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4348,6 +4484,7 @@
       },
       "Diagonal34": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4381,6 +4518,7 @@
       },
       "Cinta35": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4414,6 +4552,7 @@
       },
       "Diagonal36": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4447,6 +4586,7 @@
       },
       "Cinta37": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4480,6 +4620,7 @@
       },
       "Diagonal38": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4513,6 +4654,7 @@
       },
       "Cinta39": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4546,6 +4688,7 @@
       },
       "Diagonal40": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4579,6 +4722,7 @@
       },
       "Plataforma41": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4612,6 +4756,7 @@
       },
       "Roldana42": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4646,6 +4791,7 @@
       },
       "Roldana43": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4680,6 +4826,7 @@
       },
       "Roldana44": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4714,6 +4861,7 @@
       },
       "Mancal45": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4747,6 +4895,7 @@
       },
       "Mancal46": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4780,6 +4929,7 @@
       },
       "Cabo47": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4813,6 +4963,7 @@
       },
       "Estai48": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4846,6 +4997,7 @@
       },
       "Roldana49": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4880,6 +5032,7 @@
       },
       "Roldana50": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4914,6 +5067,7 @@
       },
       "Roldana51": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4948,6 +5102,7 @@
       },
       "Mancal52": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4981,6 +5136,7 @@
       },
       "Mancal53": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5014,6 +5170,7 @@
       },
       "Cabo54": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5047,6 +5204,7 @@
       },
       "Estai55": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5080,6 +5238,7 @@
       },
       "CasaDoGuincho56": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5113,6 +5272,7 @@
       },
       "Telhado57": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5146,6 +5306,7 @@
       },
       "Porta58": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5179,6 +5340,7 @@
       },
       "Janela59": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5212,6 +5374,7 @@
       },
       "Placa60": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5244,6 +5407,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -5253,6 +5417,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -5293,6 +5458,7 @@
       },
       "Farol61": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5326,6 +5492,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -5340,6 +5507,7 @@
       },
       "Antena62": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5373,6 +5541,7 @@
       },
       "Refletor63": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5405,6 +5574,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -5419,6 +5589,7 @@
       },
       "Refletor64": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5451,6 +5622,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -5466,8 +5638,10 @@
     },
     "Tancagem": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Base1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5502,6 +5676,7 @@
       },
       "Corpo2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5536,6 +5711,7 @@
       },
       "Faixa3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5570,6 +5746,7 @@
       },
       "Aro4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5604,6 +5781,7 @@
       },
       "Aro5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5638,6 +5816,7 @@
       },
       "Tampa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5672,6 +5851,7 @@
       },
       "Respiro7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5706,6 +5886,7 @@
       },
       "Escada8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5739,6 +5920,7 @@
       },
       "Escada9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5772,6 +5954,7 @@
       },
       "Degrau10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5805,6 +5988,7 @@
       },
       "Degrau11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5838,6 +6022,7 @@
       },
       "Degrau12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5871,6 +6056,7 @@
       },
       "Degrau13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5904,6 +6090,7 @@
       },
       "Degrau14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5937,6 +6124,7 @@
       },
       "Degrau15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5970,6 +6158,7 @@
       },
       "Degrau16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6003,6 +6192,7 @@
       },
       "Numero17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6035,6 +6225,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -6044,6 +6235,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -6084,6 +6276,7 @@
       },
       "Base18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6118,6 +6311,7 @@
       },
       "Corpo19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6152,6 +6346,7 @@
       },
       "Faixa20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6186,6 +6381,7 @@
       },
       "Aro21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6220,6 +6416,7 @@
       },
       "Aro22": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6254,6 +6451,7 @@
       },
       "Tampa23": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6288,6 +6486,7 @@
       },
       "Respiro24": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6322,6 +6521,7 @@
       },
       "Escada25": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6355,6 +6555,7 @@
       },
       "Escada26": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6388,6 +6589,7 @@
       },
       "Degrau27": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6421,6 +6623,7 @@
       },
       "Degrau28": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6454,6 +6657,7 @@
       },
       "Degrau29": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6487,6 +6691,7 @@
       },
       "Degrau30": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6520,6 +6725,7 @@
       },
       "Degrau31": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6553,6 +6759,7 @@
       },
       "Degrau32": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6586,6 +6793,7 @@
       },
       "Degrau33": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6619,6 +6827,7 @@
       },
       "Degrau34": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6652,6 +6861,7 @@
       },
       "Degrau35": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6685,6 +6895,7 @@
       },
       "Numero36": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6717,6 +6928,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -6726,6 +6938,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -6766,6 +6979,7 @@
       },
       "Base37": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6800,6 +7014,7 @@
       },
       "Corpo38": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6834,6 +7049,7 @@
       },
       "Faixa39": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6868,6 +7084,7 @@
       },
       "Aro40": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6902,6 +7119,7 @@
       },
       "Aro41": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6936,6 +7154,7 @@
       },
       "Tampa42": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6970,6 +7189,7 @@
       },
       "Respiro43": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7004,6 +7224,7 @@
       },
       "Escada44": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7037,6 +7258,7 @@
       },
       "Escada45": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7070,6 +7292,7 @@
       },
       "Degrau46": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7103,6 +7326,7 @@
       },
       "Degrau47": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7136,6 +7360,7 @@
       },
       "Degrau48": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7169,6 +7394,7 @@
       },
       "Degrau49": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7202,6 +7428,7 @@
       },
       "Degrau50": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7235,6 +7462,7 @@
       },
       "Numero51": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7267,6 +7495,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -7276,6 +7505,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -7316,6 +7546,7 @@
       },
       "Tubo52": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7350,6 +7581,7 @@
       },
       "Tubo53": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7384,6 +7616,7 @@
       },
       "Apoio54": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7417,6 +7650,7 @@
       },
       "Flange55": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7451,6 +7685,7 @@
       },
       "Apoio56": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7484,6 +7719,7 @@
       },
       "Flange57": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7518,6 +7754,7 @@
       },
       "Apoio58": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7551,6 +7788,7 @@
       },
       "Flange59": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7585,6 +7823,7 @@
       },
       "Apoio60": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7618,6 +7857,7 @@
       },
       "Flange61": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7652,6 +7892,7 @@
       },
       "Ramal62": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7685,6 +7926,7 @@
       },
       "Ramal63": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7719,10 +7961,13 @@
     },
     "Patio": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Conteiner0": {
         "$className": "Folder",
+        "$ignoreUnknownInstances": false,
         "Caixa1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -7756,6 +8001,7 @@
         },
         "Nervura2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -7789,6 +8035,7 @@
         },
         "Nervura3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -7822,6 +8069,7 @@
         },
         "Nervura4": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -7855,6 +8103,7 @@
         },
         "Nervura5": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -7888,6 +8137,7 @@
         },
         "Nervura6": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -7921,6 +8171,7 @@
         },
         "Nervura7": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -7954,6 +8205,7 @@
         },
         "Nervura8": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -7987,6 +8239,7 @@
         },
         "Nervura9": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8020,6 +8273,7 @@
         },
         "Nervura10": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8053,6 +8307,7 @@
         },
         "Nervura11": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8086,6 +8341,7 @@
         },
         "Nervura12": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8119,6 +8375,7 @@
         },
         "Nervura13": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8152,6 +8409,7 @@
         },
         "Nervura14": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8185,6 +8443,7 @@
         },
         "Nervura15": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8218,6 +8477,7 @@
         },
         "Nervura16": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8251,6 +8511,7 @@
         },
         "Nervura17": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8284,6 +8545,7 @@
         },
         "Nervura18": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8317,6 +8579,7 @@
         },
         "Nervura19": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8350,6 +8613,7 @@
         },
         "Quina20": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8383,6 +8647,7 @@
         },
         "Quina21": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8416,6 +8681,7 @@
         },
         "Quina22": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8449,6 +8715,7 @@
         },
         "Quina23": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8482,6 +8749,7 @@
         },
         "Etiqueta24": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8514,6 +8782,7 @@
           },
           "Rotulo": {
             "$className": "SurfaceGui",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Face": "Back",
               "SizingMode": "PixelsPerStud",
@@ -8523,6 +8792,7 @@
             },
             "Texto": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -8563,6 +8833,7 @@
         },
         "Trava25": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8596,6 +8867,7 @@
         },
         "Trava26": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8630,8 +8902,10 @@
       },
       "Conteiner1": {
         "$className": "Folder",
+        "$ignoreUnknownInstances": false,
         "Caixa1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8665,6 +8939,7 @@
         },
         "Nervura2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8698,6 +8973,7 @@
         },
         "Nervura3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8731,6 +9007,7 @@
         },
         "Nervura4": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8764,6 +9041,7 @@
         },
         "Nervura5": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8797,6 +9075,7 @@
         },
         "Nervura6": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8830,6 +9109,7 @@
         },
         "Nervura7": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8863,6 +9143,7 @@
         },
         "Nervura8": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8896,6 +9177,7 @@
         },
         "Nervura9": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8929,6 +9211,7 @@
         },
         "Nervura10": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8962,6 +9245,7 @@
         },
         "Nervura11": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -8995,6 +9279,7 @@
         },
         "Nervura12": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9028,6 +9313,7 @@
         },
         "Nervura13": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9061,6 +9347,7 @@
         },
         "Nervura14": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9094,6 +9381,7 @@
         },
         "Nervura15": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9127,6 +9415,7 @@
         },
         "Nervura16": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9160,6 +9449,7 @@
         },
         "Nervura17": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9193,6 +9483,7 @@
         },
         "Nervura18": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9226,6 +9517,7 @@
         },
         "Nervura19": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9259,6 +9551,7 @@
         },
         "Quina20": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9292,6 +9585,7 @@
         },
         "Quina21": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9325,6 +9619,7 @@
         },
         "Quina22": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9358,6 +9653,7 @@
         },
         "Quina23": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9391,6 +9687,7 @@
         },
         "Etiqueta24": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9423,6 +9720,7 @@
           },
           "Rotulo": {
             "$className": "SurfaceGui",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Face": "Back",
               "SizingMode": "PixelsPerStud",
@@ -9432,6 +9730,7 @@
             },
             "Texto": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -9472,6 +9771,7 @@
         },
         "Trava25": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9505,6 +9805,7 @@
         },
         "Trava26": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9539,8 +9840,10 @@
       },
       "Conteiner2": {
         "$className": "Folder",
+        "$ignoreUnknownInstances": false,
         "Caixa1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9574,6 +9877,7 @@
         },
         "Nervura2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9607,6 +9911,7 @@
         },
         "Nervura3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9640,6 +9945,7 @@
         },
         "Nervura4": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9673,6 +9979,7 @@
         },
         "Nervura5": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9706,6 +10013,7 @@
         },
         "Nervura6": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9739,6 +10047,7 @@
         },
         "Nervura7": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9772,6 +10081,7 @@
         },
         "Nervura8": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9805,6 +10115,7 @@
         },
         "Nervura9": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9838,6 +10149,7 @@
         },
         "Nervura10": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9871,6 +10183,7 @@
         },
         "Nervura11": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9904,6 +10217,7 @@
         },
         "Nervura12": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9937,6 +10251,7 @@
         },
         "Nervura13": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9970,6 +10285,7 @@
         },
         "Nervura14": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10003,6 +10319,7 @@
         },
         "Nervura15": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10036,6 +10353,7 @@
         },
         "Nervura16": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10069,6 +10387,7 @@
         },
         "Nervura17": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10102,6 +10421,7 @@
         },
         "Nervura18": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10135,6 +10455,7 @@
         },
         "Nervura19": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10168,6 +10489,7 @@
         },
         "Quina20": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10201,6 +10523,7 @@
         },
         "Quina21": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10234,6 +10557,7 @@
         },
         "Quina22": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10267,6 +10591,7 @@
         },
         "Quina23": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10300,6 +10625,7 @@
         },
         "Etiqueta24": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10332,6 +10658,7 @@
           },
           "Rotulo": {
             "$className": "SurfaceGui",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Face": "Back",
               "SizingMode": "PixelsPerStud",
@@ -10341,6 +10668,7 @@
             },
             "Texto": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -10381,6 +10709,7 @@
         },
         "Trava25": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10414,6 +10743,7 @@
         },
         "Trava26": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10448,8 +10778,10 @@
       },
       "Conteiner3": {
         "$className": "Folder",
+        "$ignoreUnknownInstances": false,
         "Caixa1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10483,6 +10815,7 @@
         },
         "Nervura2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10516,6 +10849,7 @@
         },
         "Nervura3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10549,6 +10883,7 @@
         },
         "Nervura4": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10582,6 +10917,7 @@
         },
         "Nervura5": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10615,6 +10951,7 @@
         },
         "Nervura6": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10648,6 +10985,7 @@
         },
         "Nervura7": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10681,6 +11019,7 @@
         },
         "Nervura8": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10714,6 +11053,7 @@
         },
         "Nervura9": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10747,6 +11087,7 @@
         },
         "Nervura10": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10780,6 +11121,7 @@
         },
         "Nervura11": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10813,6 +11155,7 @@
         },
         "Nervura12": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10846,6 +11189,7 @@
         },
         "Nervura13": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10879,6 +11223,7 @@
         },
         "Nervura14": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10912,6 +11257,7 @@
         },
         "Nervura15": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10945,6 +11291,7 @@
         },
         "Nervura16": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10978,6 +11325,7 @@
         },
         "Nervura17": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11011,6 +11359,7 @@
         },
         "Nervura18": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11044,6 +11393,7 @@
         },
         "Nervura19": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11077,6 +11427,7 @@
         },
         "Quina20": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11110,6 +11461,7 @@
         },
         "Quina21": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11143,6 +11495,7 @@
         },
         "Quina22": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11176,6 +11529,7 @@
         },
         "Quina23": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11209,6 +11563,7 @@
         },
         "Etiqueta24": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11241,6 +11596,7 @@
           },
           "Rotulo": {
             "$className": "SurfaceGui",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Face": "Back",
               "SizingMode": "PixelsPerStud",
@@ -11250,6 +11606,7 @@
             },
             "Texto": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -11290,6 +11647,7 @@
         },
         "Trava25": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11323,6 +11681,7 @@
         },
         "Trava26": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11358,8 +11717,10 @@
     },
     "Guindaste": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Perna1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11393,6 +11754,7 @@
       },
       "Perna2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11426,6 +11788,7 @@
       },
       "Trilho3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11454,6 +11817,7 @@
       },
       "Trava4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11487,6 +11851,7 @@
       },
       "Perna5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11520,6 +11885,7 @@
       },
       "Perna6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11553,6 +11919,7 @@
       },
       "Trilho7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11581,6 +11948,7 @@
       },
       "Trava8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11614,6 +11982,7 @@
       },
       "Viga9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11642,6 +12011,7 @@
       },
       "Viga10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11670,6 +12040,7 @@
       },
       "Listra11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11703,6 +12074,7 @@
       },
       "Listra12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11736,6 +12108,7 @@
       },
       "Listra13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11769,6 +12142,7 @@
       },
       "Listra14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11802,6 +12176,7 @@
       },
       "Listra15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11835,6 +12210,7 @@
       },
       "Listra16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11868,6 +12244,7 @@
       },
       "Listra17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11901,6 +12278,7 @@
       },
       "Listra18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11934,6 +12312,7 @@
       },
       "Carro19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11962,6 +12341,7 @@
       },
       "Cabine20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11990,6 +12370,7 @@
       },
       "Vidro21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12018,6 +12399,7 @@
       },
       "Cabo22": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12051,6 +12433,7 @@
       },
       "Cabo23": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12084,6 +12467,7 @@
       },
       "Moitao24": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12112,6 +12496,7 @@
       },
       "Carga25": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12145,6 +12530,7 @@
       },
       "Placa26": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12172,6 +12558,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -12181,6 +12568,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -12221,6 +12609,7 @@
       },
       "Farol27": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12251,8 +12640,10 @@
     },
     "Antena": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Base1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12287,6 +12678,7 @@
       },
       "Torre2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12321,6 +12713,7 @@
       },
       "Berco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12354,6 +12747,7 @@
       },
       "Prato4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12388,6 +12782,7 @@
       },
       "Prato5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12422,6 +12817,7 @@
       },
       "Prato6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12456,6 +12852,7 @@
       },
       "Prato7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12490,6 +12887,7 @@
       },
       "Prato8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12524,6 +12922,7 @@
       },
       "Haste9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12557,6 +12956,7 @@
       },
       "Haste10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12590,6 +12990,7 @@
       },
       "Haste11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12623,6 +13024,7 @@
       },
       "Receptor12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12657,6 +13059,7 @@
       },
       "Armario13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12690,6 +13093,7 @@
       },
       "Led14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12724,8 +13128,10 @@
     },
     "AntenaPequena": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Base1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12760,6 +13166,7 @@
       },
       "Torre2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12794,6 +13201,7 @@
       },
       "Berco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12827,6 +13235,7 @@
       },
       "Prato4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12861,6 +13270,7 @@
       },
       "Prato5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12895,6 +13305,7 @@
       },
       "Prato6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12929,6 +13340,7 @@
       },
       "Prato7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12963,6 +13375,7 @@
       },
       "Prato8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12997,6 +13410,7 @@
       },
       "Haste9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13030,6 +13444,7 @@
       },
       "Haste10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13063,6 +13478,7 @@
       },
       "Haste11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13096,6 +13512,7 @@
       },
       "Receptor12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13130,6 +13547,7 @@
       },
       "Armario13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13163,6 +13581,7 @@
       },
       "Led14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13197,8 +13616,10 @@
     },
     "Britador0": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Pe1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13232,6 +13653,7 @@
       },
       "Pe2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13265,6 +13687,7 @@
       },
       "Pe3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13298,6 +13721,7 @@
       },
       "Pe4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13331,6 +13755,7 @@
       },
       "Corpo5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13364,6 +13789,7 @@
       },
       "Aba6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13397,6 +13823,7 @@
       },
       "Bica7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13430,6 +13857,7 @@
       },
       "Correia8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13463,6 +13891,7 @@
       },
       "Longarina9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13496,6 +13925,7 @@
       },
       "Longarina10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13529,6 +13959,7 @@
       },
       "Pedra11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13562,6 +13993,7 @@
       },
       "Pedra12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13595,6 +14027,7 @@
       },
       "Pedra13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13628,6 +14061,7 @@
       },
       "Pedra14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13661,6 +14095,7 @@
       },
       "Pedra15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13694,6 +14129,7 @@
       },
       "Monte16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13727,6 +14163,7 @@
       },
       "Monte17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13760,6 +14197,7 @@
       },
       "Monte18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13793,6 +14231,7 @@
       },
       "Monte19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13826,6 +14265,7 @@
       },
       "Placa20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13858,6 +14298,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -13867,6 +14308,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -13908,8 +14350,10 @@
     },
     "Britador1": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Pe1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13943,6 +14387,7 @@
       },
       "Pe2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -13976,6 +14421,7 @@
       },
       "Pe3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14009,6 +14455,7 @@
       },
       "Pe4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14042,6 +14489,7 @@
       },
       "Corpo5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14075,6 +14523,7 @@
       },
       "Aba6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14108,6 +14557,7 @@
       },
       "Bica7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14141,6 +14591,7 @@
       },
       "Correia8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14174,6 +14625,7 @@
       },
       "Longarina9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14207,6 +14659,7 @@
       },
       "Longarina10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14240,6 +14693,7 @@
       },
       "Pedra11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14273,6 +14727,7 @@
       },
       "Pedra12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14306,6 +14761,7 @@
       },
       "Pedra13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14339,6 +14795,7 @@
       },
       "Pedra14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14372,6 +14829,7 @@
       },
       "Pedra15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14405,6 +14863,7 @@
       },
       "Monte16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14438,6 +14897,7 @@
       },
       "Monte17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14471,6 +14931,7 @@
       },
       "Monte18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14504,6 +14965,7 @@
       },
       "Monte19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14537,6 +14999,7 @@
       },
       "Placa20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14569,6 +15032,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -14578,6 +15042,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -14619,8 +15084,10 @@
     },
     "Britador2": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Pe1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14654,6 +15121,7 @@
       },
       "Pe2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14687,6 +15155,7 @@
       },
       "Pe3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14720,6 +15189,7 @@
       },
       "Pe4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14753,6 +15223,7 @@
       },
       "Corpo5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14786,6 +15257,7 @@
       },
       "Aba6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14819,6 +15291,7 @@
       },
       "Bica7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14852,6 +15325,7 @@
       },
       "Correia8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14885,6 +15359,7 @@
       },
       "Longarina9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14918,6 +15393,7 @@
       },
       "Longarina10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14951,6 +15427,7 @@
       },
       "Pedra11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -14984,6 +15461,7 @@
       },
       "Pedra12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15017,6 +15495,7 @@
       },
       "Pedra13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15050,6 +15529,7 @@
       },
       "Pedra14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15083,6 +15563,7 @@
       },
       "Pedra15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15116,6 +15597,7 @@
       },
       "Monte16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15149,6 +15631,7 @@
       },
       "Monte17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15182,6 +15665,7 @@
       },
       "Monte18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15215,6 +15699,7 @@
       },
       "Monte19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15248,6 +15733,7 @@
       },
       "Placa20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15280,6 +15766,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -15289,6 +15776,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -15330,8 +15818,10 @@
     },
     "Britador3": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Pe1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15365,6 +15855,7 @@
       },
       "Pe2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15398,6 +15889,7 @@
       },
       "Pe3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15431,6 +15923,7 @@
       },
       "Pe4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15464,6 +15957,7 @@
       },
       "Corpo5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15497,6 +15991,7 @@
       },
       "Aba6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15530,6 +16025,7 @@
       },
       "Bica7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15563,6 +16059,7 @@
       },
       "Correia8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15596,6 +16093,7 @@
       },
       "Longarina9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15629,6 +16127,7 @@
       },
       "Longarina10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15662,6 +16161,7 @@
       },
       "Pedra11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15695,6 +16195,7 @@
       },
       "Pedra12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15728,6 +16229,7 @@
       },
       "Pedra13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15761,6 +16263,7 @@
       },
       "Pedra14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15794,6 +16297,7 @@
       },
       "Pedra15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15827,6 +16331,7 @@
       },
       "Monte16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15860,6 +16365,7 @@
       },
       "Monte17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15893,6 +16399,7 @@
       },
       "Monte18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15926,6 +16433,7 @@
       },
       "Monte19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15959,6 +16467,7 @@
       },
       "Placa20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -15991,6 +16500,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -16000,6 +16510,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -16041,8 +16552,10 @@
     },
     "Britador4": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Pe1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16076,6 +16589,7 @@
       },
       "Pe2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16109,6 +16623,7 @@
       },
       "Pe3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16142,6 +16657,7 @@
       },
       "Pe4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16175,6 +16691,7 @@
       },
       "Corpo5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16208,6 +16725,7 @@
       },
       "Aba6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16241,6 +16759,7 @@
       },
       "Bica7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16274,6 +16793,7 @@
       },
       "Correia8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16307,6 +16827,7 @@
       },
       "Longarina9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16340,6 +16861,7 @@
       },
       "Longarina10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16373,6 +16895,7 @@
       },
       "Pedra11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16406,6 +16929,7 @@
       },
       "Pedra12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16439,6 +16963,7 @@
       },
       "Pedra13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16472,6 +16997,7 @@
       },
       "Pedra14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16505,6 +17031,7 @@
       },
       "Pedra15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16538,6 +17065,7 @@
       },
       "Monte16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16571,6 +17099,7 @@
       },
       "Monte17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16604,6 +17133,7 @@
       },
       "Monte18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16637,6 +17167,7 @@
       },
       "Monte19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16670,6 +17201,7 @@
       },
       "Placa20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16702,6 +17234,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -16711,6 +17244,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -16752,8 +17286,10 @@
     },
     "Britador5": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Pe1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16787,6 +17323,7 @@
       },
       "Pe2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16820,6 +17357,7 @@
       },
       "Pe3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16853,6 +17391,7 @@
       },
       "Pe4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16886,6 +17425,7 @@
       },
       "Corpo5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16919,6 +17459,7 @@
       },
       "Aba6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16952,6 +17493,7 @@
       },
       "Bica7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -16985,6 +17527,7 @@
       },
       "Correia8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17018,6 +17561,7 @@
       },
       "Longarina9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17051,6 +17595,7 @@
       },
       "Longarina10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17084,6 +17629,7 @@
       },
       "Pedra11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17117,6 +17663,7 @@
       },
       "Pedra12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17150,6 +17697,7 @@
       },
       "Pedra13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17183,6 +17731,7 @@
       },
       "Pedra14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17216,6 +17765,7 @@
       },
       "Pedra15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17249,6 +17799,7 @@
       },
       "Monte16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17282,6 +17833,7 @@
       },
       "Monte17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17315,6 +17867,7 @@
       },
       "Monte18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17348,6 +17901,7 @@
       },
       "Monte19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17381,6 +17935,7 @@
       },
       "Placa20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17413,6 +17968,7 @@
         },
         "Rotulo": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -17422,6 +17978,7 @@
           },
           "Texto": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -17463,8 +18020,10 @@
     },
     "Perfuratriz0": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Esteira1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17493,6 +18052,7 @@
       },
       "Roda2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17522,6 +18082,7 @@
       },
       "Roda3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17551,6 +18112,7 @@
       },
       "Roda4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17580,6 +18142,7 @@
       },
       "Esteira5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17608,6 +18171,7 @@
       },
       "Roda6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17637,6 +18201,7 @@
       },
       "Roda7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17666,6 +18231,7 @@
       },
       "Roda8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17695,6 +18261,7 @@
       },
       "Chassi9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17723,6 +18290,7 @@
       },
       "Motor10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17751,6 +18319,7 @@
       },
       "Grade11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17779,6 +18348,7 @@
       },
       "Cabine12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17807,6 +18377,7 @@
       },
       "Vidro13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17835,6 +18406,7 @@
       },
       "Mastro14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17868,6 +18440,7 @@
       },
       "Broca15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17901,6 +18474,7 @@
       },
       "Cabecote16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17929,6 +18503,7 @@
       },
       "Coroa17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17963,6 +18538,7 @@
       },
       "Giroflex18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -17991,6 +18567,7 @@
       },
       "Entulho19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18019,6 +18596,7 @@
       },
       "Entulho20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18052,6 +18630,7 @@
       },
       "Entulho21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18086,8 +18665,10 @@
     },
     "Perfuratriz1": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Esteira1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18121,6 +18702,7 @@
       },
       "Roda2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18155,6 +18737,7 @@
       },
       "Roda3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18189,6 +18772,7 @@
       },
       "Roda4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18223,6 +18807,7 @@
       },
       "Esteira5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18256,6 +18841,7 @@
       },
       "Roda6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18290,6 +18876,7 @@
       },
       "Roda7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18324,6 +18911,7 @@
       },
       "Roda8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18358,6 +18946,7 @@
       },
       "Chassi9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18391,6 +18980,7 @@
       },
       "Motor10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18424,6 +19014,7 @@
       },
       "Grade11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18457,6 +19048,7 @@
       },
       "Cabine12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18490,6 +19082,7 @@
       },
       "Vidro13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18523,6 +19116,7 @@
       },
       "Mastro14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18556,6 +19150,7 @@
       },
       "Broca15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18589,6 +19184,7 @@
       },
       "Cabecote16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18622,6 +19218,7 @@
       },
       "Coroa17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18656,6 +19253,7 @@
       },
       "Giroflex18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18689,6 +19287,7 @@
       },
       "Entulho19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18722,6 +19321,7 @@
       },
       "Entulho20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18755,6 +19355,7 @@
       },
       "Entulho21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18789,8 +19390,10 @@
     },
     "Perfuratriz2": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Esteira1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18824,6 +19427,7 @@
       },
       "Roda2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18858,6 +19462,7 @@
       },
       "Roda3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18892,6 +19497,7 @@
       },
       "Roda4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18926,6 +19532,7 @@
       },
       "Esteira5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18959,6 +19566,7 @@
       },
       "Roda6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -18993,6 +19601,7 @@
       },
       "Roda7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19027,6 +19636,7 @@
       },
       "Roda8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19061,6 +19671,7 @@
       },
       "Chassi9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19094,6 +19705,7 @@
       },
       "Motor10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19127,6 +19739,7 @@
       },
       "Grade11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19160,6 +19773,7 @@
       },
       "Cabine12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19193,6 +19807,7 @@
       },
       "Vidro13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19226,6 +19841,7 @@
       },
       "Mastro14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19259,6 +19875,7 @@
       },
       "Broca15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19292,6 +19909,7 @@
       },
       "Cabecote16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19325,6 +19943,7 @@
       },
       "Coroa17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19359,6 +19978,7 @@
       },
       "Giroflex18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19392,6 +20012,7 @@
       },
       "Entulho19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19425,6 +20046,7 @@
       },
       "Entulho20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19458,6 +20080,7 @@
       },
       "Entulho21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19492,8 +20115,10 @@
     },
     "Perfuratriz3": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Esteira1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19527,6 +20152,7 @@
       },
       "Roda2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19561,6 +20187,7 @@
       },
       "Roda3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19595,6 +20222,7 @@
       },
       "Roda4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19629,6 +20257,7 @@
       },
       "Esteira5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19662,6 +20291,7 @@
       },
       "Roda6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19696,6 +20326,7 @@
       },
       "Roda7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19730,6 +20361,7 @@
       },
       "Roda8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19764,6 +20396,7 @@
       },
       "Chassi9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19797,6 +20430,7 @@
       },
       "Motor10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19830,6 +20464,7 @@
       },
       "Grade11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19863,6 +20498,7 @@
       },
       "Cabine12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19896,6 +20532,7 @@
       },
       "Vidro13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19929,6 +20566,7 @@
       },
       "Mastro14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19962,6 +20600,7 @@
       },
       "Broca15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -19995,6 +20634,7 @@
       },
       "Cabecote16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20028,6 +20668,7 @@
       },
       "Coroa17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20062,6 +20703,7 @@
       },
       "Giroflex18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20095,6 +20737,7 @@
       },
       "Entulho19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20128,6 +20771,7 @@
       },
       "Entulho20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20161,6 +20805,7 @@
       },
       "Entulho21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20195,8 +20840,10 @@
     },
     "Perfuratriz4": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Esteira1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20230,6 +20877,7 @@
       },
       "Roda2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20264,6 +20912,7 @@
       },
       "Roda3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20298,6 +20947,7 @@
       },
       "Roda4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20332,6 +20982,7 @@
       },
       "Esteira5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20365,6 +21016,7 @@
       },
       "Roda6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20399,6 +21051,7 @@
       },
       "Roda7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20433,6 +21086,7 @@
       },
       "Roda8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20467,6 +21121,7 @@
       },
       "Chassi9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20500,6 +21155,7 @@
       },
       "Motor10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20533,6 +21189,7 @@
       },
       "Grade11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20566,6 +21223,7 @@
       },
       "Cabine12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20599,6 +21257,7 @@
       },
       "Vidro13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20632,6 +21291,7 @@
       },
       "Mastro14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20665,6 +21325,7 @@
       },
       "Broca15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20698,6 +21359,7 @@
       },
       "Cabecote16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20731,6 +21393,7 @@
       },
       "Coroa17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20765,6 +21428,7 @@
       },
       "Giroflex18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20798,6 +21462,7 @@
       },
       "Entulho19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20831,6 +21496,7 @@
       },
       "Entulho20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20864,6 +21530,7 @@
       },
       "Entulho21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20898,8 +21565,10 @@
     },
     "Perfuratriz5": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Esteira1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20933,6 +21602,7 @@
       },
       "Roda2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -20967,6 +21637,7 @@
       },
       "Roda3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21001,6 +21672,7 @@
       },
       "Roda4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21035,6 +21707,7 @@
       },
       "Esteira5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21068,6 +21741,7 @@
       },
       "Roda6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21102,6 +21776,7 @@
       },
       "Roda7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21136,6 +21811,7 @@
       },
       "Roda8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21170,6 +21846,7 @@
       },
       "Chassi9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21203,6 +21880,7 @@
       },
       "Motor10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21236,6 +21914,7 @@
       },
       "Grade11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21269,6 +21948,7 @@
       },
       "Cabine12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21302,6 +21982,7 @@
       },
       "Vidro13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21335,6 +22016,7 @@
       },
       "Mastro14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21368,6 +22050,7 @@
       },
       "Broca15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21401,6 +22084,7 @@
       },
       "Cabecote16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21434,6 +22118,7 @@
       },
       "Coroa17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21468,6 +22153,7 @@
       },
       "Giroflex18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21501,6 +22187,7 @@
       },
       "Entulho19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21534,6 +22221,7 @@
       },
       "Entulho20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21567,6 +22255,7 @@
       },
       "Entulho21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21601,8 +22290,10 @@
     },
     "Perfuratriz6": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Esteira1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21636,6 +22327,7 @@
       },
       "Roda2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21670,6 +22362,7 @@
       },
       "Roda3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21704,6 +22397,7 @@
       },
       "Roda4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21738,6 +22432,7 @@
       },
       "Esteira5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21771,6 +22466,7 @@
       },
       "Roda6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21805,6 +22501,7 @@
       },
       "Roda7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21839,6 +22536,7 @@
       },
       "Roda8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21873,6 +22571,7 @@
       },
       "Chassi9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21906,6 +22605,7 @@
       },
       "Motor10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21939,6 +22639,7 @@
       },
       "Grade11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -21972,6 +22673,7 @@
       },
       "Cabine12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22005,6 +22707,7 @@
       },
       "Vidro13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22038,6 +22741,7 @@
       },
       "Mastro14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22071,6 +22775,7 @@
       },
       "Broca15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22104,6 +22809,7 @@
       },
       "Cabecote16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22137,6 +22843,7 @@
       },
       "Coroa17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22171,6 +22878,7 @@
       },
       "Giroflex18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22204,6 +22912,7 @@
       },
       "Entulho19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22237,6 +22946,7 @@
       },
       "Entulho20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22270,6 +22980,7 @@
       },
       "Entulho21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22304,8 +23015,10 @@
     },
     "Holofote0": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22339,6 +23052,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22372,6 +23086,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22405,6 +23120,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22438,6 +23154,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22471,6 +23188,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22504,6 +23222,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22537,6 +23256,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22570,6 +23290,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22603,6 +23324,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22636,6 +23358,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22669,6 +23392,7 @@
       },
       "Foco12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22702,6 +23426,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -22716,6 +23441,7 @@
       },
       "Escora13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22750,8 +23476,10 @@
     },
     "Holofote1": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22785,6 +23513,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22818,6 +23547,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22851,6 +23581,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22884,6 +23615,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22917,6 +23649,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22950,6 +23683,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -22983,6 +23717,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23016,6 +23751,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23049,6 +23785,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23082,6 +23819,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23115,6 +23853,7 @@
       },
       "Escora12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23149,8 +23888,10 @@
     },
     "Holofote2": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23184,6 +23925,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23217,6 +23959,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23250,6 +23993,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23283,6 +24027,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23316,6 +24061,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23349,6 +24095,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23382,6 +24129,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23415,6 +24163,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23448,6 +24197,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23481,6 +24231,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23514,6 +24265,7 @@
       },
       "Foco12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23547,6 +24299,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -23561,6 +24314,7 @@
       },
       "Escora13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23595,8 +24349,10 @@
     },
     "Holofote3": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23630,6 +24386,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23663,6 +24420,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23696,6 +24454,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23729,6 +24488,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23762,6 +24522,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23795,6 +24556,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23828,6 +24590,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23861,6 +24624,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23894,6 +24658,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23927,6 +24692,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23960,6 +24726,7 @@
       },
       "Escora12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -23994,8 +24761,10 @@
     },
     "Holofote4": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24029,6 +24798,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24062,6 +24832,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24095,6 +24866,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24128,6 +24900,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24161,6 +24934,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24194,6 +24968,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24227,6 +25002,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24260,6 +25036,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24293,6 +25070,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24326,6 +25104,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24359,6 +25138,7 @@
       },
       "Foco12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24392,6 +25172,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -24406,6 +25187,7 @@
       },
       "Escora13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24440,8 +25222,10 @@
     },
     "Holofote5": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24475,6 +25259,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24508,6 +25293,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24541,6 +25327,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24574,6 +25361,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24607,6 +25395,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24640,6 +25429,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24673,6 +25463,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24706,6 +25497,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24739,6 +25531,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24772,6 +25565,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24805,6 +25599,7 @@
       },
       "Escora12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24839,8 +25634,10 @@
     },
     "Holofote6": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24874,6 +25671,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24907,6 +25705,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24940,6 +25739,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -24973,6 +25773,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25006,6 +25807,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25039,6 +25841,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25072,6 +25875,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25105,6 +25909,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25138,6 +25943,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25171,6 +25977,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25204,6 +26011,7 @@
       },
       "Foco12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25237,6 +26045,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -25251,6 +26060,7 @@
       },
       "Escora13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25285,8 +26095,10 @@
     },
     "Holofote7": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25320,6 +26132,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25353,6 +26166,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25386,6 +26200,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25419,6 +26234,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25452,6 +26268,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25485,6 +26302,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25518,6 +26336,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25551,6 +26370,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25584,6 +26404,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25617,6 +26438,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25650,6 +26472,7 @@
       },
       "Escora12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25684,8 +26507,10 @@
     },
     "Holofote8": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25719,6 +26544,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25752,6 +26578,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25785,6 +26612,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25818,6 +26646,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25851,6 +26680,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25884,6 +26714,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25917,6 +26748,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25950,6 +26782,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -25983,6 +26816,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26016,6 +26850,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26049,6 +26884,7 @@
       },
       "Foco12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26082,6 +26918,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -26096,6 +26933,7 @@
       },
       "Escora13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26130,8 +26968,10 @@
     },
     "Holofote9": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26165,6 +27005,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26198,6 +27039,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26231,6 +27073,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26264,6 +27107,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26297,6 +27141,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26330,6 +27175,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26363,6 +27209,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26396,6 +27243,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26429,6 +27277,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26462,6 +27311,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26495,6 +27345,7 @@
       },
       "Escora12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26529,8 +27380,10 @@
     },
     "Holofote10": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Sapata1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26564,6 +27417,7 @@
       },
       "Mastro2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26597,6 +27451,7 @@
       },
       "Braco3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26630,6 +27485,7 @@
       },
       "Caixa4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26663,6 +27519,7 @@
       },
       "Lente5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26696,6 +27553,7 @@
       },
       "Caixa6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26729,6 +27587,7 @@
       },
       "Lente7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26762,6 +27621,7 @@
       },
       "Caixa8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26795,6 +27655,7 @@
       },
       "Lente9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26828,6 +27689,7 @@
       },
       "Caixa10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26861,6 +27723,7 @@
       },
       "Lente11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26894,6 +27757,7 @@
       },
       "Foco12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -26927,6 +27791,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -26941,6 +27806,7 @@
       },
       "Escora13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
