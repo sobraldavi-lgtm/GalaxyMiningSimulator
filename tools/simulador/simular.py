@@ -219,7 +219,8 @@ def montar(cenario_txt, trocas=()):
     partes += [f"SOURCES[ {lua(k)} ] = " + lua(v) for k, v in fontes.items()]
     # Um arquivo só: dados, simulador e cenário (cada um em seu escopo).
     return "do " + "\n".join(partes) + "\n end\ndo " + (AQUI / "roblox.luau").read_text() \
-        + "\nend\ndo\n" + cenario_txt + "\nend\nSim.finish()\n"
+        + "\nend\nlocal certo, motivo = xpcall(function()\n" + cenario_txt \
+        + "\nend, function(e) return tostring(e) .. '\\n' .. debug.traceback() end)\nSim.finish()\nif not certo then error(motivo, 0) end\n"
 
 
 def executar(programa, opcoes=()):
@@ -246,7 +247,7 @@ def main():
         else:
             print(linha)
     if r.returncode or erros is None:
-        print(r.stdout[-1500:] if erros is None else "", r.stderr[-3000:])
+        print(r.stderr[-3000:])
         raise SystemExit("Simulação interrompida")
     if erros:
         raise SystemExit(f"{erros} erro(s) de execução")

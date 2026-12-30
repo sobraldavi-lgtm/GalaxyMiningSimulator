@@ -103,6 +103,7 @@ local function newBot(p)
 				end
 			end
 		end
+		if value.Pot and old.Pot and value.Pot.Done > old.Pot.Done then note("panela", Config.Pot.Items[value.Pot.Done].Name) end
 		if value.Message and (value.Tone == "error" or value.Tone == "warning") then
 			local key = value.Message:gsub("[%d%.,]+", "#")
 			bot.denied[key] = (bot.denied[key] or 0) + 1
@@ -173,6 +174,10 @@ local function newBot(p)
 			if hitsFor(mission.Target, state.Power) <= p.patience and state.Capacity >= Config.Ores[mission.Target].Weight then return mission.Target end
 			bot.tooHard = math.max(bot.tooHard or 0, hitsFor(mission.Target, state.Power))
 		end
+		-- Pedido da Vó: quando a missão pede, ou de passagem, para quem gosta de recado.
+		local pot = state.Pot
+		local item = pot and pot.Open and pot.Wait == 0 and Config.Pot.Items[pot.Done + 1]
+		if item and unlocked(Config.Zones[zoneOf[item.Ore]]) and (mission and mission.Kind == "Pot" or rng:NextNumber() < p.attention * 0.5) then return item.Ore end
 		local best, bestScore
 		for _, zone in ipairs(Config.Zones) do
 			if unlocked(zone) then

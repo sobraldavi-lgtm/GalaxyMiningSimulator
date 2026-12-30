@@ -55,11 +55,16 @@ task.delay(3, function()
 		end
 	end
 	-- Scripts fora das pastas do projeto Rojo podem rodar código antigo.
-	local managed = {
-		game:GetService("ServerScriptService"):FindFirstChild("Server"),
-		game:GetService("StarterPlayer").StarterPlayerScripts:FindFirstChild("Client"),
-		game:GetService("ReplicatedFirst"):FindFirstChild("GalaxyLoading"),
-	}
+	-- Uma a uma: pasta ausente viraria um nil no meio da lista e esconderia as seguintes.
+	local managed = {}
+	for _, place in ipairs({
+		{ game:GetService("ServerScriptService"), "Server" },
+		{ game:GetService("StarterPlayer").StarterPlayerScripts, "Client" },
+		{ game:GetService("ReplicatedFirst"), "GalaxyLoading" },
+	}) do
+		local root = place[1]:FindFirstChild(place[2])
+		if root then table.insert(managed, root) end
+	end
 	local strays = 0
 	for _, serviceName in ipairs(SERVICES) do
 		local ok, service = pcall(game.GetService, game, serviceName)

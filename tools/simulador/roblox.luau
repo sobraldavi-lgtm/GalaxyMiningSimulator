@@ -466,6 +466,12 @@ readers.AbsoluteSize = function(self) local s = Sim.layout(self) return v2(s.w, 
 readers.AbsolutePosition = function(self) local s = Sim.layout(self) return v2(s.x, s.y - (Sim.inset(self) and 58 or 0)) end
 readers.AbsoluteContentSize = function(self) return Sim.contentSize(self) end
 readers.TextBounds = function(self) return v2(#self.Text * self.TextSize * 0.5, self.TextSize) end
+readers.TextFits = function() return true end -- fonte aproximada: o corte de texto só se vê no Studio
+readers.FloorMaterial = function(self)
+	local root = self.Parent and self.Parent:FindFirstChild("HumanoidRootPart")
+	local hit = root and workspace:Raycast(root.Position, v3(0, -6, 0))
+	return hit and Enum.Material.Plastic or Enum.Material.Air
+end
 readers.ViewportSize = function() return Sim.viewport end
 readers.WorldPosition = function(self, d) if d.class == "Attachment" and d.parent then return d.parent.CFrame * d.props.Position end end
 readers.MoveDirection = function() return v3() end
@@ -511,7 +517,7 @@ Instance = { new = function(class, parent)
 end }
 Sim.data, Sim.create, Sim.isA = data, create, isA
 
-function methods.GetServerTimeNow(self) assert(data[self].class == "Workspace") return 1700000000 + Sim.now end
+function methods.GetServerTimeNow(self) assert(data[self].class == "Workspace") return 1798000000 + Sim.now end
 function methods.GetChildren(self) return table.clone(data[self].children) end
 function methods.GetDescendants(self)
 	local out = {}
@@ -1018,7 +1024,8 @@ methods.Create = function(_, object, info, goal)
 end
 methods.AddItem = function(_, object, seconds) assert(typeof(object) == "Instance") task.delay(seconds or 10, function() object:Destroy() end) end
 methods.RemoveDefaultLoadingScreen = function() end
-methods.PreloadAsync = function() end
+methods.PreloadAsync = function(_, list, callback) for _, item in ipairs(list) do if callback then callback(item, Enum.AssetFetchStatus.Success) end end end
+methods.InvokeServer = function(self, ...) return data[self].props.OnServerInvoke(LocalPlayer, ...) end
 methods.SetCoreGuiEnabled = function(_, kind, on) assert(typeof(kind) == "EnumItem") Sim.core = Sim.core or {} Sim.core[kind.Name] = on end
 methods.GetCoreGuiEnabled = function(_, kind) return not Sim.core or Sim.core[kind.Name] ~= false end
 methods.SetCore = function() end
@@ -1030,8 +1037,29 @@ methods.GetMouseLocation = function() return Sim.mouse or v2(640, 360) end
 methods.IsKeyDown = function() return false end
 methods.GetGuiObjectsAtPosition = function() return {} end
 methods.LogOnboardingFunnelStepEvent = function() end
+-- Medição: guarda o que iria para o painel e confere os limites da documentação.
+Sim.analytics = {}
+local function measured(kind, name, value, fields)
+	assert(type(name) == "string" and #name > 0 and #name <= 50, "nome de evento inválido: " .. tostring(name))
+	assert(type(value) == "number", "valor de evento inválido em " .. name)
+	local count = 0
+	for key, text in pairs(fields or {}) do
+		count += 1
+		assert(ENUMS.AnalyticsCustomFieldKeys and table.find(ENUMS.AnalyticsCustomFieldKeys, key) or string.match(key, "^CustomField0[1-3]$"), "campo inválido: " .. tostring(key))
+		assert(type(text) == "string", "campo sem texto em " .. name)
+	end
+	assert(count <= 3, "campos demais em " .. name)
+	table.insert(Sim.analytics, { Kind = kind, Name = name, Value = value, Fields = fields })
+end
+methods.LogCustomEvent = function(_, player, name, value, fields) assert(player, "sem jogador") measured("custom", name, value or 1, fields) end
+methods.LogFunnelStepEvent = function(_, player, funnel, session, step, stepName, fields)
+	assert(player and type(session) == "string" and step >= 1 and step <= 100, "passo de funil inválido")
+	measured("funnel", funnel, step, fields)
+	Sim.analytics[#Sim.analytics].Step, Sim.analytics[#Sim.analytics].Session = stepName, session
+end
+local guid = 0
+methods.GenerateGUID = function() guid += 1 return string.format("sim-%08d", guid) end
 methods.LogEconomyEvent = function() end
-methods.LogCustomEvent = function() end
 methods.UserOwnsGamePassAsync = function() return false end
 methods.GetProductInfo = function() error("sem rede no simulador") end
 methods.GetProductInfoAsync = methods.GetProductInfo
@@ -1411,7 +1439,10 @@ local function tree(self)
 	local out = {}
 	for k, v in pairs(d.props) do if type(v) ~= "function" and typeof(v) ~= "Instance" then table.insert(out, '"' .. k .. '":' .. json(v)) end end
 	local kids = {}
-	for _, c in ipairs(d.children) do table.insert(kids, tree(c)) end
+	for _, c in ipairs(d.children) do
+		-- Placas presas a peças não fazem parte da tela, mesmo quando são filhas de um ScreenGui.
+		if data[c].class ~= "BillboardGui" and data[c].class ~= "SurfaceGui" then table.insert(kids, tree(c)) end
+	end
 	return '{"class":"' .. d.class .. '","p":{' .. table.concat(out, ",") .. '},"c":[' .. table.concat(kids, ",") .. "]}"
 end
 -- SurfaceGui e BillboardGui na PlayerGui com Adornee aparecem na peça, como no jogo.
