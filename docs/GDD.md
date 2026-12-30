@@ -787,7 +787,7 @@ difícil, e expandir. Decisões (números em `MiningConfig.luau` e em docs/BALAN
 - **Estrelas de pet:** pet repetido sobe uma estrela no que você já tem (até 5), cada uma com +10% do bônus dele, e continua
   devolvendo parte do preço.
 - **Eventos do servidor:** a cada 330 s, entre dois meteoros, um de cinco: Febre do Ouro, Chuva de Estrelas, Feira da Orion, Turbo Coletivo ou Hora do Estudo.
-- **42 missões** (eram 20; hoje são 57): cada planeta tem abrir a licença, uma tarefa do mundo e o guardião.
+- **42 missões** (eram 20; hoje são 61): cada planeta tem abrir a licença, uma tarefa do mundo e o guardião.
 - **Mais difícil:** ferramentas, mochilas, ovos e licenças de Vulkar em diante custam mais, e renascer triplica de preço a cada vez.
 - Nada disso é vendido por Robux.
 
