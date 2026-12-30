@@ -1854,6 +1854,61 @@ iconDrawers.scarf = function(p, accent, ink, light)
 	p:mark(18, 23, 8, 3, light, 0)
 end
 
+-- Fundo do Buraco, desafio do dia e som.
+iconDrawers.daily = function(p, accent, ink, light)
+	p:fill(8, 1.5, 3, 7, C.SteelGray, 1)
+	p:fill(21, 1.5, 3, 7, C.SteelGray, 1)
+	p:layer()
+	p:fill(3.5, 5, 25, 24, light, 2)
+	p:mark(3.5, 5, 25, 7, C.Brick, 2)
+	p:layer()
+	p:fill(11, 15.5, 10, 10, C.Gold, 1)
+	p:fill(11, 15.5, 10, 10, C.Gold, 1, 45)
+end
+iconDrawers.pot = function(p, accent, ink, light)
+	p:mark(10, 1.5, 2, 6, light, 1, 15)
+	p:mark(17, 1, 2, 6, light, 1, -15)
+	p:fill(1.5, 14, 29, 5, shade(C.Brick, 0.25), 2)
+	p:layer()
+	p:fill(5, 11, 22, 17, C.Brick, 4)
+	p:mark(5, 11, 22, 4, Color3.fromHex("#5A3322"), 1.5)
+	p:mark(10, 11.6, 5, 2.4, C.Gold, 1)
+	p:mark(18, 11.6, 4, 2.4, C.Moss, 1)
+	p:mark(8, 18, 3, 7, tint(C.Brick, 0.35), 1.5)
+end
+iconDrawers.stamp = function(p, accent, ink, light)
+	p:fill(3, 3, 26, 26, accent, 3)
+	p:mark(5.5, 5.5, 21, 21, light, 1)
+	p:mark(8, 9, 16, 11, accent, 5.5)
+	p:mark(12, 13, 2.4, 3.4, light, 1)
+	p:mark(17.6, 13, 2.4, 3.4, light, 1)
+	p:mark(8, 22, 16, 2, shade(accent, 0.3), 0)
+end
+iconDrawers.note = function(p, accent, ink, light)
+	p:fill(5, 4, 22, 24, light, 1, -4)
+	for index = 0, 3 do p:mark(8.5, 11 + index * 4, index == 3 and 8 or 15, 1.6, C.Blue, 0, -4) end
+	p:layer()
+	p:fill(12.5, 1, 7, 7, C.Brick, 3.5)
+end
+iconDrawers.music = function(p, accent, ink, light)
+	p:fill(10, 5, 17, 5, accent, 0, -8)
+	p:fill(9.5, 7, 3, 17, accent, 0)
+	p:fill(24, 5, 3, 17, accent, 0)
+	p:layer()
+	p:fill(4, 20, 9, 8, accent, 4)
+	p:fill(18.5, 18, 9, 8, accent, 4)
+	p:mark(6, 21.5, 3, 2, light, 1)
+	p:mark(20.5, 19.5, 3, 2, light, 1)
+end
+iconDrawers.hat = function(p, accent, ink, light)
+	p:fill(12, 2, 8, 24, accent, 2)
+	p:fill(8.5, 14, 15, 12, accent, 2)
+	p:mark(10.5, 9, 11, 3.5, light, 0)
+	p:mark(8.5, 17, 15, 3.5, light, 0)
+	p:layer()
+	p:fill(3, 25, 26, 4.5, shade(accent, 0.2), 1)
+end
+
 -- Desenha o ícone `kind` (32×32). Um nome desconhecido devolve a moldura vazia,
 -- sem erro, para a tela continuar funcionando.
 function Theme.illustration(parent, kind, accent)

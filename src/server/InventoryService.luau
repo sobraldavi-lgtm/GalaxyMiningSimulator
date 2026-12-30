@@ -4,10 +4,12 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AnalyticsService = game:GetService("AnalyticsService")
+local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local InventoryModel = require(script.Parent:WaitForChild("InventoryModel"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
+local Telemetry = require(script.Parent:WaitForChild("Telemetry"))
 local RankingService = require(script.Parent:WaitForChild("RankingService"))
 
 local Service = {}
@@ -152,6 +154,9 @@ function publish(player, message, tone, extra)
 	if player:GetAttribute("Scarf") ~= snapshot.Scarf then
 		player:SetAttribute("Scarf", snapshot.Scarf)
 	end
+	if player:GetAttribute("Hat") ~= snapshot.Hat then
+		player:SetAttribute("Hat", snapshot.Hat)
+	end
 	player:SetAttribute("VIP", snapshot.Passes.VIP == true)
 	player:SetAttribute("NebulaTrail", snapshot.Passes.NebulaTrail == true and snapshot.Settings.GalaxyHideTrail ~= true)
 	if player:GetAttribute("EquippedBackpack") ~= snapshot.BackpackId then
@@ -177,9 +182,13 @@ function publish(player, message, tone, extra)
 	snapshot.ServerDay = today()
 	snapshot.ServerTime = os.time()
 	snapshot.DailyAvailable = inventory:DailyAvailable(today())
+	if snapshot.Daily.Day ~= today() then snapshot.Daily = { Day = today(), Tries = 0, Best = 0, Stamps = 0 } end
+	snapshot.DailyScore = snapshot.Daily.Best
 	if extra then
 		snapshot.DailyClaim = extra.DailyClaim
 		snapshot.StarLit = extra.StarLit -- estrela acesa agora
+		snapshot.PotDone = extra.PotDone -- ingrediente entregue agora: { Name, Index, Total, Credits, Hats }
+		snapshot.PotCall = extra.PotCall -- a Vó acabou de ligar com um pedido
 		snapshot.TripDone = extra.TripDone -- expedição recebida agora: { Pet, Credits, Cores }
 		snapshot.GoTo = extra.GoTo -- compra recusada por distância: a HUD acende o caminho
 	end
@@ -243,9 +252,13 @@ end
 function Service.Add(player, oreType)
 	local inventory = getInventory(player)
 	if not inventory then return false end
-	local success, levelUp, missions = inventory:Mine(oreType)
+	local success, levelUp, missions, dish = inventory:Mine(oreType)
 	if success then
-		publish(player, "+1 " .. Config.Ores[oreType].Name, "pickup", { LevelUp = levelUp, Missions = missions })
+		publish(player, "+1 " .. Config.Ores[oreType].Name, "pickup", { LevelUp = levelUp, Missions = missions, PotDone = dish })
+		if dish then
+			Telemetry.PotItem(player, dish.Name, dish.Index)
+			task.spawn(Service.SaveNow, player)
+		end
 	end
 	return success
 end
@@ -324,8 +337,30 @@ end
 function Service.ReachDepth(player, depth)
 	local inventory = getInventory(player)
 	if not inventory then return end
+	local before = inventory.pitBest
 	local record, missions = inventory:ReachDepth(depth)
-	if record then publish(player, nil, nil, { Missions = missions }) end
+	if not record then return end
+	Telemetry.Record(player, before, depth)
+	publish(player, nil, nil, { Missions = missions, PotCall = before < Config.Pot.From and depth >= Config.Pot.From or nil })
+end
+
+-- Desafio do dia: gasta uma tentativa (devolve o dia, ou nil se acabaram) e guarda o resultado.
+function Service.StartDaily(player)
+	local inventory = getInventory(player)
+	local day = today()
+	if not inventory or not inventory:StartDaily(day) then return nil end
+	publish(player)
+	task.spawn(Service.SaveNow, player) -- a tentativa conta mesmo se o jogador cair
+	return day
+end
+
+function Service.FinishDaily(player, day, score)
+	local inventory = getInventory(player)
+	local prize = inventory and inventory:FinishDaily(day, score)
+	if not prize then return nil end
+	publish(player)
+	if prize.Record then task.spawn(Service.SaveNow, player) end
+	return prize
 end
 
 -- Fim da descida. Devolve { Cores, Credits } pagos.
@@ -401,6 +436,7 @@ end
 
 -- ---------- Salvamento ----------
 local saving = {}
+local kept = {} -- [jogador] = progresso real guardado durante a conferência no Studio
 
 -- Devolve true quando os dados foram gravados (ou o DataStore está em modo memória).
 -- mustRun: espera uma gravação em andamento em vez de pular (saída, recibos).
@@ -415,10 +451,10 @@ local function save(player, release, mustRun)
 	local inventory = getInventory(player)
 	if not inventory then return false end
 	saving[player] = true
-	local ok, result = pcall(DataService.Save, player, inventory:Serialize(), release)
+	local ok, result = pcall(DataService.Save, player, kept[player] or inventory:Serialize(), release)
 	saving[player] = nil
 	task.spawn(function()
-		RankingService.Submit(player, inventory)
+		if not kept[player] then RankingService.Submit(player, inventory) end
 		if release then RankingService.Forget(player) end
 	end)
 	return ok and result == true
@@ -427,6 +463,46 @@ end
 -- Gravação imediata, com resultado (usada para confirmar recibos de compra).
 function Service.SaveNow(player)
 	return save(player, false, true)
+end
+
+-- Ponto da campanha em que o jogador saiu (docs/MEDICAO.md).
+local joinedAt = {}
+local function logLeave(player)
+	local inventory, since = getInventory(player), joinedAt[player]
+	joinedAt[player] = nil
+	if not inventory or not since then return end
+	local index = math.min(inventory.missionIndex, #Config.Missions + 1)
+	local mission = Config.Missions[index]
+	Telemetry.Left(player, math.round((os.clock() - since) / 6) / 10, player:GetAttribute("CurrentPlanet") or "TerraNova",
+		mission and string.format("%02d %s", index, mission.Title) or "Campanha completa",
+		player:GetAttribute("PitDepth") and "No Buraco" or "Na superfície")
+end
+
+-- ---------- Conferência no Studio (StudioCheck.server.luau) ----------
+-- Perfil emprestado: enquanto dura, o que se grava é a cópia do progresso real tirada antes.
+function Service.BeginTest(player)
+	assert(RunService:IsStudio(), "perfil de teste só existe no Studio")
+	local inventory = getInventory(player)
+	kept[player] = kept[player] or inventory:Serialize()
+	return inventory
+end
+
+function Service.IsTesting(player) return kept[player] ~= nil end
+
+function Service.EndTest(player)
+	local data = kept[player]
+	if not data then return false end
+	if player:GetAttribute("PitDepth") then -- o prêmio da descida emprestada cairia no progresso real
+		publish(player, "Suba do Buraco antes de voltar ao seu progresso.", "warning")
+		return false
+	end
+	kept[player] = nil
+	local inventory = InventoryModel.fromData(Config, data, Monetization)
+	inventory.worldEvent = worldEvent
+	inventories[player] = inventory
+	player:SetAttribute("EquippedPet", inventory.equippedPets[1])
+	publish(player, "Seu progresso está de volta.", "info")
+	return true
 end
 
 local function load(player)
@@ -444,6 +520,7 @@ local function load(player)
 	local inventory = InventoryModel.fromData(Config, data, Monetization)
 	inventory.worldEvent = worldEvent
 	inventories[player] = inventory
+	joinedAt[player] = os.clock()
 	-- Passo 1 do funil para quem ainda está no tutorial (o Roblox conta cada
 	-- jogador uma vez por passo), inclusive saves anteriores à analytics.
 	if inventory.missionIndex <= #Config.Missions then
@@ -520,6 +597,25 @@ local function travel(player, inventory, planetId, now)
 	publish(player, "Viagem concluída: bem-vindo a " .. planet.Name .. "!", "success")
 end
 
+-- Conferência no Studio: chega a um mundo, ou à entrada do Buraco ("Pit"), sem licença nem espera.
+function Service.PlaceForTest(player, place)
+	assert(RunService:IsStudio(), "atalho de teste só existe no Studio")
+	local root = alive(player)
+	if not root or player:GetAttribute("PitDepth") then return false end
+	local target
+	if place == "Pit" then
+		local back = workspace.TerraNova.Pit:FindFirstChild("Return")
+		target = back and CFrame.new(back.Position + Vector3.new(0, 3.2, 0))
+	else
+		target = arrivalCFrame(place)
+	end
+	if not target then return false end
+	root.AssemblyLinearVelocity = Vector3.zero
+	player.Character:PivotTo(target)
+	player:SetAttribute("CurrentPlanet", place == "Pit" and "TerraNova" or place)
+	return true
+end
+
 -- ---------- Ações do cliente ----------
 local handleAction
 local function trackedAction(player, action, argument, extra)
@@ -592,6 +688,13 @@ function handleAction(player, action, argument, extra)
 		publish(player, message, ok and "success" or "warning",
 			{ TripDone = ok and { Pet = argument, Credits = prize.Credits, Cores = prize.Cores } or nil })
 		if ok then task.spawn(save, player, false) end
+		return
+	end
+	if action == "SetHat" then
+		if argument ~= nil and typeof(argument) ~= "string" or now - (lastPetChange[player] or -math.huge) < 0.3 then return end
+		lastPetChange[player] = now
+		local ok, message = inventory:SetHat(argument)
+		publish(player, message, not ok and "warning" or nil)
 		return
 	end
 	if action == "SetAutoSell" then
@@ -905,9 +1008,11 @@ function Service.Init()
 	end
 
 	Players.PlayerRemoving:Connect(function(player)
+		logLeave(player)
 		if Service.BeforeLeave then Service.BeforeLeave(player) end
 		save(player, true)
 		inventories[player] = nil
+		kept[player] = nil
 		lastSnapshot[player] = nil
 		lastPetChange[player] = nil
 		lastSale[player] = nil
@@ -949,7 +1054,7 @@ function Service.Init()
 			local dt = math.min(now - last, 5)
 			last = now
 			for player, inventory in pairs(inventories) do
-				inventory:AddPlayTime(dt)
+				if inventory:AddPlayTime(dt) then publish(player, nil, nil, { PotCall = true }) end
 				if next(inventory.boosts) and inventory:TickBoosts(dt) then
 					publish(player, "Um boost terminou.", "info")
 				end

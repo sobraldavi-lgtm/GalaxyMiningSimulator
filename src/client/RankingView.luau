@@ -33,6 +33,7 @@ function View.value(category, value: number): string
 	if category.Kind == "time" then return View.time(value) end
 	if category.Kind == "credits" then return Theme.compact(value) .. " Cr" end
 	if category.Kind == "floor" then return "andar " .. Theme.format(value) end
+	if category.Kind == "daily" then return "andar " .. value // 100 .. " · " .. value % 100 .. "%" end
 	return Theme.format(value) .. (value == 1 and " vez" or " vezes")
 end
 
@@ -51,7 +52,7 @@ function View.mine(category, list, state): string
 	end
 	local value = state and state[category.Snapshot] or 0
 	if value <= 0 then
-		return ({ Rebirths = "Renasça uma vez para entrar", PlayTime = "Continue jogando para entrar", Depth = "Desça o Buraco Sem Fundo para entrar" })[category.Id] or "Venda minérios para entrar"
+		return ({ Rebirths = "Renasça uma vez para entrar", PlayTime = "Continue jogando para entrar", Depth = "Desça o Buraco Sem Fundo para entrar", Daily = "Faça o desafio de hoje para entrar" })[category.Id] or "Venda minérios para entrar"
 	end
 	local last = list[View.Size]
 	if last then

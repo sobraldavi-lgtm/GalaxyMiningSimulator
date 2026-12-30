@@ -140,7 +140,7 @@ end
 local function celebrate(model)
 	local lite = playerGui:GetAttribute("GalaxyLowGraphics") == true
 		or playerGui:GetAttribute("GalaxyReduceMotion") == true
-	Sound.play("reward", 0.8)
+	Sound.play("victory", 0.9)
 	task.delay(0.15, Sound.play, "reward", 1.2)
 	for _, part in ipairs(model:GetChildren()) do
 		if part:IsA("BasePart") and part.Name:match("^Barrier") then

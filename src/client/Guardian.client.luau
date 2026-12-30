@@ -428,7 +428,7 @@ local function syncTotems()
 			arena.Totems[index] = nil
 			pulse(art.Rest.Position - v(0, 4.5, 0), SHIELD, 7)
 			dust(art.Rest.Position - v(0, 2, 0), C.Bone, 10)
-			Sound.play("reward", 0.8)
+			Sound.play("smash")
 			art.Beam:Destroy()
 			art.Model:Destroy()
 		elseif art then
@@ -513,7 +513,7 @@ remote.OnClientEvent:Connect(function(message)
 		raiseShield()
 		command("QUEBRE OS GERADORES!", SHIELD, 2.4)
 		say(2)
-		Sound.play("open", 0.6)
+		Sound.play("alarm", 0.7)
 	elseif message.Kind == "shieldDown" then
 		if arena.Shield then arena.Shield:Destroy() arena.Shield = nil end
 		pulse(arena.Center + v(0, 0.5, 0), SHIELD, 16)
@@ -524,7 +524,7 @@ remote.OnClientEvent:Connect(function(message)
 		pulse(arena.Center + v(0, 1, 0), C.Orange, 18)
 		dust(arena.Center + v(0, 8, 0), C.Orange, 20)
 		shake(1.6, 0.5)
-		Sound.play("hit", 0.3)
+		Sound.play("smash", 0.8)
 	elseif message.Kind == "won" or message.Kind == "lost" then
 		arena.Ending, arena.EndedAt = message.Kind, os.clock()
 		for _, attack in ipairs(arena.Attacks) do clearAttack(attack) end
@@ -533,7 +533,7 @@ remote.OnClientEvent:Connect(function(message)
 		if message.Kind == "won" then
 			say(3)
 			command("GUARDIÃO VENCIDO!", C.Gold, 1.5)
-			Sound.play("reward", 0.7)
+			Sound.play("victory", 0.8)
 			if not reduced() then Theme.confetti(gui, 60) end
 		else
 			bubble:Hush()

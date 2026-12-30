@@ -911,6 +911,7 @@ end
 
 shop.Close.Activated:Connect(close)
 shop.Overlay.Activated:Connect(close)
+playerGui:GetAttributeChangedSignal("GalaxyMenuClose"):Connect(function() if shop.Overlay.Visible then close() end end)
 -- A tecla L abre e fecha a loja; com um menu da HUD aberto, a HUD faz a troca.
 UserInputService.InputBegan:Connect(function(input, processed)
 	if input.KeyCode == Enum.KeyCode.ButtonB and shop.Overlay.Visible then

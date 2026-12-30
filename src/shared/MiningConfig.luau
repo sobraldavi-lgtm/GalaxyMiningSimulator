@@ -305,9 +305,21 @@ return table.freeze({
 		table.freeze({ Id = "BossBrainrot", Title = "Sessenta e sete vezes", Kind = "Guardian", Target = "Brainrot", Count = 1,
 			Goal = "Vença Don Sessentassete Supremo na cratera de Brainrot", Credits = 67000000000000000, Fragments = 15,
 			Orbi = "É ele. O maior número entre 66 e 68. Vença Don Sessentassete Supremo e a galáxia é sua." }),
+		table.freeze({ Id = "Pit260", Title = "Bilhete na porta", Kind = "PitDepth", Count = 260,
+			Goal = "Chegue ao andar 260", Credits = 70000000000000000, Fragments = 12,
+			Orbi = "A galáxia já é sua, mas ainda falta o fim da história. Ela deixou bilhetes lá embaixo. Andar 260!" }),
+		table.freeze({ Id = "Pot3", Title = "Receita de família", Kind = "Pot", Count = 3,
+			Goal = "Leve 3 ingredientes para a feijoada da Vó", Credits = 80000000000000000, Fragments = 12,
+			Orbi = "Ela ligou! Está fazendo feijoada e faltam uns ingredientes. Cada um mora em um mundo. Vamos passear?" }),
 		table.freeze({ Id = "Pit275", Title = "Batidas na parede", Kind = "PitDepth", Count = 275,
 			Goal = "Vença o Rochedo do andar 275", Credits = 90000000000000000, Fragments = 15,
-			Orbi = "A galáxia já é sua, mas ainda falta o fim da história. Ela ouviu você bater! Andar 275." }),
+			Orbi = "Ela ouviu você bater! Tem um Rochedo na frente da porta dela. Andar 275." }),
+		table.freeze({ Id = "Pit290", Title = "Limpe os pés", Kind = "PitDepth", Count = 290,
+			Goal = "Chegue ao andar 290", Credits = 120000000000000000, Fragments = 18,
+			Orbi = "Dá para sentir o cheiro do alho daqui. E eu nem tenho nariz! Andar 290." }),
+		table.freeze({ Id = "Pot8", Title = "Panela cheia", Kind = "Pot", Count = 8,
+			Goal = "Leve 8 ingredientes para a feijoada da Vó", Credits = 150000000000000000, Fragments = 20,
+			Orbi = "Não se chega na casa da Vó de mãos vazias. Falta ingrediente nessa panela!" }),
 		table.freeze({ Id = "Pit300", Title = "Mais água no feijão", Kind = "PitDepth", Count = 300,
 			Goal = "Chegue ao fundo: andar 300 do Buraco Sem Fundo", Credits = 300000000000000000, Fragments = 30,
 			Orbi = "Eu lembro dela. Eu lembro! Vá até o andar 300 e diga que eu já estou descendo." }),
@@ -325,6 +337,16 @@ return table.freeze({
 		"ToBanhonia", "MidBanhonia", "BossBanhonia", "ToRecreio", "MidRecreio", "BossRecreio", "ToPixelonia",
 		"MidPixelonia", "BossPixelonia", "ToPijamia", "MidPijamia", "BossPijamia", "ToFestolandia", "MidFestolandia",
 		"BossFestolandia", "ToBrainrot", "SixSevenOre", "BossBrainrot",
+	}),
+	-- Ordem das 57 missões da versão 6 do salvamento, pelo mesmo motivo. Não alterar.
+	LegacyMissions6 = table.freeze({
+		"FirstContact", "FirstSale", "BetterTech", "HotCrack", "AlienFriend", "GoldVein", "EastMines", "UnknownSignal",
+		"PitFirst", "StarFall", "WestAbyss", "FirstStar", "Reinforce", "FirstTrip", "BossTerraNova", "Pit25", "ToVulkar",
+		"MidVulkar", "BossVulkar", "Pit50", "ToCryon", "MidCryon", "BossCryon", "Pit75", "ToNebulon", "MidNebulon", "BossNebulon",
+		"Pit100", "ToLanchonia", "MidLanchonia", "BossLanchonia", "Pit125", "ToBanhonia", "MidBanhonia", "BossBanhonia", "Pit150",
+		"ToRecreio", "MidRecreio", "BossRecreio", "Pit175", "ToPixelonia", "MidPixelonia", "BossPixelonia", "Pit200", "ToPijamia",
+		"MidPijamia", "BossPijamia", "Pit225", "ToFestolandia", "MidFestolandia", "BossFestolandia", "Pit250", "ToBrainrot",
+		"SixSevenOre", "BossBrainrot", "Pit275", "Pit300",
 	}),
 	ContractsAfter = "UnknownSignal", -- contratos abrem depois desta missão
 	-- Postos de venda ao lado das minas de Terra Nova: menos caminhada, preço menor
@@ -446,6 +468,11 @@ return table.freeze({
 			Vault = table.freeze({ Name = "Cofre", Hint = "Tesouro triplo!", Rocks = 2, Weight = 9, Life = 0.9 }),
 			Cave = table.freeze({ Name = "Desabamento", Hint = "Fuja da sombra no chão", Rocks = 3, Weight = 11, Life = 0.85, Falls = true }),
 			Boss = table.freeze({ Name = "Rochedo", Hint = "Acerte o ponto que brilha e fuja das sombras", Rocks = 1, Weight = 0, Life = 1, Spots = 3, Falls = true }),
+			-- Só no fundo: From = primeiro andar em que aparece (e onde sempre aparece na primeira visita).
+			Queue = table.freeze({ Name = "Fila do Pão", Hint = "Quebre na ordem dos números", Rocks = 4, Weight = 22, Life = 1.05, From = 251, Turns = true }),
+			Jelly = table.freeze({ Name = "Gelatina", Hint = "Cada uma vira duas!", Rocks = 2, Weight = 22, Life = 0.55, From = 264, Split = 0.5 }),
+			Nap = table.freeze({ Name = "Soneca", Hint = "Pedra esquecida dorme e cresce", Rocks = 3, Weight = 20, Life = 1, From = 278,
+				Heal = table.freeze({ After = 2.4, Every = 0.6, Part = 0.08 }) }),
 		}),
 		Rarities = table.freeze({
 			table.freeze({ Name = "Comum", Weight = 60, Color = "#C9D1D6" }), table.freeze({ Name = "Rara", Weight = 30, Color = "#5AB8FF" }),
@@ -495,8 +522,73 @@ return table.freeze({
 			table.freeze({ World = "Brainrot", Title = "Dia ???", Text = "Ouço batidas lá em cima. Alguém está descendo! Vou pôr mais água no feijão." }),
 			table.freeze({ World = "Brainrot", Title = "O fundo", Text = "Sou a Vó ÓRBITA. O ORBI é meu neto. Entre, coma, e diga a ele que a reunião pode acabar sem mim." }),
 		}),
+		-- Bilhetes da Vó: um a cada parada do trecho final, entre um Rochedo e outro.
+		Notes = table.freeze({
+			table.freeze({ Depth = 255, Text = "Vizinho novo? Faça silêncio depois das dez. As pedras acordam cedo. Vó Órbita, apto. 300." }),
+			table.freeze({ Depth = 260, Text = "As pedras fazem fila para o pão. Se furar a fila, a de óculos reclama." }),
+			table.freeze({ Depth = 265, Text = "Fiz gelatina. Ficou viva. Não conte para a vigilância sanitária." }),
+			table.freeze({ Depth = 270, Text = "Se vir a Toninha, diga que ela me deve um bolo. E as velas." }),
+			table.freeze({ Depth = 280, Text = "Hora da soneca aqui embaixo. Quem acordar uma pedra põe para dormir de novo." }),
+			table.freeze({ Depth = 285, Text = "Está frio? O cachecol está quase pronto. Falta só a ponta." }),
+			table.freeze({ Depth = 290, Text = "Limpe os pés no tapete. O tapete é o andar inteiro." }),
+			table.freeze({ Depth = 295, Text = "Já pus a mesa. São três pratos: um meu, um do ORBI e um seu." }),
+		}),
+		-- O último Rochedo fala enquanto apanha: a frase aparece quando a vida dele chega a Life.
+		LastWords = table.freeze({
+			table.freeze({ Life = 1, Text = "Sou o porteiro. Tem hora marcada?" }), table.freeze({ Life = 0.75, Text = "Visita só com a lista na mão!" }),
+			table.freeze({ Life = 0.5, Text = "Espera. Isso no seu sapato é barro?" }), table.freeze({ Life = 0.25, Text = "Você é amigo do netinho dela?" }),
+			table.freeze({ Life = 0.08, Text = "Por que não falou antes? Pode entrar..." }),
+		}),
+		-- Desafio do dia: a mesma descida para todo mundo, com força igual para todos. Não dá
+		-- Núcleos, Créditos nem recorde: só Selos, que liberam chapéus (Config.Hats).
+		-- Rules troca as regras acima; o resto vem de shared/PitDaily.luau.
+		Daily = table.freeze({
+			Tries = 3, Power = 100, Base = 32, Growth = 1.09, -- força pedida = Base × Growth ^ andar
+			Stamps = table.freeze({ 8, 16, 26 }), -- andares do dia que valem o 1º, o 2º e o 3º Selo
+			Rules = table.freeze({ Boss = 10, StartTime = 50, FloorTime = 6, BossTime = 12, DealChance = 0,
+				Exclude = table.freeze({ Rabbit = true }), From = table.freeze({ Queue = 3, Jelly = 6, Nap = 11 }), Weights = table.freeze({ Vault = 0 }) }),
+			-- Um tempero por dia, na ordem, sempre igual para todos.
+			Twists = table.freeze({
+				table.freeze({ Name = "Dia da Fila", Text = "Filas por toda parte", Icon = "book", Weights = table.freeze({ Queue = 5 }) }),
+				table.freeze({ Name = "Dia do Eco", Text = "Você começa com Golpe em Eco", Icon = "echo", Cards = table.freeze({ Echo = 1 }) }),
+				table.freeze({ Name = "Relógio Nervoso", Text = "Começa com 25 s, mas cada andar dá 2 s a mais", Icon = "clock", StartTime = 25, FloorTime = 8 }),
+				table.freeze({ Name = "Dia da Gelatina", Text = "Quase tudo vira dois", Icon = "burst", Weights = table.freeze({ Jelly = 5 }) }),
+				table.freeze({ Name = "Chuva de Pedra", Text = "Cai pedra do teto em todos os andares", Icon = "helmet", FallsAll = true }),
+				table.freeze({ Name = "Dia 67", Text = "Você começa com o Golpe 67", Icon = "sixseven", Cards = table.freeze({ SixSeven = 1 }) }),
+				table.freeze({ Name = "Carta Dobrada", Text = "Cada carta escolhida vale por duas", Icon = "dice", Double = true }),
+			}),
+		}),
 		-- Presente da Vó, para quem chega ao fundo: poder permanente e um cachecol à vista de todos.
 		Scarf = table.freeze({ Name = "Cachecol da Vó", Power = 0.25 }),
+	}),
+	-- Pedidos da Vó: do andar From em diante ela liga pedindo ingredientes, um de cada vez,
+	-- cada um em um mundo. Wait = segundos de jogo entre um pedido e o próximo.
+	Pot = table.freeze({
+		Name = "Feijoada da Vó", From = 250, Wait = 180, RewardOres = 10,
+		Items = table.freeze({
+			table.freeze({ Name = "Feijão-preto", Ore = "Obsidian", Count = 30, Say = "Feijão bom é feijão-preto. Traga obsidiana: cozinha em três dias." }),
+			table.freeze({ Name = "Pimenta", Ore = "Emberite", Count = 25, Say = "Está sem graça. Me vê uma pimenta de Vulkar, daquelas que acendem." }),
+			table.freeze({ Name = "Couve", Ore = "Emerald", Count = 30, Say = "Esmeralda bem picadinha passa por couve. Ninguém nunca reclamou." }),
+			table.freeze({ Name = "Gelo do suco", Ore = "Frostite", Count = 25, Say = "O suco esquentou. Vá a Cryon e traga gelo. Com luva, menino!" }),
+			table.freeze({ Name = "Bacon", Ore = "Baconio", Count = 30, Say = "Lanchônia tem o melhor bacônio da galáxia. Peça sem mostarda." }),
+			table.freeze({ Name = "Sal estelar", Ore = "Prismite", Count = 25, Say = "Uma pitada de prisma de Nebulon. Pitada de vó: uns vinte e cinco." }),
+			table.freeze({ Name = "Espuma da louça", Ore = "Espumita", Count = 30, Say = "Quem come lava. Já traz a espuma de Banhônia." }),
+			table.freeze({ Name = "Giz do cardápio", Ore = "Gizita", Count = 25, Say = "Vou escrever o cardápio na parede. Pegue giz no Recreio, do branco." }),
+			table.freeze({ Name = "Arroz de oito bits", Ore = "Pixelita", Count = 30, Say = "Arroz soltinho, só em Pixelônia. Cada grão tem quatro cantos." }),
+			table.freeze({ Name = "Toalha de mesa", Ore = "Cobertita", Count = 25, Say = "A toalha está na lavanderia. Um cobertor de Pijâmia quebra o galho." }),
+			table.freeze({ Name = "Sobremesa", Ore = "Brigadeirita", Count = 30, Say = "Brigadeiro da Festolândia. Traga trinta: vinte e oito vão chegar." }),
+			table.freeze({ Name = "Tempero secreto", Ore = "SixSevenium", Count = 40, Say = "O último é segredo. Começa com seis e termina com sete." }),
+		}),
+	}),
+	-- Chapéus: só enfeite, à vista de todos. Stamps = Selos do desafio do dia; Pot = panela completa.
+	Hats = table.freeze({
+		table.freeze({ Id = "Cone", Name = "Cone de Obra", Stamps = 1, Color = "#F26B1D" }),
+		table.freeze({ Id = "Propeller", Name = "Boné de Hélice", Stamps = 6, Color = "#3E8FE0" }),
+		table.freeze({ Id = "Duck", Name = "Pato de Banho", Stamps = 15, Color = "#FFD23F" }),
+		table.freeze({ Id = "Toast", Name = "Torrada Quente", Stamps = 30, Color = "#C98B5B" }),
+		table.freeze({ Id = "Boulder", Name = "Rochedo Mirim", Stamps = 50, Color = "#6D7480" }),
+		table.freeze({ Id = "Crown67", Name = "Coroa 67", Stamps = 80, Color = "#FF7EB6" }),
+		table.freeze({ Id = "Pan", Name = "Panela da Vó", Pot = true, Color = "#C2412D" }),
 	}),
 	-- Constelações: estrelas permanentes compradas com Núcleos (só o Buraco dá). Cada uma
 	-- pede a anterior da mesma constelação; Complete vale ao acender todas.
@@ -560,6 +652,9 @@ return table.freeze({
 				Detail = "Horas minerando pela galáxia", Kind = "time", Icon = "clock", Color = "#FF7EB6" }),
 			table.freeze({ Id = "Depth", Store = "Depth", Snapshot = "PitBest", Name = "Mais fundo",
 				Detail = "Andar mais fundo do Buraco Sem Fundo", Kind = "floor", Icon = "pit", Color = "#9B7BFF" }),
+			-- Um ranking novo por dia (UTC). O valor junta andar e pedaço do andar seguinte: 1237 = andar 12 e 37%.
+			table.freeze({ Id = "Daily", Store = "Daily", Snapshot = "DailyScore", Name = "Desafio do dia", Daily = true,
+				Detail = "Melhor descida de hoje. Todos com a mesma força", Kind = "daily", Icon = "daily", Color = "#5AB8FF" }),
 		}),
 	}),
 	-- Prêmio diário (calendário de 7 dias, dia UTC). Créditos × bônus de venda do
@@ -600,7 +695,7 @@ return table.freeze({
 	-- Preferências do jogador que o servidor aceita salvar (só booleanos).
 	ClientSettings = table.freeze({
 		"GalaxyReduceMotion", "GalaxyMute", "GalaxyHideDamage", "GalaxyHideOrePlates",
-		"GalaxyHideDust", "GalaxyHideGuide", "GalaxyLowGraphics", "GalaxyHideTrail",
+		"GalaxyHideDust", "GalaxyHideGuide", "GalaxyLowGraphics", "GalaxyHideTrail", "GalaxyMuteMusic",
 	}),
 	-- Espaços de pet equipados: 1 no início e mais por nível de explorador
 	-- (GDD: segundo espaço no nível 4). O passe "Espaços de Pet" soma PassBonus.

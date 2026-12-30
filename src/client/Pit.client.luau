@@ -1,7 +1,7 @@
 -- Buraco Sem Fundo, só apresentação: a janela da entrada, o elevador e as paredes que
 -- correm, as pedras com cara, os avisos de desabamento, as cartas de cada parada e o
 -- resultado. As regras ficam no servidor (PitRun/PitService): aqui se pede "Enter",
--- "Pick", "Reroll" ou "Leave" pelo RemoteEvent PitRequest e se desenha a resposta.
+-- "Daily", "Pick", "Reroll" ou "Leave" pelo RemoteEvent PitRequest e se desenha a resposta.
 -- "Reduzir movimento" tira a rolagem das paredes, os tremores e o confete; as sombras
 -- no chão continuam, porque fazem parte do jogo.
 local Players = game:GetService("Players")
@@ -19,7 +19,9 @@ local PitModels = require(script.Parent:WaitForChild("PitModels"))
 local TalkBubble = require(script.Parent:WaitForChild("TalkBubble"))
 local RankingView = require(script.Parent:WaitForChild("RankingView"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
+local DailyView = require(script.Parent:WaitForChild("DailyView"))
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
+local PitDaily = require(ReplicatedStorage.Shared:WaitForChild("PitDaily"))
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local remote = ReplicatedStorage:WaitForChild("PitRequest")
@@ -43,6 +45,11 @@ local function plural(n, one, many) return Theme.format(n) .. " " .. (n == 1 and
 
 local view -- última visão da descida mandada pelo servidor (nil = na superfície)
 local center, digWorld
+-- Regras da descida atual: no desafio do dia o Rochedo vem a cada 10 andares, por exemplo.
+local function rules() return view and view.Day and PitDaily.rules(Config, view.Day) or settings end
+-- Andar e recorde que valem agora: no desafio o recorde é o de hoje.
+local noteAt = {}
+for _, note in ipairs(settings.Notes) do noteAt[note.Depth] = note end
 
 -- ---------- Esconder o resto da HUD durante a descida ----------
 local HIDE = { GalaxyRadar = true, GalaxyHUD = true, GalaxyProgress = true, GalaxyMeteor = true, GalaxyWorldEvent = true, GalaxyZone = true }
@@ -263,19 +270,42 @@ local function drawHand()
 	clickThrough(hand)
 end
 
+-- Caixa da direita: tesouro da descida ou, no desafio, o próximo Selo.
+local lootIcon
+local function drawLoot()
+	local icon = view.Day and "stamp" or "core"
+	if lootIcon ~= icon then
+		lootIcon = icon
+		coreBadge:Destroy()
+		coreBadge = Theme.badge(lootBox, icon, view.Day and C.Brick or CORE, 34)
+		coreBadge.Position = UDim2.fromOffset(6, 6)
+		clickThrough(coreBadge)
+	end
+	if view.Day then
+		local earned, goal = 0, nil
+		for _, need in ipairs(settings.Daily.Stamps) do if view.Cleared >= need then earned += 1 else goal = goal or need end end
+		coreLabel.Text = earned .. "/" .. #settings.Daily.Stamps
+		creditLabel.Text = goal and "Selo: andar " .. goal or "Todos os Selos!"
+		return
+	end
+	coreLabel.Text = Theme.compact(view.Cores)
+	creditLabel.Text = "+" .. Theme.compact(view.Credits or 0) .. " Cr"
+end
+
 local function drawHud()
 	hud.Visible = view ~= nil
+	playerGui:SetAttribute("GalaxyPitPower", view and view.Power or nil) -- painel de mineração: golpes que faltam
 	quit.Visible = view ~= nil and view.Phase ~= "stop"
 	if not view then return end
 	floorNumber.Text = Theme.format(view.Depth)
-	floorBox.BackgroundColor3 = view.Depth % settings.Boss == 0 and C.Brick or ACCENT
+	local boss = rules().Boss
+	floorBox.BackgroundColor3 = view.Depth % boss == 0 and C.Brick or view.Day and Color3.fromHex("#2F7FC2") or ACCENT
 	local kind = settings.Kinds[view.Floor]
 	kindLabel.Text = view.Phase == "stop" and "Parada: o relógio espera" or kind and (kind.Name .. ": " .. kind.Hint) or ""
-	coreLabel.Text = Theme.compact(view.Cores)
-	creditLabel.Text = "+" .. Theme.compact(view.Credits or 0) .. " Cr"
+	drawLoot()
 	local pressure = math.round((view.Pressure - 1) * 100)
-	local toBoss = settings.Boss - (view.Depth - 1) % settings.Boss - 1
-	recordLabel.Text = (view.Record and "Recorde novo!" or "Recorde: andar " .. view.Best)
+	local toBoss = boss - (view.Depth - 1) % boss - 1
+	recordLabel.Text = (view.Record and "Recorde novo!" or (view.Day and "Seu melhor hoje: " or "Recorde: andar ") .. view.Best)
 		.. (toBoss == 0 and " · é o Rochedo!" or " · Rochedo em " .. toBoss) .. (pressure > 0 and " · pedra +" .. pressure .. "%" or "")
 	recordLabel.TextColor3 = view.Record and C.Gold or C.Dust
 	drawHand()
@@ -382,6 +412,7 @@ end
 -- Quem já parou neste andar: recordes do servidor e do Top 50.
 local function deepNames(depth)
 	local names, seen = {}, {}
+	if view.Day then return names end
 	if view.Best == depth and not view.Record then
 		table.insert(names, "seu recorde")
 		seen[player.UserId] = true
@@ -427,12 +458,15 @@ local function clearScene()
 end
 
 -- ---------- Pedras ----------
+local porter -- legenda de fala do Rochedo do último andar
 local function removeRock(index)
 	local art = rocks[index]
 	if not art then return end
 	rocks[index] = nil
+	if art.speak and porter then porter.Visible = false end
 	art.model:Destroy()
 	if art.target then art.target:Destroy() end
+	if art.tag then art.tag:Destroy() end
 end
 
 local function rootPart()
@@ -468,13 +502,17 @@ local function shatter(index)
 			Debris:AddItem(gem, 0.66)
 		end
 	end
-	Sound.play("reward", art.kind == "Boss" and 0.6 or 1.1 + math.random() * 0.2)
+	Sound.play("smash", art.kind == "Boss" and 0.7 or 0.95 + math.random() * 0.2)
 end
 
 local function markSpot(art)
 	-- Alvo no pedaço que está fraco agora.
 	local hot
 	for piece in pairs(art.pieces) do if piece:GetAttribute("Hot") then hot = piece end end
+	if art.kind == "Queue" then
+		art.call(hot ~= nil)
+		return
+	end
 	if not hot then return end
 	if not art.target then
 		art.target = Instance.new("Model")
@@ -488,6 +526,65 @@ local function markSpot(art)
 	art.hot = hot
 	local at = cf(hot.Position + v(0, -hot.Size.Y * 0.2, hot.Size.Z * 0.56)) * CFrame.Angles(0, math.pi / 2, 0)
 	for _, part in ipairs(art.target:GetChildren()) do part.CFrame = at end
+end
+
+-- O Rochedo do último andar fala enquanto apanha.
+-- Legenda fixa acima do painel de mineração: balão no mundo sairia da tela do celular.
+local function porterTalk(art)
+	if not porter then
+		porter = frame(gui, Color3.fromHex("#FFFDF8"), 10)
+		porter.Name = "PorterTalk"
+		porter.AnchorPoint = Vector2.new(0.5, 1)
+		porter.Position = UDim2.new(0.5, 0, 1, -126)
+		porter.Size = UDim2.new(1, -40, 0, 58)
+		porter.ZIndex = 3
+		local limit = Instance.new("UISizeConstraint")
+		limit.MaxSize = Vector2.new(330, 58)
+		limit.Parent = porter
+		local edge = Instance.new("UIStroke")
+		edge.Color, edge.Thickness = C.Shadow, 3
+		edge.Parent = porter
+		local who = words(porter, "Rochedo, porteiro", 12, Color3.fromHex("#B03A2E"), Theme.Font.Label, MIDDLE)
+		who.Position, who.Size, who.ZIndex = UDim2.fromOffset(8, 5), UDim2.new(1, -16, 0, 14), 4
+		local line = words(porter, "", 18, Color3.fromHex("#1B1A20"), Theme.Font.Label, MIDDLE)
+		line.Name = "Line"
+		line.Position, line.Size, line.ZIndex = UDim2.fromOffset(8, 20), UDim2.new(1, -16, 1, -24), 4
+	end
+	porter.Visible = false
+	local said, turn = 0, 0
+	return function(ratio)
+		local line = 0
+		for index, entry in ipairs(settings.LastWords) do if ratio <= entry.Life then line = index end end
+		if line <= said then return end
+		said = line
+		if not art.model.Parent then return end
+		porter.Line.Text = settings.LastWords[line].Text
+		Theme.fitText(porter.Line, 18, 10)
+		porter.Visible = true
+		Theme.pop(porter, 0.06)
+		turn += 1
+		local mine = turn
+		task.delay(4, function() if mine == turn then porter.Visible = false end end)
+	end
+end
+
+-- "Z z z" subindo da pedra que cochilou.
+local function snooze(art)
+	local letter = Instance.new("BillboardGui")
+	letter.Name = "PitSnooze"
+	letter.Size = UDim2.fromOffset(110, 50)
+	letter.LightInfluence = 0
+	letter.AlwaysOnTop = true
+	letter.StudsOffset = v(1.6, 3, 0)
+	letter.Adornee = art.parts[1].part
+	letter.ResetOnSpawn = false
+	local text = words(letter, "Z z z", 34, Color3.fromHex("#C9C2FF"), Theme.Font.Hero, MIDDLE)
+	text.Size = UDim2.fromScale(1, 1)
+	text.TextStrokeTransparency = 0
+	text.TextStrokeColor3 = C.Shadow
+	letter.Parent = playerGui
+	if not reduced() then TweenService:Create(letter, TweenInfo.new(1.3), { StudsOffset = v(2.6, 5, 0) }):Play() end
+	Debris:AddItem(letter, 1.4)
 end
 
 -- Junta as peças do servidor (uma pedra grande são três) numa pedra desenhada só.
@@ -504,7 +601,7 @@ local function adopt(piece)
 		local spot = piece:GetAttribute("PitSpot") or 1
 		local middle = piece.Position - v((spot - (spots + 1) / 2) * piece.Size.X, 0, 0)
 		local size = v(piece.Size.X * spots, piece.Size.Y, piece.Size.Z)
-		art = PitModels.rock(kind, depth, size, math.random)
+		art = PitModels.rock(kind, depth, size, math.random, { Turn = piece:GetAttribute("PitTurn"), Porter = kind == "Boss" and depth == settings.Bottom and not view.Day })
 		art.kind, art.depth, art.pieces, art.unit = kind, depth, {}, piece.Size.X
 		art.at = CFrame.lookAt(middle, v(center.X, middle.Y, center.Z))
 		art.parts = PitModels.rest(art.model)
@@ -512,14 +609,37 @@ local function adopt(piece)
 		art.bump = 0
 		art.model.Parent = folder
 		rocks[index] = art
+		if kind == "Boss" and depth == settings.Bottom and not view.Day then art.speak = porterTalk(art) end
+		local turn = piece:GetAttribute("PitTurn")
+		if turn then
+			-- Número da senha, legível de qualquer lugar do elevador.
+			local tag = Instance.new("SurfaceGui")
+			tag.Name = "PitTurn"
+			tag.Face = Enum.NormalId.Front
+			tag.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			tag.PixelsPerStud = 40
+			tag.LightInfluence = 0
+			tag.ResetOnSpawn = false
+			tag.Adornee = art.ticket
+			local number = words(tag, tostring(turn), 70, C.Ink, Theme.Font.Hero, MIDDLE)
+			number.Size = UDim2.fromScale(1, 1)
+			tag.Parent = playerGui
+			art.tag = tag
+		end
 	end
 	art.pieces[piece] = true
 	local function life()
 		if rocks[index] ~= art then return end
-		art.show(piece:GetAttribute("Life") / piece:GetAttribute("MaxLife"))
-		art.bump = 1
+		local ratio = piece:GetAttribute("Life") / piece:GetAttribute("MaxLife")
+		art.show(ratio)
+		if ratio < (art.ratio or 1) then art.bump = 1 end -- só treme quando apanha, não quando cresce
+		art.ratio = ratio
+		if art.speak then art.speak(ratio) end
 	end
 	piece:GetAttributeChangedSignal("Life"):Connect(life)
+	piece:GetAttributeChangedSignal("Asleep"):Connect(function()
+		if rocks[index] == art and art.sleep then art.sleep(piece:GetAttribute("Asleep") == true) end
+	end)
 	piece:GetAttributeChangedSignal("Hot"):Connect(function() if rocks[index] == art then markSpot(art) end end)
 	art.show(piece:GetAttribute("Life") / piece:GetAttribute("MaxLife"))
 	markSpot(art)
@@ -561,7 +681,7 @@ local function warnFall(x, z, at)
 		shade:Destroy()
 		core:Destroy()
 		if not boulder.Parent then return end
-		Sound.play("hit", 0.5)
+		Sound.play("smash", 0.7)
 		for _ = 1, light() and 3 or 8 do
 			local angle = math.random() * math.pi * 2
 			local chunk = PitModels.plain(folder, "Caco", v(1, 1, 1) * (0.6 + math.random()), boulder.Color)
@@ -622,7 +742,7 @@ RunService.RenderStepped:Connect(function(dt)
 	hudStroke.Color = urgent and DANGER or ACCENT
 	if urgent and math.ceil(left) ~= lastTick then
 		lastTick = math.ceil(left)
-		Sound.play("click", 1.5 + (10 - lastTick) * 0.05)
+		Sound.play("alarm", 0.8 + (10 - lastTick) * 0.05)
 		Theme.pop(track, 0.05)
 	end
 	-- Paredes, placa e vento.
@@ -778,6 +898,35 @@ local function cardButton(parent, id, row, index)
 	return button
 end
 
+local stopNote -- bilhete da Vó achado agora: aparece no alto da parada
+-- Papel dobrado com o bilhete, no lugar do título.
+local function drawNote(parent, note, height)
+	local paper = frame(parent, Color3.fromHex("#FFF6DC"), 4)
+	paper.Name = "Note"
+	paper.Position = UDim2.fromOffset(0, 0)
+	paper.Size = UDim2.new(1, 0, 0, height)
+	paper.Rotation = -0.6
+	Theme.stroke(paper, C.Ink, 2)
+	local tape = frame(paper, C.Brick, 2)
+	tape.AnchorPoint = Vector2.new(0.5, 0.5)
+	tape.Position = UDim2.fromScale(0.5, 0)
+	tape.Size = UDim2.fromOffset(74, 16)
+	tape.Rotation = -3
+	local icon = Theme.badge(paper, "scarf", C.Brick, 54)
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.Position = UDim2.new(0, 12, 0.5, 2)
+	local head = words(paper, "Bilhete na parede · andar " .. note.Depth, 15, C.Brick)
+	head.Position = UDim2.fromOffset(78, 8)
+	head.Size = UDim2.new(1, -90, 0, 18)
+	Theme.fitText(head, 15, 8)
+	local text = words(paper, note.Text, 19, C.Ink, Theme.Font.Body)
+	text.TextWrapped = true
+	text.TextYAlignment = Enum.TextYAlignment.Top
+	text.Position = UDim2.fromOffset(78, 27)
+	text.Size = UDim2.new(1, -90, 1, -32)
+	Theme.fitText(text, 19, 9)
+end
+
 local stopNews -- { Depth, Text }: recorde ou Rochedo vencido na chegada a esta parada, vira o título dela
 local function drawStop()
 	if stopBody then stopBody:Destroy() end
@@ -793,7 +942,9 @@ local function drawStop()
 	local deal = view.Deal and dealById[view.Deal.Id]
 	local width = row and 372 or math.max(640, #options * 184 - 12)
 	local cards = row and #options * 100 or 236
-	local height = 64 + cards + (deal and 82 or 0) + 66
+	local note = stopNote and stopNote.Depth == view.Depth and stopNote or nil
+	local top = note and (row and 116 or 104) or 64 -- o bilhete ocupa o lugar do título
+	local height = top + cards + (deal and 82 or 0) + 66
 	stopBody = frame(stopScreen)
 	stopBody.Name = "Body"
 	stopBody.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -804,17 +955,18 @@ local function drawStop()
 	scale.Parent = stopBody
 	local first = view.Cleared == 0
 	local news = stopNews and stopNews.Depth == view.Depth and stopNews.Text
-	local title = words(stopBody, first and "Escolha a primeira carta" or news or "Parada no andar " .. view.Depth, 32, news and C.Gold or C.White, Theme.Font.Hero, MIDDLE)
+	if note then drawNote(stopBody, note, top - 12) end
+	local title = words(stopBody, note and "" or first and "Escolha a primeira carta" or news or "Parada no andar " .. view.Depth, 32, news and C.Gold or C.White, Theme.Font.Hero, MIDDLE)
 	title.Size = UDim2.new(1, 0, 0, 36)
 	Theme.fitText(title, 32, 14)
-	local detail = words(stopBody, first and "Presente da Toupeira do Norte" or (news and "Parada no andar " .. view.Depth .. ". " or "") .. "Escolha uma carta e continue, ou suba com tudo", 17, C.Bone, Theme.Font.Body, MIDDLE)
+	local detail = words(stopBody, note and "" or first and "Presente da Toupeira do Norte" or (news and "Parada no andar " .. view.Depth .. ". " or "") .. (view.Day and "Escolha uma carta e continue descendo" or "Escolha uma carta e continue, ou suba com tudo"), 17, C.Bone, Theme.Font.Body, MIDDLE)
 	detail.Position = UDim2.fromOffset(0, 36)
 	detail.Size = UDim2.new(1, 0, 0, 22)
 	Theme.fitText(detail, 17, 10)
 	local cardWidth = (width + 12) / math.max(#options, 1) - 12
 	for index, id in ipairs(options) do
 		local button = cardButton(stopBody, id, row, index)
-		button.Position = row and UDim2.fromOffset(0, 64 + (index - 1) * 100) or UDim2.fromOffset((index - 1) * (cardWidth + 12), 64)
+		button.Position = row and UDim2.fromOffset(0, top + (index - 1) * 100) or UDim2.fromOffset((index - 1) * (cardWidth + 12), top)
 		button.Size = row and UDim2.new(1, 0, 0, 92) or UDim2.fromOffset(cardWidth, 228)
 		button.Activated:Connect(function() pick(index) end)
 		picks[index] = index
@@ -826,7 +978,7 @@ local function drawStop()
 		end
 		if index == 1 and UserInputService:GetLastInputType().Name:match("^Gamepad") then GuiService.SelectedObject = button end
 	end
-	local y = 64 + cards
+	local y = top + cards
 	if deal then
 		local offer = Theme.action(stopBody, "", Color3.fromHex("#5B4A6B"), { Radius = 8, Name = "Deal" })
 		offer.Position = UDim2.fromOffset(0, y)
@@ -863,7 +1015,8 @@ local function drawStop()
 	end
 	local canReroll = view.Rerolls > 0
 	if not first then
-		local up = Theme.action(stopBody, "Subir com " .. plural(view.Cores, "Núcleo", "Núcleos") .. " e " .. Theme.compact(view.Credits or 0) .. " Cr", C.Moss, { TextSize = 19, Name = "GoUp" })
+		local up = Theme.action(stopBody, view.Day and "Parar no andar " .. view.Cleared or "Subir com " .. plural(view.Cores, "Núcleo", "Núcleos") .. " e " .. Theme.compact(view.Credits or 0) .. " Cr",
+			view.Day and C.SteelGray or C.Moss, { TextSize = 19, Name = "GoUp" })
 		up.Position = UDim2.fromOffset(0, y + 6)
 		up.Size = UDim2.new(canReroll and 0.68 or 1, canReroll and -8 or 0, 0, 52)
 		up.Activated:Connect(function()
@@ -896,7 +1049,7 @@ quit.Activated:Connect(function()
 	end
 	confirmUntil = os.clock() + 3
 	local keep = math.min(1, settings.Keep + ((ClientState.Get() or {}).Sky and ClientState.Get().Sky.Mole5 and 0.25 or 0))
-	Theme.setText(quit, "Perder " .. math.round((1 - keep) * 100) .. "%?")
+	Theme.setText(quit, view and view.Day and "Parar aqui?" or "Perder " .. math.round((1 - keep) * 100) .. "%?")
 	Theme.setTint(quit, C.Brick)
 	task.delay(3, function()
 		if os.clock() < confirmUntil then return end
@@ -925,10 +1078,12 @@ for _, parts in ipairs({ lobby, result }) do
 	parts.Close.Activated:Connect(function() closeWindow(parts) end)
 	parts.Overlay.Activated:Connect(function() closeWindow(parts) end)
 end
-UserInputService.InputBegan:Connect(function(input)
-	if input.KeyCode ~= Enum.KeyCode.ButtonB then return end
-	for _, parts in ipairs({ lobby, result }) do if parts.Overlay.Visible then closeWindow(parts) end end
-end)
+local dailyView -- telas do desafio do dia (DailyView)
+local function closeAll()
+	for _, parts in ipairs({ lobby, result, dailyView.window, dailyView.result }) do if parts.Overlay.Visible then closeWindow(parts) end end
+end
+UserInputService.InputBegan:Connect(function(input) if input.KeyCode == Enum.KeyCode.ButtonB then closeAll() end end)
+playerGui:GetAttributeChangedSignal("GalaxyMenuClose"):Connect(closeAll)
 local function goDown(parts) closeWindow(parts, function() remote:FireServer("Enter") end) end
 local function clearBody(parts)
 	for _, child in ipairs(parts.Body:GetChildren()) do child:Destroy() end
@@ -1033,6 +1188,14 @@ local function depthMap(parent, y, s)
 	pin(s.PitBest, "Você: " .. s.PitBest, C.Gold, 72)
 end
 
+dailyView = DailyView.new({ gui = windowGui, frame = frame, words = words, scrollArea = scrollArea, clearBody = clearBody,
+	openWindow = openWindow, closeWindow = closeWindow, goalLine = goalLine,
+	start = function(parts) closeWindow(parts, function() remote:FireServer("Daily") end) end })
+for _, parts in ipairs({ dailyView.window, dailyView.result }) do
+	parts.Close.Activated:Connect(function() closeWindow(parts) end)
+	parts.Overlay.Activated:Connect(function() closeWindow(parts) end)
+end
+
 local function drawLobby()
 	clearBody(lobby)
 	local s = ClientState.Get()
@@ -1091,10 +1254,18 @@ local function drawLobby()
 	end
 	body.CanvasSize = UDim2.fromOffset(0, y)
 	local down = Theme.action(lobby.Body, open and "Descer" or "Abre com " .. zone.Name, open and C.Orange or C.Gray, { TextSize = 26, Name = "Descend" })
-	down.AnchorPoint = Vector2.new(0.5, 1)
-	down.Position = UDim2.new(0.5, 0, 1, 0)
-	down.Size = UDim2.new(1, 0, 0, short and 42 or 56)
+	down.AnchorPoint = Vector2.new(0, 1)
+	down.Position = UDim2.fromScale(0, 1)
+	down.Size = UDim2.new(open and 0.6 or 1, open and -6 or 0, 0, short and 42 or 56)
 	down.Activated:Connect(function() if open then goDown(lobby) end end)
+	if open then
+		local left = DailyView.triesLeft(s)
+		local challenge = Theme.action(lobby.Body, "Desafio do dia" .. (left > 0 and " (" .. left .. ")" or ""), Color3.fromHex("#2F7FC2"), { TextSize = 20, Name = "OpenDaily" })
+		challenge.AnchorPoint = Vector2.new(1, 1)
+		challenge.Position = UDim2.fromScale(1, 1)
+		challenge.Size = UDim2.new(0.4, -2, 0, short and 42 or 56)
+		challenge.Activated:Connect(function() closeWindow(lobby, dailyView.open) end)
+	end
 	if UserInputService:GetLastInputType().Name:match("^Gamepad") then GuiService.SelectedObject = down end
 end
 
@@ -1191,7 +1362,7 @@ local function drawResult(over)
 	if UserInputService:GetLastInputType().Name:match("^Gamepad") then GuiService.SelectedObject = again end
 	openWindow(result)
 	if over.Record then Theme.confetti(windowGui, 40) end
-	Sound.play("reward", safe and 1.2 or 0.7)
+	Sound.play(over.Record and "victory" or safe and "reward" or "over")
 end
 
 -- ---------- Mensagens do servidor ----------
@@ -1202,6 +1373,10 @@ local function arrive()
 	local kind = settings.Kinds[view.Floor]
 	if view.Floor == "Boss" then
 		announce("ROCHEDO DO ANDAR " .. view.Depth, view.Lesson > 0 and "Você já conhece ele: +" .. math.round(view.Lesson * 100) .. "% de força" or kind.Hint, DANGER, 2.4)
+	elseif kind.From == view.Depth and view.Depth > view.Best and not view.Day then
+		-- Estreia: a primeira vez que este tipo de andar aparece na campanha.
+		announce("NOVIDADE: " .. Theme.upper(kind.Name), kind.Hint, C.Gold, 2.8)
+		Sound.play("page")
 	elseif view.Floor ~= "Normal" then
 		announce(Theme.upper(kind.Name), kind.Hint, view.Floor == "Vault" and C.Gold or view.Floor == "Cave" and C.Orange or C.White, 1.5)
 	end
@@ -1217,7 +1392,9 @@ function handlers.enter(message)
 	for _, object in ipairs(shafts:GetDescendants()) do if object:IsA("BasePart") then adopt(object) end end
 	if view.Phase == "fall" then
 		arrive()
-		if view.Floor == "Normal" then announce("SEGURA!", "Quebre tudo antes do tempo acabar", C.White, 1.4) end
+		local twist = view.Day and PitDaily.twist(Config, view.Day)
+		if twist then announce(Theme.upper(twist.Name), twist.Text, Color3.fromHex("#8FD0FF"), 2.4)
+		elseif view.Floor == "Normal" then announce("SEGURA!", "Quebre tudo antes do tempo acabar", C.White, 1.4) end
 	end
 	Sound.play("open", 0.7)
 end
@@ -1230,7 +1407,23 @@ function handlers.floor(message)
 	end
 end
 function handlers.cleared(message)
+	if view.Day then
+		-- No desafio não há Núcleos: o que se comemora é o Selo.
+		stopNews = message.Boss and { Depth = message.Depth, Text = "ROCHEDO VENCIDO!" } or nil
+		if table.find(settings.Daily.Stamps, view.Cleared) then
+			announce("SELO DO DIA!", "Andar " .. view.Cleared .. " vencido", C.Gold, 1.8)
+			Theme.pop(lootBox, 0.25)
+			Theme.confetti(gui, 30)
+			Sound.play("victory", 1.2)
+		elseif message.Boss then
+			announce("ROCHEDO VENCIDO!", nil, C.Gold, 1.6)
+			Sound.play("victory")
+		end
+		return
+	end
 	if message.Boss and message.New then pageFound = message.Depth end
+	stopNote = message.New and noteAt[message.Depth] or nil
+	if stopNote then Sound.play("page") end
 	local cores = math.max(1, math.floor(message.Cores + 0.5))
 	Theme.pop(lootBox, 0.15)
 	local pop = words(gui, "+" .. plural(cores, "Núcleo", "Núcleos"), 24, message.New and C.Gold or CORE, Theme.Font.Hero, MIDDLE)
@@ -1245,8 +1438,10 @@ function handlers.cleared(message)
 	if message.New and not handlers.told then
 		handlers.told = true
 		announce("RECORDE NOVO!", "Andar inédito paga em dobro", C.Gold, 1.6)
+		Sound.play("reward", 1.4)
 		Theme.confetti(gui, 30)
 	elseif message.Boss then
+		Sound.play("victory")
 		announce("ROCHEDO VENCIDO!", message.New and "Tinha uma página de diário embaixo dele" or nil, C.Gold, 2)
 		Theme.confetti(gui, 40)
 	end
@@ -1255,7 +1450,8 @@ function handlers.stop()
 	Sound.play("open", 1.2)
 end
 function handlers.land()
-	Sound.play("hit", 0.6)
+	Sound.play("land")
+	for _, art in pairs(rocks) do if art.speak then task.delay(1.4, art.speak, 1) end end -- depois do letreiro
 	local camera = workspace.CurrentCamera
 	if camera then camera.FieldOfView = 70 end
 end
@@ -1265,6 +1461,13 @@ function handlers.warn(message) warnFall(message.X, message.Z, message.At) end
 function handlers.broken(message)
 	local art = rocks[message.Rock]
 	if art and art.depth == message.Depth then shatter(message.Rock) end
+end
+function handlers.split() Sound.play("split", 0.9 + math.random() * 0.2) end
+function handlers.snore(message)
+	local art = rocks[message.Rock]
+	if not art or art.depth ~= message.Depth then return end
+	Sound.play("snore")
+	snooze(art)
 end
 function handlers.splash() Sound.play("hit", 1.5) end
 function handlers.friend(message)
@@ -1293,7 +1496,7 @@ remote.OnClientEvent:Connect(function(message)
 		local camera = workspace.CurrentCamera
 		if camera then camera.FieldOfView = 70 end
 		playerGui:SetAttribute("GalaxyMenuOpen", false)
-		drawResult(message)
+		if message.Day then dailyView.finish(message) else drawResult(message) end
 		return
 	end
 	view = message.View or view
@@ -1354,6 +1557,7 @@ ReplicatedStorage:WaitForChild("LeaderboardData"):GetAttributeChangedSignal("Dep
 ClientState.Subscribe(function()
 	drawBoard()
 	if lobby.Overlay.Visible and not lobby.Closing then drawLobby() end
+	if dailyView.window.Overlay.Visible and not dailyView.window.Closing then dailyView.draw() end
 end)
 drawBoard()
 local function attachBoard()

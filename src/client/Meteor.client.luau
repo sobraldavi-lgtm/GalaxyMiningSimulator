@@ -288,8 +288,8 @@ local function fall(pad)
 end
 
 local function impact(pad)
-	Sound.play("hit", 0.35)
-	Sound.play("open", 0.5)
+	Sound.play("smash", 0.75)
+	Sound.play("land")
 	if reduced() then return end
 	shockwave(pad.Position + Vector3.new(0, 0.6, 0), C.Bone:Lerp(HOT, 0.3))
 	shatter(CFrame.new(pad.Position + Vector3.new(0, 2, 0)), 14)

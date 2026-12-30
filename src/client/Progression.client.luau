@@ -186,7 +186,7 @@ trackerCount.Size = UDim2.fromScale(1, 1)
 trackerCount.ZIndex = 3
 local trackerBadgeKey
 -- Tocar no rastreador abre a lista de missões, ou a aba do Céu em que esta se resolve.
-local SKY_TABS = { Sky = "Constelações", Expedition = "Expedições" }
+local SKY_TABS = { Sky = "Constelações", Expedition = "Expedições", Pot = "Diário" }
 local trackerTab
 tracker.Activated:Connect(function()
 	Sound.play("click")
@@ -225,10 +225,15 @@ dialogBand.BorderSizePixel = 0
 dialogBand.ZIndex = 2
 Theme.round(dialogBand, 4)
 dialogBand.Parent = dialog
-local orbiBadge = Theme.badge(dialog, "robot", P.Teal, 52)
-orbiBadge.AnchorPoint = Vector2.new(0, 0.5)
-orbiBadge.Position = UDim2.new(0, -10, 0.5, 4)
-orbiBadge.ZIndex = 4
+local orbiBadge
+local function setSpeaker(icon, color)
+	if orbiBadge then orbiBadge:Destroy() end
+	orbiBadge = Theme.badge(dialog, icon, color, 52)
+	orbiBadge.AnchorPoint = Vector2.new(0, 0.5)
+	orbiBadge.Position = UDim2.new(0, -10, 0.5, 4)
+	orbiBadge.ZIndex = 4
+end
+setSpeaker("robot", P.Teal)
 local dialogName = text(dialog, "ORBI  rádio 3", 12, P.Chalk, MONO)
 dialogName.TextXAlignment = Enum.TextXAlignment.Left
 dialogName.Position = UDim2.fromOffset(52, 1)
@@ -263,17 +268,23 @@ end)
 
 -- Texto aparece letra a letra (máquina de escrever), como uma transmissão.
 local heldLine -- fala que chegou no meio de uma luta: espera a barra do guardião sair
-local function say(text)
+-- grandma = quem fala é a Vó, pelo telefone.
+local function say(text, grandma)
 	if playerGui:GetAttribute("GalaxyBossBar") then
-		heldLine = text
+		heldLine = { text, grandma }
 		return
 	end
 	dialogToken += 1
+	if dialog:GetAttribute("Grandma") ~= (grandma or nil) then
+		dialog:SetAttribute("Grandma", grandma or nil)
+		dialogName.Text = grandma and "VÓ ÓRBITA  telefone" or "ORBI  rádio 3"
+		setSpeaker(grandma and "scarf" or "robot", grandma and P.Brick or P.Teal)
+	end
 	local token = dialogToken
 	dialog.Visible = true
 	dialogScale.Scale = 1
 	Theme.pop(dialog, 0.1)
-	Sound.play("open", 1.3)
+	Sound.play(grandma and "phone" or "open", grandma and 1 or 1.3)
 	if Theme.reducedMotion(dialog) then
 		dialogText.Text = text
 	else
@@ -302,7 +313,7 @@ playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(function()
 	local line, token = heldLine, dialogToken
 	heldLine = nil
 	-- Só se nada mais novo tiver sido dito nesse meio-tempo.
-	if line then task.delay(2.5, function() if token == dialogToken then say(line) end end) end
+	if line then task.delay(2.5, function() if token == dialogToken then say(line[1], line[2]) end end) end
 end)
 
 -- ---------- Celebrações (fila para não sobrepor) ----------
@@ -459,32 +470,43 @@ local function updateTracker()
 end
 playerGui:GetAttributeChangedSignal("GalaxyDrawerOpen"):Connect(updateTracker)
 
-ClientState.Subscribe(function(s)
-	-- Barra de XP
-	local span = math.max(s.NextLevelXp - s.LevelFloorXp, 1)
-	local ratio = math.clamp((s.Xp - s.LevelFloorXp) / span, 0, 1)
-	Theme.tween(xpFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
-	levelNumber.Text = tostring(s.Level)
-	xpText.Text = string.format("Nível %d   %s/%s XP", s.Level, Theme.format(s.Xp - s.LevelFloorXp), Theme.format(span))
-	fragments.Text = Theme.format(s.Fragments) .. " frag."
-	testMode = s.SaveMode == "memory"
-	updateChip()
-
+-- Com um pedido da Vó aberto, o rastreador reveza entre ele e a missão.
+local potTurn, lastState = false, nil
+local function drawTracker(s)
+	lastState = s
 	-- Rastreador de missão (some com a mochila cheia em telas estreitas)
 	cargoFull = s.Full == true
 	local mission = Config.Missions[s.MissionIndex]
 	-- Depois da campanha, o rastreador mostra o contrato mais perto de terminar.
+	local item, have, wait = ArtStyle.potRequest(s)
+	local request = item and wait == 0 and (potTurn or not mission or mission.Kind == "Pot")
+	if request then mission = nil end
 	local contract
-	if not mission and s.Contracts then
+	if not mission and not request and s.Contracts then
 		for _, candidate in ipairs(s.Contracts) do
 			if not contract or candidate.Progress / candidate.Count > contract.Progress / contract.Count then
 				contract = candidate
 			end
 		end
 	end
-	trackerWanted = (mission ~= nil or contract ~= nil) and (wideLayout or not cargoFull)
+	trackerWanted = (mission ~= nil or contract ~= nil or request) and (wideLayout or not cargoFull)
 	updateTracker()
-	trackerTab = mission and SKY_TABS[mission.Kind]
+	trackerTab = request and "Diário" or mission and SKY_TABS[mission.Kind]
+	if request then
+		local ore = Config.Ores[item.Ore]
+		trackerHeader.Text = "PEDIDO DA VÓ " .. s.Pot.Done + 1 .. "/" .. #Config.Pot.Items
+		trackerTitle.Text = item.Name
+		trackerGoal.Text = "Minere " .. ore.Name .. " em " .. ArtStyle.oreWorld(item.Ore)
+		trackerCount.Text = have .. "/" .. item.Count
+		Theme.tween(trackerFill, Theme.Motion.Enter, { Size = UDim2.fromScale(math.clamp(have / item.Count, 0, 1), 1) })
+		local key = "pot" .. item.Ore
+		if trackerBadgeKey ~= key then
+			trackerBadgeKey = key
+			trackerBadgeHolder:ClearAllChildren()
+			Theme.badge(trackerBadgeHolder, "pot", P.Brick, 48)
+			Theme.pop(tracker, 0.08)
+		end
+	end
 	if contract then
 		local label, icon, color = ArtStyle.contract(contract)
 		trackerHeader.Text = "CONTRATO ORION"
@@ -504,7 +526,7 @@ ClientState.Subscribe(function(s)
 	if mission then
 		trackerHeader.Text = string.format("MISSÃO %d/%d", s.MissionIndex, #Config.Missions)
 		trackerTitle.Text = mission.Title
-		trackerGoal.Text = mission.Goal
+		trackerGoal.Text = mission.Kind == "Pot" and wait and wait > 0 and "A Vó liga de novo daqui a pouco" or mission.Goal
 		local current, goal, progressText = ArtStyle.missionProgress(mission, s)
 		trackerCount.Text = progressText
 		Theme.tween(trackerFill, Theme.Motion.Enter, { Size = UDim2.fromScale(math.clamp(current / goal, 0, 1), 1) })
@@ -515,6 +537,32 @@ ClientState.Subscribe(function(s)
 			Theme.pop(tracker, 0.08)
 		end
 	end
+end
+task.spawn(function()
+	while true do
+		task.wait(potTurn and 6 or 9)
+		local item, _, wait = ArtStyle.potRequest(lastState)
+		local mission = lastState and Config.Missions[lastState.MissionIndex]
+		local both = item ~= nil and wait == 0 and mission ~= nil and mission.Kind ~= "Pot"
+		if both or potTurn then
+			potTurn = both and not potTurn
+			drawTracker(lastState)
+		end
+	end
+end)
+
+ClientState.Subscribe(function(s)
+	-- Barra de XP
+	local span = math.max(s.NextLevelXp - s.LevelFloorXp, 1)
+	local ratio = math.clamp((s.Xp - s.LevelFloorXp) / span, 0, 1)
+	Theme.tween(xpFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
+	levelNumber.Text = tostring(s.Level)
+	xpText.Text = string.format("Nível %d   %s/%s XP", s.Level, Theme.format(s.Xp - s.LevelFloorXp), Theme.format(span))
+	fragments.Text = Theme.format(s.Fragments) .. " frag."
+	testMode = s.SaveMode == "memory"
+	updateChip()
+
+	drawTracker(s)
 
 	-- Celebrações vindas do servidor
 	if s.CompletedMissions then
@@ -525,6 +573,30 @@ ClientState.Subscribe(function(s)
 					.. " Cr   +" .. done.Fragments .. " frag.",
 				Icon = done.Contract and "coin" or "star", Color = done.Contract and P.Mustard or P.Moss,
 			})
+		end
+	end
+	if s.PotDone then
+		local dish = s.PotDone
+		celebrate({
+			Title = dish.Index == dish.Total and "Panela completa!" or "Ingrediente entregue",
+			Detail = dish.Name .. "   +" .. Theme.compact(dish.Credits) .. " Cr   " .. dish.Index .. "/" .. dish.Total,
+			Icon = "pot", Color = P.Brick, Confetti = dish.Index == dish.Total and 60 or nil, Pitch = 1.1,
+		})
+		for _, id in ipairs(dish.Hats) do
+			for _, hat in ipairs(Config.Hats) do
+				if hat.Id == id then celebrate({ Title = "Chapéu novo", Detail = hat.Name .. ". Troque na janela do desafio do dia.", Icon = "hat", Color = Color3.fromHex(hat.Color) }) end
+			end
+		end
+		playerGui:SetAttribute("GalaxyPotGuide", nil)
+	end
+	if s.PotCall then
+		-- Ligação nova: nunca no meio da descida, da abertura ou de outra fala.
+		local item = ArtStyle.potRequest(s)
+		if item then
+			task.delay(1.2, function()
+				while playerGui:GetAttribute("GalaxyCutscene") or playerGui:GetAttribute("GalaxyPit") or dialog.Visible do task.wait(0.5) end
+				say(item.Say, true)
+			end)
 		end
 	end
 	if s.Relic then
@@ -552,6 +624,7 @@ ClientState.Subscribe(function(s)
 	if s.MissionIndex ~= lastMission then
 		local first = lastMission == nil
 		lastMission = s.MissionIndex
+		local mission = Config.Missions[s.MissionIndex]
 		local text = mission and mission.Orbi
 			or (not first and "Campanha encerrada. Bom trabalho, minerador. Os contratos seguem abertos.")
 		if text then

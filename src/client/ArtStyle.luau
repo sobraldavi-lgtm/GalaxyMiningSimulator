@@ -180,7 +180,7 @@ end
 
 -- Ícone de cada tipo de missão de ORBI.
 local missionIcons = { Mine = "pickaxe", Sell = "coin", Buy = "shop", Pet = "pet", Transmitter = "robot",
-	Gold = "gem", Zone = "pin", Meteor = "meteor", Crack = "crack", Guardian = "crown", Hatch = "egg", Star = "star", Reinforce = "pickaxe", PitDepth = "pit", Sky = "sky", Expedition = "map" }
+	Gold = "gem", Zone = "pin", Meteor = "meteor", Crack = "crack", Guardian = "crown", Hatch = "egg", Star = "star", Reinforce = "pickaxe", PitDepth = "pit", Pot = "pot", Sky = "sky", Expedition = "map" }
 function ArtStyle.missionIcon(kind: string?): string
 	return kind and missionIcons[kind] or "mission"
 end
@@ -210,6 +210,21 @@ function ArtStyle.depthInTheWay(zone, s)
 	return zone.Depth
 end
 
+-- Mundo em que um minério nasce, pelo nome.
+function ArtStyle.oreWorld(oreType): string
+	local ore = Config.Ores[oreType]
+	for _, planet in ipairs(Config.Planets) do if ore and planet.Id == (ore.Planet or "TerraNova") then return planet.Name end end
+	return "Terra Nova"
+end
+
+-- Pedido aberto da Vó: ingrediente, quanto já tem e segundos até ela ligar (0 = pode trazer).
+function ArtStyle.potRequest(s)
+	local pot = s and s.Pot
+	local item = pot and pot.Open and Config.Pot.Items[pot.Done + 1]
+	if not item then return nil end
+	return item, pot.Progress, pot.Wait
+end
+
 function ArtStyle.missionProgress(mission, s)
 	if mission.Kind == "Transmitter" and s.Level < Config.Progression.CaveLevel then
 		return s.Level, Config.Progression.CaveLevel, "Nível " .. s.Level .. "/" .. Config.Progression.CaveLevel
@@ -225,6 +240,10 @@ function ArtStyle.missionProgress(mission, s)
 	if mission.Kind == "PitDepth" then
 		local best = math.min(s.PitBest or 0, mission.Count)
 		return best, mission.Count, "Andar " .. best .. "/" .. mission.Count
+	end
+	if mission.Kind == "Pot" then
+		local done = math.min(s.Pot and s.Pot.Done or 0, mission.Count)
+		return done, mission.Count, "Panela " .. done .. "/" .. mission.Count
 	end
 	return s.MissionProgress, mission.Count, math.min(s.MissionProgress, mission.Count) .. "/" .. mission.Count
 end

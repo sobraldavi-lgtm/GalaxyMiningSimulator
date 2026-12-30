@@ -38,7 +38,7 @@ end
 
 local boards = {}
 for _, category in ipairs(View.Categories) do
-	if category.Kind == "floor" then continue end -- "Mais fundo" fica na placa do Buraco e na janela
+	if category.Kind == "floor" or category.Daily then continue end -- estes dois ficam na placa do Buraco e na janela
 	local accent = View.color(category)
 	local surface = Instance.new("SurfaceGui")
 	surface.Name = "Top50" .. category.Id

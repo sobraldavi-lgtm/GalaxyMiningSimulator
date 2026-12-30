@@ -119,10 +119,14 @@ end
 
 -- ---------- Pedras ----------
 
-local MOOD = { Normal = "calm", Cave = "worried", Swarm = "happy", Vault = "sly", Big = "sleepy", Boss = "angry" }
+local MOOD = { Normal = "calm", Cave = "worried", Swarm = "happy", Vault = "sly", Big = "sleepy", Boss = "angry",
+	Queue = "calm", Jelly = "happy", Nap = "sleepy" }
+local JELLY = { hex("#FF6FA8"), hex("#7BDC5A"), hex("#FFB13D"), hex("#6FC3FF") }
 
 -- Pedra com cara. size = tamanho total (várias peças do servidor lado a lado viram uma só).
-function PitModels.rock(kind, depth, size, roll)
+-- options: Turn (senha na Fila do Pão), Small (metade de gelatina), Porter (o Rochedo do 300).
+function PitModels.rock(kind, depth, size, roll, options)
+	options = options or {}
 	local band = PitModels.band(depth)
 	local model = Instance.new("Model")
 	model.Name = "Pedra"
@@ -143,6 +147,16 @@ function PitModels.rock(kind, depth, size, roll)
 		for index = 1, 5 do
 			k.part("Moeda", v(0.24, 1, 1), cf((roll() - 0.5) * size.X * 0.6, size.Y * 0.49 + index * 0.06, (roll() - 0.5) * size.Z * 0.5) * rot(roll() * 20, 0, 90 + roll() * 16 - 8), GOLD, Metal, Cylinder)
 		end
+	elseif kind == "Jelly" then
+		-- Gelatina de forminha: três andares que balançam, com brilho e um prato embaixo.
+		local jelly = JELLY[math.floor(roll() * #JELLY) + 1]
+		k.rod("Prato", size.Y * 0.06, size.X * 1.06, cf(0, -size.Y * 0.47, 0), WHITE)
+		for step, tier in ipairs({ { 0.94, 0.36, -0.27 }, { 0.8, 0.34, 0.05 }, { 0.6, 0.24, 0.32 } }) do
+			local piece = k.soft("Corpo", v(size.X * tier[1], size.Y * tier[2], size.Z * tier[1] * 0.92), cf(0, size.Y * tier[3], 0), jelly:Lerp(WHITE, (step - 1) * 0.12), unit * 0.09, Enum.Material.Glass)
+			piece.Reflectance = 0.05
+		end
+		k.part("Reflexo", v(unit * 0.07, size.Y * 0.2, 0.08), front * cf(-size.X * 0.36, size.Y * 0.02, -0.04) * rot(0, 0, 10), WHITE, Neon)
+		k.oval("Cereja", v(0.2, 0.2, 0.2) * unit, cf(0, size.Y * 0.5, 0), hex("#C2182B"))
 	else
 		k.soft("Corpo", v(size.X * 0.92, size.Y * 0.9, size.Z * 0.84), cf(0, -size.Y * 0.03, 0), color, unit * 0.16)
 		-- Lascas em volta quebram a silhueta de caixa.
@@ -151,6 +165,7 @@ function PitModels.rock(kind, depth, size, roll)
 			local angle = index / lumps * math.pi * 2 + roll() * 0.6
 			local lump = unit * (0.24 + roll() * 0.14)
 			local at = v(math.cos(angle) * size.X * 0.42, -size.Y * 0.36 + roll() * size.Y * 0.12, math.sin(angle) * size.Z * 0.36)
+			if options.Porter and at.Z < 0 then at *= v(1, 1, -1) end -- nada na frente do uniforme
 			k.part("Lasca", v(lump, lump, lump), cf(at) * rot(roll() * 90, roll() * 90, roll() * 90), color:Lerp(INK, 0.14 + roll() * 0.1))
 		end
 		k.part("Topo", v(size.X * 0.5, size.Y * 0.16, size.Z * 0.5), cf(-size.X * 0.08, size.Y * 0.44, 0) * rot(roll() * 10, roll() * 40, roll() * 14 - 7), color:Lerp(WHITE, 0.18))
@@ -188,15 +203,68 @@ function PitModels.rock(kind, depth, size, roll)
 		table.insert(crying, k.oval("Lagrima", v(0.09, 0.2, 0.06) * unit, face * cf(side * spread * 1.25, -unit * 0.12, -0.12), hex("#7FD8FF"), Neon))
 	end
 	art.faces = { calm, scared, crying }
+	if kind == "Queue" then
+		-- Senha da padaria presa na testa e um pão debaixo do braço.
+		local ticket = front * cf(0, size.Y * 0.46, -0.2) * rot(-8, 0, 0)
+		art.ticket = k.part("Senha", v(unit * 0.5, unit * 0.42, 0.14), ticket, hex("#8A8F98"))
+		k.part("Pregador", v(unit * 0.1, unit * 0.12, 0.22), ticket * cf(0, unit * 0.22, -0.02), hex("#C2412D"))
+		art.arrow = k.part("Seta", v(unit * 0.24, unit * 0.24, unit * 0.24), cf(0, size.Y * 0.98, 0) * rot(45, 0, 45), hex("#FFD23F"), Neon)
+		k.soft("Pao", v(unit * 0.17, unit * 0.86, unit * 0.17), cf(size.X * 0.46, -size.Y * 0.02, -size.Z * 0.3) * rot(-14, 0, -22), hex("#D9923F"), unit * 0.04)
+		for notch = -1, 1 do
+			k.part("Corte", v(unit * 0.15, unit * 0.04, 0.06), cf(size.X * 0.46, -size.Y * 0.02, -size.Z * 0.3) * rot(-14, 0, -22) * cf(0, notch * unit * 0.2, -unit * 0.09) * rot(0, 0, 24), hex("#F6D28B"))
+		end
+		if options.Turn == 2 then -- a de óculos reclama
+			for _, side in ipairs({ -1, 1 }) do
+				k.part("Oculos", v(unit * 0.3, unit * 0.035, 0.1), face * cf(side * spread, eye * 0.4, -0.16), hex("#2B4F9E"))
+				k.part("Oculos", v(unit * 0.3, unit * 0.035, 0.1), face * cf(side * spread, -eye * 0.4, -0.16), hex("#2B4F9E"))
+				for _, edge in ipairs({ -1, 1 }) do k.part("Oculos", v(unit * 0.035, eye * 0.84, 0.1), face * cf(side * spread + edge * unit * 0.14, 0, -0.16), hex("#2B4F9E")) end
+			end
+		end
+	elseif kind == "Nap" then
+		-- Touca de dormir com pompom; as pálpebras fechadas só aparecem quando ela cochila.
+		for step, cone in ipairs({ { 0.62, 0.2, 0, 0.5 }, { 0.44, 0.2, 0.05, 0.64 }, { 0.28, 0.18, 0.15, 0.76 } }) do
+			k.oval("Touca", v(unit * cone[1], unit * cone[2] * 1.5, unit * cone[1]), cf(cone[3] * unit, size.Y * cone[4], 0), step % 2 == 1 and hex("#6A56C8") or hex("#8A78E0"), Fabric)
+		end
+		k.oval("Pompom", v(0.2, 0.2, 0.2) * unit, cf(0.3 * unit, size.Y * 0.74, 0), WHITE, Fabric)
+		art.lids = {}
+		for _, side in ipairs({ -1, 1 }) do
+			table.insert(art.lids, k.oval("Dormindo", v(eye * 0.62, eye * 0.66, 0.2), face * cf(side * spread, 0, -0.08), color))
+			table.insert(art.lids, k.part("Dormindo", v(eye * 0.5, eye * 0.1, 0.12), face * cf(side * spread, -eye * 0.08, -0.2) * rot(0, 0, side * 10), INK))
+		end
+		table.insert(art.lids, k.oval("Dormindo", v(0.12, 0.12, 0.12) * unit, face * cf(unit * 0.02, -unit * 0.13, -0.2), hex("#BFF1FB"), Enum.Material.Glass))
+		function art.sleep(on)
+			for _, part in ipairs(art.lids) do part.Transparency = on and 0 or 1 end
+		end
+		art.sleep(false)
+	end
 	if kind == "Boss" then
 		-- Rochedo: bigode de musgo e um chapéu de chef de obra que não serve.
 		for _, side in ipairs({ -1, 1 }) do
 			k.oval("Bigode", v(unit * 0.3, unit * 0.09, 0.5), face * cf(side * unit * 0.12, -unit * 0.15, -0.2) * rot(0, 0, side * -14), hex("#5E8B3E"), Fabric)
 			k.soft("Punho", v(3, 3, 3), cf(side * size.X * 0.56, -size.Y * 0.18, -size.Z * 0.42), color:Lerp(INK, 0.12), 0.5)
 		end
-		k.oval("Capacete", v(5.4, 3, 5.4), cf(size.X * 0.12, size.Y * 0.5, 0) * rot(0, 0, -10), GOLD)
-		k.part("Aba", v(0.4, 6.4, 6.4), cf(size.X * 0.12, size.Y * 0.47, -0.4) * rot(0, 0, 80), GOLD, Smooth, Cylinder)
+		if options.Porter then
+			-- O último é porteiro do prédio da Vó: quepe, botões e crachá.
+			k.rod("Quepe", 1.5, 5.6, cf(0, size.Y * 0.5, -0.2) * rot(-6, 0, 0), hex("#23407A"))
+			k.rod("Quepe", 0.9, 6.6, cf(0, size.Y * 0.59, 0) * rot(-6, 0, 0), hex("#2E539E"))
+			k.rod("Galao", 0.5, 5.8, cf(0, size.Y * 0.47, -0.2) * rot(-6, 0, 0), GOLD)
+			k.part("Aba", v(4.6, 0.3, 2.2), cf(0, size.Y * 0.44, -size.Z * 0.42), INK)
+			k.oval("Emblema", v(1.1, 1.1, 0.4), cf(0, size.Y * 0.53, -size.Z * 0.42 + 0.5), GOLD, Metal)
+			k.part("Cracha", v(2.6, 1.5, 0.2), cf(size.X * 0.27, -size.Y * 0.2, -size.Z * 0.46), WHITE)
+			k.part("Cracha", v(2.6, 0.42, 0.24), cf(size.X * 0.27, -size.Y * 0.16, -size.Z * 0.46), hex("#C2412D"))
+			for step = 0, 2 do k.oval("Botao", v(0.8, 0.8, 0.4), cf(0, -size.Y * (0.18 + step * 0.12), -size.Z * 0.46), GOLD, Metal) end
+		else
+			k.oval("Capacete", v(5.4, 3, 5.4), cf(size.X * 0.12, size.Y * 0.5, 0) * rot(0, 0, -10), GOLD)
+			k.part("Aba", v(0.4, 6.4, 6.4), cf(size.X * 0.12, size.Y * 0.47, -0.4) * rot(0, 0, 80), GOLD, Smooth, Cylinder)
+		end
 	end
+	-- Vez na fila: senha acesa e seta em cima.
+	function art.call(on)
+		if not art.ticket then return end
+		art.ticket.Color = on and hex("#FFD23F") or hex("#D5D8DD")
+		art.arrow.Transparency = on and 0 or 1
+	end
+	art.call(false)
 	-- Rachaduras: surgem a cada quarto de vida perdido.
 	for index = 1, 3 do
 		local group = {}

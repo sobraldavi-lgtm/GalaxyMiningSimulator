@@ -1957,14 +1957,15 @@ local function buildRanking(body)
 		local list = RankingView.list(category)
 		update(list)
 		mine.Text = RankingView.mine(category, list, snapshot)
-		note.Text = category.Detail .. (rankingData:GetAttribute("Global") == false and " · só este servidor (salvamento desligado)" or " · atualiza a cada 90 segundos")
+		note.Text = category.Detail .. (rankingData:GetAttribute("Global") == false and " · só este servidor (salvamento desligado)" or " · atualiza a cada 90 segundos") .. (category.Daily and " · recomeça todo dia" or "")
 	end
 end
 
 local function buildSettings(body)
 	local options = {
 		{ "Movimento reduzido", "Menos animação em menus, números e cenário.", "GalaxyReduceMotion", false, "motion" },
-		{ "Sons", "Cliques, golpes e prêmios.", "GalaxyMute", true, "sound" },
+		{ "Música", "Uma trilha para cada mundo, para o Buraco e para as lutas.", "GalaxyMuteMusic", true, "music" },
+		{ "Efeitos sonoros", "Cliques, golpes e prêmios.", "GalaxyMute", true, "sound" },
 		{ "Números de dano", "Dano de cada golpe em cima do minério.", "GalaxyHideDamage", true, "bolt" },
 		{ "Placas dos minérios", "Nome, resistência e golpes que faltam.", "GalaxyHideOrePlates", true, "gem" },
 		{ "Poeira cósmica", "Partículas flutuando em volta de você.", "GalaxyHideDust", true, "sparkle" },
@@ -2235,6 +2236,8 @@ playerGui:GetAttributeChangedSignal("GalaxyMenuRequest"):Connect(function()
 		openMenu(name)
 	end
 end)
+
+playerGui:GetAttributeChangedSignal("GalaxyMenuClose"):Connect(function() closeMenu() end)
 
 UserInputService.InputBegan:Connect(function(input, processed)
 	-- B do controle fecha a janela mesmo quando a navegação de interface já usou a tecla.

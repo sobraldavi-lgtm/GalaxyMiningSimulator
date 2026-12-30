@@ -196,7 +196,7 @@ local function layout()
 	touchButton.Position = UDim2.new(1, small and -106 or -180, 1, tall and -108 or -18)
 	local slim = touch and small
 	panel.Size = slim and UDim2.new(tall and 0.66 or 0.4, 0, 0, 62) or UDim2.new(0.8, 0, 0, 96)
-	panel.Position = UDim2.new(tall and 0.38 or slim and 0.46 or 0.5, 0, 1, slim and -10 or -16)
+	panel.Position = UDim2.new(slim and (tall and 0.38 or 0.46) or 0.5, 0, 1, slim and -10 or -16)
 	badgeTop = slim and -6 or 12
 	if oreBadge then oreBadge.Position = UDim2.fromOffset(-10, badgeTop) end
 	tool.Visible = not slim
@@ -213,7 +213,7 @@ UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(layout)
 
 -- Golpes necessários com o poder atual (fórmula do GDD: ⌈resistência / poder⌉).
 local function hitsFor(resistance)
-	local power = tonumber(playerGui:GetAttribute("GalaxyPower")) or Config.Power
+	local power = tonumber(playerGui:GetAttribute("GalaxyPitPower")) or tonumber(playerGui:GetAttribute("GalaxyPower")) or Config.Power
 	return math.max(1, math.ceil(resistance / math.max(power, 0.01)))
 end
 
@@ -942,7 +942,9 @@ remote.OnClientEvent:Connect(function(result)
 		if oreHit then oreHit:Fire(result.Target, broke, result.Gold == true) end
 		playerGui:SetAttribute("GalaxySwing", os.clock())
 		if broke then
-			Sound.play("reward", 1.35)
+			Sound.play("smash", 1.25)
+		elseif result.Critical or result.SixSeven then
+			Sound.play("crit", result.SixSeven and 1.2 or 1)
 		else
 			Sound.play("hit", 0.9 + math.random() * 0.25)
 		end

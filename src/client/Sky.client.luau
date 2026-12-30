@@ -48,7 +48,7 @@ local current = "Constelações"
 local state, clockOffset = nil, 0
 local chosenStar, chosenPet
 local ticking = {} -- atualizações por segundo da aba aberta
-local render
+local render, close
 
 local function reduced() return playerGui:GetAttribute("GalaxyReduceMotion") == true end
 local function frame(parent, color, radius)
@@ -426,18 +426,97 @@ local function drawTrips()
 end
 
 -- ---------- Diário ----------
+-- Parte da Vó: a panela com os doze ingredientes, o pedido aberto e os bilhetes. Aparece
+-- do andar 250 em diante e devolve a altura usada.
+local function drawGrandma(width)
+	local item, have, wait = ArtStyle.potRequest(state)
+	local done, items = state.Pot.Done, Config.Pot.Items
+	local head = words(content, Config.Pot.Name .. " · " .. done .. "/" .. #items, 20, C.Gold, Theme.Font.Hero)
+	head.Position = UDim2.fromOffset(4, 0)
+	head.Size = UDim2.fromOffset(width - 8, 26)
+	local y = 32
+	-- Pedido aberto (ou quanto falta para o telefone tocar).
+	local card = frame(content, C.Brick, 6)
+	card.Position = UDim2.fromOffset(0, y)
+	card.Size = UDim2.fromOffset(width, 96)
+	local badge = Theme.badge(card, item and "pot" or "scarf", C.Bone, 62)
+	badge.Position = UDim2.fromOffset(12, 17)
+	local open = item and wait == 0
+	local title = words(card, open and item.Name .. ": " .. have .. "/" .. item.Count .. " " .. Config.Ores[item.Ore].Name or item and "A Vó está mexendo a panela" or "Panela completa. Que cheiro bom!", 20, C.White, Theme.Font.Hero)
+	title.Position = UDim2.fromOffset(86, 6)
+	title.Size = UDim2.new(1, open and -226 or -98, 0, 28)
+	Theme.fitText(title, 20, 10)
+	local text = words(card, open and "“" .. item.Say .. "”" or item and "Ela liga de novo depois de uns minutos de jogo." or "O prato já está na mesa. O chapéu de panela é seu: troque na janela do desafio do dia.", 16, C.Bone, Theme.Font.Body, nil, 9)
+	text.TextYAlignment = Enum.TextYAlignment.Top
+	text.Position = UDim2.fromOffset(86, 36)
+	text.Size = UDim2.new(1, open and -226 or -98, 0, 54)
+	if open then
+		local go = Theme.action(card, playerGui:GetAttribute("GalaxyPotGuide") and "Guiando" or "Me leve lá", C.Orange, { TextSize = 17, Name = "PotGuide" })
+		go.AnchorPoint = Vector2.new(1, 0.5)
+		go.Position = UDim2.new(1, -10, 0.5, 0)
+		go.Size = UDim2.fromOffset(118, 48)
+		go.Activated:Connect(function()
+			playerGui:SetAttribute("GalaxyPotGuide", true)
+			close()
+		end)
+	end
+	y += 106
+	local columns = width >= 620 and 6 or 4
+	for index, entry in ipairs(items) do
+		local ready = index <= done
+		local cell = frame(content, ready and C.Moss or index == done + 1 and C.Brick or C.Track, 5)
+		cell.Position = UDim2.fromOffset((index - 1) % columns * (width / columns), y + (index - 1) // columns * 44)
+		cell.Size = UDim2.fromOffset(width / columns - 6, 38)
+		local ore = Config.Ores[entry.Ore]
+		local dot = frame(cell, ready and Color3.fromHex(ore.Color) or C.Gray, 7)
+		dot.Position = UDim2.fromOffset(8, 12)
+		dot.Size = UDim2.fromOffset(14, 14)
+		local label = words(cell, (ready or index == done + 1) and entry.Name or "?", 14, ready and C.White or C.Bone, Theme.Font.Label, nil, 7)
+		label.Position = UDim2.fromOffset(28, 2)
+		label.Size = UDim2.new(1, -32, 1, -4)
+	end
+	y += math.ceil(#items / columns) * 44 + 12
+	local notes = Config.Pit.Notes
+	local found = 0
+	for _, note in ipairs(notes) do if state.PitBest >= note.Depth then found += 1 end end
+	local title2 = words(content, "Bilhetes na parede · " .. found .. "/" .. #notes, 20, C.Gold, Theme.Font.Hero)
+	title2.Position = UDim2.fromOffset(4, y)
+	title2.Size = UDim2.fromOffset(width - 8, 26)
+	y += 32
+	local wide = width >= 620 and 4 or 2
+	for index, note in ipairs(notes) do
+		local open2 = state.PitBest >= note.Depth
+		local paper = frame(content, open2 and Color3.fromHex("#FFF6DC") or C.Track, 3)
+		paper.Position = UDim2.fromOffset((index - 1) % wide * (width / wide), y + (index - 1) // wide * 116)
+		paper.Size = UDim2.fromOffset(width / wide - 8, 108)
+		local where = words(paper, "Andar " .. note.Depth, 14, open2 and C.Brick or C.Gray, Theme.Font.Label, not open2 and MIDDLE or nil)
+		where.Position = UDim2.fromOffset(10, open2 and 5 or 42)
+		where.Size = UDim2.new(1, -20, 0, 18)
+		if open2 then
+			local body = words(paper, note.Text, 15, C.Ink, Theme.Font.Body, nil, 8)
+			body.TextYAlignment = Enum.TextYAlignment.Top
+			body.Position = UDim2.fromOffset(10, 25)
+			body.Size = UDim2.new(1, -18, 1, -30)
+		end
+	end
+	return y + math.ceil(#notes / wide) * 116 + 12
+end
+
 local function drawDiary()
 	local width = content.AbsoluteSize.X - 8
 	local rooms, step = Config.Pit.Rooms, Config.Pit.Boss
 	local found = math.min(#rooms, state.PitBest // step)
 	local columns = width >= 620 and 3 or width >= 420 and 2 or 1
 	local cell = (width - (columns - 1) * 10) / columns
+	local top = state.PitBest >= Config.Pot.From and drawGrandma(width) or 0
 	local intro = words(content, found == #rooms and "Diário completo. O feijão já está no fogo." or "Cada Rochedo guarda uma página. Você achou " .. found .. " de " .. #rooms .. ".", 16, C.Bone, Theme.Font.Body, MIDDLE)
+	intro.Position = UDim2.fromOffset(0, top)
 	intro.Size = UDim2.fromOffset(width, 24)
+	top += 32
 	for index, room in ipairs(rooms) do
 		local open = index <= found
 		local paper = frame(content, open and C.Bone or C.Track, 4)
-		paper.Position = UDim2.fromOffset((index - 1) % columns * (cell + 10), 32 + (index - 1) // columns * 142)
+		paper.Position = UDim2.fromOffset((index - 1) % columns * (cell + 10), top + (index - 1) // columns * 142)
 		paper.Size = UDim2.fromOffset(cell, 132)
 		if open then
 			for row = 1, 5 do -- pauta do caderno
@@ -476,7 +555,7 @@ local function drawDiary()
 			end
 		end
 	end
-	arrange(0, 32 + math.ceil(#rooms / columns) * 142)
+	arrange(0, top + math.ceil(#rooms / columns) * 142)
 end
 
 -- ---------- Janela ----------
@@ -529,7 +608,7 @@ function render()
 end
 window.Body:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() if window.Overlay.Visible and not window.Closing then render() end end)
 
-local function close()
+function close()
 	Theme.closeWindow(window, function()
 		playerGui:SetAttribute("GalaxyMenuOpen", false)
 		playerGui:SetAttribute("GalaxyHangarOpen", false)
@@ -572,9 +651,10 @@ ClientState.Subscribe(function(snapshot)
 	if snapshot.ServerTime then clockOffset = snapshot.ServerTime - os.time() end
 	if snapshot.StarLit then
 		freshStar = snapshot.StarLit.Id
-		Sound.play("reward", snapshot.StarLit.Complete and 0.8 or 1.5)
+		Sound.play(snapshot.StarLit.Complete and "victory" or "reward", snapshot.StarLit.Complete and 1 or 1.5)
 		if snapshot.StarLit.Complete and window.Overlay.Visible then Theme.confetti(gui, 50) end
 	end
+	if snapshot.PotDone then playerGui:SetAttribute("GalaxyPotGuide", nil) end
 	if snapshot.TripDone and window.Overlay.Visible then
 		Theme.confetti(gui, 16)
 		Sound.play("reward", 1.2)

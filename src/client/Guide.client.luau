@@ -296,6 +296,12 @@ local function resolve(origin)
 		return nearestCounter(here, origin), "Mochila cheia. Venda aqui."
 	end
 	local mission = Config.Missions[state.MissionIndex]
+	-- Pedido da Vó: quando é a missão, ou quando o jogador pediu o caminho no Diário.
+	if mission and mission.Kind == "Pot" or playerGui:GetAttribute("GalaxyPotGuide") then
+		local item, _, wait = ArtStyle.potRequest(state)
+		if item and wait == 0 then return mineTarget(item.Ore, item.Name .. " para a Vó", here, origin) end
+		if mission and mission.Kind == "Pot" then return nearestOpenDeposit(here, origin, state), "Minere enquanto a Vó não liga" end
+	end
 	-- Missão de andar, ou licença que ainda pede um andar mais fundo: o elevador deste mundo.
 	local zoneWanted = mission and mission.Kind == "Zone" and zoneById[mission.Target]
 	local deep = mission and mission.Kind == "PitDepth" and mission.Goal
@@ -336,6 +342,10 @@ local function resolve(origin)
 			if away then return shipTarget(here), "Volte pela nave: " .. mission.Goal end
 			return findIn("TerraNova", "ZoneBarriers", zone.Id, "AccessTerminal"), mission.Goal
 		end
+	end
+	if not mission then
+		local item, _, wait = ArtStyle.potRequest(state)
+		if item and wait == 0 then return mineTarget(item.Ore, item.Name .. " para a Vó", here, origin) end
 	end
 	if not mission or mission.Kind == "Zone" or mission.Kind == "Meteor" then
 		-- Sem destino próprio agora: guia até o minério de um contrato de

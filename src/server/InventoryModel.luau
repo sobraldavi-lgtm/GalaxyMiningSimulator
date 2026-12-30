@@ -72,6 +72,11 @@ function InventoryModel.new(config, monetization)
 		cores = 0, -- Núcleos: moeda que só o Buraco (e as expedições) dá
 		sky = {}, -- [estrela] = true (Config.Sky)
 		expeditions = {}, -- { Pet, Option, EndsAt, Credits, Cores }
+		pot = { Done = 0, Progress = 0, ReadyAt = 0 }, -- pedidos da Vó (Config.Pot); ReadyAt em segundos de jogo
+		daily = { Day = 0, Tries = 0, Best = 0, Stamps = 0 }, -- desafio do dia (Config.Pit.Daily)
+		stamps = 0, -- Selos somados de todos os dias
+		hat = nil, -- chapéu em uso (Config.Hats)
+		knownHats = {}, -- chapéus já anunciados; não salvo (sai dos Selos e da panela)
 		worldEvent = nil, -- evento do servidor em andamento (Config.WorldEvents); não salvo
 	}, InventoryModel)
 end
@@ -382,6 +387,85 @@ function InventoryModel:FinishPit(cores, ores, floors)
 	self.lifetimeCredits += paid
 	self.rewardedCredits = (self.rewardedCredits or 0) + paid
 	return { Cores = cores, Credits = paid }, self:AddXp(math.floor(floors * self.config.Pit.Xp * self:EventFactor("Xp")))
+end
+
+-- ---------- Pedidos da Vó ----------
+
+-- Pedido em aberto e segundos de jogo até ela ligar de novo (0 = já ligou). nil = nada a pedir.
+function InventoryModel:PotRequest()
+	local settings = self.config.Pot
+	local item = self.pitBest >= settings.From and settings.Items[self.pot.Done + 1] or nil
+	return item, item and math.max(0, self.pot.ReadyAt - self.playSeconds) or 0
+end
+
+-- Minério quebrado: conta para o pedido em aberto. Devolve o ingrediente quando ele se completa.
+function InventoryModel:PotMine(oreType)
+	local item, wait = self:PotRequest()
+	if not item or wait > 0 or item.Ore ~= oreType then return nil end
+	local pot, settings = self.pot, self.config.Pot
+	pot.Progress += 1
+	if pot.Progress < item.Count then return nil end
+	pot.Done += 1
+	pot.Progress = 0
+	pot.ReadyAt = self.playSeconds + settings.Wait
+	local paid = math.floor(self:BestViableOre().Value * settings.RewardOres * self:GetSaleMultiplier())
+	self.credits += paid
+	self.lifetimeCredits += paid
+	self.rewardedCredits = (self.rewardedCredits or 0) + paid
+	return { Name = item.Name, Index = pot.Done, Total = #settings.Items, Credits = paid, Hats = self:NewHats() }
+end
+
+-- ---------- Desafio do dia e chapéus ----------
+
+-- Gasta uma tentativa de hoje. Devolve false quando acabaram.
+function InventoryModel:StartDaily(today)
+	if self.daily.Day ~= today then self.daily = { Day = today, Tries = 0, Best = 0, Stamps = 0 } end
+	if self.daily.Tries >= self.config.Pit.Daily.Tries then return false end
+	self.daily.Tries += 1
+	return true
+end
+
+-- score = PitRun:Score(). Selos valem pelo melhor do dia: melhorar soma só a diferença.
+function InventoryModel:FinishDaily(day, score)
+	local daily = self.daily
+	if daily.Day ~= day then return nil end
+	local record = score > daily.Best
+	daily.Best = math.max(daily.Best, score)
+	local earned = 0
+	for _, floors in ipairs(self.config.Pit.Daily.Stamps) do if daily.Best // 100 >= floors then earned += 1 end end
+	local new = math.max(0, earned - daily.Stamps)
+	daily.Stamps += new
+	self.stamps += new
+	return { Score = score, Best = daily.Best, Record = record, Stamps = new, Total = self.stamps, Tries = daily.Tries, Hats = self:NewHats() }
+end
+
+function InventoryModel:HasHat(id)
+	for _, hat in ipairs(self.config.Hats) do
+		if hat.Id == id then
+			return hat.Pot and self.pot.Done >= #self.config.Pot.Items or hat.Stamps ~= nil and self.stamps >= hat.Stamps
+		end
+	end
+	return false
+end
+
+-- Chapéus que o jogador ganhou desde a última conta. O primeiro já vai para a cabeça.
+function InventoryModel:NewHats()
+	local new = {}
+	for _, hat in ipairs(self.config.Hats) do
+		if self:HasHat(hat.Id) and not self.knownHats[hat.Id] then
+			self.knownHats[hat.Id] = true
+			table.insert(new, hat.Id)
+		end
+	end
+	if #new > 0 and not self.hat then self.hat = new[1] end
+	return new
+end
+
+-- id = nil tira o chapéu.
+function InventoryModel:SetHat(id)
+	if id ~= nil and not self:HasHat(id) then return false, "Esse chapéu ainda não é seu." end
+	self.hat = id
+	return true
 end
 
 -- ---------- Expedições de pets ----------
@@ -978,6 +1062,8 @@ function InventoryModel:MissionSatisfied(mission)
 		return self.missionProgress >= mission.Count or #self.expeditions > 0 -- já tinha pet viajando
 	elseif mission.Kind == "Sky" then
 		return self:SkyCount() >= mission.Count
+	elseif mission.Kind == "Pot" then
+		return self.pot.Done >= mission.Count
 	end
 	return self.missionProgress >= mission.Count
 end
@@ -1008,8 +1094,13 @@ end
 
 -- ---------- Tempo de jogo (ranking "Mais tempo de jogo") ----------
 
+-- Devolve o pedido da Vó quando ele chega justamente agora.
 function InventoryModel:AddPlayTime(seconds)
-	if seconds > 0 then self.playSeconds += seconds end
+	if seconds <= 0 then return nil end
+	local _, before = self:PotRequest()
+	self.playSeconds += seconds
+	local item, wait = self:PotRequest()
+	return before > 0 and wait == 0 and item or nil
 end
 
 -- Coleta com progressão: XP e missão de mineração.
@@ -1021,10 +1112,14 @@ function InventoryModel:Mine(oreType)
 	local levelUp = self:AddXp((self.config.Ores[oreType].Planet and progression.XpPerPlanetOre or progression.XpPerOre)
 		* self:EventFactor("Xp"))
 	local completed = self:Progress("Mine", oreType)
+	local dish = self:PotMine(oreType)
+	if dish then
+		for _, mission in ipairs(self:Progress(nil)) do table.insert(completed, mission) end
+	end
 	for _, contract in ipairs(self:UpdateContracts("Mine", oreType, 1)) do
 		table.insert(completed, contract)
 	end
-	return true, levelUp, completed
+	return true, levelUp, completed, dish
 end
 
 -- ---------- Veio dourado e meteoro ----------
@@ -1371,7 +1466,7 @@ end
 -- ---------- Salvamento ----------
 -- O treino de poder é por sessão (GDD) e não é salvo.
 
-local SAVE_VERSION = 6
+local SAVE_VERSION = 7
 
 -- Equipados + pets salvos ainda não restaurados (não se perdem se o passe não foi verificado).
 function InventoryModel:PetsToSave()
@@ -1421,6 +1516,10 @@ function InventoryModel:Serialize()
 		Cores = self.cores,
 		Sky = table.clone(self.sky),
 		Expeditions = cloneContracts(self.expeditions),
+		Pot = table.clone(self.pot),
+		DailyPit = table.clone(self.daily),
+		Stamps = self.stamps,
+		Hat = self.hat,
 	}
 end
 
@@ -1555,14 +1654,15 @@ function InventoryModel.fromData(config, data, monetization)
 	-- quem já tinha terminado tudo ganha a última luta para fazer.
 	-- Na versão 5 eram 42; a 6 trouxe as do Buraco Sem Fundo, do Céu e das expedições.
 	-- Quem já tinha zerado segue para as duas últimas, que contam o fim da história.
-	if count(data.Version) < 6 then
-		local legacy = count(data.Version) < 5 and config.LegacyMissions or config.LegacyMissions5
+	-- Na versão 6 eram 57; a 7 trouxe os bilhetes e os pedidos da Vó. Quem já tinha chegado ao fim não deve nada.
+	local version = count(data.Version)
+	if version < 7 then
+		local legacy = version < 5 and config.LegacyMissions or version < 6 and config.LegacyMissions5 or config.LegacyMissions6
 		local id = legacy[math.max(missionIndex, 1)]
-		local last = table.find(config.LegacyMissions5, "BossBrainrot")
-		if not id then id = count(data.Version) < 5 and "BossBrainrot" or nil end
+		if not id and version < 5 then id = "BossBrainrot" end
 		missionIndex = #config.Missions + 1
 		for index, mission in ipairs(config.Missions) do
-			if mission.Id == (id or config.LegacyMissions5[last]) then missionIndex = id and index or index + 1 end
+			if mission.Id == (id or version == 5 and "BossBrainrot") then missionIndex = id and index or index + 1 end
 		end
 	end
 	inventory.missionIndex = math.clamp(missionIndex, 1, #config.Missions + 1)
@@ -1599,6 +1699,18 @@ function InventoryModel.fromData(config, data, monetization)
 			end
 		end
 	end
+	if type(data.Pot) == "table" then
+		inventory.pot.Done = math.min(count(data.Pot.Done), #config.Pot.Items)
+		inventory.pot.Progress = count(data.Pot.Progress)
+		-- Nunca espera mais que um intervalo inteiro, mesmo com um valor estragado.
+		inventory.pot.ReadyAt = math.min(count(data.Pot.ReadyAt), inventory.playSeconds + config.Pot.Wait)
+	end
+	if type(data.DailyPit) == "table" then
+		for key in pairs(inventory.daily) do inventory.daily[key] = count(data.DailyPit[key]) end
+	end
+	inventory.stamps = count(data.Stamps)
+	inventory:NewHats()
+	inventory.hat = type(data.Hat) == "string" and inventory:HasHat(data.Hat) and data.Hat or nil
 	inventory:FillContracts()
 	if type(data.Pity) == "table" then
 		for eggId, value in pairs(data.Pity) do
@@ -1634,6 +1746,10 @@ function InventoryModel:Snapshot()
 		Scarf = self:HasScarf(),
 		Expeditions = cloneContracts(self.expeditions),
 		ExpeditionSlots = self:ExpeditionSlots(),
+		Pot = { Done = self.pot.Done, Progress = self.pot.Progress, Open = self:PotRequest() ~= nil, Wait = math.ceil((select(2, self:PotRequest()))) },
+		Daily = table.clone(self.daily),
+		StampTotal = self.stamps,
+		Hat = self.hat,
 		TripOre = self:BestViableOre().Value * self:GetSaleMultiplier(), -- para a prévia do prêmio de cada expedição
 		Zones = table.clone(self.zones),
 		Boosts = table.clone(self.boosts),

@@ -4,6 +4,7 @@ local InventoryModel = require("../src/server/InventoryModel")
 local PitRun = require("../src/server/PitRun")
 local Config = require("../src/shared/MiningConfig")
 local Monetization = require("../src/shared/Monetization")
+local PitDaily = require("../src/shared/PitDaily")
 local settings = Config.Pit
 
 local function equal(actual, expected, message)
@@ -312,6 +313,131 @@ do
 	inv:ReachDepth(25) equal(inv:PitLesson(), 0, "Venceu: zera para o próximo") inv:LearnPit() inv:ReachDepth(26) check(inv:PitLesson() > 0, "Andar comum não apaga")
 end
 
+-- ---------- Andares que só existem no fundo ----------
+local function deep(kind, cards)
+	local run = newRun({ Best = 1e6, Cards = cards }, { 0.4 })
+	run.Depth = 399 -- longe dos andares de estreia
+	run.roll = function() return 0.4 end
+	run:NextFloor(0, 1) run.Kind = nil
+	run.settings = setmetatable({ Weights = { Normal = 0, Swarm = 0, Big = 0, Vault = 0, Cave = 0, Queue = kind == "Queue" and 1 or 0, Jelly = kind == "Jelly" and 1 or 0, Nap = kind == "Nap" and 1 or 0 } }, { __index = settings })
+	run.Depth = 400 run:NextFloor(0, 1) run:Step(run.LandsAt, 1)
+	equal(run.Kind, kind, "Andar escolhido")
+	return run
+end
+for _, id in ipairs({ "Queue", "Jelly", "Nap" }) do
+	local kind = settings.Kinds[id]
+	check(kind.From > 250 and kind.From < settings.Bottom and kind.From % settings.Boss ~= 0, id .. " só aparece no fundo")
+	local run = newRun({ Best = kind.From - 1 }) run.Depth = kind.From - 1 run:NextFloor(0, 1) equal(run.Kind, id, "Estreia garantida: " .. id)
+	run = newRun({ Best = kind.From }) run.Depth = kind.From - 1 run:NextFloor(0, 1) equal(run.Kind, "Normal", "Depois da primeira visita é sorteio")
+end
+do -- quem está antes do 250 nunca vê os andares novos
+	local run = newRun({ Best = 1e6 }, { 0.999 })
+	for depth = 3, 249 do run.Depth = depth - 1 run:NextFloor(0, 1) check(not settings.Kinds[run.Kind].From, "Andar " .. depth .. " é dos antigos") end
+end
+do -- Fila do Pão: uma de cada vez, na ordem das senhas
+	local run = deep("Queue")
+	local turns, seen = {}, {}
+	for index, rock in ipairs(run.Rocks) do turns[rock.Turn] = index seen[rock.Turn] = true end
+	for turn = 1, 4 do check(seen[turn], "Senha " .. turn) end
+	local blows = run.Blows
+	equal(run:Hit(turns[2], nil, 1, 2).Refused, "turn", "Furou a fila") equal(run.Blows, blows, "Golpe recusado não conta") check(run:IsHot(turns[1]) and not run:IsHot(turns[2]), "Só a da vez fica marcada")
+	for turn = 1, 3 do run:Hit(turns[turn], nil, 1e30, 2) equal(run:Turn(), turn + 1, "Chamou a próxima senha") end
+	check(has(select(2, run:Hit(turns[4], nil, 1e30, 2)), "cleared"), "A última senha fecha o andar")
+	local helper = deep("Queue") helper.Cards.Friend = 1
+	for index, rock in ipairs(helper.Rocks) do turns[rock.Turn] = index end
+	equal(has(helper:Step(helper.nextFriend, 1), "friend").Rock, turns[1], "O fantasminha também respeita a fila")
+end
+do -- Gelatina: cada uma vira duas
+	local run = deep("Jelly")
+	equal(#run.Rocks, 2, "Duas inteiras") local whole = run.Rocks[1].Max
+	local _, events = run:Hit(1, nil, 1e30, 2) local split = has(events, "split")
+	check(split and #split.Into == 2 and #run.Rocks == 4, "Virou duas") check(math.abs(run.Rocks[3].Max - whole * settings.Kinds.Jelly.Split) < 1e-6 * whole, "Metades menores")
+	check(not has(events, "cleared"), "Ainda não acabou") run:Hit(3, nil, 1e30, 2) check(#run.Rocks == 4, "Metade não se divide de novo")
+	check(run:Score() % 100 > 0 and run:Score() % 100 < 99, "Pontuação conta as metades")
+	run:Hit(4, nil, 1e30, 2) run:Hit(2, nil, 1e30, 2) run:Hit(5, nil, 1e30, 2)
+	check(has(select(2, run:Hit(6, nil, 1e30, 2)), "cleared"), "Seis pedras no total")
+end
+do -- Soneca: pedra ferida e esquecida recupera vida
+	local run = deep("Nap") local heal = settings.Kinds.Nap.Heal
+	local rock, now = run.Rocks[1], run.EndsAt - run.Time
+	run:Hit(1, nil, rock.Max * 0.5, now) local hurt = rock.Life
+	run:Step(now + heal.After - 0.1, 1) equal(rock.Life, hurt, "Ainda acordada")
+	check(has(run:Step(now + heal.After + 0.6, 1), "snore") and rock.Asleep, "Dormiu") check(math.abs(rock.Life - hurt - rock.Max * heal.Part) < 1e-6 * rock.Max, "Cresceu um pouco")
+	for step = 1, 40 do run:Step(now + 4 + step * 0.6, 1) end check(rock.Life <= rock.Max, "Nunca passa do tamanho dela")
+	run:Hit(1, nil, 1, now + 30) check(not rock.Asleep, "Acordou com o golpe")
+end
+do -- cada andar novo dá tanto ou mais trabalho que o comum
+	local function work(id) local kind = settings.Kinds[id] return kind.Life * (1 + 2 * (kind.Split or 0)) end
+	for _, id in ipairs({ "Queue", "Jelly", "Nap" }) do check(work(id) >= settings.Kinds.Normal.Life, id .. " não facilita o fundo") end
+end
+for index, note in ipairs(settings.Notes) do
+	check(note.Depth % settings.Stop == 0 and note.Depth % settings.Boss ~= 0 and note.Depth > 250 and note.Depth < settings.Bottom, "Bilhete em parada, longe do Rochedo")
+	check(index == 1 or note.Depth > settings.Notes[index - 1].Depth, "Bilhetes em ordem")
+end
+
+-- ---------- Pedidos da Vó ----------
+do
+	local inv = InventoryModel.new(Config)
+	inv.capacity = 1e9
+	equal(inv:PotRequest(), nil, "Antes do 250 ela não liga") inv.pitBest = Config.Pot.From
+	local item, wait = inv:PotRequest() equal(item, Config.Pot.Items[1], "Primeiro pedido") equal(wait, 0, "Na hora")
+	check(not inv:PotMine("Iron"), "Minério errado") local credits, dish = inv.credits, nil
+	for _ = 1, item.Count do check(not dish, "Só no último") dish = inv:PotMine(item.Ore) end
+	equal(dish.Name, item.Name, "Entregou") equal(inv.credits - credits, dish.Credits, "Pagou") equal(inv.pot.Done, 1, "Na panela")
+	item, wait = inv:PotRequest() equal(wait, Config.Pot.Wait, "Ela liga de novo mais tarde") check(not inv:PotMine(item.Ore), "Antes da hora não conta")
+	equal(inv:AddPlayTime(Config.Pot.Wait - 1), nil, "Quase") equal(inv:AddPlayTime(1), item, "O telefone toca uma vez") equal(inv:AddPlayTime(1), nil, "Não toca de novo")
+	local copy = InventoryModel.fromData(Config, inv:Serialize()) equal(copy.pot.Done, 1, "Fica salvo") equal(select(2, copy:PotRequest()), 0, "O pedido em aberto também")
+	equal(select(2, InventoryModel.fromData(Config, { Version = 7, PitBest = 260, Pot = { Done = 2, ReadyAt = 1e12 } }):PotRequest()), Config.Pot.Wait, "Espera estragada tem teto")
+	inv.missionIndex = indexOf and indexOf.Pot3 or 1
+	inv.pot.Done = #Config.Pot.Items equal(inv:PotRequest(), nil, "Panela cheia") check(inv:HasHat("Pan") and not inv:HasHat("Cone"), "Panela na cabeça")
+	local seen = {}
+	for _, entry in ipairs(Config.Pot.Items) do
+		check(Config.Ores[entry.Ore] and not seen[entry.Ore] and entry.Say and #entry.Say < 90, "Ingrediente válido: " .. entry.Name) seen[entry.Ore] = true
+	end
+end
+
+-- ---------- Desafio do dia ----------
+do
+	local daily = settings.Daily
+	local function start(day) return PitRun.new(PitDaily.rules(Config, day), { Start = 0, Best = 0, Cards = PitDaily.twist(Config, day).Cards,
+		PowerAt = function(depth) return PitDaily.powerAt(Config, depth) end, Dice = function(what, depth) return PitDaily.dice(day, what, depth) end }, 0, math.random) end
+	-- Duas pessoas, golpes diferentes, mesma descida.
+	for day = 20000, 20027 do
+		local lists = {}
+		for person = 1, 2 do
+			local run, now, list = start(day), 0, {}
+			for name, amount in pairs(PitDaily.twist(Config, day).Cards or {}) do equal(run:Count(name), amount, "Carta do dia") end
+			for _ = 1, 60 do
+				if run.Phase == "stop" then table.insert(list, table.concat(run.Options, "+")) check(not run.Deal, "Sem toupeira no desafio") for _, id in ipairs(run.Options) do check(id ~= "Rabbit", "Sem carta de tesouro") end run:Pick(1, now)
+				else
+					run:Step(run.LandsAt, 1) table.insert(list, run.Kind) check(run.Kind ~= "Vault", "Sem cofre no desafio")
+					if person == 1 then run:Hit(1, nil, 0.001, now) end
+					local depth = run.Depth
+					while run.Phase == "dig" and run.Depth == depth do for index = 1, #run.Rocks do if run.Phase == "dig" then run:Hit(index, nil, 1e30, now) end end end
+				end
+			end
+			lists[person] = table.concat(list, " ")
+		end
+		equal(lists[1], lists[2], "O dia " .. day .. " é igual para todos")
+	end
+	local names = {} for day = 0, 6 do names[PitDaily.twist(Config, day).Name] = true end
+	local kinds = 0 for _ in pairs(names) do kinds += 1 end equal(kinds, 7, "Sete regras, uma por dia")
+	check(PitDaily.rules(Config, 3).Boss == 10 and settings.Boss == 25, "As regras do Buraco não mudam")
+	local doubled = start(6) equal(PitDaily.twist(Config, 6).Name, "Carta Dobrada", "Sétimo dia") doubled.Phase, doubled.Options = "stop", { "Arm" } doubled:Pick(1, 0) equal(doubled:Count("Arm"), 2, "Vale por duas")
+	doubled.Phase, doubled.Options = "stop", { "Wind" } doubled:Pick(1, 0) equal(doubled:Count("Wind"), 1, "Respeita o limite da carta")
+	local rain = start(4) rain:Step(rain.LandsAt, 1) check(has(rain:Step(rain.nextFall, 1, { X = 0, Z = 0 }), "warn"), "Chuva de Pedra em andar comum")
+	-- Tentativas, Selos e chapéus.
+	local inv = InventoryModel.new(Config)
+	for try = 1, daily.Tries do check(inv:StartDaily(100), "Tentativa " .. try) end check(not inv:StartDaily(100), "Acabaram") check(inv:StartDaily(101), "Amanhã tem mais") equal(inv.daily.Tries, 1, "Contagem nova")
+	local prize = inv:FinishDaily(101, daily.Stamps[1] * 100 + 37) equal(prize.Stamps, 1, "Primeiro Selo") equal(prize.Hats[1], "Cone", "Primeiro chapéu") equal(inv.hat, "Cone", "Já na cabeça")
+	equal(inv:FinishDaily(101, 100).Best, daily.Stamps[1] * 100 + 37, "Vale o melhor do dia") equal(inv:FinishDaily(101, daily.Stamps[3] * 100).Stamps, 2, "Melhorou: só a diferença") equal(inv.stamps, 3, "Total")
+	equal(inv:FinishDaily(99, 9900), nil, "Outro dia não conta") equal(inv.cores + inv.credits + inv.pitBest, 0, "Não paga nada que facilite a campanha")
+	check(not inv:SetHat("Crown67") and not inv:SetHat("Nada"), "Chapéu dos outros não") check(inv:SetHat(nil) and inv.hat == nil, "Pode tirar")
+	inv:SetHat("Cone") local copy = InventoryModel.fromData(Config, inv:Serialize()) equal(copy.hat, "Cone", "Salvo") equal(copy.stamps, 3, "Selos salvos") equal(copy.daily.Tries, 1, "Sair e voltar não devolve tentativa")
+	equal(InventoryModel.fromData(Config, { Version = 7, Hat = "Crown67", Stamps = -5, DailyPit = { Day = "x" } }).hat, nil, "Chapéu inválido")
+end
+for index, hat in ipairs(Config.Hats) do check(hat.Pot or hat.Stamps and (index == 1 or hat.Stamps > Config.Hats[index - 1].Stamps), "Chapéus em ordem: " .. hat.Id) end
+
 -- ---------- Salvamento v6 e missões ----------
 do
 	local inv = InventoryModel.new(Config)
@@ -328,7 +454,13 @@ for index, id in ipairs(Config.LegacyMissions5) do
 	check(indexOf[id], "Missão antiga ainda existe: " .. id)
 	equal(InventoryModel.fromData(Config, { Version = 5, MissionIndex = index }).missionIndex, indexOf[id], "Versão 5 cai na mesma missão: " .. id)
 end
-equal(Config.Missions[InventoryModel.fromData(Config, { Version = 5, MissionIndex = 43 }).missionIndex].Id, "Pit275", "Quem tinha zerado ganha o fim da história")
+equal(Config.Missions[InventoryModel.fromData(Config, { Version = 5, MissionIndex = 43 }).missionIndex].Id, "Pit260", "Quem tinha zerado ganha o fim da história")
+equal(#Config.LegacyMissions6, 57, "Lista da versão 6")
+for index, id in ipairs(Config.LegacyMissions6) do
+	equal(InventoryModel.fromData(Config, { Version = 6, MissionIndex = index }).missionIndex, indexOf[id], "Versão 6 cai na mesma missão: " .. id)
+end
+equal(InventoryModel.fromData(Config, { Version = 6, MissionIndex = 58 }).missionIndex, #Config.Missions + 1, "Quem tinha terminado tudo na versão 6 não deve nada")
+equal(InventoryModel.fromData(Config, { Version = 7, MissionIndex = 58 }).missionIndex, 58, "A versão 7 não é convertida")
 local last = Config.Missions[#Config.Missions]
 equal(last.Id, "Pit300", "A última missão é o fundo do buraco") equal(last.Count, settings.Bottom, "No andar da Vó")
 do -- a missão de profundidade conclui no andar certo

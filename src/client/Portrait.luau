@@ -1,6 +1,6 @@
 -- Retratos 3D da interface: o próprio modelo do pet, da ferramenta, da mochila
 -- ou do ovo dentro de um ViewportFrame (só apresentação).
---   Portrait.show(pai, "Pet" | "Tool" | "Backpack" | "Egg" | "Guardian", id, opções) -> Frame, controle
+--   Portrait.show(pai, "Pet" | "Tool" | "Backpack" | "Egg" | "Guardian" | "Hat", id, opções) -> Frame, controle
 -- opções: Size (px), Color (fundo), Bare (sem moldura).
 -- controle:Silhouette(true) mostra só o contorno escuro (item ainda não obtido).
 -- Montar dezenas de modelos de uma vez travaria a tela: cada retrato entra numa
@@ -12,6 +12,7 @@ local ArtStyle = require(script.Parent:WaitForChild("ArtStyle"))
 local PetModels = require(script.Parent:WaitForChild("PetModels"))
 local GearModels = require(script.Parent:WaitForChild("GearModels"))
 local GuardianModels = require(script.Parent:WaitForChild("GuardianModels"))
+local HatModels = require(script.Parent:WaitForChild("HatModels"))
 local Theme = require(script.Parent:WaitForChild("VisualTheme"))
 
 local Portrait = {}
@@ -150,6 +151,8 @@ local function build(kind, id)
 	elseif kind == "Guardian" then
 		local guardian = find(Config.Guardians, id)
 		if guardian then return (GuardianModels.build(guardian)), v(-0.42, 0.16, -1), nil end
+	elseif kind == "Hat" then
+		return (HatModels.build(id)), v(-0.4, 0.24, -1), nil
 	elseif kind == "Egg" then
 		local egg = find(Config.Eggs, id)
 		if egg then return eggModel(egg), v(-0.2, 0.18, -1), nil end

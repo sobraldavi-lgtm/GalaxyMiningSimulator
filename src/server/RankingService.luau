@@ -1,4 +1,5 @@
--- Top 50 global: quatro categorias (Config.Ranking) em OrderedDataStores.
+-- Top 50 global: cinco categorias (Config.Ranking) em OrderedDataStores. A do desafio do dia
+-- usa um OrderedDataStore novo a cada dia UTC.
 --  • Submit: envia os valores de um jogador (ao salvar), só quando mudaram.
 --  • A cada INTERVAL segundos lê o Top 50, junta quem está neste servidor com o
 --    valor ao vivo e publica em ReplicatedStorage.LeaderboardData, um atributo
@@ -21,20 +22,28 @@ local NAME_BATCH = 100
 
 -- Valor de um jogador na categoria, lido do inventário (autoridade do servidor).
 local FIELDS = { Lifetime = "lifetimeCredits", Rebirths = "rebirths", PlayTime = "playSeconds", Depth = "pitBest" }
+local function today() return os.time() // 86400 end
 local function valueOf(category, inventory): number
+	-- Desafio do dia: a pontuação de ontem não entra no ranking de hoje.
+	if category.Daily then return inventory.daily.Day == today() and inventory.daily.Best or 0 end
 	return math.max(0, math.floor(inventory[FIELDS[category.Id]] or 0))
 end
 
+-- Nome do OrderedDataStore: o do desafio muda todo dia.
+local function storeOf(category): string
+	return category.Daily and category.Store .. "_" .. today() or category.Store
+end
+
 -- ---------- Envio ----------
-local submitted = {} -- [UserId] = { [categoria] = último valor gravado }
+local submitted = {} -- [UserId] = { [ranking] = último valor gravado }
 
 function Service.Submit(player: Player, inventory)
 	local sent = submitted[player.UserId] or {}
 	submitted[player.UserId] = sent
 	for _, category in ipairs(ranking.Categories) do
-		local value = valueOf(category, inventory)
-		if value > 0 and sent[category.Id] ~= value and DataService.SubmitScore(category.Store, player.UserId, value) then
-			sent[category.Id] = value
+		local value, store = valueOf(category, inventory), storeOf(category)
+		if value > 0 and sent[store] ~= value and DataService.SubmitScore(store, player.UserId, value) then
+			sent[store] = value
 		end
 	end
 end
@@ -95,7 +104,7 @@ local folder
 local function refresh(inventories)
 	local lists, ids, seen = {}, {}, {}
 	for _, category in ipairs(ranking.Categories) do
-		local stored = DataService.TopScores(category.Store, ranking.Size)
+		local stored = DataService.TopScores(storeOf(category), ranking.Size)
 		if stored == false then continue end -- falha momentânea: mantém o último publicado
 		local live = {}
 		for player, inventory in pairs(inventories) do live[player.UserId] = valueOf(category, inventory) end

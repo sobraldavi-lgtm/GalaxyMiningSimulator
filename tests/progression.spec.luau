@@ -155,10 +155,25 @@ end
 equal(player:CurrentMission().Id, "BossBrainrot", "O último guardião")
 local _, _, finale = player:DefeatGuardian("Brainrot", false)
 equal(#finale, 1, "Vencer Don Sessentassete Supremo conclui a missão")
-equal(player:CurrentMission().Id, "Pit275", "Falta o fim da história")
+-- O fim da história: andares e pedidos da Vó se revezam.
+local function deliver(count)
+	for _ = 1, count do
+		local item = player:PotRequest()
+		player.pot.ReadyAt = player.playSeconds
+		for _ = 1, item.Count do player:PotMine(item.Ore) end
+	end
+	return #player:Progress(nil)
+end
+equal(player:CurrentMission().Id, "Pit260", "Falta o fim da história")
+equal(#select(2, player:ReachDepth(260)), 1, "Andar 260")
+equal(player:CurrentMission().Id, "Pot3", "Três ingredientes")
+equal(deliver(2), 0, "Dois ingredientes não bastam")
+equal(deliver(1), 1, "O terceiro ingrediente conclui")
 equal(#select(2, player:ReachDepth(275)), 1, "Andar 275")
-equal(#select(2, player:ReachDepth(299)), 0, "Quase lá")
-equal(#select(2, player:ReachDepth(300)), 1, "Chegar ao fundo termina a campanha")
+equal(#select(2, player:ReachDepth(299)), 1, "O andar 299 vale pelo 290")
+equal(player:CurrentMission().Id, "Pot8", "Quase lá: falta a panela")
+equal(#select(2, player:ReachDepth(300)), 0, "O fundo só fecha a campanha depois da panela")
+equal(deliver(5), 2, "O oitavo ingrediente conclui, e o fundo já alcançado conclui junto")
 equal(player:CurrentMission(), nil, "Campanha concluída")
 equal(#player:Progress("Mine", "Iron"), 0, "Sem missões depois da campanha")
 print("PASS: campanha completa em sequência, estado já alcançado e nível da caverna.")
