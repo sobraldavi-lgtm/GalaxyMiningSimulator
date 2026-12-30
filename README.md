@@ -9,7 +9,7 @@ mochila → vender → comprar ferramentas e mochilas → liberar áreas e plane
    cada execução da aba **Actions** do GitHub, seção *Artifacts*).
 2. Abra o arquivo no Roblox Studio e clique em **Play** (F5). **Use sempre o arquivo
    novo, não um lugar antigo:** o Output do servidor deve mostrar
-   `[Galaxy] Versão 2026.12.29-3`. Sem essa linha, o Studio está rodando código antigo
+   `[Galaxy] Versão 2026.12.30-1`. Sem essa linha, o Studio está rodando código antigo
    (foi a causa do erro `InventoryService:128: attempt to call a nil value`).
 3. Sem acesso às APIs, o jogo roda em **modo de teste** (progresso só em memória e aviso
    "MODO DE TESTE"). Para testar o salvamento, veja "Testar o salvamento no Studio".
@@ -134,7 +134,7 @@ Conferir a prévia das alterações antes de aceitar a sincronização.
 **Antes do `rojo serve`, atualize a pasta local** com a versão do GitHub (no
 GitHub Desktop: *Fetch origin* e *Pull*; no terminal: `git pull`). Se o Rojo servir
 uma pasta antiga, o Studio roda o código antigo e o Output não mostra
-`[Galaxy] Versão 2026.12.29-3`.
+`[Galaxy] Versão 2026.12.30-1`.
 
 Rojo envia alterações dos arquivos locais para o Studio.
 Editar scripts gerenciados nos arquivos locais; não contar com exportação automática
@@ -281,8 +281,18 @@ renascimento fica no menu Renascer (tecla R).
 jogo em `src/server/PitService.luau`, tela em `src/client/Pit.client.luau` e bichos de pedra em `src/client/PitModels.luau`. A
 entrada é gerada por `tools/build_pit.py`. **Céu** (tecla C): constelações, expedições e diário, em `src/client/Sky.client.luau`.
 
+**Desafio do dia:** o botão azul na entrada do Buraco. A regra e o sorteio de cada dia ficam em `src/shared/PitDaily.luau`, a tela em
+`src/client/DailyView.luau` e os chapéus em `src/client/HatModels.luau`.
+
+**Som e música:** receitas de efeitos em `src/client/Sound.luau`, melodias em `src/client/MusicScore.luau`, IDs e volumes em
+`src/shared/AudioConfig.luau`. Como trocar por áudio de verdade: `docs/AUDIO.md`.
+
+**Medição:** `src/server/Telemetry.luau`; como ler os gráficos: `docs/MEDICAO.md`.
+
+**Teste no Studio:** botão TESTE no alto da tela, só no Studio. Roteiro de 20 minutos em `docs/TESTE-RAPIDO-STUDIO.md`.
+
 **Top 50 global:** os onze mundos têm uma praça com três quadros (mais ricos, mais renascidos e
-mais tempo de jogo); o quarto, "Mais fundo", fica na placa do Buraco. O terminal da praça ou a tecla T abre a lista completa. As regras ficam em
+mais tempo de jogo); o quarto, "Mais fundo", fica na placa do Buraco, e o quinto, "Desafio do dia", só na janela. O terminal da praça ou a tecla T abre a lista completa. As regras ficam em
 `src/server/RankingService.luau` (OrderedDataStore, com sufixo `_Studio` nos testes) e as categorias
 em `Config.Ranking`; a praça de cada mundo é gerada por `tools/ranking_plaza.py`.
 

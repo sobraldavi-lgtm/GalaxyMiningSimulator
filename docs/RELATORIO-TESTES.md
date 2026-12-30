@@ -364,6 +364,31 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 80. **Quadro "Mais fundo":** na placa ao lado do elevador e na quarta aba do Top 50.
 81. **Save da versão anterior:** as missões continuam no mesmo ponto, com as novas do Buraco pelo caminho.
 
+82. **Passeio automático:** botão TESTE, no alto. Roteiro completo em `docs/TESTE-RAPIDO-STUDIO.md`; cole o relatório na conversa.
+83. **Andares 251 a 300:** com o perfil emprestado, Fila do Pão, Gelatina e Soneca se explicam sem ler nada; o porteiro fala no 300.
+84. **Feijoada da Vó:** com recorde 250 ou mais, o telefone toca; entregar o pedido faz o próximo demorar 3 minutos.
+85. **Desafio do dia:** botão azul na entrada do Buraco. A força mostrada é 100 mesmo com perfil forte; três tentativas; Selos e chapéu na cabeça.
+86. **Desafio com 2 jogadores:** as mesmas pedras e cartas para os dois; o quadro mostra o melhor de cada um.
+87. **Som:** música muda ao trocar de mundo, entrar no Buraco e lutar; Música e Efeitos se desligam separadamente em Ajustes.
+88. **Save da versão anterior:** quem já tinha vencido o andar 300 continua com a campanha concluída.
+
+## Entrega: o fim do Buraco, desafio do dia, som e medição (30/12/2026)
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Regras dos andares novos, da feijoada, do desafio, dos Selos e da migração do save | `tests/pit.spec.luau`, `progression`, `inventory` executados | Passou |
+| Desafio não dá Núcleos, Créditos, recorde nem força | `tests/pit.spec.luau` e simulador, `cenario_desafio` | Passou |
+| Mesma descida e mesma força para dois jogadores com progresso diferente | simulador, `cenario_desafio` | Passou |
+| Ranking do dia separado por data | `tests/datastore.spec.luau` executado | Passou |
+| Fila, Gelatina, Soneca, bilhetes, telefone, entrega, porteiro e andar 300 | simulador, `cenario_fundo` | Passou |
+| Melodias: tamanho dos compassos, uma por lugar, melodia e acordes no mesmo tom | `tests/music.spec.luau` executado | Passou |
+| Contagens dentro dos limites do Roblox | simulador (registra cada envio) | Passou |
+| Passeio automático do botão TESTE | simulador, `cenario_conferencia` | 25 de 25 itens |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Como a música soa | ouvido humano | **Não conferido** |
+| Gráficos do Creator Hub | jogo publicado | **Não conferido** |
+| Execução no Roblox Studio | passos 82 a 88 | **Não executado** |
+
 ## Entrega: Buraco Sem Fundo (29/12/2026)
 
 "Simulador" é o Roblox imitado em `tools/simulador`, com os scripts reais do jogo. Não é o Studio.

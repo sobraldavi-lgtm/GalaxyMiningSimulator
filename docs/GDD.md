@@ -748,7 +748,7 @@ do robô-jogador (docs/RELATORIO-JOGADOR.md); números em docs/BALANCEAMENTO.md:
 ## Top 50 global — 28/12/2026 (pedido do usuário)
 
 Uma praça com três quadros em cada um dos onze mundos, perto do pouso, com a cara do mundo. O quarto, "Mais fundo", fica na placa ao
-lado do elevador do Buraco. A janela (tecla T) mostra os quatro.
+lado do elevador do Buraco, e o quinto, "Desafio do dia", só existe na janela (tecla T).
 
 | Quadro | O que conta | Vence |
 | --- | --- | --- |
@@ -756,6 +756,7 @@ lado do elevador do Buraco. A janela (tecla T) mostra os quatro.
 | Mais renascidos | número de renascimentos | o maior |
 | Mais tempo de jogo | tempo com o jogador dentro do jogo | o maior |
 | Mais fundo (29/12/2026) | andar mais fundo do Buraco Sem Fundo | o maior |
+| Desafio do dia (30/12/2026) | melhor descida de hoje, com a mesma força para todos | o maior; recomeça todo dia |
 
 - As medidas foram escolhidas para premiar jeitos diferentes de jogar: juntar, recomeçar e
   voltar sempre. São números que só o servidor calcula.
@@ -817,3 +818,38 @@ nada é vendido, nada pune quem some por uma semana e nenhuma carta sai por Robu
 - **Quarto quadro do Top 50:** "Mais fundo", na placa ao lado do elevador e na janela (tecla T).
 - **Mais difícil:** licenças, ferramentas, mochilas, ovos e guardiões de Vulkar em diante ficaram mais caros ou mais fortes.
 - Nada disso é vendido por Robux.
+
+## O fim do Buraco, desafio do dia e som — 30/12/2026 (pedido do usuário)
+
+O usuário pediu todas as melhorias sugeridas, **menos o Buraco em grupo**, que facilitaria demais a campanha. Regra desta entrega: nada
+novo pode tornar a campanha mais fácil.
+
+### Andares 251 a 300: a casa da Vó
+
+O trecho final era o mais longo e o mais igual. Agora conta uma história e muda de regra três vezes, sem ficar mais leve:
+
+- **Fila do Pão (a partir do 251):** quatro pedras com senha. Só quebra a da vez; bater fora da vez não tira nada.
+- **Gelatina (a partir do 264):** cada uma, ao quebrar, vira duas menores.
+- **Soneca (a partir do 278):** a pedra que ficar três segundos sem apanhar dorme e recupera vida. Pede foco em uma de cada vez.
+- **Oito bilhetes na parede**, um a cada cinco andares, do 255 ao 295. Cada bilhete lido acrescenta um pedaço ao cachecol que todos veem.
+- **O Rochedo do 300 é o porteiro** e conversa enquanto apanha.
+- **Feijoada da Vó:** a partir do 250 ela telefona pedindo doze ingredientes, um por vez, de mundos já visitados. É um motivo para voltar a eles. Paga
+  um punhado de Créditos; o prêmio de verdade é o chapéu Panela da Vó, no 12º.
+- **61 missões** (eram 57): andar 260, três ingredientes, 275, 290, oito ingredientes, 300.
+
+### Desafio do dia
+
+- A mesma descida para todo mundo: mesmas pedras, mesmas cartas e a **mesma força**. Quem começou ontem compete com quem já zerou.
+- Três tentativas por dia; vale a melhor. A regra muda a cada dia da semana: Dia da Fila, Dia do Eco, Relógio Nervoso, Dia da Gelatina, Chuva de Pedra, Dia 67
+  e Carta Dobrada.
+- **Não dá Núcleos, Créditos, recorde nem força.** Paga em Selos: um no andar 8, outro no 16 e outro no 26. Selos só servem para chapéus.
+- **Sete chapéus**, à vista de todos: seis por Selos, somados ao longo dos dias, e a Panela da Vó. Selo não vence, e faltar um dia não tira nada.
+- Quinto quadro do Top 50, que recomeça todo dia.
+
+### Som, música e medição
+
+- Cada mundo, o Buraco, a casa da Vó e as lutas têm uma melodia própria. A percussão entra quando o jogador minera, e a música acelera nos últimos dez segundos da descida.
+- Música e efeitos se desligam separadamente em Ajustes. Troca por áudio de verdade em docs/AUDIO.md.
+- O servidor conta onde as pessoas param e saem (docs/MEDICAO.md).
+
+Nada disso é vendido por Robux.

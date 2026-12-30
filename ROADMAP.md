@@ -73,7 +73,11 @@
 17. Buraco Sem Fundo (29/12/2026): descidas com cartas, Rochedos e recorde nos onze mundos, constelações, expedições de pets, diário da
    Vó Órbita, quadro "Mais fundo", 57 missões e campanha bem mais longa. Verificado no simulador (cenario_buraco) e com 100 bots;
    testes no Studio pendentes.
-18. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+18. O fim do Buraco, desafio do dia, som e medição (30/12/2026): três andares novos do 251 ao 300, bilhetes, feijoada da Vó, 61 missões, descida diária
+   igual para todos com chapéus e ranking próprio, trilha própria com vagas para IDs, contagens no painel do Roblox e botão TESTE no Studio. Buraco em grupo
+   **recusado pelo usuário** (facilitaria a campanha). Verificado no simulador (cenario_fundo, cenario_desafio, cenario_conferencia) e com 100 bots;
+   testes no Studio pendentes (docs/TESTE-RAPIDO-STUDIO.md).
+19. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 

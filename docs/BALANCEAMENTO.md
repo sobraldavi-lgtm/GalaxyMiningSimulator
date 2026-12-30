@@ -168,11 +168,23 @@ A força de um andar é o poder com que ele gasta exatamente o tempo que devolve
 | Estrelas (`Sky`) | 10, 40, 120, 350, 1.000 e 2.800 Núcleos em cada constelação | a primeira sai na primeira ou segunda descida; a última é meta de quem já zerou |
 | Expedições | 15 min, 1 h, 4 h ou 8 h; as longas pagam menos por minuto | ajuda quem volta amanhã sem punir quem não volta |
 | Cachecol da Vó | +25% de poder, no andar 300 | lembrança que os outros veem |
+| Fila do Pão, Gelatina, Soneca (30/12/2026) | andares 251, 264 e 278 em diante; a vida somada das pedras é igual ou maior que a da Pedreira | mudam o jeito de jogar, não a força pedida |
+| Feijoada da Vó (30/12/2026) | 12 pedidos de 25 a 40 minérios, 3 min de jogo entre um e outro; cada um paga 10 vezes o melhor minério | oito são missão: a campanha não termina sem voltar aos mundos |
+
+### Desafio do dia (30/12/2026)
+
+| Item | Valor | Por quê |
+| --- | --- | --- |
+| Força do jogador | 100, igual para todos | ranking justo, independente da campanha |
+| Força pedida | 32 × 1,09 ^ andar | em 28 dias simulados: novato para entre os andares 15 e 20, comum entre 20 e 40, bom entre 23 e 45 |
+| Duração | 3 a 6 min | três tentativas cabem em um quarto de hora |
+| Selos | andares 8, 16 e 26 | quase todos ganham um por dia; o terceiro é para quem treina |
+| Prêmio na campanha | nenhum | não pode encurtar o caminho até o fim |
 
 ## Progressão
 
 - XP: 1 por minério em Terra Nova, 2 nos planetas (desde 29/12/2026), até 10 por venda. Níveis 0/100/250/450/700 XP, depois +300 por nível.
-- 57 missões de ORBI (eram 42); os 3 contratos repetíveis abrem depois da 7ª (transmissor) e correm
+- 61 missões de ORBI (eram 57); os 3 contratos repetíveis abrem depois da 7ª (transmissor) e correm
   junto com o resto da campanha.
 - Prêmio diário (7 dias), venda automática no nível 5 (80% do valor).
 - Renascer: 50.000 × 3ⁿ Créditos (era 50.000 × (n + 1)), +25% nas vendas por renascimento.

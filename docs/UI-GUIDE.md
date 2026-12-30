@@ -120,6 +120,7 @@ Tudo que anima respeita **Movimento reduzido**.
 | Loja / Mochila / Missões / Ajustes | L / B / M / P | Seleção na barra | Botões da barra |
 | Céu / Top 50 | C / T | Seleção na barra | Botões da barra |
 | Carta na parada do Buraco | 1 a 4 | Seleção e A | Toque na carta |
+| Desafio do dia | Botão azul na entrada do Buraco | Seleção e A | Botão azul na entrada do Buraco |
 | Minerar | Clique ou segurar | R2 ou segurar | Toque ou segurar; botão Minerar |
 | Fechar janela | X ou clique fora | B | X ou toque fora |
 | Interagir com terminal | E (segurar quando indicado) | X | Tocar na tecla do prompt |
