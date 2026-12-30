@@ -835,6 +835,8 @@ O trecho final era o mais longo e o mais igual. Agora conta uma história e muda
 - **O Rochedo do 300 é o porteiro** e conversa enquanto apanha.
 - **Feijoada da Vó:** a partir do 250 ela telefona pedindo doze ingredientes, um por vez, de mundos já visitados. É um motivo para voltar a eles. Paga
   um punhado de Créditos; o prêmio de verdade é o chapéu Panela da Vó, no 12º.
+- **"Mais força agora":** quando o tempo acaba, o resultado diz o que comprar para ficar mais forte: o que mais ajuda entre o que já cabe no bolso ou, se nada couber,
+  a melhor compra por Crédito. Só informa.
 - **61 missões** (eram 57): andar 260, três ingredientes, 275, 290, oito ingredientes, 300.
 
 ### Desafio do dia

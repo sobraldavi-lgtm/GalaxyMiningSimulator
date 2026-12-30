@@ -5,7 +5,60 @@ do servidor e o mapa são os do jogo. O ritmo de clique, o tempo nos menus e as 
 são suposições minhas, listadas em `PERFIS`, no arquivo `tools/simular_bots.py`. Os tempos servem para
 comparar uma opção com outra; o tempo de um jogador real pode ser bem diferente.
 
-## Rodada atual: Buraco Sem Fundo (29/12/2026)
+## Rodada atual: o fim do Buraco e a feijoada da Vó (30/12/2026)
+
+Com os três andares novos do 251 ao 300, os pedidos da Vó e 61 missões. A pergunta desta rodada: **a campanha ficou mais fácil? Não.**
+
+| Medida | Rodada anterior | Agora |
+| --- | --- | --- |
+| Zeraram | 100 de 100 | 100 de 100 |
+| Primeiro | 7h08 | 7h33 (HugoCoxinha, Renascedor) |
+| Bot do meio | 10h05 | 10h33 |
+| Último | 15h17 | 17h55 (MelTurbo, Distraído) |
+| Do andar 250 ao fim, do meio | 1h47 | 2h14 |
+| Novidades nesse trecho, do meio | 38 | 55 |
+| Maior espera sem novidade nesse trecho, do meio | 17,5 min | 14,5 min |
+| Mais de 10 min sem novidade na campanha toda, do meio | 7 vezes | 7 vezes |
+| Avisos e erros no servidor | 0 | 0 |
+
+"Novidade" é compra, missão, pet, estrela, recorde de andar ou pedido entregue. O trecho final ficou mais longo e mais movimentado. No resto da campanha
+o ritmo é o mesmo, porque nada mudou lá.
+
+| Jeito de jogar (10 bots cada) | Melhor | Do meio | Do meio na rodada anterior |
+| --- | --- | --- | --- |
+| Otimizador | 7h56 | 8h47 | 9h01 |
+| Colecionador | 8h24 | 8h54 | 9h11 |
+| Renascedor | 7h33 | 9h11 | 9h03 |
+| Apressado | 9h15 | 9h38 | 9h42 |
+| Ferramenteiro | 9h14 | 9h48 | 9h20 |
+| Celular | 10h34 | 11h18 | 11h15 |
+| Guiado | 10h15 | 11h26 | 10h41 |
+| Mochileiro | 11h10 | 12h00 | 11h43 |
+| Distraído | 10h02 | 12h08 | 11h23 |
+| Econômico | 11h13 | 12h32 | 12h44 |
+
+Diferenças de até meia hora entre jeitos de jogar cabem no sorteio: são só dez bots de cada.
+
+### A jornada do primeiro
+
+HugoCoxinha abriu Vulkar aos 56 minutos, mais tarde que o bot do meio (44), porque renasceu cedo. Virou o jogo na Lanchônia, que abriu às 2h39 contra 3h07.
+Foram 88.089 golpes, 28.727 minérios, 51 ovos, 17 reforços, 2 renascimentos, 3 derrotas em 14 lutas e 37 descidas, que somaram 2h28.
+
+### O que atrapalhou
+
+- **MelTurbo ficou 7 horas entre os andares 290 e 300.** Tinha a melhor ferramenta no máximo e dinheiro sobrando, mas pets fracos: a regra dele só abre seis
+  ovos de cada mundo. O jogo não dizia o que faltava. Agora, quando o tempo acaba, o resultado da descida mostra **"Mais força agora"**, com a melhor
+  compra entre a próxima ferramenta, o reforço e os ovos liberados. É só informação; nenhum número mudou. Os bots não leem essa dica, então os
+  tempos acima são sem ela.
+- **O Rochedo do 300** derrubou 85 vezes quem ainda não o tinha vencido (127 na rodada anterior). Os outros, de 8 a 24 vezes cada um.
+- **Oito pedidos da Vó** bastam para a campanha. Só 15 dos 100 bots entregaram os doze.
+
+### O que esta rodada não mede
+
+Os bots não jogam o desafio do dia, que não dá nada para a campanha: numa partida real, esse tempo só somaria. Também não medem se as regras novas são
+divertidas ou claras. Isso só gente de verdade diz.
+
+## Rodada anterior: Buraco Sem Fundo (29/12/2026)
 
 Com o Buraco, as constelações, as expedições, 57 missões, a trava por andar nas licenças e o fim da campanha no andar 300.
 

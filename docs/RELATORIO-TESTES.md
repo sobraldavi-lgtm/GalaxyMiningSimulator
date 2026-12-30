@@ -383,6 +383,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 | Fila, Gelatina, Soneca, bilhetes, telefone, entrega, porteiro e andar 300 | simulador, `cenario_fundo` | Passou |
 | Melodias: tamanho dos compassos, uma por lugar, melodia e acordes no mesmo tom | `tests/music.spec.luau` executado | Passou |
 | Contagens dentro dos limites do Roblox | simulador (registra cada envio) | Passou |
+| Dica "Mais força agora" no fim da descida | `tests/pit.spec.luau` e simulador, `cenario_buraco` | Passou |
 | Passeio automático do botão TESTE | simulador, `cenario_conferencia` | 25 de 25 itens |
 | Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
 | Como a música soa | ouvido humano | **Não conferido** |
