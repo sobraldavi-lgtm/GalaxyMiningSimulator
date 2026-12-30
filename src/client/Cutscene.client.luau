@@ -6,7 +6,8 @@
 -- nenhuma regra, posição ou recompensa muda, e o servidor não participa.
 --  • "Pular" (botão, Espaço, Enter ou B no controle) termina na hora.
 --  • Movimento reduzido: planos parados, sem voo de câmera nem tremor.
---  • Se algo falhar no meio, o vigia devolve câmera, personagem e interface.
+--  • Cada parte da cena registra em onFinish como desfazer o que mexeu. Se algo falhar no
+--    meio, o erro aparece no Output e a vigia encerra: a cena nunca prende o jogador.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -29,7 +30,28 @@ local random = Random.new()
 playerGui:SetAttribute("GalaxyCutscene", true)
 playerGui:SetAttribute("GalaxyMenuOpen", true)
 
-local world = workspace:WaitForChild("TerraNova")
+-- ---------- Encerramento (antes de montar qualquer coisa) ----------
+local finished = false
+local undo = {}
+local function onFinish(restore)
+	if finished then task.spawn(restore) else table.insert(undo, restore) end
+end
+-- Do último registrado para o primeiro, cada um na sua linha: um erro não impede os outros.
+local function finish()
+	if finished then return end
+	finished = true
+	for index = #undo, 1, -1 do task.spawn(undo[index]) end
+end
+local scene, sceneBegan = coroutine.running(), os.clock()
+task.spawn(function()
+	-- Morta sem ter chamado finish = parou num erro. O limite cobre uma espera que não acaba.
+	while not finished do
+		task.wait(0.25)
+		if coroutine.status(scene) == "dead" or os.clock() - sceneBegan > 75 then finish() end
+	end
+end)
+
+local world = workspace:WaitForChild("TerraNova", 10)
 local camera = workspace.CurrentCamera
 
 -- ---------- Interface da cena ----------
@@ -224,6 +246,23 @@ local skip = Theme.action(gui, "Pular", C.Graphite, { Size = UDim2.fromOffset(11
 skip.AnchorPoint = Vector2.new(1, 1)
 skip.Position = UDim2.new(1, -20, 1, -14)
 skip.ZIndex = 8
+skip.Activated:Connect(finish)
+local inputConnection = UserInputService.InputBegan:Connect(function(input)
+	local key = input.KeyCode
+	if key == Enum.KeyCode.Space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonB then finish() end
+end)
+onFinish(function()
+	inputConnection:Disconnect()
+	playerGui:SetAttribute("GalaxyMenuOpen", false)
+	playerGui:SetAttribute("GalaxyCutscene", false)
+	hush()
+	skip:Destroy()
+	place.Visible = false
+	shutter(0, reduced and 0 or 0.45)
+	TweenService:Create(title, TweenInfo.new(reduced and 0.01 or 0.6), { GroupTransparency = 1 }):Play()
+	task.wait(0.8)
+	gui:Destroy()
+end)
 
 -- ---------- Esconder o resto da interface ----------
 -- Guarda o que cada tela queria mostrar e devolve no fim, inclusive as que os
@@ -249,6 +288,17 @@ local function hideFloating(object)
 end
 for _, object in ipairs(workspace:GetDescendants()) do hideFloating(object) end
 local floatingAdded = workspace.DescendantAdded:Connect(hideFloating)
+onFinish(function()
+	guiAdded:Disconnect()
+	floatingAdded:Disconnect()
+	-- Cada tela volta ao que queria mostrar.
+	playerGui:SetAttribute("GalaxyMenuOpen", false)
+	restoring = true
+	for object, entry in pairs(hiddenGuis) do
+		entry.connection:Disconnect()
+		if object.Parent and entry.wanted then object.Enabled = true end
+	end
+end)
 
 local coreTypes = { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Health, Enum.CoreGuiType.Backpack,
 	Enum.CoreGuiType.Chat, Enum.CoreGuiType.EmotesMenu }
@@ -259,40 +309,54 @@ for _, kind in ipairs(coreTypes) do
 end
 local promptsWanted = ProximityPromptService.Enabled
 ProximityPromptService.Enabled = false
+onFinish(function()
+	ProximityPromptService.Enabled = promptsWanted
+	for _, kind in ipairs(coreTypes) do StarterGui:SetCoreGuiEnabled(kind, coreWanted[kind]) end
+end)
 
 -- ---------- Personagem parado ----------
 local anchoredRoot = nil
 local function holdCharacter(character)
 	local root = character:WaitForChild("HumanoidRootPart", 10)
-	if root and playerGui:GetAttribute("GalaxyCutscene") then
+	if root and not finished then
 		root.Anchored = true
 		anchoredRoot = root
 	end
 end
 local characterAdded = player.CharacterAdded:Connect(holdCharacter)
+onFinish(function()
+	characterAdded:Disconnect()
+	if anchoredRoot and anchoredRoot.Parent then anchoredRoot.Anchored = false end
+end)
 if player.Character then task.spawn(holdCharacter, player.Character) end
 
 -- ---------- Nave (clone local da Orion Scout do Hangar) ----------
 local stage = Instance.new("Folder")
 stage.Name = "GalaxyCutsceneStage"
 stage.Parent = workspace
+local leaveStage = function() stage:Destroy() end -- vira a decolagem quando a cena estiver pronta
+onFinish(function() leaveStage() end)
 
-local hangar = world:WaitForChild("Hangar", 10)
-local source = hangar and hangar:WaitForChild("OrionScout", 10)
+local hangar = world and world:WaitForChild("Hangar", 10)
+if hangar then hangar:WaitForChild("OrionScout", 10) end
 local shipParts, shipOffsets, exhausts = {}, {}, {}
 local shipFrame = CFrame.new(0, 400, 0)
-if source then
-	local parts = {}
-	for _, part in ipairs(source:GetDescendants()) do
-		if part:IsA("BasePart") then table.insert(parts, part) end
+-- A nave é a que tem casco (a frente dela é o -Z dele). Só o nome não basta: um lugar
+-- sincronizado por várias versões pode guardar uma "OrionScout" antiga ao lado da nova.
+local hull, hullParts = nil, {}
+for _, model in ipairs(hangar and hangar:GetChildren() or {}) do
+	if model.Name ~= "OrionScout" then continue end
+	local parts, found = {}, nil
+	for _, part in ipairs(model:GetDescendants()) do
+		if not part:IsA("BasePart") then continue end
+		table.insert(parts, part)
+		if part.Name:match("^Casco") then found = part end
 	end
-	-- Referência: o casco (a frente da nave é o -Z dele).
-	local hull = nil
-	for _, part in ipairs(parts) do
-		if part.Name:match("^Casco") then hull = part end
-	end
-	local origin = hull and hull.CFrame or source:GetPivot()
-	for _, part in ipairs(parts) do
+	if found then hull, hullParts = found, parts end
+end
+if hull then
+	local origin = hull.CFrame
+	for _, part in ipairs(hullParts) do
 		local copy = part:Clone()
 		copy.Anchored = true
 		copy.CanCollide = false
@@ -367,8 +431,12 @@ depth.NearIntensity = 0
 depth.Parent = Lighting
 
 -- Em órbita não há poeira no ar: o primeiro plano usa a atmosfera mais rala.
-local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+local atmosphere = Lighting:FindFirstChild("TerraNovaAtmosphere") or Lighting:FindFirstChildOfClass("Atmosphere")
 local groundDensity = atmosphere and atmosphere.Density or 0
+onFinish(function()
+	depth:Destroy()
+	if atmosphere then atmosphere.Density = groundDensity end
+end)
 
 -- ---------- Planos ----------
 local function smooth(t) return t * t * (3 - 2 * t) end
@@ -510,65 +578,25 @@ local shots = {
 	},
 }
 
--- ---------- Fim ----------
-local finished = false
-local previousSubject = camera.CameraSubject
-local inputConnection
-local function finish()
-	if finished then return end
-	finished = true
-	RunService:UnbindFromRenderStep(STEP_NAME)
-	if inputConnection then inputConnection:Disconnect() end
-	guiAdded:Disconnect()
-	floatingAdded:Disconnect()
-	characterAdded:Disconnect()
-	-- Câmera: volta ao normal já olhando para onde o personagem olha.
-	local base, focus = gameCamera()
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	camera.CFrame = CFrame.lookAt((CFrame.new(focus) * base.Rotation * CFrame.new(0, 5, 13)).Position, focus)
-	camera.FieldOfView = 70
-	camera.CameraSubject = humanoid or previousSubject
-	camera.CameraType = Enum.CameraType.Custom
-	if anchoredRoot and anchoredRoot.Parent then anchoredRoot.Anchored = false end
-	depth:Destroy()
-	if atmosphere then atmosphere.Density = groundDensity end
-	ProximityPromptService.Enabled = promptsWanted
-	for _, kind in ipairs(coreTypes) do StarterGui:SetCoreGuiEnabled(kind, coreWanted[kind]) end
-	-- Interface: cada tela volta ao que queria mostrar.
-	playerGui:SetAttribute("GalaxyMenuOpen", false)
-	restoring = true
-	for object, entry in pairs(hiddenGuis) do
-		entry.connection:Disconnect()
-		if object.Parent and entry.wanted then object.Enabled = true end
-	end
-	playerGui:SetAttribute("GalaxyCutscene", false)
-	-- A nave decola e vai embora atrás do jogador.
-	hush()
-	skip:Destroy()
+-- A nave decola e vai embora atrás do jogador.
+local function takeOff()
 	dust.Enabled = false
-	shutter(0, reduced and 0 or 0.45)
-	TweenService:Create(title, TweenInfo.new(reduced and 0.01 or 0.6), { GroupTransparency = 1 }):Play()
-	place.Visible = false
-	task.delay(0.8, function() gui:Destroy() end)
 	if reduced or #shipParts == 0 or (shipFrame.Position - LANDING).Magnitude > 1 then
 		stage:Destroy()
 		return
 	end
-	task.spawn(function()
-		local began = os.clock()
-		dust.Enabled = true
-		while true do
-			local t = (os.clock() - began) / 6
-			if t >= 1 then break end
-			if t > 0.25 then dust.Enabled = false end
-			local rise = LANDING + v(120 * t ^ 3, 24 * smooth(math.min(t * 2, 1)) + 150 * t ^ 3, 190 * t ^ 3)
-			local heading = LANDED.Rotation:Lerp(CFrame.lookAt(Vector3.zero, v(0.55, 0.3, 1)).Rotation, smooth(math.min(t * 1.6, 1)))
-			placeShip(CFrame.new(rise) * heading)
-			RunService.Heartbeat:Wait()
-		end
-		stage:Destroy()
-	end)
+	local began = os.clock()
+	dust.Enabled = true
+	while true do
+		local t = (os.clock() - began) / 6
+		if t >= 1 then break end
+		if t > 0.25 then dust.Enabled = false end
+		local rise = LANDING + v(120 * t ^ 3, 24 * smooth(math.min(t * 2, 1)) + 150 * t ^ 3, 190 * t ^ 3)
+		local heading = LANDED.Rotation:Lerp(CFrame.lookAt(Vector3.zero, v(0.55, 0.3, 1)).Rotation, smooth(math.min(t * 1.6, 1)))
+		placeShip(CFrame.new(rise) * heading)
+		RunService.Heartbeat:Wait()
+	end
+	stage:Destroy()
 end
 
 -- ---------- Execução ----------
@@ -587,17 +615,25 @@ local function drawShot()
 	depth.InFocusRadius = 14
 	if atmosphere then atmosphere.Density = groundDensity * (current.Air or 1) end
 end
+if finished then return end -- pulada durante a montagem
+leaveStage = takeOff
+local previousSubject = camera.CameraSubject
+onFinish(function()
+	RunService:UnbindFromRenderStep(STEP_NAME)
+	-- Câmera: volta ao normal já olhando para onde o personagem olha.
+	local base, focus = gameCamera()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	camera.CFrame = CFrame.lookAt((CFrame.new(focus) * base.Rotation * CFrame.new(0, 5, 13)).Position, focus)
+	camera.FieldOfView = 70
+	camera.CameraSubject = humanoid or previousSubject
+	camera.CameraType = Enum.CameraType.Custom
+end)
 RunService:BindToRenderStep(STEP_NAME, Enum.RenderPriority.Camera.Value + 1, drawShot)
 
 -- O primeiro plano já fica pronto (com a comporta fechada) atrás do carregamento.
 current, startedAt = shots[1], os.clock()
 drawShot()
-
-skip.Activated:Connect(finish)
-inputConnection = UserInputService.InputBegan:Connect(function(input)
-	local key = input.KeyCode
-	if key == Enum.KeyCode.Space or key == Enum.KeyCode.Return or key == Enum.KeyCode.ButtonB then finish() end
-end)
 
 -- Espera a tela de carregamento terminar (com limite, caso ela não exista).
 local waited = os.clock()
@@ -611,7 +647,7 @@ reduced = playerGui:GetAttribute("GalaxyReduceMotion") == true
 
 local total = 0
 for _, shot in ipairs(shots) do total += shot.Length end
-task.delay(total + 6, finish) -- vigia: a cena nunca prende o jogador
+task.delay(total + 6, finish)
 
 local CUT = reduced and 0 or 0.2
 for index, shot in ipairs(shots) do

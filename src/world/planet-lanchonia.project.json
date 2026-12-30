@@ -2,10 +2,13 @@
   "name": "planetLanchonia",
   "tree": {
     "$className": "Model",
+    "$ignoreUnknownInstances": false,
     "Ground": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Disc": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -36,6 +39,7 @@
       },
       "Under0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -70,6 +74,7 @@
       },
       "Under1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -104,6 +109,7 @@
       },
       "Under2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -138,6 +144,7 @@
       },
       "Under3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -172,6 +179,7 @@
       },
       "Cliff0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -203,6 +211,7 @@
       },
       "Cliff1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -234,6 +243,7 @@
       },
       "Cliff2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -265,6 +275,7 @@
       },
       "Cliff3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -296,6 +307,7 @@
       },
       "Cliff4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -327,6 +339,7 @@
       },
       "Cliff5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -358,6 +371,7 @@
       },
       "Cliff6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -389,6 +403,7 @@
       },
       "Cliff7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -420,6 +435,7 @@
       },
       "Cliff8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -451,6 +467,7 @@
       },
       "Cliff9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -482,6 +499,7 @@
       },
       "Cliff10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -513,6 +531,7 @@
       },
       "Cliff11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -544,6 +563,7 @@
       },
       "Cliff12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -575,6 +595,7 @@
       },
       "Cliff13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -606,6 +627,7 @@
       },
       "Cliff14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -637,6 +659,7 @@
       },
       "Cliff15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -668,6 +691,7 @@
       },
       "Cliff16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -699,6 +723,7 @@
       },
       "Cliff17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -730,6 +755,7 @@
       },
       "Cliff18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -761,6 +787,7 @@
       },
       "Cliff19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -792,6 +819,7 @@
       },
       "Cliff20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -823,6 +851,7 @@
       },
       "Cliff21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -854,6 +883,7 @@
       },
       "Cliff22": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -885,6 +915,7 @@
       },
       "Cliff23": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -916,6 +947,7 @@
       },
       "Cliff24": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -947,6 +979,7 @@
       },
       "Cliff25": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -978,6 +1011,7 @@
       },
       "Cliff26": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1009,6 +1043,7 @@
       },
       "Cliff27": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1040,6 +1075,7 @@
       },
       "Cliff28": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1071,6 +1107,7 @@
       },
       "Cliff29": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1102,6 +1139,7 @@
       },
       "Crack0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1135,6 +1173,7 @@
       },
       "Crack1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1168,6 +1207,7 @@
       },
       "Crack2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1201,6 +1241,7 @@
       },
       "Crack3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1234,6 +1275,7 @@
       },
       "Crack4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1267,6 +1309,7 @@
       },
       "Crack5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1300,6 +1343,7 @@
       },
       "Crack6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1333,6 +1377,7 @@
       },
       "Crack7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1366,6 +1411,7 @@
       },
       "Crack8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1399,6 +1445,7 @@
       },
       "Crack9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1432,6 +1479,7 @@
       },
       "Crack10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1465,6 +1513,7 @@
       },
       "Crack11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1498,6 +1547,7 @@
       },
       "Crack12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1531,6 +1581,7 @@
       },
       "Crack13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1564,6 +1615,7 @@
       },
       "Crack14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1597,6 +1649,7 @@
       },
       "Crack15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -1631,6 +1684,7 @@
     },
     "ArrivalPad": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "Size": [
@@ -1659,6 +1713,7 @@
       },
       "PadLight": {
         "$className": "PointLight",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Color": [
             1.0,
@@ -1672,6 +1727,7 @@
       },
       "Marking": {
         "$className": "SurfaceGui",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Face": "Top",
           "SizingMode": "PixelsPerStud",
@@ -1681,6 +1737,7 @@
         },
         "Ring": {
           "$className": "Frame",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Size": {
               "UDim2": [
@@ -1716,6 +1773,7 @@
           },
           "Corner": {
             "$className": "UICorner",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "CornerRadius": {
                 "UDim": [
@@ -1727,6 +1785,7 @@
           },
           "Stroke": {
             "$className": "UIStroke",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Color": [
                 0.914,
@@ -1740,6 +1799,7 @@
         },
         "Code": {
           "$className": "TextLabel",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Size": {
               "UDim2": [
@@ -1779,6 +1839,7 @@
         },
         "Word": {
           "$className": "TextLabel",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Size": {
               "UDim2": [
@@ -1820,10 +1881,13 @@
     },
     "PadStripes": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Side0": {
         "$className": "Model",
+        "$ignoreUnknownInstances": false,
         "Stripe0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -1857,6 +1921,7 @@
         },
         "Stripe1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -1890,6 +1955,7 @@
         },
         "Stripe2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -1923,6 +1989,7 @@
         },
         "Stripe3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -1956,6 +2023,7 @@
         },
         "Stripe4": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -1989,6 +2057,7 @@
         },
         "Stripe5": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2022,6 +2091,7 @@
         },
         "Stripe6": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2056,8 +2126,10 @@
       },
       "Side1": {
         "$className": "Model",
+        "$ignoreUnknownInstances": false,
         "Stripe0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2091,6 +2163,7 @@
         },
         "Stripe1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2124,6 +2197,7 @@
         },
         "Stripe2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2157,6 +2231,7 @@
         },
         "Stripe3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2190,6 +2265,7 @@
         },
         "Stripe4": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2223,6 +2299,7 @@
         },
         "Stripe5": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2256,6 +2333,7 @@
         },
         "Stripe6": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2290,8 +2368,10 @@
       },
       "Side2": {
         "$className": "Model",
+        "$ignoreUnknownInstances": false,
         "Stripe0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2325,6 +2405,7 @@
         },
         "Stripe1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2358,6 +2439,7 @@
         },
         "Stripe2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2391,6 +2473,7 @@
         },
         "Stripe3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2424,6 +2507,7 @@
         },
         "Stripe4": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2457,6 +2541,7 @@
         },
         "Stripe5": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2490,6 +2575,7 @@
         },
         "Stripe6": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2524,8 +2610,10 @@
       },
       "Side3": {
         "$className": "Model",
+        "$ignoreUnknownInstances": false,
         "Stripe0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2559,6 +2647,7 @@
         },
         "Stripe1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2592,6 +2681,7 @@
         },
         "Stripe2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2625,6 +2715,7 @@
         },
         "Stripe3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2658,6 +2749,7 @@
         },
         "Stripe4": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2691,6 +2783,7 @@
         },
         "Stripe5": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2724,6 +2817,7 @@
         },
         "Stripe6": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -2758,6 +2852,7 @@
       },
       "Lamp0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2786,6 +2881,7 @@
       },
       "Lamp1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2814,6 +2910,7 @@
       },
       "Lamp2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2842,6 +2939,7 @@
       },
       "Lamp3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -2871,6 +2969,7 @@
     },
     "ShipTerminal": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "Size": [
@@ -2899,6 +2998,7 @@
       },
       "ScreenLight": {
         "$className": "PointLight",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Color": [
             1.0,
@@ -2912,6 +3012,7 @@
       },
       "Panel": {
         "$className": "SurfaceGui",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Face": "Front",
           "SizingMode": "PixelsPerStud",
@@ -2921,6 +3022,7 @@
         },
         "Screen": {
           "$className": "Frame",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Size": {
               "UDim2": [
@@ -2955,6 +3057,7 @@
           },
           "Text": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -2981,6 +3084,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -3014,8 +3118,10 @@
     },
     "ShipTerminalStructure": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "FootL": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3049,6 +3155,7 @@
       },
       "FootR": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3082,6 +3189,7 @@
       },
       "Lamp": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3111,8 +3219,10 @@
     },
     "SaleStation": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Counter": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -3141,6 +3251,7 @@
         },
         "Panel": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -3150,6 +3261,7 @@
           },
           "Screen": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -3184,6 +3296,7 @@
             },
             "Text": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -3210,6 +3323,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -3243,8 +3357,10 @@
       },
       "Structure": {
         "$className": "Model",
+        "$ignoreUnknownInstances": false,
         "Floor": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3276,6 +3392,7 @@
         },
         "Paint0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3309,6 +3426,7 @@
         },
         "Paint1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3342,6 +3460,7 @@
         },
         "Paint2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3375,6 +3494,7 @@
         },
         "Paint3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3408,6 +3528,7 @@
         },
         "StatusLamp": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3441,6 +3562,7 @@
         },
         "PostL": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3472,6 +3594,7 @@
         },
         "FootL": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3505,6 +3628,7 @@
         },
         "PostR": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3536,6 +3660,7 @@
         },
         "FootR": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3569,6 +3694,7 @@
         },
         "Roof": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3600,6 +3726,7 @@
         },
         "RoofLamp": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3632,6 +3759,7 @@
           },
           "Light": {
             "$className": "PointLight",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Color": [
                 1.0,
@@ -3646,6 +3774,7 @@
         },
         "Crate0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3676,6 +3805,7 @@
         },
         "Crate1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3706,6 +3836,7 @@
         },
         "Crate2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3738,6 +3869,7 @@
     },
     "ShopTerminal": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "Size": [
@@ -3766,6 +3898,7 @@
       },
       "Panel": {
         "$className": "SurfaceGui",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Face": "Front",
           "SizingMode": "PixelsPerStud",
@@ -3775,6 +3908,7 @@
         },
         "Screen": {
           "$className": "Frame",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Size": {
               "UDim2": [
@@ -3809,6 +3943,7 @@
           },
           "Text": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -3835,6 +3970,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -3868,10 +4004,13 @@
     },
     "ShopStructure": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Structure": {
         "$className": "Model",
+        "$ignoreUnknownInstances": false,
         "Floor": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3903,6 +4042,7 @@
         },
         "Paint0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3936,6 +4076,7 @@
         },
         "Paint1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -3969,6 +4110,7 @@
         },
         "Paint2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4002,6 +4144,7 @@
         },
         "Paint3": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4035,6 +4178,7 @@
         },
         "StatusLamp": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4068,6 +4212,7 @@
         },
         "PostL": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4099,6 +4244,7 @@
         },
         "FootL": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4132,6 +4278,7 @@
         },
         "PostR": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4163,6 +4310,7 @@
         },
         "FootR": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4196,6 +4344,7 @@
         },
         "Roof": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4227,6 +4376,7 @@
         },
         "RoofLamp": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4259,6 +4409,7 @@
           },
           "Light": {
             "$className": "PointLight",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Color": [
                 1.0,
@@ -4273,6 +4424,7 @@
         },
         "Crate0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4303,6 +4455,7 @@
         },
         "Crate1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4333,6 +4486,7 @@
         },
         "Crate2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -4365,8 +4519,10 @@
     },
     "Paths": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Plate0_0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4398,6 +4554,7 @@
       },
       "Plate0_1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4429,6 +4586,7 @@
       },
       "Plate0_2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4460,6 +4618,7 @@
       },
       "Plate0_3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4491,6 +4650,7 @@
       },
       "Plate0_4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4522,6 +4682,7 @@
       },
       "Plate0_5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4553,6 +4714,7 @@
       },
       "Plate0_6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4584,6 +4746,7 @@
       },
       "Plate1_0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4615,6 +4778,7 @@
       },
       "Plate1_1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4646,6 +4810,7 @@
       },
       "Plate1_2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4677,6 +4842,7 @@
       },
       "Plate1_3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4708,6 +4874,7 @@
       },
       "Plate1_4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4739,6 +4906,7 @@
       },
       "Plate2_0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4770,6 +4938,7 @@
       },
       "Plate2_1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4801,6 +4970,7 @@
       },
       "Plate2_2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4833,8 +5003,10 @@
     },
     "LampPosts": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Pole0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4865,6 +5037,7 @@
       },
       "Arm0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4898,6 +5071,7 @@
       },
       "Lamp0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4930,6 +5104,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -4944,6 +5119,7 @@
       },
       "Pole1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -4974,6 +5150,7 @@
       },
       "Arm1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5007,6 +5184,7 @@
       },
       "Lamp1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5040,6 +5218,7 @@
       },
       "Pole2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5070,6 +5249,7 @@
       },
       "Arm2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5103,6 +5283,7 @@
       },
       "Lamp2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5135,6 +5316,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -5150,6 +5332,7 @@
     },
     "MiningPlatform": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "Size": [
@@ -5180,8 +5363,10 @@
     },
     "MineTrim": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Edge0_0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5215,6 +5400,7 @@
       },
       "Edge0_1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5248,6 +5434,7 @@
       },
       "Edge0_2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5281,6 +5468,7 @@
       },
       "Edge0_3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5314,6 +5502,7 @@
       },
       "Edge0_5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5347,6 +5536,7 @@
       },
       "Edge0_6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5380,6 +5570,7 @@
       },
       "Edge0_8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5413,6 +5604,7 @@
       },
       "Edge0_9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5446,6 +5638,7 @@
       },
       "Edge0_10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5479,6 +5672,7 @@
       },
       "Edge0_11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5512,6 +5706,7 @@
       },
       "Edge0_12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5545,6 +5740,7 @@
       },
       "Edge0_13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5578,6 +5774,7 @@
       },
       "Edge0_14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5611,6 +5808,7 @@
       },
       "Edge0_15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5644,6 +5842,7 @@
       },
       "Edge0_17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5677,6 +5876,7 @@
       },
       "Edge0_18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5710,6 +5910,7 @@
       },
       "Edge0_19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5743,6 +5944,7 @@
       },
       "Lamp0_0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5771,6 +5973,7 @@
       },
       "Lamp0_1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5799,6 +6002,7 @@
       },
       "Lamp0_2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5827,6 +6031,7 @@
       },
       "Lamp0_3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5855,6 +6060,7 @@
       },
       "Crust": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5889,6 +6095,7 @@
       },
       "Cheese": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5923,6 +6130,7 @@
       },
       "Cut0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5956,6 +6164,7 @@
       },
       "Cut1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -5989,6 +6198,7 @@
       },
       "Cut2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6022,6 +6232,7 @@
       },
       "Cut3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6055,6 +6266,7 @@
       },
       "Cut4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6088,6 +6300,7 @@
       },
       "Cut5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6121,6 +6334,7 @@
       },
       "Topping1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6155,6 +6369,7 @@
       },
       "Hole1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6189,6 +6404,7 @@
       },
       "Topping3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6223,6 +6439,7 @@
       },
       "Topping4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6257,6 +6474,7 @@
       },
       "Topping5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6291,6 +6509,7 @@
       },
       "Hole5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6325,6 +6544,7 @@
       },
       "Topping8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6359,6 +6579,7 @@
       },
       "Topping10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6393,6 +6614,7 @@
       },
       "Topping11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6427,6 +6649,7 @@
       },
       "Hole11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6461,6 +6684,7 @@
       },
       "Topping12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6495,6 +6719,7 @@
       },
       "Topping14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6529,6 +6754,7 @@
       },
       "Topping17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6563,6 +6789,7 @@
       },
       "Hole17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6597,6 +6824,7 @@
       },
       "Topping18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6631,6 +6859,7 @@
       },
       "Topping19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6665,6 +6894,7 @@
       },
       "Topping20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6699,6 +6929,7 @@
       },
       "Hole20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6733,6 +6964,7 @@
       },
       "Topping21": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6768,8 +7000,10 @@
     },
     "MeteorSite": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Pad": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6802,6 +7036,7 @@
       },
       "Scorch": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6836,6 +7071,7 @@
       },
       "Rim0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6866,6 +7102,7 @@
       },
       "Rim1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6896,6 +7133,7 @@
       },
       "Rim2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6926,6 +7164,7 @@
       },
       "Rim4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6956,6 +7195,7 @@
       },
       "Rim5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -6986,6 +7226,7 @@
       },
       "Rim6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7016,6 +7257,7 @@
       },
       "Rim8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7046,6 +7288,7 @@
       },
       "Rim9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7076,6 +7319,7 @@
       },
       "Rim10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7106,6 +7350,7 @@
       },
       "Rim12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7136,6 +7381,7 @@
       },
       "Board": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7168,6 +7414,7 @@
         },
         "ScreenFront": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -7177,6 +7424,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -7216,6 +7464,7 @@
           },
           "Clock": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -7256,6 +7505,7 @@
         },
         "ScreenBack": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -7265,6 +7515,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -7304,6 +7555,7 @@
           },
           "Clock": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -7345,6 +7597,7 @@
       },
       "BoardPostL": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7376,6 +7629,7 @@
       },
       "BoardLamp-1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7404,6 +7658,7 @@
       },
       "BoardPostR": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7435,6 +7690,7 @@
       },
       "BoardLamp1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7463,6 +7719,7 @@
       },
       "Gong": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7495,6 +7752,7 @@
       },
       "GongBoss": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7529,6 +7787,7 @@
       },
       "GongBeam": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7560,6 +7819,7 @@
       },
       "GongPostL": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7591,6 +7851,7 @@
       },
       "GongRopeL": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7624,6 +7885,7 @@
       },
       "GongPostR": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7655,6 +7917,7 @@
       },
       "GongRopeR": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7689,8 +7952,10 @@
     },
     "Ranking": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "Floor": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7721,6 +7986,7 @@
       },
       "FloorEdge": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7754,6 +8020,7 @@
       },
       "FloorEdge2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7787,6 +8054,7 @@
       },
       "FloorEdge3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7820,6 +8088,7 @@
       },
       "FloorEdge4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7853,6 +8122,7 @@
       },
       "BoardLifetime": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7883,6 +8153,7 @@
       },
       "Back": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7916,6 +8187,7 @@
       },
       "Leg": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7949,6 +8221,7 @@
       },
       "Leg2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -7982,6 +8255,7 @@
       },
       "BoardRebirths": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8012,6 +8286,7 @@
       },
       "Back2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8045,6 +8320,7 @@
       },
       "Leg3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8078,6 +8354,7 @@
       },
       "Leg4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8111,6 +8388,7 @@
       },
       "BoardPlayTime": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8141,6 +8419,7 @@
       },
       "Back3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8174,6 +8453,7 @@
       },
       "Leg5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8207,6 +8487,7 @@
       },
       "Leg6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8240,6 +8521,7 @@
       },
       "Header": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8272,6 +8554,7 @@
         },
         "LetteringFront": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -8281,6 +8564,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -8307,6 +8591,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -8338,6 +8623,7 @@
         },
         "LetteringBack": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -8347,6 +8633,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -8373,6 +8660,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -8405,6 +8693,7 @@
       },
       "HeaderBack": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8438,6 +8727,7 @@
       },
       "HeaderLeg": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8471,6 +8761,7 @@
       },
       "HeaderLeg2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8504,6 +8795,7 @@
       },
       "TerminalBase": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8534,6 +8826,7 @@
       },
       "Terminal": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8564,6 +8857,7 @@
       },
       "TerminalScreen": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8596,6 +8890,7 @@
         },
         "Screen": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -8605,6 +8900,7 @@
           },
           "Panel": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -8627,6 +8923,7 @@
             },
             "Text": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -8669,6 +8966,7 @@
       },
       "FryBox": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8699,6 +8997,7 @@
       },
       "FryBand": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8732,6 +9031,7 @@
       },
       "Fry": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8765,6 +9065,7 @@
       },
       "Fry2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8798,6 +9099,7 @@
       },
       "Fry3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8831,6 +9133,7 @@
       },
       "Fry4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8864,6 +9167,7 @@
       },
       "Fry5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8897,6 +9201,7 @@
       },
       "FryBox2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8927,6 +9232,7 @@
       },
       "FryBand2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8960,6 +9266,7 @@
       },
       "Fry6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -8993,6 +9300,7 @@
       },
       "Fry7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9026,6 +9334,7 @@
       },
       "Fry8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9059,6 +9368,7 @@
       },
       "Fry9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9092,6 +9402,7 @@
       },
       "Fry10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9125,6 +9436,7 @@
       },
       "FryBox3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9155,6 +9467,7 @@
       },
       "FryBand3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9188,6 +9501,7 @@
       },
       "Fry11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9221,6 +9535,7 @@
       },
       "Fry12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9254,6 +9569,7 @@
       },
       "Fry13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9287,6 +9603,7 @@
       },
       "Fry14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9320,6 +9637,7 @@
       },
       "Fry15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9353,6 +9671,7 @@
       },
       "FryBox4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9383,6 +9702,7 @@
       },
       "FryBand4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9416,6 +9736,7 @@
       },
       "Fry16": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9449,6 +9770,7 @@
       },
       "Fry17": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9482,6 +9804,7 @@
       },
       "Fry18": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9515,6 +9838,7 @@
       },
       "Fry19": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9548,6 +9872,7 @@
       },
       "Fry20": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9581,6 +9906,7 @@
       },
       "Burger": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9615,6 +9941,7 @@
       },
       "Burger2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9649,6 +9976,7 @@
       },
       "Burger3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9683,6 +10011,7 @@
       },
       "Burger4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9717,6 +10046,7 @@
       },
       "Burger5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9751,6 +10081,7 @@
       },
       "Burger6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9785,6 +10116,7 @@
       },
       "Burger7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9819,6 +10151,7 @@
       },
       "Seed": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9852,6 +10185,7 @@
       },
       "Seed2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9885,6 +10219,7 @@
       },
       "Seed3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -9919,10 +10254,13 @@
     },
     "OreDeposits": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Queijita": {
         "$className": "Folder",
+        "$ignoreUnknownInstances": false,
         "Base0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9952,6 +10290,7 @@
         },
         "Sample0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -9981,6 +10320,7 @@
         },
         "Base1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10010,6 +10350,7 @@
         },
         "Sample1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10039,6 +10380,7 @@
         },
         "Base2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10068,6 +10410,7 @@
         },
         "Sample2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10097,6 +10440,7 @@
         },
         "Name": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10124,6 +10468,7 @@
           },
           "Label": {
             "$className": "BillboardGui",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -10143,6 +10488,7 @@
             },
             "Shadow": {
               "$className": "Frame",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -10178,6 +10524,7 @@
               },
               "Corner": {
                 "$className": "UICorner",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "CornerRadius": {
                     "UDim": [
@@ -10190,6 +10537,7 @@
             },
             "Plate": {
               "$className": "Frame",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -10213,6 +10561,7 @@
               },
               "Corner": {
                 "$className": "UICorner",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "CornerRadius": {
                     "UDim": [
@@ -10224,6 +10573,7 @@
               },
               "Stroke": {
                 "$className": "UIStroke",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Color": [
                     0.071,
@@ -10235,6 +10585,7 @@
               },
               "Tag": {
                 "$className": "Frame",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Size": {
                     "UDim2": [
@@ -10258,6 +10609,7 @@
                 },
                 "Corner": {
                   "$className": "UICorner",
+                  "$ignoreUnknownInstances": false,
                   "$properties": {
                     "CornerRadius": {
                       "UDim": [
@@ -10269,6 +10621,7 @@
                 },
                 "Code": {
                   "$className": "TextLabel",
+                  "$ignoreUnknownInstances": false,
                   "$properties": {
                     "Size": {
                       "UDim2": [
@@ -10296,6 +10649,7 @@
                   },
                   "Padding": {
                     "$className": "UIPadding",
+                    "$ignoreUnknownInstances": false,
                     "$properties": {
                       "PaddingLeft": {
                         "UDim": [
@@ -10327,6 +10681,7 @@
               },
               "OreName": {
                 "$className": "TextLabel",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Size": {
                     "UDim2": [
@@ -10368,6 +10723,7 @@
               },
               "Hint": {
                 "$className": "TextLabel",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Size": {
                     "UDim2": [
@@ -10413,8 +10769,10 @@
       },
       "Ketchupita": {
         "$className": "Folder",
+        "$ignoreUnknownInstances": false,
         "Base0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10444,6 +10802,7 @@
         },
         "Sample0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10473,6 +10832,7 @@
         },
         "Base1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10502,6 +10862,7 @@
         },
         "Sample1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10531,6 +10892,7 @@
         },
         "Base2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10560,6 +10922,7 @@
         },
         "Sample2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10589,6 +10952,7 @@
         },
         "Name": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10616,6 +10980,7 @@
           },
           "Label": {
             "$className": "BillboardGui",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -10635,6 +11000,7 @@
             },
             "Shadow": {
               "$className": "Frame",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -10670,6 +11036,7 @@
               },
               "Corner": {
                 "$className": "UICorner",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "CornerRadius": {
                     "UDim": [
@@ -10682,6 +11049,7 @@
             },
             "Plate": {
               "$className": "Frame",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -10705,6 +11073,7 @@
               },
               "Corner": {
                 "$className": "UICorner",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "CornerRadius": {
                     "UDim": [
@@ -10716,6 +11085,7 @@
               },
               "Stroke": {
                 "$className": "UIStroke",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Color": [
                     0.071,
@@ -10727,6 +11097,7 @@
               },
               "Tag": {
                 "$className": "Frame",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Size": {
                     "UDim2": [
@@ -10750,6 +11121,7 @@
                 },
                 "Corner": {
                   "$className": "UICorner",
+                  "$ignoreUnknownInstances": false,
                   "$properties": {
                     "CornerRadius": {
                       "UDim": [
@@ -10761,6 +11133,7 @@
                 },
                 "Code": {
                   "$className": "TextLabel",
+                  "$ignoreUnknownInstances": false,
                   "$properties": {
                     "Size": {
                       "UDim2": [
@@ -10788,6 +11161,7 @@
                   },
                   "Padding": {
                     "$className": "UIPadding",
+                    "$ignoreUnknownInstances": false,
                     "$properties": {
                       "PaddingLeft": {
                         "UDim": [
@@ -10819,6 +11193,7 @@
               },
               "OreName": {
                 "$className": "TextLabel",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Size": {
                     "UDim2": [
@@ -10860,6 +11235,7 @@
               },
               "Hint": {
                 "$className": "TextLabel",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Size": {
                     "UDim2": [
@@ -10905,8 +11281,10 @@
       },
       "Baconio": {
         "$className": "Folder",
+        "$ignoreUnknownInstances": false,
         "Base0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10936,6 +11314,7 @@
         },
         "Sample0": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10965,6 +11344,7 @@
         },
         "Base1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -10994,6 +11374,7 @@
         },
         "Sample1": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11023,6 +11404,7 @@
         },
         "Base2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11052,6 +11434,7 @@
         },
         "Sample2": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11081,6 +11464,7 @@
         },
         "Name": {
           "$className": "Part",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Anchored": true,
             "Size": [
@@ -11108,6 +11492,7 @@
           },
           "Label": {
             "$className": "BillboardGui",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -11127,6 +11512,7 @@
             },
             "Shadow": {
               "$className": "Frame",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -11162,6 +11548,7 @@
               },
               "Corner": {
                 "$className": "UICorner",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "CornerRadius": {
                     "UDim": [
@@ -11174,6 +11561,7 @@
             },
             "Plate": {
               "$className": "Frame",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -11197,6 +11585,7 @@
               },
               "Corner": {
                 "$className": "UICorner",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "CornerRadius": {
                     "UDim": [
@@ -11208,6 +11597,7 @@
               },
               "Stroke": {
                 "$className": "UIStroke",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Color": [
                     0.071,
@@ -11219,6 +11609,7 @@
               },
               "Tag": {
                 "$className": "Frame",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Size": {
                     "UDim2": [
@@ -11242,6 +11633,7 @@
                 },
                 "Corner": {
                   "$className": "UICorner",
+                  "$ignoreUnknownInstances": false,
                   "$properties": {
                     "CornerRadius": {
                       "UDim": [
@@ -11253,6 +11645,7 @@
                 },
                 "Code": {
                   "$className": "TextLabel",
+                  "$ignoreUnknownInstances": false,
                   "$properties": {
                     "Size": {
                       "UDim2": [
@@ -11280,6 +11673,7 @@
                   },
                   "Padding": {
                     "$className": "UIPadding",
+                    "$ignoreUnknownInstances": false,
                     "$properties": {
                       "PaddingLeft": {
                         "UDim": [
@@ -11311,6 +11705,7 @@
               },
               "OreName": {
                 "$className": "TextLabel",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Size": {
                     "UDim2": [
@@ -11352,6 +11747,7 @@
               },
               "Hint": {
                 "$className": "TextLabel",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "Size": {
                     "UDim2": [
@@ -11398,8 +11794,10 @@
     },
     "Signs": {
       "$className": "Model",
+      "$ignoreUnknownInstances": false,
       "NAVE": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11432,6 +11830,7 @@
         },
         "LetteringFront": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -11441,6 +11840,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -11463,6 +11863,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -11489,6 +11890,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -11520,6 +11922,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -11559,6 +11962,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -11591,6 +11995,7 @@
       },
       "NAVEFrame": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11624,6 +12029,7 @@
       },
       "NavePostL": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11650,6 +12056,7 @@
       },
       "NavePostR": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11676,6 +12083,7 @@
       },
       "VENDA": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -11708,6 +12116,7 @@
         },
         "LetteringFront": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -11717,6 +12126,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -11739,6 +12149,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -11765,6 +12176,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -11796,6 +12208,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -11835,6 +12248,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -11866,6 +12280,7 @@
         },
         "LetteringBack": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -11875,6 +12290,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -11897,6 +12313,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -11923,6 +12340,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -11954,6 +12372,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -11993,6 +12412,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -12025,6 +12445,7 @@
       },
       "VENDAFrame": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12058,6 +12479,7 @@
       },
       "LOJA": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12090,6 +12512,7 @@
         },
         "LetteringFront": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -12099,6 +12522,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -12121,6 +12545,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -12147,6 +12572,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -12178,6 +12604,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -12217,6 +12644,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -12248,6 +12676,7 @@
         },
         "LetteringBack": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -12257,6 +12686,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -12279,6 +12709,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -12305,6 +12736,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -12336,6 +12768,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -12375,6 +12808,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -12407,6 +12841,7 @@
       },
       "LOJAFrame": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12440,6 +12875,7 @@
       },
       "MinePostL": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12471,6 +12907,7 @@
       },
       "MineLampL": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12499,6 +12936,7 @@
       },
       "MinePostR": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12530,6 +12968,7 @@
       },
       "MineLampR": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12557,6 +12996,7 @@
         },
         "Light": {
           "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Color": [
               1.0,
@@ -12571,6 +13011,7 @@
       },
       "MINA": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12603,6 +13044,7 @@
         },
         "LetteringBack": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Back",
             "SizingMode": "PixelsPerStud",
@@ -12612,6 +13054,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -12634,6 +13077,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -12660,6 +13104,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -12691,6 +13136,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -12730,6 +13176,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -12761,6 +13208,7 @@
         },
         "LetteringFront": {
           "$className": "SurfaceGui",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "Face": "Front",
             "SizingMode": "PixelsPerStud",
@@ -12770,6 +13218,7 @@
           },
           "Tag": {
             "$className": "Frame",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -12792,6 +13241,7 @@
             },
             "Code": {
               "$className": "TextLabel",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "Size": {
                   "UDim2": [
@@ -12818,6 +13268,7 @@
               },
               "Padding": {
                 "$className": "UIPadding",
+                "$ignoreUnknownInstances": false,
                 "$properties": {
                   "PaddingLeft": {
                     "UDim": [
@@ -12849,6 +13300,7 @@
           },
           "Title": {
             "$className": "TextLabel",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "Size": {
                 "UDim2": [
@@ -12888,6 +13340,7 @@
             },
             "Padding": {
               "$className": "UIPadding",
+              "$ignoreUnknownInstances": false,
               "$properties": {
                 "PaddingLeft": {
                   "UDim": [
@@ -12920,6 +13373,7 @@
       },
       "MINAFrame": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [
@@ -12953,6 +13407,7 @@
       },
       "MineBeam": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "Size": [

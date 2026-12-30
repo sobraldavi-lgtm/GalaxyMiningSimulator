@@ -2,10 +2,13 @@
   "name": "OrionLandscape",
   "tree": {
     "$className": "Model",
+    "$ignoreUnknownInstances": false,
     "OrionPlaza": {
       "$className": "Folder",
+      "$ignoreUnknownInstances": false,
       "Foundation": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": true,
@@ -38,6 +41,7 @@
       },
       "SilverCollar": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": true,
@@ -70,6 +74,7 @@
       },
       "FlightDeck": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": true,
@@ -102,6 +107,7 @@
       },
       "CenterInlay": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -134,6 +140,7 @@
       },
       "RingInlay0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -165,6 +172,7 @@
       },
       "RingInlay1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -196,6 +204,7 @@
       },
       "RingInlay2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -227,6 +236,7 @@
       },
       "RingInlay3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -258,6 +268,7 @@
       },
       "RingInlay4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -289,6 +300,7 @@
       },
       "RingInlay5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -320,6 +332,7 @@
       },
       "RingInlay6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -351,6 +364,7 @@
       },
       "RingInlay7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -382,6 +396,7 @@
       },
       "RingInlay8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -413,6 +428,7 @@
       },
       "RingInlay9": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -444,6 +460,7 @@
       },
       "RingInlay10": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -475,6 +492,7 @@
       },
       "RingInlay11": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -506,6 +524,7 @@
       },
       "RingInlay12": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -537,6 +556,7 @@
       },
       "RingInlay13": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -568,6 +588,7 @@
       },
       "RingInlay14": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -599,6 +620,7 @@
       },
       "RingInlay15": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -630,6 +652,7 @@
       },
       "GateFoot-1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": true,
@@ -656,6 +679,7 @@
       },
       "GatePylon-1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -687,6 +711,7 @@
       },
       "GatePylonLight-1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -718,6 +743,7 @@
       },
       "GateFoot1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": true,
@@ -744,6 +770,7 @@
       },
       "GatePylon1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -775,6 +802,7 @@
       },
       "GatePylonLight1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -806,6 +834,7 @@
       },
       "OrbitFrame0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -837,6 +866,7 @@
       },
       "OrbitCore0": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -868,6 +898,7 @@
       },
       "OrbitFrame1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -899,6 +930,7 @@
       },
       "OrbitCore1": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -930,6 +962,7 @@
       },
       "OrbitFrame2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -961,6 +994,7 @@
       },
       "OrbitCore2": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -992,6 +1026,7 @@
       },
       "OrbitFrame3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1023,6 +1058,7 @@
       },
       "OrbitCore3": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1054,6 +1090,7 @@
       },
       "OrbitFrame4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1085,6 +1122,7 @@
       },
       "OrbitCore4": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1116,6 +1154,7 @@
       },
       "OrbitFrame5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1147,6 +1186,7 @@
       },
       "OrbitCore5": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1178,6 +1218,7 @@
       },
       "OrbitFrame6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1209,6 +1250,7 @@
       },
       "OrbitCore6": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1240,6 +1282,7 @@
       },
       "OrbitFrame7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1271,6 +1314,7 @@
       },
       "OrbitCore7": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1302,6 +1346,7 @@
       },
       "OrbitFrame8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,
@@ -1333,6 +1378,7 @@
       },
       "OrbitCore8": {
         "$className": "Part",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Anchored": true,
           "CanCollide": false,

@@ -93,6 +93,10 @@ jobs:
         if: always()
         run: python3 tools/check_mining_sight.py
 
+      - name: Rojo apaga sobras de versões antigas do cenário
+        if: always()
+        run: python3 tools/limpar_sobras.py --conferir
+
       - name: Build do Rojo
         if: always()
         run: |
@@ -106,6 +110,8 @@ jobs:
         run: |
           python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_sobras.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_tropeco.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_relevo.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_mira.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_planetas.luau

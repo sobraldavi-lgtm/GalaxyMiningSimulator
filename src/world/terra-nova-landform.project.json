@@ -2,6 +2,7 @@
   "name": "TerraNovaLandform",
   "tree": {
     "$className": "Model",
+    "$ignoreUnknownInstances": false,
     "WorldArt": {
       "$path": "terra-nova-world-art.project.json"
     }

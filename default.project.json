@@ -16,6 +16,7 @@
       },
       "Planets": {
         "$className": "Folder",
+        "$ignoreUnknownInstances": false,
         "Vulkar": {
           "$path": "src/world/planet-vulkar.project.json"
         },
@@ -80,16 +81,16 @@
         "ClockTime": 3.3,
         "GeographicLatitude": 23,
         "Brightness": 3,
-        "ExposureCompensation": 0.3,
+        "ExposureCompensation": 0.35,
         "Ambient": [
-          0.25,
-          0.25,
-          0.31
+          0.46,
+          0.46,
+          0.55
         ],
         "OutdoorAmbient": [
-          0.44,
-          0.44,
-          0.53
+          0.74,
+          0.74,
+          0.85
         ],
         "EnvironmentDiffuseScale": 0.4,
         "EnvironmentSpecularScale": 0.5,

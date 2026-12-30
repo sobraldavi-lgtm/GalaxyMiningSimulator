@@ -47,9 +47,17 @@ end
 -- ---------- Efeitos do Lighting (os de Terra Nova, do default.project.json) ----------
 -- Pelo nome; sem ele, pela classe. Se o efeito não existir, cria um neutro (não muda
 -- Terra Nova) para os planetas poderem usá-lo. A Atmosphere nunca é criada aqui.
+-- Havendo o do projeto, os outros da mesma classe saem (só neste cliente): o modelo
+-- "Baseplate" do Studio traz céu, atmosfera e brilho próprios, que se somariam aos do jogo.
 local function effect(name, className, neutral)
-	local found = Lighting:FindFirstChild(name) or Lighting:FindFirstChildOfClass(className)
-		or Lighting:WaitForChild(name, 3)
+	local ours = Lighting:WaitForChild(name, 3)
+	if ours then
+		for _, object in ipairs(Lighting:GetChildren()) do
+			if object ~= ours and object.ClassName == className then object:Destroy() end
+		end
+		return ours
+	end
+	local found = Lighting:FindFirstChildOfClass(className)
 	if found or not neutral then return found end
 	local created = Instance.new(className)
 	created.Name = "PlanetAmbience" .. className
@@ -63,7 +71,7 @@ local atmosphere = effect("TerraNovaAtmosphere", "Atmosphere")
 local bloom = effect("TerraNovaBloom", "BloomEffect", { Intensity = 0, Size = 24, Threshold = 2 })
 local colorFx = effect("TerraNovaColor", "ColorCorrectionEffect", {})
 local sunRays = effect("TerraNovaSunRays", "SunRaysEffect", { Intensity = 0 })
-local sky = Lighting:FindFirstChild("TerraNovaSky") or Lighting:FindFirstChildOfClass("Sky")
+local sky = effect("TerraNovaSky", "Sky")
 
 -- Propriedades controladas por objeto (as mesmas são lidas para restaurar Terra Nova).
 local PROPERTIES = {

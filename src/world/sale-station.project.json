@@ -2,8 +2,10 @@
   "name": "SaleStationArchitecture",
   "tree": {
     "$className": "Model",
+    "$ignoreUnknownInstances": false,
     "Foundation": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": true,
@@ -35,6 +37,7 @@
     },
     "EntryDeck": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": true,
@@ -66,6 +69,7 @@
     },
     "BackWall": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": true,
@@ -97,6 +101,7 @@
     },
     "MachineWall": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": true,
@@ -128,6 +133,7 @@
     },
     "Pylon-21.2": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": true,
@@ -160,6 +166,7 @@
     },
     "Shoulder-21.2": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -191,6 +198,7 @@
     },
     "Pylon-7.8": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": true,
@@ -223,6 +231,7 @@
     },
     "Shoulder-7.8": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -254,6 +263,7 @@
     },
     "Hood": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -285,6 +295,7 @@
     },
     "IntakeCrown": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -316,6 +327,7 @@
     },
     "StationName": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -346,6 +358,7 @@
       },
       "Lettering": {
         "$className": "SurfaceGui",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Face": "Right",
           "SizingMode": "PixelsPerStud",
@@ -355,6 +368,7 @@
         },
         "Caption": {
           "$className": "TextLabel",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "BackgroundTransparency": 1,
             "Size": {
@@ -386,6 +400,7 @@
           },
           "Padding": {
             "$className": "UIPadding",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "PaddingLeft": {
                 "UDim": [
@@ -418,6 +433,7 @@
     },
     "EntryBeacon": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -449,6 +465,7 @@
     },
     "ScreenWall": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": true,
@@ -481,6 +498,7 @@
     },
     "ScreenRail": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -512,6 +530,7 @@
     },
     "ConveyorBase": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -543,6 +562,7 @@
     },
     "Roller0": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -575,6 +595,7 @@
     },
     "Roller1": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -607,6 +628,7 @@
     },
     "Roller2": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -639,6 +661,7 @@
     },
     "Roller3": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -671,6 +694,7 @@
     },
     "Roller4": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -703,6 +727,7 @@
     },
     "Roller5": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -735,6 +760,7 @@
     },
     "Roller6": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -767,6 +793,7 @@
     },
     "Roller7": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -799,6 +826,7 @@
     },
     "IntakeDrum": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -831,6 +859,7 @@
     },
     "DrumSeal": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -863,6 +892,7 @@
     },
     "DrumCore": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -895,6 +925,7 @@
     },
     "ExtractorPipe": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -927,6 +958,7 @@
     },
     "ExtractorRiser": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -959,6 +991,7 @@
     },
     "Bin0": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -990,6 +1023,7 @@
     },
     "BinLip0": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -1021,6 +1055,7 @@
     },
     "OreLoad0": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -1052,6 +1087,7 @@
     },
     "Bin1": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -1083,6 +1119,7 @@
     },
     "BinLip1": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -1114,6 +1151,7 @@
     },
     "OreLoad1": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -1145,6 +1183,7 @@
     },
     "CounterName": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -1175,6 +1214,7 @@
       },
       "Lettering": {
         "$className": "SurfaceGui",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Face": "Back",
           "SizingMode": "PixelsPerStud",
@@ -1184,6 +1224,7 @@
         },
         "Caption": {
           "$className": "TextLabel",
+          "$ignoreUnknownInstances": false,
           "$properties": {
             "BackgroundTransparency": 1,
             "Size": {
@@ -1215,6 +1256,7 @@
           },
           "Padding": {
             "$className": "UIPadding",
+            "$ignoreUnknownInstances": false,
             "$properties": {
               "PaddingLeft": {
                 "UDim": [
@@ -1247,6 +1289,7 @@
     },
     "CounterEdge": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -1278,6 +1321,7 @@
     },
     "AisleInlay": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -1309,6 +1353,7 @@
     },
     "InteriorLight": {
       "$className": "Part",
+      "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
         "CanCollide": false,
@@ -1339,6 +1384,7 @@
       },
       "Wash": {
         "$className": "SurfaceLight",
+        "$ignoreUnknownInstances": false,
         "$properties": {
           "Face": "Bottom",
           "Brightness": 0.72,
