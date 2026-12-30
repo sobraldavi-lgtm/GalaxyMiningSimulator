@@ -213,7 +213,7 @@ local function close(player, stay)
 	if stay then return end
 	giveBack(player, dig)
 	remote:FireClient(player, { Kind = "over", Result = run.Result, Prize = prize, Cleared = run.Cleared, Record = run.Record,
-		Depth = run.Start + run.Cleared, Best = run.Best, Kept = run.Kept, Cards = run.Cards, Lesson = lesson })
+		Depth = run.Depth, Best = run.Best, Kept = run.Kept, Cards = run.Cards, Lesson = lesson })
 end
 
 local function apply(player, events)

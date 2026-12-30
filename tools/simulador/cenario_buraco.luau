@@ -182,6 +182,8 @@ assert(player:GetAttribute("PitDepth") == 25 and screen("Stop").Visible, "na par
 ask(player, "Pick", 1)
 Sim.run(110)
 assert(messages.over and messages.over.Result == "timeout" and not player:GetAttribute("PitDepth"), "o tempo acabou e a descida terminou")
+assert(messages.over.Depth == 26, "o resultado diz o andar em que o tempo acabou: " .. tostring(messages.over.Depth))
+assert(gui:FindFirstChild("StrengthTip", true), "o resultado diz qual compra dá mais força")
 Sim.shot("tempo")
 press("Close")
 key("ButtonB")

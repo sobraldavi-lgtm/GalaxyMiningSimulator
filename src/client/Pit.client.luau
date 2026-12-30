@@ -20,6 +20,7 @@ local TalkBubble = require(script.Parent:WaitForChild("TalkBubble"))
 local RankingView = require(script.Parent:WaitForChild("RankingView"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local DailyView = require(script.Parent:WaitForChild("DailyView"))
+local StrengthTip = require(script.Parent:WaitForChild("StrengthTip"))
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local PitDaily = require(ReplicatedStorage.Shared:WaitForChild("PitDaily"))
 local player = Players.LocalPlayer
@@ -1283,7 +1284,7 @@ local function drawResult(over)
 	local short = result.Body.AbsoluteSize.Y < 300
 	local body = scrollArea(result, short and 50 or 62)
 	local safe = over.Result == "left"
-	local title = words(body, safe and "Subiu com tudo!" or over.Result == "timeout" and "O tempo acabou no andar " .. (over.Depth + 1) or "Você desistiu", 30, safe and C.Mint or C.Orange, Theme.Font.Hero, MIDDLE)
+	local title = words(body, safe and "Subiu com tudo!" or over.Result == "timeout" and "O tempo acabou no andar " .. over.Depth or "Você desistiu", 30, safe and C.Mint or C.Orange, Theme.Font.Hero, MIDDLE)
 	title.Size = UDim2.new(1, 0, 0, 36)
 	Theme.fitText(title, 30, 14)
 	local kept = over.Lesson and " Você aprendeu: +" .. math.round(over.Lesson * 100) .. "% de força contra este Rochedo."
@@ -1318,6 +1319,12 @@ local function drawResult(over)
 	local y = 140
 	local ready = false
 	if s then
+		local tip = over.Result == "timeout" and StrengthTip.of(Config, s)
+		if tip then
+			goalLine(body, y, tip.Icon, C.Orange, "Mais força agora: " .. tip.Text, s.Credits / tip.Cost,
+				tip.Paid and "já dá para pagar" or Theme.compact(s.Credits) .. "/" .. Theme.compact(tip.Cost) .. " Cr").Name = "StrengthTip"
+			y += 58
+		end
 		local star = nextStar(s)
 		if star then
 			ready = s.Cores >= star.Cost

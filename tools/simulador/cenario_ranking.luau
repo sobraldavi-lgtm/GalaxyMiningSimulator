@@ -10,6 +10,7 @@ for i = 1, 60 do
 	store("Lifetime"):SetAsync(tostring(id), math.floor(9.4e12 / i ^ 2.2))
 	if i <= 24 then store("Rebirths"):SetAsync(tostring(id), 25 - i) end
 	if i <= 30 then store("Depth"):SetAsync(tostring(id), 330 - i * 3) end
+	if i <= 12 then store("Daily_" .. os.time() // 86400):SetAsync(tostring(id), 2650 - i * 137) end
 	if i <= 58 then store("PlayTime"):SetAsync(tostring(id), 900000 - i * 13217) end
 end
 Sim.start()
@@ -60,7 +61,8 @@ for _, planet in ipairs(Config.Planets) do
 	player:SetAttribute("CurrentPlanet", planet.Id)
 	Sim.run(1.2)
 	for _, category in ipairs(Config.Ranking.Categories) do
-		-- "Mais fundo" fica na placa do Buraco; os outros três, na praça.
+		-- "Mais fundo" fica na placa do Buraco e o desafio do dia só na janela; os outros três, na praça.
+		if category.Daily then continue end
 		local deep = category.Id == "Depth"
 		local surface = deep and gui.PitRecords or gui["Top50" .. category.Id]
 		assert(surface.Adornee == (deep and world.Pit.RecordBoard or plaza["Board" .. category.Id]), planet.Id .. ": quadro " .. category.Id .. " fora da praça")
@@ -72,7 +74,7 @@ for _, planet in ipairs(Config.Planets) do
 	print(planet.Id .. ": quatro quadros, terminal e prompt no lugar")
 end
 
--- Janela: abre pelo terminal, tem as quatro abas e as 50 linhas.
+-- Janela: abre pelo terminal, tem as cinco abas e as 50 linhas.
 Sim.fire(game:GetService("ProximityPromptService").PromptTriggered, workspace.Planets.Brainrot.Ranking.Terminal.OpenRanking, player)
 Sim.run(0.8)
 local window
@@ -91,4 +93,8 @@ Sim.fire(window.Body.Tabs["Mais fundo"].Activated)
 Sim.run(0.4)
 assert(window.Body.Content.Rank30.Visible and not window.Body.Content:FindFirstChild("Rank40"), "a aba Mais fundo não mostra os recordes")
 Sim.shot("top50-janela-fundo")
-print("janela: quatro abas e 50 linhas")
+Sim.fire(window.Body.Tabs["Desafio do dia"].Activated)
+Sim.run(0.4)
+assert(window.Body.Content.Rank12.Visible and not window.Body.Content:FindFirstChild("Rank20"), "a aba Desafio do dia não mostra o ranking de hoje")
+Sim.shot("top50-janela-dia")
+print("janela: cinco abas e 50 linhas")

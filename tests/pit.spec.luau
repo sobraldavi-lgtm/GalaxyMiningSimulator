@@ -471,4 +471,32 @@ do -- a missão de profundidade conclui no andar certo
 	inv.missionIndex, inv.zones.West, inv.ownedPets.Lumini = indexOf.FirstTrip, true, true inv:SendPet("Lumini", "Walk", 0)
 	equal(inv:Progress("Expedition")[1].Id, "FirstTrip", "Primeira expedição")
 end
+-- Dica do fim da descida: a compra que dá mais força por Crédito, só entre as liberadas.
+do
+	local Tip = require("../src/client/StrengthTip")
+	local inventory = InventoryModel.new(Config, Monetization)
+	local first = Tip.of(Config, inventory:Snapshot())
+	assert(first and first.Gain > 0 and not first.Paid, "no começo sempre há o que comprar")
+	inventory.credits = 2500
+	local rich = Tip.of(Config, inventory:Snapshot())
+	assert(rich.Paid and rich.Text == "Martelo Sônico", "com dinheiro, a mais forte que cabe no bolso: " .. rich.Text)
+	inventory.credits = 0
+	-- Fim do jogo com a melhor ferramenta no +5 e pets fracos: o que falta é o ovo do Brainrot.
+	for _, zone in ipairs(Config.Zones) do inventory.zones[zone.Id] = true end
+	for id, upgrade in pairs(Config.Upgrades) do if upgrade.Kind == "Tool" then inventory.ownedUpgrades[id] = true end end
+	inventory.toolId, inventory.power, inventory.toolLevel, inventory.xp = "Tool32", Config.Upgrades.Tool32.Power, #Config.Reinforce.Costs, 15000
+	inventory.ownedPets, inventory.equippedPets = { Bexigau = true, Pyrra = true }, { "Bexigau", "Pyrra" }
+	local late = Tip.of(Config, inventory:Snapshot())
+	assert(late and late.Text ~= "reforçar a ferramenta" and late.Icon == "egg", "sem ferramenta melhor, a dica é um ovo")
+	-- Coleção completa: nada a sugerir.
+	local pets = table.clone(Config.Pets)
+	table.sort(pets, function(a, b) return a.Bonus > b.Bonus end)
+	inventory.equippedPets = {}
+	for index, pet in ipairs(pets) do
+		inventory.ownedPets[pet.Id], inventory.petStars[pet.Id] = true, Config.PetStars.Max
+		if index <= inventory:GetPetSlots() then table.insert(inventory.equippedPets, pet.Id) end
+	end
+	assert(Tip.of(Config, inventory:Snapshot()) == nil, "com tudo no máximo não inventa dica")
+end
+
 print("pit.spec: tudo certo")
