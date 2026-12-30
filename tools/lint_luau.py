@@ -3,12 +3,13 @@
 
 Aponta identificadores nunca declarados e locais de nível superior usados antes de
 serem declarados (em Luau isso vira uma global nula e falha em tempo de execução).
-Falsos positivos conhecidos: "self" e a palavra "function". Não substitui
-`luau-analyze` nem o teste no Studio.
+Falsos positivos conhecidos: "self" e a palavra "function". Com `luau-analyze` no PATH, também
+aponta nomes usados fora do escopo em que foram declarados (viram nil sem erro nenhum).
+Não substitui o teste no Studio.
 
 Uso (na raiz do projeto): python3 tools/lint_luau.py src/*/*.luau
 """
-import re,sys
+import re,shutil,subprocess,sys
 GLOBALS=set("""game workspace script Enum Instance Vector3 Vector2 CFrame Color3 ColorSequence ColorSequenceKeypoint NumberSequence
 NumberSequenceKeypoint NumberRange UDim UDim2 TweenInfo Random RaycastParams OverlapParams Font task math string table utf8 os
 pairs ipairs next type typeof tostring tonumber print warn error pcall xpcall select setmetatable getmetatable rawget rawset
@@ -52,7 +53,7 @@ def lint(path):
         for m in re.finditer(r'\blocal\s+((?:\w+\s*(?::\s*[\w?.|<>{} ]+)?\s*,\s*)*\w+)',l):
             for part in m.group(1).split(','):
                 decl(part.split(':')[0].strip(),ln)
-        for m in re.finditer(r'\bfor\s+([\w\s,]+?)\s+(?:in|=)',l):
+        for m in re.finditer(r'\bfor\s+([\w\s,]+?)\s+(?:in\b|=)',l):
             for part in m.group(1).split(','): decl(part.strip(),ln)
         for m in re.finditer(r'\bfunction\s*[\w.:]*\s*\(([^)]*)\)',l):
             for part in m.group(1).split(','):
@@ -85,13 +86,20 @@ def lint(path):
             for m in pat.finditer(l):
                 before=l[:m.start()].rstrip(); after=l[m.end():].lstrip()
                 if before.endswith('.') or before.endswith(':'): continue
-                if re.match(r'=(?!=)',after) and (before.endswith('{') or before.endswith(',')): continue
+                if re.match(r'=(?!=)',after) and (before.endswith('{') or before.endswith(',') or before=='' and after.rstrip().endswith(',')): continue
                 problems.append(f'{path}:{ln}: "{name}" usado antes de ser declarado (linha {dl})')
                 break
     return problems
+def unknown(paths):
+    if not shutil.which('luau-analyze'): return []
+    text=subprocess.run(['luau-analyze',*paths],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True).stdout  # os avisos saem no stderr
+    found=re.findall(r"^(.+?)\((\d+),.*Unknown global '(\w+)'",text,re.M)
+    return [f'{path}:{ln}: nome fora do escopo: {name}' for path,ln,name in found if name not in GLOBALS]
 allp=[]
 for p in sys.argv[1:]: allp+=lint(p)
+allp+=unknown(sys.argv[1:])
 seen=set()
 for p in allp:
     if p not in seen and '"self"' not in p and '"function"' not in p: print(p); seen.add(p)
 print(len(seen),"avisos (sem falsos positivos conhecidos)")
+sys.exit(1 if seen else 0)

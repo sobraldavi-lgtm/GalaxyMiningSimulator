@@ -324,9 +324,10 @@ for _, moon in ipairs({ { Vector3.new(420, 360, -900), 92, "#A8A39A" }, { Vector
 	end
 end
 
--- Em Nebulon (vazio estrelado) o céu é levado para a origem do planeta; em
+-- Em Nebulon (vazio estrelado) e nos mundos divertidos o céu vai para a origem do planeta; em
 -- Vulkar e Cryon ele sai da cena para não brigar com a névoa local.
-local SKY_PLANETS = { TerraNova = true, Nebulon = true }
+local SKY_PLANETS = { TerraNova = true, Nebulon = true, Lanchonia = true, Banhonia = true, Recreio = true,
+	Pixelonia = true, Pijamia = true, Festolandia = true, Brainrot = true }
 local skyOffset = Vector3.zero
 local function placeSky(planetId)
 	local planet = planetById[planetId]

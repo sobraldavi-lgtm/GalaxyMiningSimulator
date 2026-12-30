@@ -237,31 +237,47 @@ function DataService.Release(player: Player)
 	end)
 end
 
--- ---------- Placares globais (OrderedDataStore) ----------
+-- ---------- Ranking global (OrderedDataStore) ----------
 
 local boards = {}
 local function board(name)
 	if not available then return nil end
 	if not boards[name] then
 		local ok, result = pcall(function()
-			return DataStoreService:GetOrderedDataStore("GalaxyTop_" .. name)
+			-- No Studio, separado: testes não entram no ranking dos jogadores reais.
+			local suffix = (isStudio and STUDIO_SEPARATE_STORE) and "_Studio" or ""
+			return DataStoreService:GetOrderedDataStore("GalaxyTop_" .. name .. suffix)
 		end)
 		boards[name] = ok and result or false
 	end
 	return boards[name] or nil
 end
 
-function DataService.SubmitScore(name: string, userId: number, value: number)
-	local ordered = board(name)
-	if not ordered then return end
-	pcall(function()
-		waitForBudget(Enum.DataStoreRequestType.SetIncrementSortedAsync)
-		ordered:SetAsync(tostring(userId), math.floor(value))
-	end)
+-- O OrderedDataStore só guarda inteiros até 9,2e18, e quem continua depois de zerar passa
+-- disso em horas. Acima de 1e15 o valor é gravado comprimido (a cada 1e6), na mesma ordem.
+local PACK_FROM, PACK_STEP, PACK_MAX = 1e15, 1e6, 9e18
+local function packScore(value: number): number
+	if value > PACK_FROM then value = PACK_FROM + (value - PACK_FROM) / PACK_STEP end
+	return math.floor(math.min(value, PACK_MAX))
+end
+local function unpackScore(stored: number): number
+	return stored > PACK_FROM and PACK_FROM + (stored - PACK_FROM) * PACK_STEP or stored
 end
 
--- Devolve até `count` entradas { UserId, Value } em ordem decrescente;
--- nil se o DataStore não está disponível, false se a leitura falhou agora.
+-- Devolve true quando gravou (quem chama tenta de novo no próximo salvamento).
+function DataService.SubmitScore(name: string, userId: number, value: number): boolean
+	local ordered = board(name)
+	if not ordered then return false end
+	local ok, err = pcall(function()
+		waitForBudget(Enum.DataStoreRequestType.SetIncrementSortedAsync)
+		ordered:SetAsync(tostring(userId), packScore(value))
+	end)
+	if not ok then warn("[DataService] Ranking " .. name .. " não gravado: " .. tostring(err)) end
+	return ok
+end
+
+-- Devolve até `count` entradas { UserId, Value }, do maior para o menor; nil se o
+-- DataStore não está disponível, false se a leitura falhou agora.
 function DataService.TopScores(name: string, count: number)
 	local ordered = board(name)
 	if not ordered then return nil end
@@ -272,7 +288,7 @@ function DataService.TopScores(name: string, count: number)
 	if not ok then return false end
 	local list = {}
 	for _, entry in ipairs(entries) do
-		table.insert(list, { UserId = tonumber(entry.key), Value = entry.value })
+		table.insert(list, { UserId = tonumber(entry.key), Value = unpackScore(entry.value) })
 	end
 	return list
 end

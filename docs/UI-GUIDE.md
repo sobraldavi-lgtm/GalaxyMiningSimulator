@@ -73,7 +73,7 @@ Tudo que anima respeita **Movimento reduzido**.
 - **Contratos da Orion:** seção na janela de Missões e no rastreador da HUD (o contrato mais perto de terminar), com celebração "CONTRATO CONCLUÍDO!"; o guia aponta para o minério de contratos de mineração.
 - **Venda automática:** em Ajustes, interruptor a partir do nível 5 (antes disso, uma linha bloqueada explica o requisito).
 - **Estátua do ORBI e vagalumes:** um marco do ORBI acenando, de frente para a praça, num ponto livre perto do centro (com colisão local), e vagalumes subindo de parte das flores-lanterna.
-- **Pets, acabamento de desenho:** contorno escuro (Highlight, nos 12 pets mais próximos da câmera), olhar para a câmera ou para o dono quando parados, pezinhos que balançam ao andar, Nebbi e Solari pairando mais alto e etiqueta com a raridade colorida.
+- **Pets, acabamento de desenho:** contorno escuro (Highlight, nos 12 pets mais próximos da câmera), olhar para a câmera ou para o dono quando parados, pezinhos que balançam ao andar, Coelho e Unicórnio pairando mais alto e etiqueta com a raridade colorida.
 - **Mapa** (`MapDetails.client.luau`): cerca de 140 grupos de flora alienígena (cogumelos com pintas brilhantes, grama, brotos de cristal e flores-lanterna) só no chão aberto, sem cobrir caminhos, crateras ou construções; títulos de zona ao entrar em cada área (Praça, Mina, Caverna Azul, Loja, Venda, Pets, Hangar).
 - **Loja de Fragmentos:** quarta aba da loja (a barra lateral agora rola em telas baixas). Cada cartão mostra o nível, uma barra de nível, o efeito atual → próximo e o preço em ◆; o "!" da Loja também acende quando há Fragmentos para uma melhoria.
 - **Moedas na venda:** ao vender, moedas se espalham e voam até o contador de Créditos.
@@ -95,11 +95,33 @@ Tudo que anima respeita **Movimento reduzido**.
 - **Ovos (gacha):** na loja, a aba Ovos mostra cada ovo com as chances por pet na cor da raridade (✔ nos já obtidos) e o contador da coleção. Botões ABRIR e ×3 e selo "Raro em N" (garantia). Ao abrir (1 ou 3 lado a lado), os ovos tremem cada vez mais, racha num clarão e revela o pet com raios, selo de raridade e "NOVO!" ou "REPETIDO". A aba Pets da mochila mostra a raridade e em qual ovo cada pet nasce.
 - **Celebração:** raios, confete e cartão central no resgate de pet; vinheta "TERRA NOVA" depois do carregamento.
 
+- **Hangar com onze mundos:** o mapa escolhe quantas colunas usar para os planetas ficarem o maior possível
+  em cada formato de tela.
+- **Luta do guardião** (`Guardian.client.luau`): barra com nome, vida, tempo e a ordem do momento, à direita dos mostradores no PC e abaixo da
+  missão no celular em pé. Durante a luta somem a faixa do lugar, o rádio do ORBI, os avisos de treino e o painel sem alvo.
+  Tudo que vai machucar aparece antes em vermelho no chão, com cerquinha na beira para ler em qualquer cor de piso.
+- **Rachadura** (`Crack.client.luau`): riscos acesos na pedra, brasas e placa "Dano 1,5x".
+- **Evento do servidor** (`WorldEvents.client.luau`): faixa com ícone, nome, efeito e tempo, abaixo da faixa do meteoro.
+- **Reforço:** linha própria na Mochila, com cinco marcas, e no cartão "Próxima compra" quando é a melhor compra. Cada nível é um anel
+  dourado na ponta do cabo.
+- **Relíquias:** terceira aba da Mochila, com o retrato dos onze guardiões e quais já caíram.
+- **Descida** (`Pit.client.luau`): a HUD da superfície some. Em cima ficam andar, relógio, recorde e o que já dá para levar; embaixo, a mão de cartas.
+  Na parada, só as cartas na tela, com o botão verde dizendo quanto se leva subindo agora. "Desistir" pede confirmação.
+- **Resultado da descida:** mostra a próxima estrela e a próxima porta com barra, e o botão "Descer de novo" é o maior.
+- **Céu** (`Sky.client.luau`): Constelações (o próximo ponto de cada desenho mostra o preço), Expedições e Diário. O botão da barra acende quando há estrela
+  ao alcance ou pet esperando. Nas missões do Céu, tocar no rastreador abre a aba certa.
+- **Brinquedos dos mundos** (`WorldToys.client.luau`): fliperama, pista de dança, bexigas e velas. Só neste
+  cliente e sem recompensa. Movimento reduzido e Gráficos leves tiram confete, fogos e brilhos.
+
 ## Controles
 
 | Ação | Teclado/mouse | Controle | Toque |
 | --- | --- | --- | --- |
 | Loja / Mochila / Missões / Ajustes | L / B / M / P | Seleção na barra | Botões da barra |
+| Céu / Top 50 | C / T | Seleção na barra | Botões da barra |
+| Carta na parada do Buraco | 1 a 4 | Seleção e A | Toque na carta |
+| Desafio do dia | Botão azul na entrada do Buraco | Seleção e A | Botão azul na entrada do Buraco |
+| Minerar | Clique ou segurar | R2 ou segurar | Toque ou segurar; botão Minerar |
 | Fechar janela | X ou clique fora | B | X ou toque fora |
 | Interagir com terminal | E (segurar quando indicado) | X | Tocar na tecla do prompt |
 
@@ -109,4 +131,4 @@ Tudo que anima respeita **Movimento reduzido**.
 2. Testar telas de celular em paisagem: pílulas, janelas e a grade da loja.
 3. Conferir prompts com teclado, controle e toque, incluindo segurar para vender.
 4. Conferir se as animações do cenário não atravessam construções e se o desempenho continua estável.
-5. Testar os estados de mochila cheia, item "PRÓXIMA", pet equipado, compra e resgate de Lumini, com e sem Movimento reduzido.
+5. Testar os estados de mochila cheia, item "PRÓXIMA", pet equipado, compra e resgate de Gato, com e sem Movimento reduzido.

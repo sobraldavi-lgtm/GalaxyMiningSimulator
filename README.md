@@ -9,7 +9,7 @@ mochila → vender → comprar ferramentas e mochilas → liberar áreas e plane
    cada execução da aba **Actions** do GitHub, seção *Artifacts*).
 2. Abra o arquivo no Roblox Studio e clique em **Play** (F5). **Use sempre o arquivo
    novo, não um lugar antigo:** o Output do servidor deve mostrar
-   `[Galaxy] Versão 2026.12.15-2`. Sem essa linha, o Studio está rodando código antigo
+   `[Galaxy] Versão 2026.12.30-1`. Sem essa linha, o Studio está rodando código antigo
    (foi a causa do erro `InventoryService:128: attempt to call a nil value`).
 3. Sem acesso às APIs, o jogo roda em **modo de teste** (progresso só em memória e aviso
    "MODO DE TESTE"). Para testar o salvamento, veja "Testar o salvamento no Studio".
@@ -46,20 +46,39 @@ Para editar com sincronização ao vivo, veja "Sincronizar com o Studio" abaixo.
 Spawn no centro, livre de lojas. Cada instalação tem portal e placa próprios:
 Campo Inicial de mineração ao **norte**, Loja Orion a **oeste** (x = −140),
 Estação de Venda a **sudeste** (≈105 studs do spawn), OVNI de pets a **sudoeste**,
-Hangar a **leste** distante, placares perto do spawn. Áreas desbloqueáveis: **Minas do
+Hangar a **leste** distante, praça do Top 50 perto do spawn. Dois **postos de venda** (95% do preço)
+ficam ao lado da mina central, e a **cratera** dos meteoros fica entre a praça e a mina. Áreas desbloqueáveis: **Minas do
 Leste** e **Abismo do Oeste**, cercadas por barreiras com requisitos na placa e
 terminal de acesso; o servidor também recusa mineração e devolve quem entra sem permissão.
 
 ## Planetas e viagem
 
-Além de Terra Nova há três planetas, cada um uma ilha própria (`Workspace.Planets`) com
-3 minérios, terminal de venda, terminal de loja e terminal da nave:
+Além de Terra Nova há dez planetas, cada um uma ilha própria (`Workspace.Planets`) com
+planta própria, 3 minérios, terminal de venda, terminal de loja, terminal da nave e cratera:
 
 | Planeta | Requisitos da licença | Minérios |
 | --- | --- | --- |
-| Vulkar (vulcânico) | Abismo do Oeste + nível 8 + 2.000.000 Créditos | brasa vulcânica, magmita, pirônio |
-| Cryon (congelado) | Vulkar + nível 12 + 25.000.000 Créditos | gelita, criolita, aurório |
-| Nebulon (misterioso) | Cryon + nível 16 + 120.000.000 Créditos | prismita, pedra do vazio, asterita |
+| Vulkar (vulcânico) | Abismo do Oeste + nível 8 + 2.800.000 Créditos | brasa vulcânica, magmita, pirônio |
+| Cryon (congelado) | Vulkar + nível 12 + 42.000.000 Créditos | gelita, criolita, aurório |
+| Nebulon (misterioso) | Cryon + nível 16 + 220.000.000 Créditos | prismita, pedra do vazio, asterita |
+| Lanchônia (lanchonete) | Nebulon + nível 20 + 1.100.000.000 Créditos | queijita, ketchupita, bacônio |
+| Banhônia (banheiro) | Lanchônia + nível 24 + 8.800.000.000 Créditos | sabonita, espumita, patolita |
+| Recreio (escola) | Banhônia + nível 28 + 75.000.000.000 Créditos | borrachita, gizita, notadezita |
+| Pixelônia (fliperama) | Recreio + nível 32 + 740.000.000.000 Créditos | moedita, pixelita, vidaextrita |
+| Pijâmia (hora de dormir) | Pixelônia + nível 36 + 7.200.000.000.000 Créditos | travesseirita, cobertita, sonhonita |
+| Festolândia (aniversário) | Pijâmia + nível 40 + 70.000.000.000.000 Créditos | confetita, balonita, brigadeirita |
+| Brainrot (o último) | Festolândia + nível 44 + 1.000.000.000.000.000 Créditos | bananita, auralita, sessentassetita |
+
+Os três mundos mais novos têm brinquedos, que não dão recompensa (`src/client/WorldToys.client.luau`): um
+fliperama que funciona e uma pista de dança em Pixelônia, metade da gravidade em Pijâmia, e em Festolândia
+bexigas que estouram e um bolo com velas para assoprar.
+
+Cada licença também exige vencer o **guardião** do mundo anterior. Toque o gongo da cratera para chamá-lo, desvie do
+que ficar vermelho no chão e quebre os geradores quando ele erguer o escudo. Cada vitória dá uma relíquia com poder
+permanente. Regras em `src/server/GuardianFight.luau` e `GuardianService.luau`; desenho em `src/client/Guardian.client.luau`.
+
+Entre uma compra e outra há também a **rachadura** (o depósito aceso recebe 1,5 vez o dano), o **reforço** da ferramenta
+(Mochila, de +1 a +5), as **estrelas** dos pets repetidos e um **evento do servidor** a cada 5 minutos e meio.
 
 Como viajar: vá ao **Hangar** (leste de Terra Nova) ou ao terminal da nave de um
 planeta e use o prompt **Ver nave e destinos**. O mapa galáctico mostra os planetas;
@@ -115,7 +134,7 @@ Conferir a prévia das alterações antes de aceitar a sincronização.
 **Antes do `rojo serve`, atualize a pasta local** com a versão do GitHub (no
 GitHub Desktop: *Fetch origin* e *Pull*; no terminal: `git pull`). Se o Rojo servir
 uma pasta antiga, o Studio roda o código antigo e o Output não mostra
-`[Galaxy] Versão 2026.12.15-2`.
+`[Galaxy] Versão 2026.12.30-1`.
 
 Rojo envia alterações dos arquivos locais para o Studio.
 Editar scripts gerenciados nos arquivos locais; não contar com exportação automática
@@ -178,7 +197,7 @@ validação visual e circulação no Studio pendentes. Protótipo de mineração
 com sucesso; inventário e venda passaram nos testes de regras, e todos os scripts
 compilaram no Luau 0.745. Execução integrada e multiplayer ainda pendentes no Studio.
 
-## Salvamento, missões e placares
+## Salvamento, missões e Top 50
 
 O progresso (Créditos, carga, ferramentas, mochilas, pets, XP, missões, Fragmentos
 e renascimentos) é salvo por `src/server/DataService.luau` com DataStore. O treino
@@ -216,6 +235,8 @@ luau tests/inventory.spec.luau
 luau tests/progression.spec.luau
 luau tests/premium.spec.luau
 luau tests/receipts.spec.luau
+luau tests/guardian.spec.luau
+luau tests/pit.spec.luau
 sh tools/run_datastore_test.sh
 sh tools/run_clientstate_test.sh
 python3 tools/check_mining_sight.py   # linha de visão da mineração no mapa
@@ -223,23 +244,57 @@ python3 tools/check_mining_sight.py   # linha de visão da mineração no mapa
 
 O jogo inteiro também roda num Roblox simulado (não substitui o Studio), depois do
 `rojo build`. O primeiro cenário confere a cena de entrada do começo ao fim; o segundo,
-o botão "Pular" com movimento reduzido:
+o botão "Pular" com movimento reduzido; os outros, o relevo e a mira do clique:
 
 ```
 python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
 python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_relevo.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_mira.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_ranking.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_guardiao.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_chuva.luau
+python3 tools/simulador/simular.py tools/simulador/cenario_reforco.luau
+```
+
+Para ver a campanha inteira jogada por 100 bots (uns 15 minutos; resultado em
+`docs/RELATORIO-BOTS.md`) ou medir uma mudança de balanceamento antes de fazê-la:
+
+```
+python3 tools/simular_bots.py
+python3 tools/simular_bots.py --troca "Growth = 3,=>Growth = 2,"
 ```
 
 O visual do mapa foi aplicado uma vez com `python3 tools/restyle_retro.py` (recusa rodar
 de novo). A fronteira (serra, poço, máquinas, nave) e a
 cor do terreno vêm de `python3 tools/build_frontier.py`, que pode rodar de novo à vontade.
+Depois de qualquer gerador de cenário (`build_frontier`, `build_planets`, `build_planet_art`), rode
+`python3 tools/build_terrain_scenery.py`: ele tira as pedras de enfeite que o Terrain substituiu.
 O estilo da interface fica em `src/client/VisualTheme.luau` e a direção de arte
 ("Companhia de Mineração Orion") em `docs/DIRECAO-DE-ARTE.md`.
 
 Missões de ORBI aparecem no rastreador da HUD e no menu Missões (tecla M). O
-transmissor da missão 5 fica na Caverna Azul. Os placares ficam perto do ponto
-de nascimento, o terminal do hangar fica na plataforma da Orion Scout, e o
+transmissor da missão 5 fica na Caverna Azul. O terminal do hangar fica na plataforma da Orion Scout, e o
 renascimento fica no menu Renascer (tecla R).
+
+**Buraco Sem Fundo:** a torre torta de cada mundo (tecla E no elevador). Regras puras em `src/server/PitRun.luau`, ligação com o
+jogo em `src/server/PitService.luau`, tela em `src/client/Pit.client.luau` e bichos de pedra em `src/client/PitModels.luau`. A
+entrada é gerada por `tools/build_pit.py`. **Céu** (tecla C): constelações, expedições e diário, em `src/client/Sky.client.luau`.
+
+**Desafio do dia:** o botão azul na entrada do Buraco. A regra e o sorteio de cada dia ficam em `src/shared/PitDaily.luau`, a tela em
+`src/client/DailyView.luau` e os chapéus em `src/client/HatModels.luau`.
+
+**Som e música:** receitas de efeitos em `src/client/Sound.luau`, melodias em `src/client/MusicScore.luau`, IDs e volumes em
+`src/shared/AudioConfig.luau`. Como trocar por áudio de verdade: `docs/AUDIO.md`.
+
+**Medição:** `src/server/Telemetry.luau`; como ler os gráficos: `docs/MEDICAO.md`.
+
+**Teste no Studio:** botão TESTE no alto da tela, só no Studio. Roteiro de 20 minutos em `docs/TESTE-RAPIDO-STUDIO.md`.
+
+**Top 50 global:** os onze mundos têm uma praça com três quadros (mais ricos, mais renascidos e
+mais tempo de jogo); o quarto, "Mais fundo", fica na placa do Buraco, e o quinto, "Desafio do dia", só na janela. O terminal da praça ou a tecla T abre a lista completa. As regras ficam em
+`src/server/RankingService.luau` (OrderedDataStore, com sufixo `_Studio` nos testes) e as categorias
+em `Config.Ranking`; a praça de cada mundo é gerada por `tools/ranking_plaza.py`.
 
 ## Guia, preferências, desempenho e analytics
 

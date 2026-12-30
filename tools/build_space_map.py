@@ -185,7 +185,7 @@ def ore_folder(oreid):
                              orient=(0, BASE_ROT[i], 0), solid=True)
         f[f"Sample{i}"] = part((x + BASE_DX[i], 5, z), SAMPLE_SIZE[i], color, mat,
                                orient=SAMPLE_ROT[i], solid=True)
-    f["Name"] = sign((x, 10, -63 + zshift), f"{name}\nClique para minerar", color)
+    f["Name"] = sign((x, 10, -63 + zshift), f"{name}\nSegure para minerar", color)
     return f
 
 

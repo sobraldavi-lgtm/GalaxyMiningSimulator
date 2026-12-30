@@ -24,6 +24,27 @@
         },
         "Nebulon": {
           "$path": "src/world/planet-nebulon.project.json"
+        },
+        "Lanchonia": {
+          "$path": "src/world/planet-lanchonia.project.json"
+        },
+        "Banhonia": {
+          "$path": "src/world/planet-banhonia.project.json"
+        },
+        "Recreio": {
+          "$path": "src/world/planet-recreio.project.json"
+        },
+        "Pixelonia": {
+          "$path": "src/world/planet-pixelonia.project.json"
+        },
+        "Pijamia": {
+          "$path": "src/world/planet-pijamia.project.json"
+        },
+        "Festolandia": {
+          "$path": "src/world/planet-festolandia.project.json"
+        },
+        "Brainrot": {
+          "$path": "src/world/planet-brainrot.project.json"
         }
       },
       "SpawnLocation": {
@@ -59,7 +80,7 @@
         "ClockTime": 3.3,
         "GeographicLatitude": 23,
         "Brightness": 3,
-        "ExposureCompensation": 0.12,
+        "ExposureCompensation": 0.3,
         "Ambient": [
           0.25,
           0.25,

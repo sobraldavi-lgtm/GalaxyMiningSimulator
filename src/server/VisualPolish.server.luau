@@ -39,6 +39,21 @@ local looks = {
 	Prismite = { material = Enum.Material.Glass, transparency = 0.15, reflectance = 0.35, tint = { "#9A86C8", 0.2 } },
 	Voidstone = { material = Enum.Material.Slate, tint = { "#17131F", 0.5 } },
 	Asterite = { material = Enum.Material.Glass, transparency = 0.1, reflectance = 0.35, tint = { "#D8B65A", 0.35 } },
+	-- Lanchônia, Banhônia e Recreio: plástico de brinquedo.
+	Queijita = { material = Enum.Material.SmoothPlastic }, Ketchupita = { material = Enum.Material.SmoothPlastic, reflectance = 0.08 },
+	Baconio = { material = Enum.Material.SmoothPlastic }, Sabonita = { material = Enum.Material.SmoothPlastic, reflectance = 0.08 },
+	Espumita = { material = Enum.Material.SmoothPlastic }, Patolita = { material = Enum.Material.SmoothPlastic, reflectance = 0.12 },
+	Borrachita = { material = Enum.Material.SmoothPlastic }, Gizita = { material = Enum.Material.Plaster }, Notadez = { material = Enum.Material.SmoothPlastic },
+	-- Pixelônia: moeda, cubo aceso e coração; Pijâmia: pano; Festolândia: papel, borracha e chocolate.
+	Moedita = { material = Enum.Material.Metal, reflectance = 0.15 }, Pixelita = { material = Enum.Material.SmoothPlastic, reflectance = 0.1 },
+	Vidaextrita = { material = Enum.Material.SmoothPlastic, reflectance = 0.1 },
+	Travesseirita = { material = Enum.Material.Fabric }, Cobertita = { material = Enum.Material.Fabric }, Sonhonita = { material = Enum.Material.SmoothPlastic, reflectance = 0.08 },
+	Confetita = { material = Enum.Material.SmoothPlastic }, Balonita = { material = Enum.Material.SmoothPlastic, reflectance = 0.2 },
+	Brigadeirita = { material = Enum.Material.Slate },
+	-- Brainrot: casca de banana, vidro violeta e plástico chiclete.
+	Bananite = { material = Enum.Material.SmoothPlastic },
+	Auralite = { material = Enum.Material.Glass, transparency = 0.1, reflectance = 0.3 },
+	SixSevenium = { material = Enum.Material.SmoothPlastic, reflectance = 0.05 },
 }
 
 -- Restos da versão anterior (partículas e luzes nas amostras) são removidos.

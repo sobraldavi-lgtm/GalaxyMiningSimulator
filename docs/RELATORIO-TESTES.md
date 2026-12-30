@@ -1,4 +1,21 @@
-# Relatório de testes — versão 2026.12.27-2 (6ª entrega)
+# Relatório de testes — versão 2026.12.28-1 (7ª entrega)
+
+## 7ª entrega: bichos, relevo, equipamento e celular
+
+Um robô jogou a versão anterior no Roblox simulado e escreveu `docs/RELATORIO-JOGADOR.md`.
+Boa parte desta entrega responde a ele. Preços, chances, bônus e poder não mudaram.
+
+| Verificação desta entrega | Tipo | Resultado |
+| --- | --- | --- |
+| Compilação, lint, `check_blocks`, JSON e `rojo build` | Executado | OK |
+| 8 suítes de testes (com o caso novo de mochila cheia) e simulação da economia | Executado / Simulado | PASS |
+| Cena de entrada completa e pulada, com o relevo novo | Simulado | OK |
+| `cenario_relevo`: nenhuma construção soterrada, 54 depósitos com visão livre, rampas subíveis | Simulado | OK |
+| `cenario_mira`: 48 de 48 cliques e toques no depósito certo (antes, o robô acertou 62 de 90) | Simulado | OK |
+| Partida até o primeiro pet no PC (1280x720) e no celular (844x390 e 390x844) | Simulado (desenho aproximado) | Revisado |
+| Terrain, ViewportFrame, coordenadas reais de mouse e toque, FPS e som | **Não executado** (sem Studio) | Pendente: passos 31–35 |
+
+
 
 ## 6ª entrega: turno da noite na fronteira e cena de entrada
 
@@ -119,7 +136,7 @@ do código · **Pendente** = precisa ser feito por você no Studio/servidor publ
 
 | Erro | Causa encontrada | Correção |
 | --- | --- | --- |
-| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão 2026.12.27-2` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
+| `InventoryService:128: attempt to call a nil value` (em `publish`, chamado por `load` e `handleAction`) | O Studio estava rodando uma **cópia antiga** do script (commit `72b754c`, 08/11). As linhas batem exatamente: ali `publish` (linha 98) chamava `today()` na linha 128, mas `local function today()` só era declarada na linha 135, então dentro de `publish` o nome era uma global `nil`. | Já corrigido no código desde `48d7812` (`today()` declarado antes de `publish`). Para não se repetir: o servidor agora escreve `[Galaxy] Versão <data>` no Output e a versão aparece em Ajustes; `tools/lint_luau.py` e `luau-analyze` acusam local usado antes da declaração. **Abra o `.rbxlx` novo** (ou rode `rojo serve` desta pasta). |
 | `ContentId: rbxassetid://203785492 failed … Asset type does not match` | O ID **não existe em nenhum arquivo nem em nenhum commit** do projeto: o jogo usa só recursos internos `rbxasset://`. Ele vem de um objeto antigo do seu lugar no Studio (o projeto usa `$ignoreUnknownInstances`, que preserva objetos fora do Rojo), de um modelo importado ou de um plugin. | Novo `AssetAudit.server.luau` (só no Studio): lista no Output cada `rbxassetid` com o caminho do objeto e a propriedade, destaca o `203785492` e aponta scripts fora das pastas do projeto. Abrindo o `.rbxlx` novo o objeto antigo não existe. Nenhum ID foi inventado. |
 | `[DataService] DataStore indisponível…` | Aviso esperado no Studio sem permissão de API, mas qualquer falha momentânea também caía no "modo memória". | O DataService agora distingue **permissão do Studio** (403/"publish") de **falha real**, usa um armazenamento separado no Studio (`GalaxyMiningPlayers_v1_Studio`) e, em produção, **nunca** joga em memória: sem DataStore o carregamento falha e o jogador é avisado, sem perfil vazio. |
 
@@ -160,6 +177,13 @@ entrega na hora a quem se inscreve depois e repete o pedido até o perfil carreg
 As simulações verificam as decisões do código, não o comportamento real dos serviços
 do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`).
 
+- **Eventos (28/12/2026):** `tools/simulador/cenario_eventos.luau` quebra um veio dourado, vende
+  no posto (90%), espera o meteoro, recusa golpe de longe, quebra em 60 golpes e confere o
+  prêmio. `cenario_meteoro_perdido.luau` confere a duração, que ninguém recebe se ele esfriar
+  e que não cai em planeta vazio. `cenario_planetas.luau` minera os nove depósitos e vende em
+  cada planeta, e confere o destino do guia em seis missões. O simulador tem um jogador só: a divisão da vida entre
+  vários jogadores não foi executada.
+
 ## Somente revisão de código (não executado)
 
 - Animação de desbloqueio de área (paredes se dissolvem, faíscas e som; reduzida com
@@ -181,7 +205,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 
 ## Pendente — roteiro para você no Studio
 
-0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.27-1`.
+0. **Versão certa:** o Output do servidor deve mostrar `[Galaxy] Versão 2026.12.28-2`.
    Se não mostrar, o Studio está com um lugar antigo. Confira também as linhas
    `[AssetAudit]` (nenhum script fora do projeto e nenhum `203785492`).
 1. **Jogador novo:** Play → tela de carregamento, vinheta, cartão "Como jogar", ORBI.
@@ -192,7 +216,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 5. **Áreas:** tentar entrar nas Minas do Leste sem liberar (barreira; se atravessar,
    volta à entrada); placas "BLOQUEADA"; liberar no menu Áreas (J) com dois toques;
    barreira some só para você; minerar prata.
-6. **Pets:** OVNI → Ovo Estelar → Lumini equipada; chegar ao nível 4 e equipar 2 pets;
+6. **Pets:** OVNI → Ovo Estelar → Gato equipada; chegar ao nível 4 e equipar 2 pets;
    "EQUIPAR MELHOR"; ver os pets seguindo o personagem.
 7. **Salvamento:** com API Services ligada, sair e voltar → tudo preservado (Créditos,
    ferramentas, mochilas, pets equipados, áreas, boosts restantes, missões).
@@ -255,3 +279,206 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 30. **Visual e desempenho:** Lighting.Technology em "Future" ou "ShadowMap" (o Rojo não
     define); áreas bloqueadas com cerca, que some ao liberar; clicar no minério novo;
     Vulkar e Nebulon legíveis; FPS no celular com e sem "Efeitos do cenário".
+31. **Mira:** com o mouse na ponta de um cristal, o contorno acende nesse cristal (não no
+    de trás) e o golpe conta nele. Repetir com toque direto no minério e com R2.
+32. **Relevo:** esperar o Terrain aparecer nos cinco mundos; nada flutuando ou enterrado,
+    pets andando sobre as colinas, nenhum buraco na borda. Quem cair da borda renasce.
+33. **Retratos 3D:** loja, mochila e revelação do ovo mostram os bichos e itens girados para
+    a frente; rolar as listas sem travar em celular fraco.
+34. **Celular:** botão Menu abre e fecha a gaveta; "Minerar" não cobre o pulo do Roblox,
+    deitado e em pé; o boneco e o minério ficam à vista.
+35. **Mochila cheia:** minerar cristal até 18/20: o medidor fica vermelho, a linha laranja
+    vira para a venda e o cartão diz "Vá vender".
+36. **Postos de venda:** minerar na mina central e vender no posto ao lado: o valor é 90% do
+    da Estação. Com a mochila cheia, a linha laranja vai ao balcão mais perto.
+37. **Veio dourado:** na missão 5, o depósito seguinte ao que você quebrar fica dourado só na
+    sua tela (conferir com 2 jogadores); quebrá-lo paga 8× e apaga o dourado.
+38. **Meteoro:** esperar 2,5 min; aviso de 15 s, queda, tremor curto, barra de vida igual para
+    todos. Com 2 jogadores a vida é 100. Quem deu menos de 8 golpes não recebe. Ficar em cima
+    da cratera na queda não pode prender o personagem na pedra.
+39. **Plantas novas:** andar pelos três planetas; nada flutuando, enterrado ou bloqueando a
+    passagem; minerar os nove depósitos de cada um e vender no balcão.
+40. **Save antigo:** entrar com uma conta que terminou as cinco missões: a campanha continua em
+    "Pedra que cai" e os contratos seguem abertos.
+41. **Brainrot:** comprar a licença (Festolândia, nível 44, 400 tri) e viajar. O chão é rosa, a mina
+    forma um 67 vista do alto e as cinco estátuas ficam sobre os pedestais, mexendo devagar.
+    Ligar "Movimento reduzido" e "Gráficos leves": as estátuas param. FPS no celular.
+42. **Equipamento Brainrot:** equipar cada ferramenta e mochila em avatar R15 e R6: em pé na mão,
+    a cara voltada para a câmera, sem atravessar o corpo; o golpe não tampa o minério.
+43. **Ovo Brainrot:** abrir 1 e 3 no OVNI; cartão com cinco bichos, inclusive com o celular em pé.
+    Conferir o Don Sessentassete (Secreto, 1%): revelação, mochila e bônus.
+
+44. **Lanchônia, Banhônia e Recreio:** comprar cada licença no Hangar, viajar, minerar os nove
+    depósitos, vender e comprar no terminal. Conferir cor do chão, exposição e FPS no celular.
+45. **Estátuas e pula-pulas:** chegar perto de uma estátua: ela pula e o balão aparece na altura da
+    câmera. Subir num pula-pula: o boneco sobe e cai sem dano nem travar; testar com ping alto.
+46. **Equipamento novo:** as 12 ferramentas e 12 mochilas em avatar R15 e R6, sem atravessar o corpo.
+47. **Rostos dos minérios:** todos têm olhos virados para a câmera e fazem careta no golpe.
+48. **Loja por mundo:** tocar nos onze planetas do topo da loja rola a lista até a faixa certa, no PC e
+    com o celular deitado e em pé.
+49. **Hangar com onze mundos:** nomes e carimbos legíveis; tocar no planeta leva à linha dele.
+50. **Top 50, quadros:** em cada mundo, andar do pouso até a praça: três quadros acesos, pódio com a
+    foto do avatar, lista rolando devagar e a sua posição embaixo. Viajar e conferir que os quadros
+    aparecem no mundo novo.
+51. **Top 50, lista completa:** apertar E no terminal (ou a tecla T): três abas e 50 linhas, no PC e no
+    celular. Sem a API de DataStore, o rodapé avisa "só este servidor".
+52. **Top 50, dados:** com a API ligada no Studio, vender, sair e voltar: o valor continua na lista e o
+    DataStore usado é `GalaxyTop_Lifetime_Studio`, e não `GalaxyTop_Lifetime`.
+53. **Dois jogadores no mesmo depósito:** um na frente do outro: os dois conseguem minerar.
+54. **Segurar para minerar:** segurar o botão do mouse, o dedo, o R2 e o botão Minerar: o golpe se repete e
+    para ao soltar, ao abrir uma janela e ao apontar para o vazio. Clicar solto continua valendo. Repetir com ping alto.
+55. **Mais tempo de jogo:** o terceiro quadro mostra horas e minutos e cresce; sair e voltar mantém o valor.
+56. **Pixelônia, Pijâmia e Festolândia:** comprar cada licença, viajar, minerar os nove depósitos, vender e comprar.
+    Conferir relevo, cores do chão e FPS no celular.
+57. **Fliperama de Pixelônia:** chegar perto da máquina: o jogo começa, o pulo do boneco faz o Miaupixel pular
+    e o recorde fica até sair do servidor. Conferir se o texto da tela está nítido e se o jogo para ao se afastar.
+58. **Pista de dança:** cada quadrado acende ao ser pisado; com os 25 acesos aparece "PISTA PERFEITA!".
+59. **Gravidade de Pijâmia:** o pulo fica mais alto e lento só ali. Ao viajar, renascer ou morrer, a gravidade volta ao normal.
+60. **Festolândia:** encostar ou clicar numa bexiga estoura; "Assoprar as velas" apaga, solta fogos e as velas acendem
+    de novo. Ligar "Movimento reduzido" e "Gráficos leves" e repetir. Com 2 jogadores, cada um vê o seu.
+61. **Save antigo em Brainrot:** uma conta com a licença de Brainrot da versão anterior continua entrando no planeta e
+    volta à missão "Insira uma ficha".
+62. **Guardião, chamada:** tocar o gongo da cratera (E, toque ou X do controle): o guardião cai, fala e a barra dele aparece sem cobrir a
+    cara. Repetir no PC e no celular, deitado e em pé.
+63. **Guardião, golpes:** sair do círculo, pular a onda e sair do leque a tempo; depois levar cada um de propósito: o boneco cai por 2 s e
+    volta a bater. Repetir com ping alto: o aviso no chão e o golpe do servidor precisam bater.
+64. **Guardião, escudo e fim:** com 60% de vida, quebrar os três geradores; vencer, ver a relíquia e comprar a licença seguinte. Deixar o tempo
+    acabar uma vez: aparece a lição de +25%.
+65. **Guardião com 2 ou mais jogadores:** todos na arena veem a mesma luta, a vida cresce e cada um recebe o prêmio. Sair no meio não trava a luta.
+66. **Rachadura:** um depósito de cada trio fica aceso, com a placa "Dano 1,5x"; depois de três quebras ela pula para outro.
+67. **Reforço:** depois do Abismo do Oeste, reforçar pelo cartão da tela e pela Mochila: os anéis dourados aparecem no cabo. Trocar de ferramenta zera.
+68. **Estrelas:** abrir ovos até repetir um pet: a estrela aparece na revelação e na aba Pets.
+69. **Eventos:** esperar 4 minutos e ver a faixa do primeiro evento; na Chuva de Estrelas, pegar as estrelas do chão. Para adiantar, no console do servidor:
+    `require(game.ServerScriptService.Server.WorldEventService).Play("StarRain")`.
+70. **Save da versão anterior:** as missões continuam no mesmo ponto; quem já tinha zerado volta para a última luta.
+
+71. **Buraco, entrada:** com as Minas do Leste abertas, apertar E no elevador da torre torta: mapa da profundidade, força, Núcleos e "Descer".
+72. **Buraco, descida:** quebrar as pedras de alguns andares; o relógio sobe a cada andar, as paredes mudam e a HUD da superfície some.
+73. **Buraco, parada:** no andar 5, escolher uma carta; na parada seguinte, subir pelo botão verde: o tesouro entra e o resultado aparece.
+74. **Buraco, Rochedo:** no andar 25, seguir o ponto que brilha e sair das sombras. Perder uma vez: aparece a lição de +15%.
+75. **Buraco, interrupções:** morrer, sair do jogo e perder a conexão no meio de uma descida. Ao voltar, o recorde e o tesouro ganho continuam lá.
+76. **Buraco com 2 ou mais jogadores:** cada um no próprio poço, sem ver nem atrapalhar o outro.
+77. **Céu, constelações:** tecla C, acender a primeira estrela e conferir o poder na HUD. Renascer: a estrela continua acesa.
+78. **Céu, expedições:** depois do Abismo do Oeste, mandar um pet no Passeio, sair do jogo e voltar 15 minutos depois: "Receber" está lá.
+79. **Céu, diário e fundo:** cada Rochedo libera uma página. No andar 300, o cachecol aparece no personagem para os outros jogadores.
+80. **Quadro "Mais fundo":** na placa ao lado do elevador e na quarta aba do Top 50.
+81. **Save da versão anterior:** as missões continuam no mesmo ponto, com as novas do Buraco pelo caminho.
+
+82. **Passeio automático:** botão TESTE, no alto. Roteiro completo em `docs/TESTE-RAPIDO-STUDIO.md`; cole o relatório na conversa.
+83. **Andares 251 a 300:** com o perfil emprestado, Fila do Pão, Gelatina e Soneca se explicam sem ler nada; o porteiro fala no 300.
+84. **Feijoada da Vó:** com recorde 250 ou mais, o telefone toca; entregar o pedido faz o próximo demorar 3 minutos.
+85. **Desafio do dia:** botão azul na entrada do Buraco. A força mostrada é 100 mesmo com perfil forte; três tentativas; Selos e chapéu na cabeça.
+86. **Desafio com 2 jogadores:** as mesmas pedras e cartas para os dois; o quadro mostra o melhor de cada um.
+87. **Som:** música muda ao trocar de mundo, entrar no Buraco e lutar; Música e Efeitos se desligam separadamente em Ajustes.
+88. **Save da versão anterior:** quem já tinha vencido o andar 300 continua com a campanha concluída.
+
+## Entrega: o fim do Buraco, desafio do dia, som e medição (30/12/2026)
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Regras dos andares novos, da feijoada, do desafio, dos Selos e da migração do save | `tests/pit.spec.luau`, `progression`, `inventory` executados | Passou |
+| Desafio não dá Núcleos, Créditos, recorde nem força | `tests/pit.spec.luau` e simulador, `cenario_desafio` | Passou |
+| Mesma descida e mesma força para dois jogadores com progresso diferente | simulador, `cenario_desafio` | Passou |
+| Ranking do dia separado por data | `tests/datastore.spec.luau` executado | Passou |
+| Fila, Gelatina, Soneca, bilhetes, telefone, entrega, porteiro e andar 300 | simulador, `cenario_fundo` | Passou |
+| Melodias: tamanho dos compassos, uma por lugar, melodia e acordes no mesmo tom | `tests/music.spec.luau` executado | Passou |
+| Contagens dentro dos limites do Roblox | simulador (registra cada envio) | Passou |
+| Dica "Mais força agora" no fim da descida | `tests/pit.spec.luau` e simulador, `cenario_buraco` | Passou |
+| Passeio automático do botão TESTE | simulador, `cenario_conferencia` | 25 de 25 itens |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Como a música soa | ouvido humano | **Não conferido** |
+| Gráficos do Creator Hub | jogo publicado | **Não conferido** |
+| Execução no Roblox Studio | passos 82 a 88 | **Não executado** |
+
+## Entrega: Buraco Sem Fundo (29/12/2026)
+
+"Simulador" é o Roblox imitado em `tools/simulador`, com os scripts reais do jogo. Não é o Studio.
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Andares, cartas, paradas, Rochedo, lição, tesouro, constelações, expedições, salvamento v6 e missões da versão 5 | `tests/pit.spec.luau` executado | Passou |
+| Licenças pedem o andar; entrada no mapa dos onze mundos | `tests/progression.spec.luau` e `tests/planets.spec.luau` executados | Passou |
+| Portões, dois jogadores ao mesmo tempo, pedra do outro, cartas inválidas, tempo esgotado, renascer e sair no meio | simulador, `cenario_buraco` | Passou |
+| Acender estrela, mandar e receber pet, diário e cachecol pela janela | simulador, `cenario_buraco` | Passou |
+| Pedras do servidor e pedras na tela iguais a cada golpe | simulador, `cenario_buraco` | Passou, depois de corrigir um defeito (abaixo) |
+| Guia aponta para o Buraco quando falta só o andar; quatro quadros do Top 50; vencer o guardião sem o andar não abre a licença | simulador, `cenario_planetas`, `cenario_ranking` e `cenario_guardiao` | Passou |
+| Aparência da descida, do Rochedo, das janelas, da placa e do cachecol | imagens do simulador (PC, celular deitado e em pé) | Conferido na imagem |
+| Economia | `tools/simulate_economy.py` | última compra às 10h52 (hipótese) |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Execução no Roblox Studio | passos 71 a 81 | **Não executado** |
+
+Defeito encontrado e corrigido nesta entrega: ao vencer um andar, o aviso de "pedra quebrada" podia chegar depois das pedras do andar seguinte e
+apagar da tela uma pedra que ainda existia no servidor. O relógio corria com uma pedra invisível. O aviso agora diz de que andar é, e o
+cenário falha com o código antigo.
+
+## Entrega: guardiões da galáxia (29/12/2026)
+
+"Simulador" é o Roblox imitado em `tools/simulador`, com os scripts reais do jogo. Não é o Studio.
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Luta (golpes, desvio, escudo, prêmio, lição), relíquias, reforço, estrelas, eventos, salvamento | `tests/guardian.spec.luau` executado | Passou |
+| Missões na ordem nova e migração do save das versões 1 a 4 | `tests/progression.spec.luau` e `tests/planets.spec.luau` executados | Passou |
+| Toda ferramenta é melhor que a anterior no reforço máximo | `tests/balance.spec.luau` executado | Passou |
+| Rachadura, gongo, luta inteira, relíquia e licença | simulador, `cenario_guardiao` | Passou |
+| Chuva de Estrelas do começo ao fim e Turbo Coletivo | simulador, `cenario_chuva` | Passou |
+| Reforço pelo cartão e pela Mochila, anéis no cabo, troca de ferramenta | simulador, `cenario_reforco` | Passou |
+| Guia aponta para o gongo, a rachadura e a nave na hora certa; minerar e vender nos dez planetas | simulador, `cenario_planetas` | Passou |
+| Aparência dos onze guardiões, avisos no chão, barra, Relíquias, Mochila e Hangar | imagens do simulador (PC, celular deitado e em pé) | Conferido na imagem |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Luta com 2 ou mais jogadores | bots no mesmo servidor | Só em simulação |
+| Execução no Roblox Studio | passos 62 a 70 | **Não executado** |
+
+## Entrega: três mundos novos e mudanças pedidas (29/12/2026)
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Regras (licenças, ovos, equipamento, 20 missões, teto, XP em dobro, migração do save) | `tests/*.spec.luau` executados | Passou |
+| Economia | `tools/simulate_economy.py` | 27 a 28 min por planeta novo; última compra às 4h58 (hipótese) |
+| Linha de visão dos depósitos | `tools/check_mining_sight.py` | Passou |
+| Segurar para minerar | simulador, `cenario_mira` | Passou |
+| Minerar os nove depósitos e vender em cada um dos dez planetas | simulador, `cenario_planetas` | Passou |
+| Fliperama, pista, gravidade, bexigas e velas; nada disso paga | simulador, `cenario_brinquedos` | Passou |
+| Três quadros nos onze mundos, com "Mais tempo de jogo" | simulador, `cenario_ranking` | Passou |
+| "Mais ricos" com fortunas acima do limite do OrderedDataStore | `tests/datastore.spec.luau` executado | Passou |
+| Mundos, bichos, equipamento, loja, mochila e hangar | imagens do simulador (PC, celular deitado e em pé) | Conferido na imagem |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Execução no Roblox Studio | passos 54 a 61 | **Não executado** |
+
+## Entrega: Top 50 global e 100 bots (28/12/2026)
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Ordem, corte em 50, falha de gravação, separação do Studio | `tests/datastore.spec.luau` executado | Passou |
+| Cronômetro (para ao zerar, é salvo, perfil antigo não concorre) | `tests/progression.spec.luau` executado | Passou |
+| Quadros, prompt e valor ao vivo nos oito mundos; janela com três abas e 50 linhas | simulador, `cenario_ranking` | Passou |
+| Depósitos continuam visíveis com a praça no mapa | `tools/build_planets.py` (720 de 720 posições em cada planeta) | Passou |
+| Aparência das oito praças e da janela | imagens do simulador | Conferido na imagem |
+| Campanha inteira com 100 bots | `tools/simular_bots.py` | `docs/RELATORIO-BOTS.md` |
+| Execução no Roblox Studio | passos 50 a 53 | **Não executado** |
+
+## Entrega: Lanchônia, Banhônia e Recreio (28/12/2026)
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Regras (licenças, ovos, equipamento, missões 13 a 17, teto, salvamento) | `tests/*.spec.luau` executados | Passou |
+| Economia | `tools/simulate_economy.py` | 30 a 33 min por planeta novo; última compra às 3h43 (hipótese) |
+| Linha de visão dos depósitos | `tools/check_mining_sight.py` | Passou |
+| Minerar os nove depósitos e vender em cada um dos sete planetas | simulador, `cenario_planetas` | Passou |
+| Pets, equipamento, mundos, rostos, estátuas, loja, mochila e hangar | imagens do simulador (PC, celular deitado e em pé) | Conferido na imagem |
+| Execução no Roblox Studio | passos 41 a 49 | **Não executado** |
+
+O simulador tinha um defeito próprio, corrigido: cada teleporte do boneco dobrava um erro de
+arredondamento e, depois de dezenas deles, a cabeça se afastava do corpo.
+
+## Entrega: planeta Brainrot (28/12/2026)
+
+Os números desta seção são os da entrega anterior; os atuais estão em `docs/BALANCEAMENTO.md`.
+
+| Verificação | Como | Resultado |
+| --- | --- | --- |
+| Regras (licença, ovo, Picareta 67, missões 13 e 14, teto de bônus) | `tests/*.spec.luau` executados | Passou |
+| Economia | `tools/simulate_economy.py` | Brainrot dura 35,3 min; última compra aos 2h18 (hipótese) |
+| Minerar os nove depósitos e vender em cada planeta | simulador, `cenario_planetas` | Passou |
+| Modelos, planeta, loja, mochila e hangar | imagens do simulador, PC e celular | Conferido na imagem |
+| Execução no Roblox Studio | passos 41 a 43 | **Não executado** |

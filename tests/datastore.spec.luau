@@ -110,4 +110,33 @@ equal(P.Save(player, { Credits = 1 }), false, "Produção sem DataStore: salvame
 MockStore.storeError = nil
 equal(MockStore.data.player_99.Data.Credits, 900, "Dados preservados")
 
+-- 15. Top 50: grava por jogador, lê do maior para o menor, limita a quantidade.
+local T = newServer("server-T")
+for index = 1, 60 do equal(T.SubmitScore("Lifetime", index, index * 100 + 0.9), true, "Grava " .. index) end
+local top = T.TopScores("Lifetime", 50)
+equal(#top, 50, "No máximo 50")
+equal(top[1].UserId, 60, "Maior valor em primeiro")
+equal(top[1].Value, 6000, "Valor inteiro")
+-- 15b. Quem zerou e continua passa do limite de 64 bits do OrderedDataStore: o valor é gravado
+--      comprimido, volta com erro desprezível e ninguém empata no teto.
+for index, credits in ipairs({ 9e14, 1e15, 2.5e16, 9e18, 4e20, 4.1e20 }) do
+	equal(T.SubmitScore("Fortunas", index, credits), true, "Fortuna " .. credits .. " é gravada")
+end
+local rich = T.TopScores("Fortunas", 50)
+for place, credits in ipairs({ 4.1e20, 4e20, 9e18, 2.5e16, 1e15, 9e14 }) do
+	assert(math.abs(rich[place].Value / credits - 1) < 1e-6, "Fortuna em ordem e com o valor certo: " .. credits)
+end
+-- 16. Falha momentânea: a gravação avisa que não gravou e a leitura não vira lista vazia.
+MockStore.alwaysFail = true
+equal(T.SubmitScore("Lifetime", 1, 999999), false, "Falha ao gravar é informada")
+equal(T.TopScores("Lifetime", 50), false, "Falha ao ler é false, não lista vazia")
+MockStore.alwaysFail = false
+-- 17. Ranking do Studio separado do ranking dos jogadores.
+MockStudio = true
+local R = newServer("studio-ranking")
+R.SubmitScore("Lifetime", 777, 1e9)
+MockStudio = false
+equal(MockOrdered.GalaxyTop_Lifetime.values["777"], nil, "Teste no Studio não entra no ranking real")
+equal(MockOrdered.GalaxyTop_Lifetime_Studio.values["777"], 1e9, "Ranking de teste separado")
+
 print("PASS: DataService simulado (trava de sessão, concorrência, falhas e perfil novo).")

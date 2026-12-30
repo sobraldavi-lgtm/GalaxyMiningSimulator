@@ -7,52 +7,91 @@ os dados já estão em `src/shared/MiningConfig.luau` (seções `Ores`, `Upgrade
 Tool20–28, `Backpacks` Dust21–29, `Pets`, `Eggs`, `Zones` Vulkar/Cryon/Nebulon,
 `Planets`, `TravelCooldown`) e em `src/client/ArtStyle.luau`.
 
+**Brainrot** (28/12/2026) segue o mesmo contrato, com 3 minérios, 4 ferramentas (Tool29–32),
+4 mochilas (Dust30–33), 5 pets e 1 ovo. Os modelos ficam em `src/client/BrainrotModels.luau`.
+
+**Lanchônia, Banhônia e Recreio** (28/12/2026) entram entre Nebulon e Brainrot, cada um com 3 minérios,
+4 ferramentas (Tool33–44), 4 mochilas (Dust34–45), 5 pets e 1 ovo. Ids `Lanchonia`, `Banhonia`,
+`Recreio`. A ordem do jogo é a de `Config.Planets`; os números dos itens só identificam.
+
+**Pixelônia, Pijâmia e Festolândia** (29/12/2026) entram entre Recreio e Brainrot, com a mesma conta de itens:
+ferramentas Tool45–56, mochilas Dust46–57, ids `Pixelonia`, `Pijamia` e `Festolandia`. Salvamentos da versão 3
+que já tinham passado da missão 16 voltam a ela; licenças que o jogador já tem concluem na hora.
+
+- Bichos: `SnackModels`, `BathModels`, `SchoolModels`, `ArcadeModels`, `PajamaModels`, `PartyModels` e `ClassicModels` (bichos dos mundos antigos),
+  reunidos em `CharacterModels.luau`. Uma cabeça serve a pet, ferramenta, mochila e estátua.
+- `FunWorlds.client.luau`: estátuas sobre os pedestais `Art.Statues.<Id do pet>`, balão de fala e
+  pula-pulas (`Art.BouncePads.Pad<n>`). Só apresentação, só no planeta atual.
+
+- `WorldToys.client.luau`: brinquedos dos três mundos novos (fliperama jogável em `Art.ArcadeMachine.Screen`,
+  pista de dança, metade da gravidade em Pijâmia, bexigas que estouram e velas do bolo). Só neste cliente e
+  sem recompensa; ao sair do planeta, tudo volta ao normal, inclusive a gravidade.
+
 ## Regras do jogo
 
 - Cada planeta é uma **área** (`Config.Zones`, campo `Planet`) liberada no Hangar com a
   mesma validação de `UnlockZone`: nível, Créditos e área anterior
-  (Vulkar ← Abismo do Oeste, Cryon ← Vulkar, Nebulon ← Cryon). `NoWalls = true`:
+  (Vulkar ← Abismo do Oeste, Cryon ← Vulkar, Nebulon ← Cryon, Lanchônia ← Nebulon, Banhônia ← Lanchônia, Recreio ← Banhônia, Pixelônia ← Recreio, Pijâmia ← Pixelônia, Festolândia ← Pijâmia, Brainrot ← Festolândia). `NoWalls = true`:
   sem paredes; quem estiver na ilha sem licença volta para Terra Nova (`Exit`).
+- **Guardião** (29/12/2026): cada licença também exige `relics[Guardian]`, isto é, ter vencido o guardião do mundo anterior
+  (`Config.Guardians`). A luta acontece na cratera (`MeteorSite`), chamada pelo `Gong`.
 - **Viagem:** ação `Travel` com o id do planeta. O servidor valida licença, vida,
   personagem e intervalo (`Config.TravelCooldown`) e teleporta para a `ArrivalPad` do
   planeta (Terra Nova: `TerraNova.Hangar.LandingPad`). Define o atributo do jogador
-  `CurrentPlanet` (`"TerraNova"`, `"Vulkar"`, `"Cryon"`, `"Nebulon"`), também ao renascer
+  `CurrentPlanet` (`"TerraNova"`, `"Vulkar"`, `"Cryon"`, `"Nebulon"`, `"Lanchonia"`, `"Banhonia"`, `"Recreio"`, `"Pixelonia"`, `"Pijamia"`, `"Festolandia"`, `"Brainrot"`), também ao renascer
   (renasce em Terra Nova → `"TerraNova"`).
 - Minérios de planeta só podem ser minerados com o planeta liberado (mesma regra de
   `CanMine` das áreas).
 - Vender: o terminal de venda de cada planeta funciona como a Estação de Venda.
   Comprar ferramentas e mochilas: o terminal de loja de cada planeta funciona como a
   Loja Orion. Ovos: só no OVNI de Terra Nova; ovos com `Zone` exigem a área liberada.
-- Pets: bônus somados limitados a `PetSlots.BonusCap` (agora +500%). Raridade nova:
+- Pets: bônus somados limitados a `PetSlots.BonusCap` (agora +170.000%). Raridade nova:
   `Lendário`.
 - Tudo é validado no servidor; o cliente só pede e apresenta.
 
 ## Planetas no mundo
 
-`Workspace.Planets` (Folder) → `<Id>` (Model) para Vulkar, Cryon e Nebulon.
+`Workspace.Planets` (Folder) → `<Id>` (Model) para os dez planetas de `Config.Planets`.
 Origem `O = (Origin[1], 0, Origin[2])` de `Config.Planets` (Vulkar X=2400, Cryon
-X=4800, Nebulon X=7200; Z=0). Coordenadas abaixo são **relativas à origem**.
+X=4800, Nebulon X=7200, Brainrot X=9600, Lanchônia X=12000, Banhônia
+X=14400, Recreio X=16800, Pixelônia X=19200, Pijâmia X=21600, Festolândia X=24000; Z=0). Coordenadas abaixo são **relativas à origem**.
 Chão caminhável com topo em **y = 0,5** (como Terra Nova); ilha de raio 160.
+
+Desde 28/12/2026 cada planeta tem planta própria. As posições ficam em
+`tools/planet_layout.py`, usado pelo mapa (`build_planets.py`) e pelo cenário
+(`build_planet_art.py`), que não invade as áreas reservadas calculadas dali.
+
+| Planeta | Mina | Pouso | Nave | Venda | Loja | Cratera |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vulkar | três discos de raio 19 em (-46, -30), (46, -30) e (0, -62), um minério em cada | (0, 70) | (0, 92) | (0, -14) | (-46, 36) | (58, 36) |
+| Cryon | lago congelado de raio 36 em (-32, -26), nove depósitos em anel | (70, 50) | (88, 63) | (24, -26) | (16, 58) | (-38, 60) |
+| Nebulon | avenida de 134×31 em (0, -15), girada 42°, depósitos dos dois lados | (-76, 54) | (-94, 67) | (21, 8) | (-16, 64) | (74, 46) |
+| Lanchônia | pizza vista de cima | (84, 4) | (106, 8) | (38, -40) | (48, 50) | (-26, 68) |
+| Banhônia | pato de borracha visto de cima | (30, 80) | (38, 101) | (30, -20) | (-38, 54) | (80, 28) |
+| Recreio | amarelinha de nove casas, uma por depósito | (-86, 14) | (-107, 21) | (22, 20) | (-40, 60) | (68, 46) |
+| Pixelônia | controle de videogame: direcional em cruz e dois botões redondos | (-8, 82) | (-8, 104) | (-12, 16) | (-60, 42) | (58, 44) |
+| Pijâmia | lua cheia de raio 40, com os depósitos formando uma meia-lua | (78, 44) | (96, 56) | (14, -28) | (12, 68) | (-66, 56) |
+| Festolândia | três balões, um minério em cada | (38, 82) | (47, 103) | (8, 14) | (-46, 52) | (86, 14) |
+| Brainrot | um 67 visto de cima: Bananita no 6, Auralita no topo e Sessentassetita na perna do 7 | (0, 84) | (0, 106) | (-32, 28) | (38, 50) | (92, 22) |
 
 Filhos obrigatórios de cada planeta (nomes exatos, usados pelo servidor e cliente):
 
-| Nome | Tipo | Posição relativa | Uso |
-| --- | --- | --- | --- |
-| `Ground` | Model | disco raio 160 | chão |
-| `ArrivalPad` | Part 18×1,2×18 | (0, 0,6, 70) | chegada da viagem (teleporte para cima dela) |
-| `ShipTerminal` | Part | (0, 3, 92) | prompt `OpenHangar` (abre o Hangar/mapa da galáxia) |
-| `SaleStation` | Model com `Counter` (Part) | Counter em (60, 2,5, 40) | prompt `SellMinerals` |
-| `ShopTerminal` | Part | (-60, 3, 40) | prompt `OpenShop` |
-| `MiningPlatform` | Part | centro (0, 0,7, -58), 80×0,4×44, topo y=0,9 | piso da mina |
-| `OreDeposits` | Folder → `<OreId>` (Folder) → `Base0..2`, `Sample0..2` (Parts), `Name` (Part invisível com BillboardGui) | colunas x = -24, 0, 24 (1º, 2º, 3º minério da área); linhas z = -46, -58, -70 (índices 0, 1, 2); Base 7×3×6 em y=2,4; Sample 2,5×5×2,5 em y=5 | mesma convenção de `TerraNova.OreDeposits` |
-| `Signs` | Model | perto dos terminais | placas legíveis |
-| `Art` | Model (`$path` → `planet-<id>-art.project.json`) | resto da ilha | cenário decorativo |
+| Nome | Tipo | Uso |
+| --- | --- | --- |
+| `Ground` | Model, disco raio 160 | chão |
+| `ArrivalPad` | Part 18×1,2×18 | chegada da viagem (teleporte para cima dela) |
+| `ShipTerminal` | Part | prompt `OpenHangar` (abre o Hangar/mapa da galáxia) |
+| `SaleStation` | Model com `Counter` (Part) | prompt `SellMinerals` |
+| `ShopTerminal` | Part | prompt `OpenShop` |
+| `MiningPlatform` | Part, topo y=0,9 | piso principal da mina (os outros ficam em `MineTrim`) |
+| `OreDeposits` | Folder → `<OreId>` (Folder) → `Base0..2`, `Sample0..2` (Parts), `Name` | mesma convenção de `TerraNova.OreDeposits` |
+| `MeteorSite` | Model com `Pad` (disco) e `Board` (placar) | cratera do meteoro |
+| `Ranking` | Model com `BoardLifetime`, `BoardRebirths`, `BoardPlayTime` e `Terminal` | praça do Top 50; prompt `OpenRanking` |
+| `Pit` | Model com `Lever`, `Return`, `Cage`, `Wheel` e `RecordBoard` | entrada do Buraco Sem Fundo; prompt `OpenPit` (`tools/build_pit.py`) |
+| `Signs` | Model | placas legíveis |
+| `Art` | Model (`$path` → `planet-<id>-art.project.json`) | cenário decorativo |
 
-**Áreas reservadas** (o cenário decorativo não pode ocupar; nada sólido ali):
-retângulo da mina x∈[-45, 45], z∈[-95, -25]; círculo r=26 em (0, 80); círculos
-r=18 em (60, 40) e (-60, 40); caminhos de 12 studs de largura de (0, 70) até
-(0, -25), e de (0, 70) até (60, 40) e até (-60, 40). Peças decorativas fora disso;
-além do raio 165 só decoração sem colisão (horizonte).
+Além do raio 165 só há decoração sem colisão (horizonte).
 
 Os prompts dos terminais são criados pelo servidor (não no mapa).
 

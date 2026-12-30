@@ -10,6 +10,7 @@ local GuiService = game:GetService("GuiService")
 local Theme = require(script.Parent.VisualTheme)
 local Sound = require(script.Parent.Sound)
 local ArtStyle = require(script.Parent.ArtStyle)
+local Portrait = require(script.Parent.Portrait)
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local remote = ClientState.Remote
@@ -43,13 +44,11 @@ local MONO = Theme.Font.Mono or pickFont("RobotoMono", Enum.Font.Code)
 
 -- ---------- Catálogo (derivado da configuração compartilhada) ----------
 local categories = {
-	{ Id = "Backpacks", Name = "Mochilas", Icon = "pack", Accent = P.Orange, Code = "MC" },
-	{ Id = "Tools", Name = "Ferramentas", Icon = "drill", Accent = P.Bone, Code = "FR" },
-	{ Id = "Pets", Name = "Ovos", Icon = "egg", Accent = P.Moss, Code = "OV" },
-	{ Id = "Perks", Name = "Fragmentos", Icon = "star", Accent = P.Plum, Code = "FG" },
+	{ Id = "Backpacks", Name = "Mochilas", Icon = "pack", Accent = P.Orange },
+	{ Id = "Tools", Name = "Ferramentas", Icon = "drill", Accent = P.Bone },
+	{ Id = "Pets", Name = "Ovos", Icon = "egg", Accent = P.Moss },
+	{ Id = "Perks", Name = "Fragmentos", Icon = "star", Accent = P.Plum },
 }
-local categoryCode = {}
-for _, category in ipairs(categories) do categoryCode[category.Id] = category.Code end
 
 local items = {}
 for index, backpack in ipairs(Config.Backpacks) do
@@ -99,6 +98,8 @@ for index, perk in ipairs(Config.Perks) do
 	})
 end
 
+local EGG_HEIGHT = 114 -- altura do cartão de ovo (vitrine de pets)
+
 -- ---------- Peças de desenho ----------
 local function edge(object, color, thickness)
 	local stroke = Instance.new("UIStroke")
@@ -137,44 +138,6 @@ local function text(parent, value, size, color, font)
 	return label
 end
 
--- Caixote de transporte (ovo): tábuas, cantoneiras e etiqueta de carga.
-local function crate(parent, color, size)
-	local box = Instance.new("Frame")
-	box.Name = "Crate"
-	box.Size = UDim2.fromOffset(size, size)
-	box.BackgroundColor3 = color:Lerp(P.Graphite, 0.45)
-	box.BorderSizePixel = 0
-	box.Rotation = -2
-	Theme.round(box, 3)
-	edge(box, P.Shadow, 1.5)
-	box.Parent = parent
-	local dark = color:Lerp(P.Shadow, 0.55)
-	for _, y in ipairs({ 0.22, 0.72 }) do
-		local slat = Instance.new("Frame")
-		slat.AnchorPoint = Vector2.new(0, 0.5)
-		slat.Position = UDim2.fromScale(0, y)
-		slat.Size = UDim2.new(1, 0, 0, math.max(2, size // 14))
-		slat.BackgroundColor3 = dark
-		slat.BorderSizePixel = 0
-		slat.Parent = box
-	end
-	for _, x in ipairs({ 0, 1 }) do
-		local post = Instance.new("Frame")
-		post.AnchorPoint = Vector2.new(x, 0)
-		post.Position = UDim2.fromScale(x, 0)
-		post.Size = UDim2.new(0, math.max(3, size // 10), 1, 0)
-		post.BackgroundColor3 = dark
-		post.BorderSizePixel = 0
-		post.Parent = box
-	end
-	local label = tag(box, "OVO", math.max(8, size // 5), P.Bone, P.Ink)
-	label.AnchorPoint = Vector2.new(0.5, 0.5)
-	label.Position = UDim2.fromScale(0.5, 0.47)
-	label.Size = UDim2.new(0.62, 0, 0, math.max(10, size // 3.6))
-	label.Rotation = 2
-	return box
-end
-
 -- ---------- Janela ----------
 local gui = Instance.new("ScreenGui")
 gui.Name = "GalaxyShop"
@@ -183,7 +146,7 @@ gui.DisplayOrder = 20
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
-local shop = Theme.window(gui, "LJ-01  Loja Orion", { MaxSize = Vector2.new(860, 520), Accent = P.Orange, Icon = "shop" })
+local shop = Theme.window(gui, "Loja Orion", { MaxSize = Vector2.new(860, 520), Accent = P.Orange, Icon = "shop" })
 local header = shop.Header
 local body = shop.Body
 
@@ -263,7 +226,7 @@ columns.LayoutOrder = -1
 columns.BackgroundTransparency = 1
 columns.Size = UDim2.new(1, -8, 0, 16)
 columns.Parent = scroller
-local columnItem = text(columns, "CÓD.   ITEM", 11, P.Dust, MONO)
+local columnItem = text(columns, "ITEM", 11, P.Dust, MONO)
 columnItem.Position = UDim2.fromOffset(60, 0)
 columnItem.Size = UDim2.new(0.5, -60, 1, 0)
 local columnPrice = text(columns, "PREÇO", 11, P.Dust, MONO)
@@ -309,7 +272,14 @@ local function zoneUnlocked(zoneId)
 	return state ~= nil and state.Zones ~= nil and state.Zones[zoneId] == true
 end
 local selected = "Backpacks"
-local cards = {}
+local cards, banners = {}, {}
+local rail = Instance.new("Frame")
+rail.Name = "Worlds"
+rail.BackgroundTransparency = 1
+rail.Position = UDim2.fromOffset(10, 6)
+rail.Size = UDim2.new(1, -20, 0, 40)
+rail.Parent = panel
+local railHeight = 48 -- 88 no celular em pé, com os planetas em duas fileiras
 local tabs = {}
 local toastId = 0
 local toneColors = { success = P.Moss, error = P.Brick, warning = P.Orange, sale = P.Mustard }
@@ -338,9 +308,9 @@ local function makeCard(item)
 	local isEgg = item.Kind == "Egg"
 	local card = Instance.new("Frame")
 	card.Name = item.Id
-	card.LayoutOrder = item.Order
+	card.LayoutOrder = item.Sort or item.Order
 	card.BackgroundTransparency = 1
-	card.Size = UDim2.new(1, -8, 0, isEgg and 100 or 72)
+	card.Size = UDim2.new(1, -8, 0, isEgg and EGG_HEIGHT or 72)
 	local shadow = Instance.new("Frame")
 	shadow.Name = "Shadow"
 	shadow.Position = UDim2.fromOffset(3, 3)
@@ -352,10 +322,11 @@ local function makeCard(item)
 	local face = Instance.new("Frame")
 	face.Name = "Face"
 	face.Size = UDim2.new(1, -3, 1, -3)
-	face.BackgroundColor3 = P.Graphite
+	-- Tingida de leve com a cor do próprio item.
+	face.BackgroundColor3 = P.Graphite:Lerp(item.Color, 0.16)
 	face.BorderSizePixel = 0
 	face.ZIndex = 2
-	Theme.round(face, 4)
+	Theme.round(face, 6)
 	local rowEdge = edge(face, P.Shadow, 1)
 	face.Parent = card
 	-- Faixa lateral: musgo quando em uso, laranja na próxima meta.
@@ -368,15 +339,15 @@ local function makeCard(item)
 	stripe.ZIndex = 3
 	stripe.Parent = face
 
-	-- Ícone: caixote para ovos, adesivo plano para o resto.
+	-- Retrato 3D do próprio item; melhorias permanentes usam adesivo.
 	local icon
-	if isEgg then
-		icon = crate(face, item.Color, 44)
+	if item.Kind == "Perk" then
+		icon = Theme.badge(face, item.Icon, item.Color, 48)
 	else
-		icon = Theme.badge(face, item.Icon, item.Color, 44)
+		icon = Portrait.show(face, item.Kind, item.Id, { Size = 54, Color = item.Color })
 	end
 	icon.AnchorPoint = Vector2.new(0, 0)
-	icon.Position = UDim2.fromOffset(10, isEgg and 10 or 12)
+	icon.Position = item.Kind == "Perk" and UDim2.fromOffset(9, 10) or UDim2.fromOffset(6, isEgg and 8 or 7)
 	icon.ZIndex = 3
 
 	-- Selo do planeta de origem e cadeado dos ovos de planeta.
@@ -397,13 +368,9 @@ local function makeCard(item)
 		zoneLock.Visible = false
 	end
 
-	local code = tag(face, string.format("%s-%02d", categoryCode[item.Category] or "IT", item.Order), 11)
-	code.Position = UDim2.fromOffset(62, 8)
-	code.Size = UDim2.fromOffset(48, 16)
-	code.ZIndex = 3
-
-	local name = text(face, item.Name, 16, P.Chalk)
-	name.Position = UDim2.fromOffset(116, 5)
+	local name = text(face, item.Name, 18, P.Chalk)
+	name.Position = UDim2.fromOffset(70, 4)
+	Theme.fitText(name, 18, 9)
 	name.ZIndex = 3
 
 	-- Carimbo "Próxima" (meta atual da categoria).
@@ -416,19 +383,51 @@ local function makeCard(item)
 
 	local primary = text(face, "", 13, P.Chalk, MONO)
 	primary.RichText = true
-	primary.Position = UDim2.fromOffset(62, 28)
+	primary.Position = UDim2.fromOffset(70, 28)
 	primary.ZIndex = 3
 	local secondary = text(face, "", 12, P.Dust, Theme.Font.Body)
 	secondary.RichText = true
-	secondary.Position = UDim2.fromOffset(62, 46)
+	secondary.Position = UDim2.fromOffset(70, 46)
 	secondary.ZIndex = 3
 	if isEgg then
-		-- Lista de chances (até 4 linhas) no lugar das duas linhas de atributo.
-		primary.TextYAlignment = Enum.TextYAlignment.Top
-		primary.TextTruncate = Enum.TextTruncate.None
-		primary.TextWrapped = true
-		Theme.fitText(primary, 12, 7)
+		-- Vitrine no lugar das duas linhas de atributo: cada bicho que pode sair,
+		-- com nome e chance na cor da raridade.
+		primary.Visible = false
 		secondary.Visible = false
+	end
+	local odds = {}
+	local strip, stripScale, stripWidth
+	if isEgg then
+		strip = Instance.new("Frame")
+		strip.Name = "Odds"
+		strip.BackgroundTransparency = 1
+		strip.ZIndex = 3
+		strip.Parent = face
+		stripScale = Instance.new("UIScale")
+		stripScale.Parent = strip
+		local step = #item.Odds > 4 and 56 or 62 -- cinco bichos cabem com passo menor
+		stripWidth = #item.Odds * step
+		strip.Size = UDim2.fromOffset(stripWidth, 80)
+		for index, entry in ipairs(item.Odds) do
+			local pet = ArtStyle.pet(entry[1])
+			local rarity = Color3.fromHex(Config.Rarities[pet.Rarity] or "#FFFFFF")
+			local x = 3 + (index - 1) * step
+			local shot = Portrait.show(strip, "Pet", pet.Id, { Size = math.min(step - 4, 48), Color = item.Color })
+			shot.Position = UDim2.fromOffset(x + (step - math.min(step - 4, 48)) / 2 - 3, 0)
+			shot.ZIndex = 3
+			local chance = text(strip, "", 12, rarity, MONO)
+			chance.TextXAlignment = Enum.TextXAlignment.Center
+			chance.Position = UDim2.fromOffset(x - 3, 50)
+			chance.Size = UDim2.fromOffset(step, 14)
+			chance.ZIndex = 3
+			local label = text(strip, pet.Short or pet.Name:match("%S+"), 11, P.Chalk, Theme.Font.Body)
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			label.Position = UDim2.fromOffset(x - 3, 64)
+			label.Size = UDim2.fromOffset(step, 14)
+			label.ZIndex = 3
+			Theme.fitText(label, 11, 7)
+			table.insert(odds, { id = pet.Id, chance = entry[2], label = chance })
+		end
 	end
 
 	-- Progresso até poder comprar (só quando falta saldo) ou nível da melhoria.
@@ -451,7 +450,7 @@ local function makeCard(item)
 	price.TextTruncate = Enum.TextTruncate.None
 	if isEgg then
 		price.TextYAlignment = Enum.TextYAlignment.Top
-		Theme.fitText(price, 13, 8)
+		Theme.fitText(price, 16, 11)
 	else
 		Theme.fitText(price, 15, 9)
 	end
@@ -477,14 +476,14 @@ local function makeCard(item)
 		local width = face.AbsoluteSize.X
 		if width <= 0 then return end
 		local narrow = width < 440
-		local base = isEgg and 100 or 72
+		local base = isEgg and EGG_HEIGHT or 72
 		card.Size = UDim2.new(1, -8, 0, narrow and base + 46 or base)
 		local right = narrow and 10 or 8 + 120 + 10 + 96
-		name.Size = UDim2.new(1, -(116 + right), 0, 20)
-		primary.Size = UDim2.new(1, -(62 + right), 0, isEgg and 62 or 16)
-		secondary.Size = UDim2.new(1, -(62 + right), 0, 16)
-		track.Position = UDim2.fromOffset(62, 64)
-		track.Size = UDim2.new(1, -(62 + right + 4), 0, 5)
+		name.Size = UDim2.new(1, -(70 + right), 0, 22)
+		primary.Size = UDim2.new(1, -(70 + right), 0, 16)
+		secondary.Size = UDim2.new(1, -(70 + right), 0, 16)
+		track.Position = UDim2.fromOffset(70, 64)
+		track.Size = UDim2.new(1, -(70 + right + 4), 0, 5)
 		if narrow then
 			local y = base - 4
 			price.AnchorPoint = Vector2.new(0, 0)
@@ -501,7 +500,7 @@ local function makeCard(item)
 			price.AnchorPoint = Vector2.new(1, 0)
 			price.TextXAlignment = Enum.TextXAlignment.Right
 			price.Position = UDim2.new(1, -138, 0, isEgg and 10 or 0)
-			price.Size = UDim2.fromOffset(96, isEgg and 60 or 69)
+			price.Size = UDim2.fromOffset(96, isEgg and 84 or 69)
 			button.AnchorPoint = Vector2.new(1, isEgg and 0 or 0.5)
 			button.Position = isEgg and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -8, 0.5, 0)
 			if multiButton then
@@ -509,7 +508,28 @@ local function makeCard(item)
 				multiButton.Position = UDim2.new(1, -8, 1, -10)
 			end
 		end
-		ribbon.Position = UDim2.new(0, 116 + math.min(name.TextBounds.X, math.max(name.AbsoluteSize.X - 70, 0)) + 8, 0, 15)
+		if isEgg then
+			-- Celular em pé: bichos embaixo do ovo, depois preço e os dois botões.
+			-- AbsoluteSize já vem com a escala da janela; os deslocamentos, não.
+			local zoom = math.max(icon.AbsoluteSize.X, 1) / 54
+			local free = width / zoom
+			local tight = free < 73 + stripWidth + 8
+			strip.Position = tight and UDim2.fromOffset(8, 68) or UDim2.fromOffset(73, 29)
+			stripScale.Scale = tight and math.min(1, (free - 16) / stripWidth) or 1
+			button.Size = UDim2.fromOffset(120, 38)
+			multiButton.Size = UDim2.fromOffset(120, 36)
+			if tight then
+				local y = 68 + 80 * stripScale.Scale
+				card.Size = UDim2.new(1, -8, 0, y + 90)
+				price.Position = UDim2.fromOffset(12, y)
+				price.Size = UDim2.new(1, -24, 0, 40)
+				button.Size = UDim2.new(0.5, -11, 0, 38)
+				button.Position = UDim2.new(1, -8, 0, y + 44)
+				multiButton.Size = UDim2.new(0.5, -11, 0, 38)
+				multiButton.Position = UDim2.new(0.5, -3, 0, y + 44)
+			end
+		end
+		ribbon.Position = UDim2.new(0, 70 + math.min(name.TextBounds.X, math.max(name.AbsoluteSize.X - 70, 0)) + 8, 0, 15)
 	end
 	face:GetPropertyChangedSignal("AbsoluteSize"):Connect(apply)
 	name:GetPropertyChangedSignal("TextBounds"):Connect(apply)
@@ -539,7 +559,7 @@ local function makeCard(item)
 	card.Parent = scroller
 	return {
 		item = item, frame = card, button = button, edge = rowEdge, ribbon = ribbon, stripe = stripe,
-		multiButton = multiButton, zoneLock = zoneLock, price = price,
+		multiButton = multiButton, odds = odds, zoneLock = zoneLock, price = price,
 		primary = primary, secondary = secondary, track = track, fill = fill,
 	}
 end
@@ -554,7 +574,7 @@ local function delta(value, current, suffix)
 	if difference == 0 then return "" end
 	local color = difference > 0 and MOSS_HEX or BRICK_HEX
 	return string.format(' <font color="%s">(%s%s%s)</font>', color, difference > 0 and "+" or "-",
-		Theme.format(math.abs(difference)), suffix or "")
+		Theme.compact(math.abs(difference)), suffix or "")
 end
 
 local function isOwned(item)
@@ -605,7 +625,7 @@ local function refresh()
 			local highlight = false
 			local priceText, priceColor = credits(item.Price), P.Mustard
 			if item.Kind == "Backpack" then
-				card.primary.Text = "Carga " .. Theme.format(item.Capacity) .. delta(item.Capacity, state.Capacity)
+				card.primary.Text = "Carga " .. Theme.compact(item.Capacity) .. delta(item.Capacity, state.Capacity)
 				card.secondary.Text = "Treino máx. +" .. item.PowerCap .. delta(item.PowerCap, state.PowerCap)
 				if state.BackpackId == item.Id then
 					label, color, highlight = "Equipada", P.Graphite, true
@@ -614,16 +634,10 @@ local function refresh()
 				end
 				if state.OwnedBackpacks[item.Id] then priceText, priceColor = "no estoque", P.Dust end
 			elseif item.Kind == "Egg" then
-				-- Chances sempre visíveis, na cor da raridade; "ok" marca pets já obtidos.
-				local lines = {}
-				for _, entry in ipairs(item.Odds) do
-					local pet = ArtStyle.pet(entry[1])
-					local hex = Config.Rarities[pet.Rarity] or "#FFFFFF"
-					table.insert(lines, string.format('<font color="%s">%s</font> %d%%%s', hex, pet.Name, entry[2],
-						state.OwnedPets[pet.Id] and string.format(' <font color="%s">ok</font>', DUST_HEX) or ""))
+				-- Chances sempre visíveis; "ok" marca os pets já obtidos.
+				for _, entry in ipairs(card.odds) do
+					entry.label.Text = entry.chance .. "%" .. (state.OwnedPets[entry.id] and " ok" or "")
 				end
-				card.primary.Text = table.concat(lines, "\n")
-				card.secondary.Text = ""
 				label = "Abrir"
 				color = state.Credits >= item.Price and P.Orange or C.Gray
 				local multiPrice = item.Price * Config.MultiOpen
@@ -652,11 +666,15 @@ local function refresh()
 					(allRare or left == 1) and not zoneLocked and "#" .. P.Mustard:ToHex() or DUST_HEX, pity)
 				priceColor = state.Credits >= item.Price and P.Mustard or P.Dust
 			elseif item.Kind == "Tool" then
-				card.primary.Text = "Poder " .. Theme.format(item.Power) .. delta(item.Power, state.ToolPower)
+				card.primary.Text = "Poder " .. Theme.compact(item.Power) .. delta(item.Power, state.ToolPower * (1 + (state.ToolLevel or 0) * Config.Reinforce.Bonus))
 				card.secondary.Text = "Ferramenta"
 				if state.OwnedUpgrades[item.Id] then
 					local current = state.ToolPower == item.Power
 					label, color, highlight = current and "Em uso" or "Comprada", P.Graphite, current
+					if current then
+						card.primary.Text = "Poder " .. Theme.compact(item.Power * (1 + (state.ToolLevel or 0) * Config.Reinforce.Bonus))
+						if (state.ToolLevel or 0) > 0 then card.secondary.Text = "Reforçada +" .. state.ToolLevel end
+					end
 					priceText, priceColor = "no estoque", P.Dust
 				elseif item.Power <= state.ToolPower then
 					label, color = "Superada", C.Gray
@@ -713,6 +731,34 @@ local function refresh()
 			end
 		end
 	end
+	-- Faixas dos mundos: quantos itens de cada um já são do jogador.
+	local worlds = selected ~= "Perks"
+	rail.Visible = worlds
+	scroller.Position = UDim2.fromOffset(0, worlds and railHeight or 0)
+	scroller.Size = UDim2.new(1, 0, 1, worlds and -railHeight or 0)
+	for _, banner in ipairs(banners) do
+		banner.frame.Visible = banner.category == selected
+		if state and banner.frame.Visible then
+			local owned, total = 0, 0
+			if selected == "Pets" then
+				for _, pet in ipairs(Config.Pets) do
+					if (pet.Planet or "TerraNova") == banner.planet.Id then
+						total += 1
+						if state.OwnedPets[pet.Id] then owned += 1 end
+					end
+				end
+			else
+				for _, card in ipairs(cards) do
+					if card.item.Category == selected and (card.item.Planet or "TerraNova") == banner.planet.Id then
+						total += 1
+						if isOwned(card.item) then owned += 1 end
+					end
+				end
+			end
+			banner.note.Text = owned == total and "completo!" or owned .. "/" .. total .. (selected == "Pets" and " pets" or "")
+			banner.note.TextColor3 = owned == total and P.Mustard or P.Chalk
+		end
+	end
 	for id, tab in pairs(tabs) do
 		Theme.setTint(tab.button, id == selected and P.Teal or P.Graphite)
 		if state then
@@ -754,9 +800,66 @@ local function scrollToGoal()
 	end)
 end
 
+-- Mundos na ordem da campanha: uma faixa por planeta e, no alto da ficha, um botão
+-- redondo para pular direto para ele.
+do
+	local worldIndex = {}
+	for index, planet in ipairs(Config.Planets) do
+		worldIndex[planet.Id] = index
+		local color = Color3.fromHex(planet.Color)
+		for _, category in ipairs({ "Backpacks", "Tools", "Pets" }) do
+			local banner, note = Theme.worldBanner(scroller, planet.Name, ArtStyle.planetIcon(planet.Id), color)
+			banner.LayoutOrder = index * 100
+			banner.Size = UDim2.new(1, -8, 0, 40)
+			table.insert(banners, { frame = banner, note = note, category = category, planet = planet })
+		end
+		local jump = Instance.new("TextButton")
+		jump.Name = planet.Id
+		jump.Text = ""
+		jump.AutoButtonColor = false
+		jump.BackgroundTransparency = 1
+		jump.AnchorPoint = Vector2.new(0.5, 0.5)
+		jump.Position = UDim2.fromScale((index - 0.5) / #Config.Planets, 0.5)
+		jump.Size = UDim2.fromOffset(38, 38)
+		jump.Parent = rail
+		local badge = Theme.badge(jump, ArtStyle.planetIcon(planet.Id), color, 34)
+		badge.AnchorPoint = Vector2.new(0.5, 0.5)
+		badge.Position = UDim2.fromScale(0.5, 0.5)
+		jump.Activated:Connect(function()
+			for _, banner in ipairs(banners) do
+				if banner.category == selected and banner.planet == planet then
+					local offset = banner.frame.AbsolutePosition.Y - scroller.AbsolutePosition.Y + scroller.CanvasPosition.Y
+					scroller.CanvasPosition = Vector2.new(0, math.max(0, offset - 4))
+				end
+			end
+		end)
+	end
+	for _, item in ipairs(items) do
+		if item.Kind ~= "Perk" then item.Sort = worldIndex[item.Planet or "TerraNova"] * 100 + item.Order end
+	end
+end
 for _, item in ipairs(items) do
 	table.insert(cards, makeCard(item))
 end
+local function layoutRail()
+	local first = rail:FindFirstChild(Config.Planets[1].Id)
+	if rail.AbsoluteSize.X <= 0 or not first then return end
+	local zoom = math.max(first.AbsoluteSize.X, 1) / 38
+	local rows = rail.AbsoluteSize.X / zoom < #Config.Planets * 40 and 2 or 1
+	local columns = math.ceil(#Config.Planets / rows)
+	railHeight = 8 + rows * 40
+	rail.Size = UDim2.new(1, -20, 0, rows * 40)
+	for index, planet in ipairs(Config.Planets) do
+		local column, row = (index - 1) % columns, math.floor((index - 1) / columns)
+		rail[planet.Id].Position = UDim2.fromScale((column + 0.5) / columns, (row + 0.5) / rows)
+	end
+	if rail.Visible then
+		scroller.Position = UDim2.fromOffset(0, railHeight)
+		scroller.Size = UDim2.new(1, 0, 1, -railHeight)
+	end
+end
+rail:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutRail)
+layoutRail()
 for index, category in ipairs(categories) do
 	local button = Theme.navigationAction(sidebar, category.Name, category.Icon, category.Accent)
 	button.LayoutOrder = index
@@ -808,6 +911,7 @@ end
 
 shop.Close.Activated:Connect(close)
 shop.Overlay.Activated:Connect(close)
+playerGui:GetAttributeChangedSignal("GalaxyMenuClose"):Connect(function() if shop.Overlay.Visible then close() end end)
 -- A tecla L abre e fecha a loja; com um menu da HUD aberto, a HUD faz a troca.
 UserInputService.InputBegan:Connect(function(input, processed)
 	if input.KeyCode == Enum.KeyCode.ButtonB and shop.Overlay.Visible then
@@ -842,6 +946,11 @@ end)
 
 ClientState.Subscribe(function(snapshot)
 	state = snapshot
+	-- Comprou longe do balcão: fecha a loja, e a HUD acende o caminho até lá.
+	if snapshot.GoTo and shop.Overlay.Visible then
+		close()
+		return
+	end
 	if shop.Overlay.Visible then
 		refresh()
 		if snapshot.Message and snapshot.Tone ~= "pickup" and snapshot.Tone ~= "power" then

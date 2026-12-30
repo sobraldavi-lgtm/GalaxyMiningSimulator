@@ -1,4 +1,4 @@
--- Mineração por cliques: painel do alvo, placas dos depósitos e números de dano.
+-- Mineração por cliques (ou segurando): painel do alvo, placas dos depósitos e números de dano.
 -- Visual "Companhia de Mineração Orion": chapas opacas, placas osso com texto
 -- tinta, dano em fonte de instrumento e nenhum brilho pulsante. As regras de
 -- clique (tolerância em volta do depósito e bloqueio pela HUD) não mudam.
@@ -99,13 +99,14 @@ panelPadding.Parent = panel
 -- Distintivo grande com a cor do minério, saindo pela borda esquerda.
 local oreBadge
 local badgeColor
+local badgeTop = 12
 local function setBadge(color, kind)
 	if badgeColor == color and oreBadge then return end
 	badgeColor = color
 	if oreBadge then oreBadge:Destroy() end
 	oreBadge = Theme.badge(panel, kind or "gem", color, 64)
 	oreBadge.AnchorPoint = Vector2.new(0, 0)
-	oreBadge.Position = UDim2.fromOffset(-10, 12)
+	oreBadge.Position = UDim2.fromOffset(-10, badgeTop)
 	oreBadge.ZIndex = 4
 end
 setBadge(C.Gray)
@@ -122,12 +123,12 @@ track.Size = UDim2.new(1, -86, 0, 22)
 track.Parent = panel
 local fill = Instance.new("Frame")
 fill.Size = UDim2.fromScale(0, 1)
-fill.BackgroundColor3 = P.Bone
+fill.BackgroundColor3 = P.Teal
 fill.Parent = track
 Theme.meter(track, fill)
 local hpText = text(track, "", 14, P.Chalk, MONO)
 hpText.TextStrokeColor3 = P.Shadow
-hpText.TextStrokeTransparency = 0.3
+hpText.TextStrokeTransparency = 0
 hpText.Size = UDim2.fromScale(1, 1)
 hpText.ZIndex = 3
 
@@ -180,20 +181,39 @@ local function bumpCombo()
 	end)
 end
 
-local touchButton = Theme.action(panel, "Minerar", P.Orange,
-	{ Size = UDim2.new(1, -24, 0, 50), Icon = "drill", TextSize = 22, Silent = true, Radius = 6 })
-touchButton.AnchorPoint = Vector2.new(0.5, 1)
-touchButton.Position = UDim2.new(0.5, 0, 1, -8)
+-- No toque, o botão fica no polegar direito (ao lado do pulo do Roblox) e o
+-- painel vira uma faixa baixa: o boneco e o minério continuam à vista.
+local touchButton = Theme.action(gui, "Minerar", P.Orange,
+	{ Size = UDim2.fromOffset(104, 72), TextSize = 20, Silent = true, Radius = 6 })
+touchButton.Name = "MineButton"
+touchButton.AnchorPoint = Vector2.new(1, 1)
 local function layout()
 	local touch = UserInputService.TouchEnabled
-	touchButton.Visible = touch
-	panel.Size = touch and UDim2.new(0.6, 0, 0, 156) or UDim2.new(0.8, 0, 0, 96)
+	touchButton.Visible = touch and panel.Visible
+	local small = gui.AbsoluteSize.Y < 520 or gui.AbsoluteSize.X < 900
+	local tall = gui.AbsoluteSize.X < 560 -- celular em pé
+	-- O pulo do Roblox ocupa ~95 px (telas baixas) ou ~170 px do canto.
+	touchButton.Position = UDim2.new(1, small and -106 or -180, 1, tall and -108 or -18)
+	local slim = touch and small
+	panel.Size = slim and UDim2.new(tall and 0.66 or 0.4, 0, 0, 62) or UDim2.new(0.8, 0, 0, 96)
+	panel.Position = UDim2.new(slim and (tall and 0.38 or 0.46) or 0.5, 0, 1, slim and -10 or -16)
+	badgeTop = slim and -6 or 12
+	if oreBadge then oreBadge.Position = UDim2.fromOffset(-10, badgeTop) end
+	tool.Visible = not slim
+	status.Position = UDim2.fromOffset(72, slim and 44 or 74)
+	title.Position = UDim2.fromOffset(72, slim and 3 or 8)
+	title.Size = UDim2.new(1, -84, 0, slim and 20 or 24)
+	track.Position = UDim2.fromOffset(72, slim and 24 or 34)
+	track.Size = UDim2.new(1, -86, 0, slim and 18 or 22)
 end
 layout()
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+panel:GetPropertyChangedSignal("Visible"):Connect(layout)
+UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(layout)
 
 -- Golpes necessários com o poder atual (fórmula do GDD: ⌈resistência / poder⌉).
 local function hitsFor(resistance)
-	local power = tonumber(playerGui:GetAttribute("GalaxyPower")) or Config.Power
+	local power = tonumber(playerGui:GetAttribute("GalaxyPitPower")) or tonumber(playerGui:GetAttribute("GalaxyPower")) or Config.Power
 	return math.max(1, math.ceil(resistance / math.max(power, 0.01)))
 end
 
@@ -221,6 +241,37 @@ local function oreLocked(oreType)
 	if not zone or (zone.Price == 0 and not zone.Requires) then return false end
 	local unlocked = "," .. tostring(Players.LocalPlayer:GetAttribute("UnlockedZones") or "") .. ","
 	return not unlocked:find("," .. zone.Id .. ",", 1, true)
+end
+
+local guardianById = {}
+for _, guardian in ipairs(Config.Guardians) do guardianById[guardian.Id] = guardian end
+-- Dados do alvo: minério (Config.Ores) ou alvo de evento (Event): meteoro, guardião
+-- ou gerador do escudo. Counted = a vida já é contada em golpes.
+local function definitionOf(piece)
+	if not piece then return nil end
+	if piece:GetAttribute("Meteor") then
+		return { Name = Config.Meteor.Name, Color = Config.Meteor.Color, Resistance = piece:GetAttribute("MaxHits") or 1, Event = "Meteor", Counted = true, Icon = "meteor" }
+	end
+	if piece:GetAttribute("GuardianTotem") then
+		return { Name = "Gerador do escudo", Color = "#5AC8FF", Resistance = piece:GetAttribute("MaxHits") or 1, Event = "Totem", Counted = true, Icon = "bolt" }
+	end
+	local guardian = guardianById[piece:GetAttribute("Guardian")]
+	if guardian then
+		return { Name = guardian.Name, Color = guardian.Color, Resistance = piece:GetAttribute("MaxHealth") or 1, Event = "Guardian", Icon = "crown" }
+	end
+	if piece:GetAttribute("PitRock") then
+		local kind = Config.Pit.Kinds[piece:GetAttribute("PitKind")]
+		return { Name = kind.Name, Color = "#B58CFF", Resistance = piece:GetAttribute("MaxLife") or 1, Event = "Pit", Icon = "pit" }
+	end
+	return Config.Ores[piece:GetAttribute("OreType")]
+end
+-- Meteoro e guardião são largos: o alcance conta até a superfície (mesma regra do servidor).
+local function reachOf(piece)
+	return Config.Reach + (piece:GetAttribute("OreType") and 0 or piece.Size.X / 2)
+end
+-- Vida atual de um alvo de evento (outros jogadores também batem nele).
+local function eventLife(piece)
+	return piece:GetAttribute("Remaining") or piece:GetAttribute("Health") or piece:GetAttribute("Life")
 end
 
 local function refreshPlate(entry)
@@ -273,7 +324,7 @@ local function makePlate(anchor, oreType)
 	name.Position = UDim2.fromOffset(38, 4)
 	name.Size = UDim2.new(1, -46, 0, 22)
 	Theme.fitText(name, 18, 10)
-	local resistance = text(card, "Resist. " .. Theme.format(ore.Resistance), 12, P.Graphite, MONO)
+	local resistance = text(card, "Resist. " .. Theme.compact(ore.Resistance), 12, P.Graphite, MONO)
 	resistance.TextXAlignment = Enum.TextXAlignment.Left
 	resistance.Position = UDim2.fromOffset(38, 28)
 	resistance.Size = UDim2.new(0.55, -26, 0, 14)
@@ -323,7 +374,10 @@ local function hideMiningSign(object)
 	local depositSign = anchor.Name == "Name" and parent.Name == "OreDeposits" and home ~= nil
 		and ((home.Name == "TerraNova" and home.Parent == workspace)
 			or (home.Parent ~= nil and home.Parent.Name == "Planets" and home.Parent.Parent == workspace))
-	if zoneSign or depositSign then object.Enabled = false end
+	if not (zoneSign or depositSign) then return end
+	-- Destruir, e não só desligar: a cena de entrada religa os letreiros que
+	-- encontrou ligados quando termina.
+	task.defer(object.Destroy, object)
 	if depositSign and anchor:IsA("BasePart") then makePlate(anchor, folder.Name) end
 end
 workspace.DescendantAdded:Connect(hideMiningSign)
@@ -337,9 +391,10 @@ for _, rootName in ipairs({ "TerraNova", "Planets" }) do
 end
 
 local function updateMenuVisibility()
-	gui.Enabled = not playerGui:GetAttribute("GalaxyMenuOpen")
+	gui.Enabled = not playerGui:GetAttribute("GalaxyMenuOpen") and not playerGui:GetAttribute("GalaxyPitStop")
 end
 playerGui:GetAttributeChangedSignal("GalaxyMenuOpen"):Connect(updateMenuVisibility)
+playerGui:GetAttributeChangedSignal("GalaxyPitStop"):Connect(updateMenuVisibility) -- parada do Buraco: só as cartas na tela
 updateMenuVisibility()
 
 -- Retículo para seleção no centro da tela com controle.
@@ -389,18 +444,30 @@ local activeBase
 local activePiece
 local remainingByBase = {}
 local messageUntil = 0
+-- Sem alvo, o painel só fica na tela para dar um recado (na luta, quem dá é a barra do guardião).
+local function messageShowing()
+	return os.clock() < messageUntil and not playerGui:GetAttribute("GalaxyBossBar")
+end
 local barTween
-local steady = P.Bone -- barra de resistência normal
+local steady = P.Teal -- barra de resistência normal
 local orange = P.Orange -- pouca resistência restante / fora de alcance
+
+local eventTarget -- definição do alvo de evento selecionado (meteoro, guardião, gerador)
+local goldBases = {} -- depósitos dourados para este jogador
+-- O guia da missão "Veio dourado" aponta para o último que apareceu.
+local goldPointer = Instance.new("ObjectValue")
+goldPointer.Name = "GalaxyGoldVein"
+goldPointer.Parent = playerGui
 
 local function setBar(remaining, maximum)
 	if barTween then
 		barTween:Cancel()
 	end
 	local ratio = maximum > 0 and math.clamp(remaining / maximum, 0, 1) or 0
-	hpText.Text = maximum > 1 and (Theme.format(remaining) .. " / " .. Theme.format(maximum)) or ""
-	local hits = maximum > 1 and hitsFor(remaining) or nil
-	currentHits = hits and ("   faltam " .. Theme.format(hits) .. (hits == 1 and " golpe" or " golpes")) or ""
+	hpText.Text = maximum > 1 and (Theme.compact(remaining) .. " / " .. Theme.compact(maximum)) or ""
+	local hits = maximum > 1 and (eventTarget and eventTarget.Counted and remaining or hitsFor(remaining)) or nil
+	if eventTarget and eventTarget.Event == "Guardian" then hits = nil end -- o golpe nele tem teto: a conta sairia errada
+	currentHits = hits and (hits == 1 and "   falta 1 golpe" or "   faltam " .. (hits < 1e6 and Theme.format or Theme.compact)(hits) .. " golpes") or ""
 	updateTool()
 	local color = ratio <= 0.3 and orange or steady
 	if playerGui:GetAttribute("GalaxyReduceMotion") then
@@ -426,14 +493,30 @@ local function flashOutline()
 	end
 end
 
+local function setTitle(definition, piece)
+	local gold = goldBases[activeBase]
+	local color = Color3.fromHex(gold and Config.GoldVein.Color or definition.Color or "#FFFFFF")
+	title.Text = gold and "Veio dourado: " .. definition.Name or definition.Name
+	title.TextColor3 = color:Lerp(P.Chalk, 0.5)
+	setBadge(color, definition.Icon or ArtStyle.oreIcon(piece:GetAttribute("OreType")))
+end
+
+local shownLife -- última vida mostrada do alvo de evento
 local function selectPiece(piece)
-	local definition = piece and Config.Ores[piece:GetAttribute("OreType")]
+	local definition = definitionOf(piece)
 	local index = piece and piece:GetAttribute("DepositIndex")
-	local base = definition and index ~= nil and piece.Parent:FindFirstChild("Base" .. index) or nil
+	local base
+	if definition and definition.Event then
+		base = piece
+	elseif definition and index ~= nil then
+		base = piece.Parent:FindFirstChild("Base" .. index)
+	end
 	local changed = base ~= activeBase
+	eventTarget = base ~= nil and definition.Event and definition or nil
 	activeBase = base
 	activePiece = piece
-	panel.Visible = base ~= nil or os.clock() < messageUntil
+	playerGui:SetAttribute("GalaxyPitAim", piece and piece:GetAttribute("PitRock") or nil) -- Pit.client mostra qual arte contornar
+	panel.Visible = base ~= nil or messageShowing()
 	if not base then
 		for _, outline in ipairs(outlines) do
 			outline.Enabled = false
@@ -450,24 +533,29 @@ local function selectPiece(piece)
 		return
 	end
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	local inRange = root ~= nil and (root.Position - piece.Position).Magnitude <= Config.Reach
+	local inRange = root ~= nil and (root.Position - piece.Position).Magnitude <= reachOf(piece)
 	-- Ao alcance, o contorno usa a cor do próprio minério; fora de alcance, âmbar.
 	local color = inRange and Color3.fromHex(definition.Color or "#22E1FF"):Lerp(Color3.new(1, 1, 1), 0.2) or orange
-	local sample = piece.Parent:FindFirstChild("Sample" .. index)
+	local sample = index ~= nil and piece.Parent:FindFirstChild("Sample" .. index) or nil
+	outlines[2].Enabled = false
 	for outlineIndex, part in ipairs({ base, sample }) do
 		local outline = outlines[outlineIndex]
-		outline.Adornee = part
+		-- Meteoro e guardião: o contorno segue a arte local (a peça do servidor fica oculta).
+		local art = eventTarget and playerGui:FindFirstChild("Galaxy" .. eventTarget.Event .. "Art")
+		outline.Adornee = art and art.Value or part
 		outline.OutlineColor = color
 		outline.FillColor = color
 		outline.Enabled = true
 	end
-	if changed then
-		local remaining = remainingByBase[base] or definition.Resistance
-		local oreColor = Color3.fromHex(definition.Color or "#FFFFFF")
-		title.Text = definition.Name
-		title.TextColor3 = oreColor:Lerp(P.Chalk, 0.5)
-		setBadge(oreColor, ArtStyle.oreIcon(piece:GetAttribute("OreType")))
-		setBar(remaining, definition.Resistance)
+	if changed then setTitle(definition, piece) end
+	if eventTarget then
+		local remaining = eventLife(piece) or definition.Resistance
+		if changed or remaining ~= shownLife then
+			shownLife = remaining
+			setBar(remaining, definition.Resistance)
+		end
+	elseif changed then
+		setBar(remainingByBase[base] or definition.Resistance, definition.Resistance)
 	end
 	panelStroke.Color = inRange and P.Shadow or orange
 	if os.clock() > messageUntil then
@@ -535,18 +623,15 @@ local function nearestDeposit(point)
 	return best
 end
 
-local function findTarget(screenPosition, useViewport)
+local function findTarget(screenPosition, fromTouch)
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return
 	end
-	local ray
-	if useViewport then
-		ray = camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
-	else
-		local inset = GuiService:GetGuiInset()
-		ray = camera:ViewportPointToRay(screenPosition.X - inset.X, screenPosition.Y - inset.Y)
-	end
+	-- GetMouseLocation e o centro da tela contam a partir do topo da tela inteira;
+	-- o toque (TouchTap) já chega sem a barra superior do Roblox.
+	local ray = fromTouch and camera:ScreenPointToRay(screenPosition.X, screenPosition.Y)
+		or camera:ViewportPointToRay(screenPosition.X, screenPosition.Y)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = player.Character and { player.Character } or {}
@@ -563,39 +648,155 @@ local function findTarget(screenPosition, useViewport)
 	return nearestDeposit(hit.Position)
 end
 
-local lastSent = -math.huge
+-- O quadro nunca cai exatamente nos 0,2 s: adianta até um quadro e desconta no
+-- golpe seguinte, para segurar render os 5 golpes por segundo que o servidor aceita.
+local FRAME = 0.035
+local nextSend = 0
 local function requestAction(action, piece)
 	if playerGui:GetAttribute("GalaxyMenuOpen") then return end
-	if os.clock() - lastSent >= Config.HitInterval then
-		lastSent = os.clock()
+	local now = os.clock()
+	if now >= nextSend - FRAME then
+		nextSend = math.max(now, nextSend) + Config.HitInterval
 		remote:FireServer(action, piece)
 	end
 end
 
-local function mine(screenPosition, useViewport)
-	local piece = findTarget(screenPosition, useViewport)
+local function mine(screenPosition, fromTouch)
+	local piece = findTarget(screenPosition, fromTouch)
 	selectPiece(piece)
 	requestAction(piece and "Hit" or "Practice", piece)
 end
 
-touchButton.Activated:Connect(function()
+local function inReach(piece)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	return root ~= nil and piece:IsDescendantOf(workspace) and (piece.Position - root.Position).Magnitude <= reachOf(piece)
+end
+
+-- Quem mostra a rachadura é Crack.client; aqui ela só decide o depósito preferido.
+local function crackedBase()
+	local pointer = playerGui:FindFirstChild("GalaxyCrack")
+	return pointer and pointer.Value
+end
+
+local function nearestPiece()
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if not root then return nil end
+	local best, bestDistance = nil, Config.Reach
+	if playerGui:GetAttribute("GalaxyPit") then
+		-- Buraco Sem Fundo: o ponto fraco ao alcance vence; senão, a pedra mais perto.
+		for _, shaft in ipairs(workspace.PitShafts:GetChildren()) do
+			for _, rock in ipairs(shaft:GetChildren()) do
+				if rock:GetAttribute("PitOwner") == player.UserId and inReach(rock) then
+					local distance = (rock.Position - root.Position).Magnitude - (rock:GetAttribute("Hot") and 100 or 0)
+					if distance <= bestDistance then best, bestDistance = rock, distance end
+				end
+			end
+		end
+		return best
+	end
+	local worlds = { workspace:FindFirstChild("TerraNova") }
+	local planets = workspace:FindFirstChild("Planets")
+	for _, planet in ipairs(planets and planets:GetChildren() or {}) do table.insert(worlds, planet) end
+	for _, world in ipairs(worlds) do
+		-- Geradores, guardião e meteoro ao alcance ganham dos depósitos: são lutas curtas.
+		local site = world:FindFirstChild("MeteorSite")
+		local boss = site and site:FindFirstChild("Guardian")
+		if boss then
+			local nearest, near
+			for index = 1, Config.Guardian.Totems do
+				local totem = site:FindFirstChild("Totem" .. index)
+				local distance = totem and (totem.Position - root.Position).Magnitude
+				if totem and inReach(totem) and (not near or distance < near) then nearest, near = totem, distance end
+			end
+			if nearest then return nearest end
+			if inReach(boss) then return boss end
+		end
+		local rock = site and site:FindFirstChild("Meteor")
+		if rock and inReach(rock) then return rock end
+		local ores = world:FindFirstChild("OreDeposits")
+		for _, folder in ipairs(ores and ores:GetChildren() or {}) do
+			for _, piece in ipairs(folder:GetChildren()) do
+				if piece:IsA("BasePart") and piece:GetAttribute("Mineable") then
+					local distance = (piece.Position - root.Position).Magnitude
+					if distance <= bestDistance then best, bestDistance = piece, distance end
+				end
+			end
+		end
+	end
+	-- Rachadura acesa ao alcance vale mais que o depósito mais perto.
+	local crack = crackedBase()
+	if best and crack and inReach(crack) then return crack end
+	return best
+end
+
+-- Segurar para minerar: enquanto o botão do mouse, o dedo, o R2 ou o botão
+-- "Minerar" continuar apertado, o golpe se repete no ritmo do jogo. O servidor
+-- valida cada golpe como um clique comum. Segurar no vazio não treina sozinho.
+local held -- { Kind = "mouse" | "touch" | "gamepad" | "button", Position }
+local nextHold = 0
+local function hold(kind, position)
+	held = { Kind = kind, Position = position }
+	nextHold = os.clock() + Config.HitInterval
+end
+local function release(kind)
+	if held and (not kind or held.Kind == kind) then held = nil end
+end
+local function repeatHold()
+	local now = os.clock()
+	if not held or now < nextHold then return end
+	if GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() or playerGui:GetAttribute("GalaxyMenuOpen") then
+		held = nil
+		return
+	end
+	nextHold = math.max(nextHold + Config.HitInterval, now + Config.HitInterval / 2)
+	if held.Kind == "button" then
+		if activePiece and activePiece:IsDescendantOf(workspace) then requestAction("HitOnly", activePiece) end
+		return
+	end
+	local position = held.Position
+	if held.Kind == "mouse" then
+		position = UserInputService:GetMouseLocation()
+	elseif held.Kind == "gamepad" then
+		position = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize / 2
+	end
+	local piece = position and findTarget(position, held.Kind == "touch")
+	if piece then
+		selectPiece(piece)
+		requestAction("Hit", piece)
+	end
+end
+
+local function pressButton()
 	if activePiece and activePiece:IsDescendantOf(workspace) then
 		requestAction("HitOnly", activePiece)
 	else
 		status.Text = "Toque em um depósito primeiro."
 		messageUntil = os.clock() + 1.5
 	end
+end
+local function isPress(input)
+	return input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1
+end
+touchButton.InputBegan:Connect(function(input)
+	if not isPress(input) then return end
+	pressButton()
+	hold("button")
 end)
+touchButton.InputEnded:Connect(function(input)
+	if isPress(input) then release("button") end
+end)
+touchButton.Activated:Connect(pressButton) -- controle/teclado; o toque já bateu ao encostar
 
 -- Seleção local a 10 Hz: mirar em um depósito não envia mensagens pela rede.
 local elapsed = 0
 RunService.Heartbeat:Connect(function(dt)
+	repeatHold()
 	elapsed += dt
 	if elapsed < 0.1 then
 		return
 	end
 	elapsed = 0
-	panel.Visible = activeBase ~= nil or os.clock() < messageUntil
+	panel.Visible = activeBase ~= nil or messageShowing()
 	local inputType = UserInputService:GetLastInputType()
 	if playerGui:GetAttribute("GalaxyMenuOpen") then return end
 	if GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() then
@@ -607,25 +808,30 @@ RunService.Heartbeat:Connect(function(dt)
 		if camera then
 			local inset = GuiService:GetGuiInset()
 			crosshair.Position = UDim2.fromOffset(camera.ViewportSize.X / 2 - inset.X, camera.ViewportSize.Y / 2 - inset.Y)
-			selectPiece(findTarget(camera.ViewportSize / 2, true))
+			selectPiece(findTarget(camera.ViewportSize / 2))
 		end
 	elseif inputType == Enum.UserInputType.MouseMovement or inputType == Enum.UserInputType.MouseButton1 then
-		selectPiece(findTarget(UserInputService:GetMouseLocation(), false))
-	elseif activePiece and activePiece.Parent then
+		selectPiece(findTarget(UserInputService:GetMouseLocation()))
+	elseif playerGui:GetAttribute("GalaxyShopOpen") then
+		return
+	elseif activePiece and inReach(activePiece) and not (eventTarget and eventTarget.Event == "Guardian" and activePiece:GetAttribute("Phase") == "shield") then
 		selectPiece(activePiece)
+	else
+		-- No toque não há mouse para mirar: vale o depósito mais perto ao alcance.
+		selectPiece(inputType == Enum.UserInputType.Touch and nearestPiece() or nil)
 	end
 end)
 
 player.CharacterAdded:Connect(function()
+	release()
 	selectPiece(nil)
 	-- Resistência e inventário do servidor são preservados após renascer.
 end)
 
 -- Camadas só visuais que nunca devem bloquear a mineração.
 local passThrough = { GalaxyVignette = true, GalaxyCelebration = true, GalaxyLoading = true, GalaxyProgressStage = true, GalaxyZone = true }
-local function overHud(position)
-	local inset = GuiService:GetGuiInset()
-	local point = position - inset
+local function overHud(position, fromTouch)
+	local point = fromTouch and position or position - GuiService:GetGuiInset()
 	for _, object in ipairs(playerGui:GetGuiObjectsAtPosition(point.X, point.Y)) do
 		local layer = object:FindFirstAncestorWhichIsA("LayerCollector")
 		local decorative = layer and passThrough[layer.Name]
@@ -647,19 +853,45 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		local position = UserInputService:GetMouseLocation()
-		if not overHud(position) then mine(position, false) end
+		if not overHud(position) then
+			mine(position)
+			hold("mouse")
+		end
 	elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
 		local camera = workspace.CurrentCamera
 		if camera and not GuiService.SelectedObject then
-			mine(camera.ViewportSize / 2, true)
+			mine(camera.ViewportSize / 2)
+			hold("gamepad")
 		end
 	end
 end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		release("mouse")
+	elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
+		release("gamepad")
+	end
+end)
+UserInputService.WindowFocusReleased:Connect(function() release() end)
 -- TouchTap evita minerar ao arrastar a câmera ou usar o controle de movimento.
 UserInputService.TouchTap:Connect(function(positions, processed)
-	if not processed and #positions == 1 and not GuiService.MenuIsOpen and not overHud(positions[1])
+	if not processed and #positions == 1 and not GuiService.MenuIsOpen and not overHud(positions[1], true)
 		and not playerGui:GetAttribute("GalaxyMenuOpen") then
-		mine(positions[1], false)
+		mine(positions[1], true)
+	end
+end)
+-- Dedo parado sobre o minério: o Roblox avisa ao segurar e de novo ao soltar.
+UserInputService.TouchLongPress:Connect(function(positions, state, processed)
+	if state == Enum.UserInputState.Begin then
+		if not processed and #positions == 1 and not GuiService.MenuIsOpen and not overHud(positions[1], true)
+			and not playerGui:GetAttribute("GalaxyMenuOpen") and findTarget(positions[1], true) then
+			mine(positions[1], true)
+			hold("touch", positions[1])
+		end
+	elseif state == Enum.UserInputState.Change then
+		if held and held.Kind == "touch" and positions[1] then held.Position = positions[1] end
+	else
+		release("touch")
 	end
 end)
 
@@ -667,9 +899,24 @@ remote.OnClientEvent:Connect(function(result)
 	if result.Name and result.Target then
 		-- Uma resposta atrasada não altera a barra de outro depósito selecionado.
 		remainingByBase[result.Target] = result.Remaining == 0 and result.Maximum or result.Remaining
+		local turnedGold = result.Gold == true and not goldBases[result.Target]
+		local goldChanged = (result.Gold == true) ~= (goldBases[result.Target] == true)
+		local event = result.Meteor or result.Guardian or result.Pit
+		if not event then
+			goldBases[result.Target] = result.Gold == true or nil
+			if result.Gold then
+				goldPointer.Value = result.Target
+			elseif goldPointer.Value == result.Target then
+				goldPointer.Value = nil
+			end
+			if goldChanged and activeBase == result.Target and activePiece then setTitle(definitionOf(activePiece), activePiece) end
+		end
+		if turnedGold then
+			result.Message = "Veio dourado! Quebre para ganhar " .. Config.GoldVein.ValueFactor .. " vezes mais."
+		end
 		if activeBase == result.Target then
 			local ready = remainingByBase[result.Target]
-			setBar(ready, result.Maximum)
+			setBar(event and result.Remaining or ready, result.Maximum)
 			flashOutline()
 		end
 		local target = result.Target
@@ -692,10 +939,12 @@ remote.OnClientEvent:Connect(function(result)
 		-- Arte do minério treme/renasce e a ferramenta balança (só visual).
 		bumpCombo()
 		local oreHit = playerGui:FindFirstChild("GalaxyOreHit")
-		if oreHit then oreHit:Fire(result.Target, broke) end
+		if oreHit then oreHit:Fire(result.Target, broke, result.Gold == true) end
 		playerGui:SetAttribute("GalaxySwing", os.clock())
 		if broke then
-			Sound.play("reward", 1.35)
+			Sound.play("smash", 1.25)
+		elseif result.Critical or result.SixSeven then
+			Sound.play("crit", result.SixSeven and 1.2 or 1)
 		else
 			Sound.play("hit", 0.9 + math.random() * 0.25)
 		end
@@ -705,6 +954,18 @@ remote.OnClientEvent:Connect(function(result)
 			local popup = Instance.new("BillboardGui")
 			popup.Name = "MiningFeedback"
 			popup.Adornee = target
+			if result.Pit then
+				-- A pedra do Buraco some ao quebrar: o número fica preso ao lugar dela.
+				local spot = Instance.new("Part")
+				spot.Name = "PitFeedback"
+				spot.Anchored, spot.CanCollide, spot.CanQuery, spot.CanTouch = true, false, false, false
+				spot.Transparency = 1
+				spot.Size = Vector3.one
+				spot.CFrame = target.CFrame
+				spot.Parent = workspace
+				Debris:AddItem(spot, 1.2)
+				popup.Adornee = spot
+			end
 			popup.Size = UDim2.fromOffset(280, 52)
 			local drift = broke and 0 or (math.random() - 0.5) * 3
 			popup.StudsOffsetWorldSpace = Vector3.new(drift, 5, 0)
@@ -719,8 +980,14 @@ remote.OnClientEvent:Connect(function(result)
 			text.TextSize = broke and 28 or 22
 			text.TextStrokeTransparency = 0
 			text.TextStrokeColor3 = P.Shadow
-			text.TextColor3 = broke and P.Mustard or P.Chalk
-			text.Text = broke and ("+1 " .. result.Name) or ("-" .. Theme.format(result.Damage))
+			text.TextColor3 = broke and P.Mustard or (result.Cracked or result.Critical or result.SixSeven) and P.Orange or result.Spot and P.Mustard or P.Chalk
+			text.Text = result.GoldCredits and ("+" .. Theme.compact(result.GoldCredits) .. " Cr")
+				or result.Meteor and broke and "Meteoro quebrado!"
+				or result.Totem and (broke and "Gerador quebrado!" or result.Remaining .. " de " .. result.Maximum)
+				or result.Guardian and broke and "Derrubado!"
+				or result.Pit and broke and "Quebrou!"
+				or result.SixSeven and "67!"
+				or broke and ("+1 " .. result.Name) or ("-" .. Theme.compact(result.Damage) .. ((result.Cracked or result.Critical or result.Spot) and "!" or ""))
 			text.Parent = popup
 			local pop = Instance.new("UIScale")
 			pop.Parent = text

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera o layout jogável dos planetas Vulkar, Cryon e Nebulon.
+"""Gera o layout jogável dos planetas Vulkar, Cryon, Nebulon e Brainrot.
 
 Segue o contrato de docs/EXPANSAO-PLANETAS.md (nomes, coordenadas relativas e áreas
 reservadas). Lê origens, minérios e cores de src/shared/MiningConfig.luau e escreve
@@ -22,10 +22,15 @@ Determinístico (sementes fixas por planeta).
 """
 import json, math, os, random, re, sys, zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import planet_layout as layout
+import ranking_plaza
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CONFIG = os.path.join(ROOT, "src", "shared", "MiningConfig.luau")
 WORLD = os.path.join(ROOT, "src", "world")
-PART_BUDGET = 250
+PART_BUDGET = 290  # por planeta, antes de o relevo substituir os 30 penhascos
+PLAZA_BUDGET = 110  # praça do Top 50, à parte
 
 # ---------------------------------------------------------------- configuração
 config_text = open(CONFIG, encoding="utf-8").read()
@@ -77,7 +82,7 @@ THEMES = {
         under=[(0.11, 0.08, 0.08), (0.18, 0.09, 0.06), (0.27, 0.1, 0.05)], under_mat="Basalt",
         rim=(0.12, 0.1, 0.1), rim_mat="Basalt",
         crack=((0.3, 0.11, 0.06), "CrackedLava"), dust=(0.36, 0.24, 0.18),
-        patch=None, platform=(0.25, 0.22, 0.21),
+        patch=None, platform=(0.25, 0.22, 0.21), floor_mat="DiamondPlate",
     ),
     "Cryon": dict(
         name="Cryon", code="CR", seed=48,
@@ -85,7 +90,7 @@ THEMES = {
         under=[(0.55, 0.68, 0.8), (0.42, 0.55, 0.7), (0.3, 0.42, 0.58)], under_mat="Ice",
         rim=(0.76, 0.86, 0.93), rim_mat="Ice",
         crack=((0.45, 0.6, 0.74), "Ice"), dust=(0.5, 0.56, 0.62),
-        patch=((0.93, 0.95, 0.97), "Snow"), platform=(0.36, 0.39, 0.43),
+        patch=((0.93, 0.95, 0.97), "Snow"), platform=(0.47, 0.66, 0.8), floor_mat="Ice",
     ),
     "Nebulon": dict(
         name="Nebulon", code="NB", seed=72,
@@ -93,29 +98,189 @@ THEMES = {
         under=[(0.13, 0.1, 0.19), (0.19, 0.13, 0.27), (0.25, 0.15, 0.35)], under_mat="Slate",
         rim=(0.21, 0.17, 0.28), rim_mat="Slate",
         crack=((0.27, 0.19, 0.36), "Slate"), dust=(0.3, 0.26, 0.36),
-        patch=None, platform=(0.23, 0.21, 0.27),
+        patch=None, platform=(0.23, 0.21, 0.27), floor_mat="DiamondPlate",
+    ),
+    "Lanchonia": dict(
+        name="Lanchônia", of="da", code="LA", seed=120,
+        ground=(0.98, 0.78, 0.36), ground_mat="Sand",
+        under=[(0.8, 0.52, 0.27), (0.7, 0.42, 0.2), (0.58, 0.33, 0.16)], under_mat="Sandstone",
+        rim=(0.8, 0.52, 0.27), rim_mat="Sandstone",
+        crack=((0.92, 0.62, 0.2), "Sand"), dust=(0.8, 0.6, 0.4),
+        patch=None, platform=(0.93, 0.46, 0.24), floor_mat="SmoothPlastic",
+    ),
+    "Banhonia": dict(
+        name="Banhônia", of="da", code="BH", seed=144,
+        ground=(0.5, 0.82, 0.87), ground_mat="Concrete",
+        under=[(0.42, 0.76, 0.82), (0.34, 0.64, 0.74), (0.26, 0.5, 0.62)], under_mat="Concrete",
+        rim=(0.42, 0.76, 0.82), rim_mat="Concrete",
+        crack=((0.98, 1, 1), "SmoothPlastic"), dust=(0.6, 0.78, 0.82),
+        patch=((0.99, 1, 1), "SmoothPlastic"), platform=(1.0, 0.83, 0.2), floor_mat="SmoothPlastic",
+        floor_colors=[(1.0, 0.83, 0.2), (1.0, 0.86, 0.3), (1.0, 0.55, 0.18), (0.96, 0.74, 0.14)],
+    ),
+    "Recreio": dict(
+        name="Recreio", of="do", code="RC", seed=168,
+        ground=(0.27, 0.5, 0.4), ground_mat="Grass",
+        under=[(0.72, 0.5, 0.3), (0.62, 0.42, 0.25), (0.5, 0.33, 0.2)], under_mat="WoodPlanks",
+        rim=(0.72, 0.5, 0.3), rim_mat="WoodPlanks",
+        crack=((0.8, 0.9, 0.84), "SmoothPlastic"), dust=(0.5, 0.56, 0.5),
+        patch=None, platform=(0.96, 0.74, 0.2), floor_mat="Concrete",
+        floor_colors=[(0.95, 0.42, 0.4), (0.98, 0.76, 0.26), (0.42, 0.72, 0.94), (0.52, 0.8, 0.46), (0.96, 0.58, 0.3),
+                      (0.76, 0.56, 0.92), (0.98, 0.76, 0.26), (0.42, 0.72, 0.94), (0.95, 0.42, 0.4)],
+    ),
+    "Pixelonia": dict(
+        name="Pixelônia", code="PX", seed=192,
+        ground=(0.46, 0.74, 0.27), ground_mat="Grass",
+        under=[(0.8, 0.45, 0.24), (0.66, 0.35, 0.19), (0.5, 0.26, 0.15)], under_mat="Brick",
+        rim=(0.8, 0.45, 0.24), rim_mat="Brick",
+        crack=((0.62, 0.86, 0.36), "SmoothPlastic"), dust=(0.5, 0.54, 0.5),
+        patch=None, platform=(0.2, 0.22, 0.28), floor_mat="SmoothPlastic",
+        floor_colors=[(0.2, 0.22, 0.28), (0.2, 0.22, 0.28), (0.9, 0.24, 0.24), (1.0, 0.78, 0.2)],
+    ),
+    "Pijamia": dict(
+        name="Pijâmia", code="PJ", seed=216,
+        ground=(0.6, 0.56, 0.86), ground_mat="Fabric",
+        under=[(0.5, 0.45, 0.76), (0.4, 0.36, 0.64), (0.31, 0.28, 0.52)], under_mat="Fabric",
+        rim=(0.88, 0.85, 0.97), rim_mat="Fabric",
+        crack=((0.78, 0.74, 0.95), "Fabric"), dust=(0.55, 0.52, 0.66),
+        patch=None, platform=(1.0, 0.87, 0.52), floor_mat="SmoothPlastic",
+    ),
+    "Festolandia": dict(
+        name="Festolândia", code="FT", seed=240,
+        ground=(0.98, 0.93, 0.86), ground_mat="SmoothPlastic",
+        under=[(0.94, 0.42, 0.5), (0.98, 0.86, 0.66), (0.5, 0.29, 0.19)], under_mat="SmoothPlastic",
+        rim=(0.94, 0.42, 0.5), rim_mat="SmoothPlastic",
+        crack=((0.94, 0.42, 0.5), "SmoothPlastic"), dust=(0.8, 0.66, 0.62),
+        patch=None, platform=(0.94, 0.27, 0.24), floor_mat="SmoothPlastic",
+        floor_colors=[(0.21, 0.72, 0.68), (0.94, 0.27, 0.24), (1.0, 0.76, 0.2)],
+    ),
+    "Brainrot": dict(
+        name="Brainrot", code="BR", seed=67,
+        ground=(0.89, 0.5, 0.66), ground_mat="Grass",
+        under=[(0.45, 0.28, 0.22), (0.38, 0.23, 0.18), (0.3, 0.18, 0.15)], under_mat="Slate",
+        rim=(0.95, 0.86, 0.72), rim_mat="Sandstone",
+        crack=((0.96, 0.66, 0.78), "Grass"), dust=(0.72, 0.6, 0.62),
+        patch=None, platform=(0.96, 0.74, 0.2), floor_mat="Concrete",
+        # o 6 amarelo e o 7 magenta, para o número ser lido de cima
+        floor_colors=[(0.96, 0.74, 0.2), (0.96, 0.74, 0.2), (0.78, 0.3, 0.62), (0.78, 0.3, 0.62)],
     ),
 }
 
-# ---------------------------------------------------------------- áreas reservadas (relativas)
-PATHS = [((0, 70), (0, -36)), ((0, 70), (60, 40)), ((0, 70), (-60, 40))]
+# ---------------------------------------------------------------- pintura dos pisos divertidos
+DIGITS = {  # traços em uma caixa de 2 x 4 (u para a direita, w para baixo)
+    1: [(-0.6, -1.2), (0.2, -2), (0.2, 2)], 2: [(-1, -2), (1, -2), (1, 0), (-1, 0), (-1, 2), (1, 2)],
+    3: [(-1, -2), (1, -2), (0, -0.3), (1, 0.7), (0.4, 2), (-1, 2)], 4: [(0.5, 2), (0.5, -2), (-1, 0.8), (1.2, 0.8)],
+    5: [(1, -2), (-1, -2), (-1, -0.2), (0.6, -0.2), (1, 0.9), (0.4, 2), (-1, 2)], 6: [(0.8, -2), (-1, 0.2), (-1, 2), (1, 2), (1, 0.2), (-1, 0.2)],
+    7: [(-1, -2), (1, -2), (-0.2, 2)], 8: [(-1, -2), (1, -2), (-1, 2), (1, 2), (-1, -2)],
+    9: [(1, 0), (-1, 0), (-1, -2), (1, -2), (1, 2)]}
 
 
-def seg_dist(p, a, b):
-    ax, az = a; bx, bz = b; px, pz = p
-    dx, dz = bx - ax, bz - az
-    t = max(0, min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz)))
-    return math.hypot(px - (ax + t * dx), pz - (az + t * dz))
+def floor_tones(pid):
+    return THEMES[pid].get("floor_colors") or [THEMES[pid]["platform"]] * 9
 
 
-def reserved(x, z, margin=0.0):
-    if -45 - margin <= x <= 45 + margin and -95 - margin <= z <= -25 + margin:
-        return True
-    if math.hypot(x, z - 80) < 26 + margin:
-        return True
-    if math.hypot(x - 60, z - 40) < 18 + margin or math.hypot(x + 60, z - 40) < 18 + margin:
-        return True
-    return any(seg_dist((x, z), a, b) < 6 + margin for a, b in PATHS)
+def floor_art(pl, pid, lay, out):
+    """Desenhos chapados sobre o piso da mina: pizza, pato, amarelinha, controle, lua e balões."""
+    def flat(name, x, z, size, color, yaw=0, y=0.93, disc=False):
+        out[name] = pl.part(f"MineTrim/{name}", (x, y, z), (0.04, size[0], size[1]) if disc else (size[0], 0.04, size[1]), color, "SmoothPlastic",
+                            orient=(0, yaw, 90 if disc else 0), shape="Cylinder" if disc else None, solid=False, deco=True)
+    if pid == "Lanchonia":
+        c, radius = lay["floors"][0][1:]
+        out["Crust"] = pl.part("MineTrim/Crust", (c[0], 0.66, c[1]), (0.36, radius * 2 + 7, radius * 2 + 7), (0.84, 0.55, 0.26), "Sandstone",
+                               orient=(0, 0, 90), shape="Cylinder", solid=False, deco=True)
+        flat("Cheese", c[0], c[1], (radius * 2 - 4, radius * 2 - 4), (1.0, 0.82, 0.38), y=0.905, disc=True)
+        for k in range(6):  # cortes das fatias
+            x, z = layout.polar(c, radius / 2, 42 + 60 * k)
+            flat(f"Cut{k}", x, z, (radius, 0.45), (0.8, 0.5, 0.22), yaw=-(42 + 60 * k))
+        n = 0
+        for k in range(22):  # calabresa e azeitona fora dos depósitos
+            x, z = layout.polar(c, 7 + 27 * ((k * 0.618) % 1), k * 137.5)
+            if min(math.dist((x, z), d) for g in lay["deposits"] for d in g) < 6.4:
+                continue
+            flat(f"Topping{k}", x, z, (4.6, 4.6) if n % 3 else (2.6, 2.6), (0.78, 0.2, 0.15) if n % 3 else (0.3, 0.42, 0.2), y=0.935, disc=True)
+            if n % 3 == 0:
+                flat(f"Hole{k}", x, z, (1.1, 1.1), (1.0, 0.82, 0.38), y=0.95, disc=True)
+            n += 1
+    elif pid == "Banhonia":
+        head = lay["floors"][1][1]
+        body = lay["floors"][0][1]
+        flat("EyeWhite", head[0] + 4, head[1] - 3, (9, 9), (1, 1, 1), y=0.96, disc=True)
+        flat("EyeBlack", head[0] + 5, head[1] - 3.4, (5.4, 5.4), (0.1, 0.1, 0.13), y=0.98, disc=True)
+        flat("EyeShine", head[0] + 6, head[1] - 4.6, (1.8, 1.8), (1, 1, 1), y=1.0, disc=True)
+        flat("Cheek", head[0] + 9, head[1] + 7, (5, 5), (1.0, 0.62, 0.5), y=0.96, disc=True)
+        for k in range(7):  # asa
+            a = 20 + k * 26
+            x, z = layout.polar((body[0] - 3, body[1] + 1), 10, a)
+            flat(f"Wing{k}", x, z, (1.0, 5.2), (0.9, 0.62, 0.08), yaw=-a)
+    elif pid == "Recreio":
+        for i, floor in enumerate(lay["floors"]):
+            (x, z), length, width, turn = floor[1:]
+            c, sn = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            local = lambda u, w: (x + u * c + w * sn, z - u * sn + w * c)
+            y = 0.93 + lay.get("lift", 0) * i
+            for k, (u, w, su, sw) in enumerate(((0, 8.5, 17.4, 0.5), (0, -8.5, 17.4, 0.5), (8.5, 0, 0.5, 17.4), (-8.5, 0, 0.5, 17.4))):
+                px, pz = local(u, w)
+                flat(f"Line{i}_{k}", px, pz, (su, sw), (0.98, 0.98, 0.94), yaw=turn, y=y)
+            points = DIGITS[i + 1]
+            for k, (a, b) in enumerate(zip(points, points[1:])):  # lido por quem vem do pouso
+                q = lambda p_: (-5.6 - p_[1] * 0.95, -5.4 + p_[0] * 0.95)
+                (au, aw), (bu, bw) = q(a), q(b)
+                px, pz = local((au + bu) / 2, (aw + bw) / 2)
+                flat(f"Digit{i}_{k}", px, pz, (math.dist((au, aw), (bu, bw)) + 0.5, 0.6), (0.98, 0.98, 0.94),
+                     yaw=turn + math.degrees(math.atan2(-(bw - aw), bu - au)), y=y + 0.01)
+    elif pid == "Pixelonia":  # corpo do controle embaixo dos botões
+        cross, a, b = lay["floors"][0][1], lay["floors"][2][1], lay["floors"][3][1]
+        shell, ink = (0.93, 0.92, 0.88), (0.2, 0.22, 0.28)
+        flat("Shell", 1, -34, (96, 60), shell, y=0.6)
+        for k, (x, z) in enumerate((cross, ((a[0] + b[0]) / 2 + 9, -34))):
+            flat(f"Grip{k}", x, z, (72, 72), shell, y=0.602 + k * 0.002, disc=True)
+        for k, (dx, dz) in enumerate(((0, 20), (0, -20), (20, 0), (-20, 0))):  # setas do direcional
+            turn = math.degrees(math.atan2(dx, dz))
+            for step, wide in enumerate((5.2, 3.4, 1.6)):
+                s = 0.8 + step * 0.9
+                flat(f"Arrow{k}_{step}", cross[0] + math.copysign(s, dx) * (dx != 0) + dx, cross[1] + math.copysign(s, dz) * (dz != 0) + dz,
+                     (wide, 0.95), (0.62, 0.66, 0.72), yaw=turn, y=0.96)
+        letters = {"A": [((-2.4, -3), (0, 3)), ((2.4, -3), (0, 3)), ((-1.3, -0.8), (1.3, -0.8))],
+                   "B": [((-1.6, -3), (-1.6, 3)), ((-1.6, 3), (1, 3)), ((1.4, 2.5), (1.4, 0.6)), ((-1.6, 0.1), (1, 0.1)), ((1.8, -0.4), (1.8, -2.5)), ((-1.6, -3), (1.2, -3))]}
+        for name, at in (("A", a), ("B", b)):
+            for k, (p, q) in enumerate(letters[name]):  # lido por quem vem do pouso (+Z)
+                (px, py), (qx, qy) = p, q
+                flat(f"Letter{name}{k}", at[0] + (px + qx) / 2, at[1] - (py + qy) / 2, (math.dist(p, q) + 0.8, 0.95), (1, 0.98, 0.93),
+                     yaw=math.degrees(math.atan2(qy - py, qx - px)), y=0.935)
+            flat(f"Bezel{name}", at[0], at[1], (42, 42), ink, y=0.66, disc=True)
+        for k in range(2):  # Start e Select
+            flat(f"Start{k}", -6 - k * 9, -51 - k * 3, (7, 2.6), (0.62, 0.66, 0.72), yaw=20, y=0.66)
+    elif pid == "Pijamia":  # a noite que morde a lua, e estrelas
+        moon = lay["floors"][0][1]
+        cx, cz = moon[0] + 24, moon[1]
+        flat("Night", cx, cz, (58, 58), (0.27, 0.24, 0.5), y=0.905, disc=True)
+        for k, (ax, az, d) in enumerate(((-13, 13, 5), (-17, -12, 3.6), (4, 22, 3.6), (2, -23, 5), (20, 14, 3.2), (-7, 24, 2.6), (18, -17, 4))):
+            for turn in (0, 45):
+                flat(f"Star{k}_{turn}", cx + ax, cz + az, (d, d) if turn else (d, d), (1, 0.93, 0.66), yaw=turn + k * 11, y=0.93 + turn * 0.0002)
+        for k, (turn, r, d) in enumerate(((95, 34, 5), (150, 25, 4), (212, 26, 5), (265, 33, 4))):  # crateras
+            x, z = layout.polar(moon, r, turn)
+            flat(f"Crater{k}", x, z, (d, d), (0.93, 0.76, 0.4), y=0.925, disc=True)
+        x, z = layout.polar(moon, 26, 180)  # olho fechado
+        for k in range(5):
+            t = math.radians(-60 + 30 * k)
+            flat(f"Lid{k}", x - 1 + 3 * math.sin(t), z + 2 + 0, (1.7, 0.6), (0.42, 0.32, 0.4), yaw=-math.degrees(t) * 0.9, y=0.94)
+    elif pid == "Festolandia":  # brilho, nó e barbante de cada balão
+        sale = lay["sale"]
+        for i, floor in enumerate(lay["floors"]):
+            (x, z), radius = floor[1:]
+            dx, dz = sale[0] - x, sale[1] - z
+            far = math.hypot(dx, dz)
+            ux, uz = dx / far, dz / far
+            turn = math.degrees(math.atan2(ux, uz))
+            tone = floor_tones(pid)[i]
+            for k, wide in enumerate((8.4, 6.2, 4.2, 2.4)):  # bico do balão
+                flat(f"Neck{i}_{k}", x + ux * (radius + 0.4 + k * 1.3), z + uz * (radius + 0.4 + k * 1.3), (wide, 1.8), tone, yaw=turn, y=0.72 + k * 0.004)
+            flat(f"Knot{i}", x + ux * (radius + 5.6), z + uz * (radius + 5.6), (4.4, 1.8), tuple(c * 0.8 for c in tone), yaw=turn, y=0.74)
+            length = far - radius - 15
+            flat(f"String{i}", x + ux * (radius + 6 + length / 2), z + uz * (radius + 6 + length / 2), (0.7, length), (0.98, 0.97, 0.94), yaw=turn, y=0.78)
+            hx, hz = layout.polar((x, z), radius * 0.66, 118)
+            flat(f"Shine{i}", hx, hz, (9, 3.2), tuple(1 - (1 - c) * 0.35 for c in tone), yaw=-28, y=0.93)
+            hx, hz = layout.polar((x, z), radius * 0.8, 155)
+            flat(f"Spark{i}", hx, hz, (3, 3), tuple(1 - (1 - c) * 0.35 for c in tone), y=0.93, disc=True)
 
 
 # ---------------------------------------------------------------- variação determinística
@@ -246,7 +411,7 @@ def ore_billboard(code, name):
     tag["Code"]["$properties"]["ZIndex"] = 3
     plate["Tag"] = tag
     nm = label(name, INK, udim2(1, -64, 0.6, 0), pos=udim2(0, 58, 0, 3), align="Left")
-    hint = label("clique para minerar", (0.36, 0.35, 0.32), udim2(1, -64, 0.32, 0), pos=udim2(0, 58, 0.6, 0),
+    hint = label("segure para minerar", (0.36, 0.35, 0.32), udim2(1, -64, 0.32, 0), pos=udim2(0, 58, 0.6, 0),
                  font="GothamMedium", align="Left")
     for node in (nm, hint):
         node["$properties"]["ZIndex"] = 3
@@ -255,7 +420,7 @@ def ore_billboard(code, name):
     corner = {"$className": "UICorner", "$properties": {"CornerRadius": {"UDim": [0, 4]}}}
     shadow["Corner"] = corner
     return {"$className": "BillboardGui",
-            "$properties": {"Size": udim2(0, 250, 0, 56), "AlwaysOnTop": False, "MaxDistance": 110,
+            "$properties": {"Size": udim2(7.5, 0, 1.68, 0), "AlwaysOnTop": False, "MaxDistance": 70,
                             "LightInfluence": 0},
             "Shadow": shadow, "Plate": plate}
 
@@ -300,12 +465,69 @@ def sign(pl, path, pos, size, orient, code, title, faces=("Front",)):
     return node, frame_part
 
 
+# ---------------------------------------------------------------- cratera do meteoro
+def meteor_site(pl, x, z, rock, material, code, face):
+    """Cratera onde cai o meteoro cooperativo. O servidor usa Pad; o cliente escreve em Board."""
+    m = {"$className": "Model"}
+    R = layout.METEOR_RADIUS
+    m["Pad"] = pl.part("MeteorSite/Pad", (x, 0.62, z), (0.24, R * 2, R * 2), mix(rock, (0.12, 0.1, 0.1), 0.35), "Slate",
+                       orient=(0, 0, 90), shape="Cylinder", query=False, CastShadow=False)
+    m["Scorch"] = pl.part("MeteorSite/Scorch", (x + 0.8, 0.76, z - 0.6), (0.06, R * 1.1, R * 1.1), mix(rock, (0.12, 0.1, 0.1), 0.6), "Slate",
+                          orient=(0, 0, 90), shape="Cylinder", solid=False, deco=True)
+    n = 13
+    for k in range(n):  # borda de pedras, com passagens
+        key = f"MeteorSite/Rim{k}"
+        if k % 4 == 3:
+            continue
+        a = 360 / n * k + jitter(key, 6)
+        size = 3.2 + jitter(key + "s", 1.3)
+        px, pz = layout.polar((x, z), R + jitter(key + "r", 0.9), a)
+        m[f"Rim{k}"] = pl.part(key, (px, 0.5 + size * 0.18, pz), (size * 1.4, size * 0.8, size), vary(rock, key, 0.12), material,
+                               orient=(jitter(key + "x", 14), a + jitter(key + "y", 40), jitter(key + "z", 14)), query=False)
+    yaw = facing(x, z, *face)
+    fx, fz = -math.sin(math.radians(yaw)), -math.cos(math.radians(yaw))
+    rx, rz = math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))
+    bx, bz = x - fx * (R + 3), z - fz * (R + 3)  # placar atrás da cratera, virado para quem chega
+    board = pl.part("MeteorSite/Board", (bx, 8, bz), (13, 5, 0.5), CHARCOAL, "Metal", orient=(0, yaw, 0), solid=False, deco=True)
+    for side in ("Front", "Back"):
+        title = label("CRATERA " + code, SODIUM, udim2(0.92, 0, 0.3, 0), pos=udim2(0.04, 0, 0.06, 0))
+        clock = label("--:--", BONE, udim2(0.92, 0, 0.52, 0), pos=udim2(0.04, 0, 0.4, 0), font="RobotoMono")
+        board["Screen" + side] = {"$className": "SurfaceGui",
+                                  "$properties": {"Face": side, "SizingMode": "PixelsPerStud", "PixelsPerStud": 30,
+                                                  "MaxDistance": 220, "LightInfluence": 0},
+                                  "Title": title, "Clock": clock}
+    m["Board"] = board
+    for side in (-1, 1):
+        px, pz = bx + rx * side * 5.4, bz + rz * side * 5.4
+        m[f"BoardPost{'L' if side < 0 else 'R'}"] = pl.part(f"MeteorSite/BoardPost{side}", (px, 3, pz), (0.7, 5.4, 0.7), GRAPHITE,
+                                                            "Metal", orient=(0, yaw, 0), query=False, CastShadow=False)
+        m[f"BoardLamp{side}"] = pl.lamp(f"MeteorSite/BoardLamp{side}", (px, 10.8, pz), (0.6, 0.5, 0.6), color=ORANGE)
+    # Gongo na entrada da cratera: é por ele que se chama o guardião do mundo.
+    gx, gz = x + fx * (R + 4), z + fz * (R + 4)
+    m["Gong"] = pl.part("MeteorSite/Gong", (gx, 4.1, gz), (0.4, 4.6, 4.6), (0.86, 0.63, 0.2), "Metal", orient=(0, yaw + 90, 0),
+                        shape="Cylinder", query=False, CastShadow=False)
+    m["GongBoss"] = pl.part("MeteorSite/GongBoss", (gx, 4.1, gz), (0.8, 1.5, 1.5), (0.95, 0.78, 0.36), "Metal", orient=(0, yaw + 90, 0),
+                            shape="Cylinder", solid=False, deco=True)
+    m["GongBeam"] = pl.part("MeteorSite/GongBeam", (gx, 7.2, gz), (7.4, 0.6, 0.7), (0.45, 0.17, 0.13), "Wood", orient=(0, yaw, 0), query=False, CastShadow=False)
+    for side in (-1, 1):
+        px, pz = gx + rx * side * 3.1, gz + rz * side * 3.1
+        m[f"GongPost{'L' if side < 0 else 'R'}"] = pl.part(f"MeteorSite/GongPost{side}", (px, 3.7, pz), (0.6, 6.6, 0.6), (0.45, 0.17, 0.13),
+                                                           "Wood", orient=(0, yaw, 0), query=False, CastShadow=False)
+        rope = f"MeteorSite/GongRope{side}"
+        m[f"GongRope{'L' if side < 0 else 'R'}"] = pl.part(rope, (gx + rx * side, 6.6, gz + rz * side), (0.16, 1.1, 0.16), BONE, "Fabric",
+                                                           orient=(0, yaw, 0), solid=False, deco=True)
+    return m
+
+
 # ---------------------------------------------------------------- construção
 def build(pid):
     th = THEMES[pid]
     code = th["code"]
     rnd = random.Random(th["seed"])
     pl = Planet(pid)
+    lay = layout.LAYOUT[pid]
+    (PX, PZ), (HX, HZ) = lay["pad"], lay["ship"]
+    pad_yaw = facing(PX, PZ, HX, HZ) + 180  # a chapa olha para longe da nave
     tree = {"$className": "Model"}
 
     # ---- Ground: disco raio 160 (topo y=0,5), base em camadas, borda de penhascos, fendas naturais
@@ -339,7 +561,7 @@ def build(pid):
         length = rnd.uniform(6, 18)
         yaw = rnd.uniform(0, 180)
         dx, dz = math.sin(math.radians(yaw)) * length / 2, math.cos(math.radians(yaw)) * length / 2
-        if any(reserved(px, pz, 3) or math.hypot(px, pz) > 150 for px, pz in ((x, z), (x + dx, z + dz), (x - dx, z - dz))):
+        if any(layout.clearance(pid, px, pz) < 3 or math.hypot(px, pz) > 150 for px, pz in ((x, z), (x + dx, z + dz), (x - dx, z - dz))):
             continue
         g[f"Crack{n_lines}"] = pl.part(f"Ground/Crack{n_lines}", (x, 0.52, z), (rnd.uniform(0.3, 0.8), 0.06, length),
                                        th["crack"][0], th["crack"][1], orient=(0, yaw, 0), solid=False, deco=True,
@@ -353,7 +575,7 @@ def build(pid):
             a = rnd.uniform(0, 2 * math.pi)
             x, z = math.cos(a) * r, math.sin(a) * r
             rad = rnd.uniform(6, 14)
-            if reserved(x, z, rad + 2) or math.hypot(x, z) + rad > 150:
+            if layout.clearance(pid, x, z) < rad + 2 or math.hypot(x, z) + rad > 150:
                 continue
             g[f"Snow{n}"] = pl.part(f"Ground/Snow{n}", (x, 0.55, z), (0.2, rad * 2, rad * 2 * rnd.uniform(0.7, 1)),
                                     th["patch"][0], th["patch"][1], orient=(0, rnd.uniform(0, 180), 90),
@@ -361,8 +583,8 @@ def build(pid):
             n += 1
     tree["Ground"] = g
 
-    # ---- ArrivalPad 18×1,2×18 em (0, 0,6, 70): chapa grafite com pintura de pouso
-    pad = pl.part("ArrivalPad", (0, 0.6, 70), (18, 1.2, 18), GRAPHITE, "DiamondPlate", wear=0.05)
+    # ---- ArrivalPad 18×1,2×18: chapa grafite com pintura de pouso
+    pad = pl.part("ArrivalPad", (PX, 0.6, PZ), (18, 1.2, 18), GRAPHITE, "DiamondPlate", orient=(0, pad_yaw, 0), wear=0.05)
     pad["PadLight"] = light(SODIUM, 1.0, 20)
     ring = frame(BONE, udim2(0.6, 0, 0.6, 0), pos=udim2(0.2, 0, 0.2, 0))
     ring["$properties"]["BackgroundTransparency"] = 1
@@ -377,32 +599,40 @@ def build(pid):
                       "Word": label("POUSO", BONE, udim2(0.3, 0, 0.1, 0), pos=udim2(0.35, 0, 0.53, 0))}
     tree["ArrivalPad"] = pad
     stripes = {"$className": "Model"}
+    def turned(x, z):  # canto da chapa girada → posição no planeta
+        a = math.radians(pad_yaw)
+        return PX + x * math.cos(a) + z * math.sin(a), PZ - x * math.sin(a) + z * math.cos(a)
+
     h = 8.3  # listras na borda interna da chapa (borda em 9)
-    for i, (a, b) in enumerate([((-h, 70 - h), (h, 70 - h)), ((h, 70 - h), (h, 70 + h)),
-                                ((h, 70 + h), (-h, 70 + h)), ((-h, 70 + h), (-h, 70 - h))]):
+    for i, (a, b) in enumerate([((-h, -h), (h, -h)), ((h, -h), (h, h)), ((h, h), (-h, h)), ((-h, h), (-h, -h))]):
         side = {"$className": "Model"}
-        hazard_band(pl, side, f"PadStripes/Side{i}", a, b, 1.23, 7)
+        hazard_band(pl, side, f"PadStripes/Side{i}", turned(*a), turned(*b), 1.23, 7)
         stripes[f"Side{i}"] = side
     for i, (sx, sz) in enumerate([(-1, -1), (1, -1), (1, 1), (-1, 1)]):
-        stripes[f"Lamp{i}"] = pl.lamp(f"PadStripes/Lamp{i}", (sx * 8.55, 1.35, 70 + sz * 8.55))
+        lx, lz = turned(sx * 8.55, sz * 8.55)
+        stripes[f"Lamp{i}"] = pl.lamp(f"PadStripes/Lamp{i}", (lx, 1.35, lz))
     tree["PadStripes"] = stripes
 
-    # ---- ShipTerminal (0, 3, 92), frente para a plataforma de chegada: armário laranja sobre pés
-    yaw = facing(0, 92, 0, 70)
-    term = pl.part("ShipTerminal", (0, 3, 92), (5, 4, 1.6), ORANGE, "Metal", orient=(0, yaw, 0), wear=0.05)
+    # ---- ShipTerminal, frente para a plataforma de chegada: armário laranja sobre pés
+    yaw = facing(HX, HZ, PX, PZ)
+    sx_, sz_ = math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))  # lateral da nave
+    bx_, bz_ = -math.sin(math.radians(yaw)), -math.cos(math.radians(yaw))  # frente
+    yaw_ship = yaw
+    term = pl.part("ShipTerminal", (HX, 3, HZ), (5, 4, 1.6), ORANGE, "Metal", orient=(0, yaw, 0), wear=0.05)
     term["ScreenLight"] = light(SODIUM, 0.6, 10)
     term["Panel"] = screen_gui("HANGAR", "Front")
     tree["ShipTerminal"] = term
     ts = {"$className": "Model"}
     for side in (-1, 1):
-        ts[f"Foot{'L' if side < 0 else 'R'}"] = pl.part(f"ShipTerminalStructure/Foot{side}", (side * 2, 0.75, 92),
-                                                       (0.7, 0.5, 1.4), GRAPHITE, "Metal", solid=False, deco=True)
-    ts["Lamp"] = pl.lamp("ShipTerminalStructure/Lamp", (1.9, 5.18, 92.3), (0.4, 0.36, 0.4), MOSS)
+        ts[f"Foot{'L' if side < 0 else 'R'}"] = pl.part(f"ShipTerminalStructure/Foot{side}", (HX + sx_ * side * 2, 0.75, HZ + sz_ * side * 2),
+                                                       (0.7, 0.5, 1.4), GRAPHITE, "Metal", orient=(0, yaw, 0), solid=False, deco=True)
+    ts["Lamp"] = pl.lamp("ShipTerminalStructure/Lamp", (HX + sx_ * 1.9 - bx_ * 0.3, 5.18, HZ + sz_ * 1.9 - bz_ * 0.3), (0.4, 0.36, 0.4), MOSS)
     tree["ShipTerminalStructure"] = ts
 
     # ---- SaleStation e ShopTerminal: quiosque de metal pintado sob telhado, laje de concreto
-    def station(model_name, key, cx, cz, size, y, code_n, title, body, roof_col, lamp_col):
-        yaw = facing(cx, cz, 0, 70)
+    def station(model_name, key, at, face, size, y, code_n, title, body, roof_col, lamp_col):
+        cx, cz = at
+        yaw = facing(cx, cz, *face)
         fx, fz = -math.sin(math.radians(yaw)), -math.cos(math.radians(yaw))  # frente
         rx, rz = math.cos(math.radians(yaw)), -math.sin(math.radians(yaw))  # lateral
         m = {"$className": "Model"}
@@ -441,22 +671,22 @@ def build(pid):
             d[f"Crate{i}"] = pl.part(k, (px, 0.74 + lift + s / 2, pz), (s, s, s * 0.9), WOOD, "WoodPlanks",
                                      orient=(0, yaw + 2 + jitter(k, 5), 0), query=False, wear=0.08)
         sgn, sgf = sign(pl, f"Signs/{title.upper()}", (bx + fx * 0.6, 7.6, bz + fz * 0.6), (11, 3, 0.4),
-                        (0, yaw, 0), f"{code}-{code_n:02d}", title)
+                        (0, yaw, 0), f"{code}-{code_n:02d}", title, faces=("Front", "Back"))
         return m, main, d, sgn, sgf
 
     sale_m, counter, sale_deco, sale_sign, sale_frame = station(
-        "SaleStation", "Counter", 60, 40, (8, 4, 3), 2.5, 2, "Venda", GRAPHITE, ORANGE, MOSS)
+        "SaleStation", "Counter", lay["sale"], lay["sale_face"], (8, 4, 3), 2.5, 2, "Venda", GRAPHITE, ORANGE, MOSS)
     sale_m["Counter"] = counter
     sale_m["Structure"] = sale_deco
     tree["SaleStation"] = sale_m
     _, shop, shop_deco, shop_sign, shop_frame = station(
-        "ShopStructure", "ShopTerminal", -60, 40, (5, 4, 1.6), 3, 3, "Loja", ORANGE, BONE, ORANGE)
+        "ShopStructure", "ShopTerminal", lay["shop"], lay["shop_face"], (5, 4, 1.6), 3, 3, "Loja", ORANGE, BONE, ORANGE)
     tree["ShopTerminal"] = shop
     tree["ShopStructure"] = {"$className": "Model", "Structure": shop_deco}
 
     # ---- Caminhos (12 studs): chapas metálicas gastas, tons variados, sem faixas de luz
     paths = {"$className": "Model"}
-    for i, ((ax, az), (bx, bz)) in enumerate(PATHS):
+    for i, ((ax, az), (bx, bz)) in enumerate(lay["paths"]):
         length = math.hypot(bx - ax, bz - az)
         yaw = math.degrees(math.atan2(bx - ax, bz - az))
         n = max(3, round(length / 9.5))
@@ -471,8 +701,21 @@ def build(pid):
                 CastShadow=False, wear=0.08)
     # postes de luz de sódio ao lado dos caminhos (fora da faixa reservada)
     posts = {"$className": "Model"}
-    for i, (pi_, t, side) in enumerate([(0, 0.38, 1), (0, 0.72, -1), (1, 0.55, 1), (2, 0.55, -1)]):
-        (ax, az), (bx, bz) = PATHS[pi_]
+
+    def lamp_spots():
+        """Até 5 pontos ao lado dos caminhos, livres de áreas reservadas e longe uns dos outros."""
+        chosen, taken = [], []
+        for t in (0.4, 0.7, 0.55, 0.85, 0.25):
+            for side in (1, -1):
+                for pi_, ((ax, az), (bx, bz)) in enumerate(lay["paths"]):
+                    L = math.hypot(bx - ax, bz - az)
+                    x = ax + (bx - ax) * t + (bz - az) / L * side * 7.6
+                    z = az + (bz - az) * t - (bx - ax) / L * side * 7.6
+                    if layout.clearance(pid, x, z) > 0.6 and all(math.hypot(x - u, z - v) > 24 for u, v in taken):
+                        chosen.append((pi_, t, side)), taken.append((x, z))
+        return chosen[:5]
+    for i, (pi_, t, side) in enumerate(lamp_spots()):
+        (ax, az), (bx, bz) = lay["paths"][pi_]
         L = math.hypot(bx - ax, bz - az)
         ux, uz = (bx - ax) / L, (bz - az) / L
         nx, nz = uz * side, -ux * side  # normal ao caminho
@@ -488,34 +731,70 @@ def build(pid):
     tree["Paths"] = paths
     tree["LampPosts"] = posts
 
-    # ---- Mina: piso de chapa, bordas pintadas, faixa de segurança na entrada, lâmpadas nos cantos
-    tree["MiningPlatform"] = pl.part("MiningPlatform", (0, 0.7, -58), (80, 0.4, 44), th["platform"], "DiamondPlate",
-                                     wear=0.04)
+    # ---- Mina: um ou mais pisos (planet_layout), borda pintada e lâmpadas
     mine_trim = {"$className": "Model"}
-    for i, (x, z, sx, sz) in enumerate([(0, -36.4, 79.2, 0.35), (0, -79.6, 79.2, 0.35), (-39.6, -58, 0.35, 43.2), (39.6, -58, 0.35, 43.2)]):
-        mine_trim[f"Edge{i}"] = pl.part(f"MineTrim/Edge{i}", (x, 0.92, z), (sx, 0.04, sz), MUSTARD, "SmoothPlastic",
-                                        solid=False, deco=True, wear=0.12)
-    entry = {"$className": "Model"}
-    hazard_band(pl, entry, "MineTrim/Entry", (-7, -37.4), (7, -37.4), 0.93, 8, across=1.2)
-    mine_trim["Entry"] = entry
-    for i, (sx, sz) in enumerate([(-1, -1), (1, -1), (1, 1), (-1, 1)]):
-        mine_trim[f"Lamp{i}"] = pl.lamp(f"MineTrim/Lamp{i}", (sx * 39.2, 1.05, -58 + sz * 21.2))
+    for i, floor in enumerate(lay["floors"]):
+        main = i == lay["main_floor"]
+        path = "MiningPlatform" if main else f"MineTrim/Floor{i}"
+        tone = th.get("floor_colors", [th["platform"]] * 9)[i]
+        rise = lay.get("lift", 0) * i  # pisos que se cruzam: alturas diferentes, sem piscar
+        if floor[0] == "disc":
+            (fx_, fz_), radius = floor[1:]
+            part = pl.part(path, (fx_, 0.7, fz_), (0.4, radius * 2, radius * 2), tone, th["floor_mat"],
+                           orient=(0, 0, 90), shape="Cylinder", wear=0.04)
+            n = 20 if lay.get("lift") else 8 if radius < 25 else 24
+            for k in range(n):  # aro pintado em pedaços, com falhas de tinta gasta
+                if zlib.crc32(f"{pid}/{i}/{k}".encode()) % 6 == 0:
+                    continue
+                a = 360 / n * (k + 0.5)
+                x, z = layout.polar((fx_, fz_), radius - 0.5, a)
+                mine_trim[f"Edge{i}_{k}"] = pl.part(f"MineTrim/Edge{i}_{k}", (x, 0.92, z),
+                                                    (0.35, 0.04, 2 * math.pi * radius / n * 0.9), MUSTARD, "SmoothPlastic",
+                                                    orient=(0, -a, 0), solid=False, deco=True, wear=0.12)
+            for k in range(4):
+                x, z = layout.polar((fx_, fz_), radius - 0.8, 45 + 90 * k)
+                mine_trim[f"Lamp{i}_{k}"] = pl.lamp(f"MineTrim/Lamp{i}_{k}", (x, 1.05, z))
+        else:
+            (fx_, fz_), length, width, turn = floor[1:]
+            part = pl.part(path, (fx_, 0.7 + rise, fz_), (length, 0.4, width), tone, th["floor_mat"],
+                           orient=(0, turn, 0), wear=0.04)
+            c, sn = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            local = lambda u, w: (fx_ + u * c + w * sn, fz_ - u * sn + w * c)
+            for side in (-1, 1) if not lay.get("lift") else ():
+                x, z = local(0, side * (width / 2 - 0.4))
+                mine_trim[f"Edge{i}_{side}"] = pl.part(f"MineTrim/Edge{i}_{side}", (x, 0.92, z), (length - 0.8, 0.04, 0.35),
+                                                       MUSTARD, "SmoothPlastic", orient=(0, turn, 0), solid=False,
+                                                       deco=True, wear=0.12)
+                for k in range(5):
+                    x, z = local(length * (k / 4 - 0.5) * 0.97, side * (width / 2 - 0.8))
+                    mine_trim[f"Lamp{i}_{side}_{k}"] = pl.lamp(f"MineTrim/Lamp{i}_{side}_{k}", (x, 1.05, z))
+            for k in range(8) if not lay.get("lift") else ():  # tracejado no eixo da avenida
+                x, z = local(-length / 2 + length / 8 * (k + 0.5), 0)
+                mine_trim[f"Dash{k}"] = pl.part(f"MineTrim/Dash{k}", (x, 0.92, z), (6, 0.04, 0.4), BONE, "SmoothPlastic",
+                                                orient=(0, turn, 0), solid=False, deco=True, wear=0.12)
+        if main:
+            tree["MiningPlatform"] = part
+        else:
+            mine_trim[f"Floor{i}"] = part
+    floor_art(pl, pid, lay, mine_trim)
     tree["MineTrim"] = mine_trim
+    tree["MeteorSite"] = meteor_site(pl, *lay["meteor"], th["rim"], th["rim_mat"], f"{code}-05", lay["pad"])
+    tree["Ranking"] = ranking_plaza.plaza(pl, lay["rank"], lay["pad"], pid)
 
     deposits = {"$className": "Folder"}
     ores = zone_ores(pid)
     assert len(ores) == 3, ores
     for col, oid in enumerate(ores):
         name, color = ore_info(oid)
-        x = (-24, 0, 24)[col]
         base_col = mix(color, th["ground"], 0.55)
         f = {"$className": "Folder"}
-        for row, z in enumerate((-46, -58, -70)):
+        for row, (x, z) in enumerate(lay["deposits"][col]):
             f[f"Base{row}"] = pl.part(f"OreDeposits/{oid}/Base{row}", (x, 2.4, z), (7, 3, 6), base_col,
                                       th["rim_mat"], orient=(0, row * 25, 0))
             f[f"Sample{row}"] = pl.part(f"OreDeposits/{oid}/Sample{row}", (x, 5, z), (2.5, 5, 2.5), color,
                                         "SmoothPlastic", orient=(12, row * 30, 15))
-        np_ = pl.part(f"OreDeposits/{oid}/Name", (x, 11, -58), (1, 1, 1), color, solid=False, query=False,
+        nx_, nz_ = (sum(p[k] for p in lay["deposits"][col]) / 3 for k in (0, 1))
+        np_ = pl.part(f"OreDeposits/{oid}/Name", (nx_, 11, nz_), (1, 1, 1), color, solid=False, query=False,
                       Transparency=1, CanTouch=False)
         np_["Label"] = ore_billboard(f"{code}-{'ABC'[col]}", name)
         f["Name"] = np_
@@ -524,28 +803,30 @@ def build(pid):
 
     # ---- Placas (osso, etiqueta numerada laranja, texto tinta)
     signs = {"$className": "Model"}
-    signs["NAVE"], signs["NAVEFrame"] = sign(pl, "Signs/NAVE", (0, 8.2, 93.6), (10, 3, 0.4), (0, 0, 0),
+    signs["NAVE"], signs["NAVEFrame"] = sign(pl, "Signs/NAVE", (HX - bx_ * 1.6, 8.2, HZ - bz_ * 1.6), (10, 3, 0.4), (0, yaw_ship, 0),
                                              f"{code}-01", "Nave")
     for side in (-1, 1):
-        signs[f"NavePost{'L' if side < 0 else 'R'}"] = pl.part(f"Signs/NavePost{side}", (side * 5.4, 4.8, 93.6),
+        signs[f"NavePost{'L' if side < 0 else 'R'}"] = pl.part(f"Signs/NavePost{side}", (HX + sx_ * side * 5.4 - bx_ * 1.6, 4.8, HZ + sz_ * side * 5.4 - bz_ * 1.6),
                                                               (0.6, 9.6, 0.6), GRAPHITE, "Metal", query=False,
                                                               CastShadow=False, wear=0.06)
     signs["VENDA"], signs["VENDAFrame"] = sale_sign, sale_frame
     signs["LOJA"], signs["LOJAFrame"] = shop_sign, shop_frame
+    gx, gz, gyaw = lay["gate"]
+    ux, uz = math.cos(math.radians(gyaw)), -math.sin(math.radians(gyaw))
     for side in (-1, 1):
-        signs[f"MinePost{'L' if side < 0 else 'R'}"] = pl.part(f"Signs/MinePost{side}", (side * 8, 5, -22), (1, 10, 1),
-                                                              GRAPHITE, "Metal", query=False, CastShadow=False,
-                                                              wear=0.06)
-    signs["MINA"], signs["MINAFrame"] = sign(pl, "Signs/MINA", (0, 11, -22), (18, 3, 0.5), (0, 0, 0),
-                                             f"{code}-04", f"Mina de {th['name']}", faces=("Back", "Front"))
-    signs["MineBeam"] = pl.part("Signs/MineBeam", (0, 9.25, -22), (17, 0.5, 0.6), ORANGE, "Metal",
+        tag = "L" if side < 0 else "R"
+        signs[f"MinePost{tag}"] = pl.part(f"Signs/MinePost{side}", (gx + ux * side * 8, 5, gz + uz * side * 8), (1, 10, 1),
+                                          GRAPHITE, "Metal", orient=(0, gyaw, 0), query=False, CastShadow=False, wear=0.06)
+        signs[f"MineLamp{tag}"] = pl.lamp(f"Signs/MineLamp{side}", (gx + ux * side * 6.5, 8.85, gz + uz * side * 6.5),
+                                          (0.5, 0.3, 0.5), glow=(0.8, 14) if side > 0 else None)
+    signs["MINA"], signs["MINAFrame"] = sign(pl, "Signs/MINA", (gx, 11, gz), (18, 3, 0.5), (0, gyaw, 0),
+                                             f"{code}-04", f"Mina {th.get('of', 'de')} {th['name']}", faces=("Back", "Front"))
+    signs["MineBeam"] = pl.part("Signs/MineBeam", (gx, 9.25, gz), (17, 0.5, 0.6), ORANGE, "Metal", orient=(0, gyaw, 0),
                                 solid=False, deco=True, wear=0.06)
-    for side in (-1, 1):
-        signs[f"MineLamp{'L' if side < 0 else 'R'}"] = pl.lamp(f"Signs/MineLamp{side}", (side * 6.5, 8.85, -22),
-                                                               (0.5, 0.3, 0.5), glow=(0.8, 14) if side > 0 else None)
     tree["Signs"] = signs
 
     tree["Art"] = {"$path": f"planet-{pid.lower()}-art.project.json"}
+    tree["Pit"] = {"$path": f"pit-{pid.lower()}.project.json"}  # entrada do Buraco: tools/build_pit.py
     return pl, {"name": f"planet{pid}", "tree": tree}
 
 # ---------------------------------------------------------------- checagens
@@ -600,7 +881,7 @@ def check_sight(pl):
                 a = 2 * math.pi * k / 16
                 fx, fz = tgt[0] + math.cos(a) * dist, tgt[2] + math.sin(a) * dist
                 rx, rz = fx - pl.ox, fz - pl.oz
-                floor = 0.9 if (-40 <= rx <= 40 and -80 <= rz <= -36) else 0.5
+                floor = 0.9 if layout.on_floor(pl.pid, rx, rz) else 0.5
                 head = [fx, floor + 4.5, fz]
                 total += 1
                 ok = False
@@ -619,13 +900,13 @@ def check_sight(pl):
 def check_reserved(pl):
     """Peças sólidas deste gerador dentro das áreas reservadas que não fazem parte do layout jogável."""
     allowed = ("ArrivalPad", "ShipTerminal", "SaleStation/", "ShopStructure/", "MiningPlatform", "OreDeposits/",
-               "Paths/", "Ground/Disc", "Signs/")
+               "Paths/", "Ground/Disc", "Signs/", "MineTrim/Floor", "MeteorSite/")
     out = []
     for p, pr in pl.parts:
         if pr.get("CanCollide", True) is False or p.startswith(allowed):
             continue
         x, z = pr["Position"][0] - pl.ox, pr["Position"][2] - pl.oz
-        if reserved(x, z):
+        if layout.clearance(pl.pid, x, z) < 0:
             out.append(p)
     return out
 
@@ -639,22 +920,23 @@ def count_parts(node):
 
 def main():
     ok = True
-    for pid in ("Vulkar", "Cryon", "Nebulon"):
+    for pid in THEMES:
         pl, data = build(pid)
         path = os.path.join(WORLD, f"planet-{pid.lower()}.project.json")
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(data, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
-        n = count_parts(data["tree"])
+        plaza = count_parts(data["tree"]["Ranking"])
+        n = count_parts(data["tree"]) - plaza
         total, bad = check_sight(pl)
         res = check_reserved(pl)
-        print(f"{pid}: origem X={pl.ox:g} Z={pl.oz:g}; {n} peças; visão {total - len(bad)}/{total} posições livres;"
+        print(f"{pid}: origem X={pl.ox:g} Z={pl.oz:g}; {n} peças + {plaza} da praça do Top 50; visão {total - len(bad)}/{total} posições livres;"
               f" sólidos indevidos em áreas reservadas: {len(res)}")
         for b in bad[:10]:
             print("  bloqueio:", b)
         for r in res:
             print("  reservado:", r)
-        if n > PART_BUDGET or bad or res:
+        if n > PART_BUDGET or plaza > PLAZA_BUDGET or bad or res:
             ok = False
     if not ok:
         print("FALHA nas checagens", file=sys.stderr)

@@ -41,7 +41,6 @@ local function fontFace(family, weight, fallback)
 end
 local TITLE_FONT = fontFace("Oswald", Enum.FontWeight.Bold, Enum.Font.GothamBold)
 local BODY_FONT = fontFace("Nunito", Enum.FontWeight.SemiBold, Enum.Font.GothamMedium)
-local CODE_FONT = fontFace("RobotoMono", Enum.FontWeight.Bold, Enum.Font.Code)
 
 local function reducedMotion()
 	return playerGui:GetAttribute("GalaxyReduceMotion") == true
@@ -387,6 +386,10 @@ local zones = {
 	{ "Praça Orion", "Ponto de chegada de Terra Nova", { "Arrival", "LandingPad" }, 20, PAL.Petrol },
 	-- A caverna vem antes da mina: fica dentro do raio da mina.
 	{ "Caverna Azul", "Tem um sinal estranho aqui dentro", { "Cave", "BackWall" }, 14, PAL.Petrol },
+	{ "Posto de Venda", "Paga 90% do preço, sem caminhada", { "SalePosts", "PostEast", "Counter" }, 11, PAL.Mustard },
+	{ "Posto de Venda", "Paga 90% do preço, sem caminhada", { "SalePosts", "PostWest", "Counter" }, 11, PAL.Mustard },
+	{ Config.Pit.Name, "Quem cavou isto?", { "Pit", "Lever" }, 13, PAL.Plum },
+	{ "Cratera", "Toque o gongo para chamar o guardião", { "MeteorSite", "Pad" }, 16, PAL.Brick },
 	{ "Mina de Terra Nova", "Ferro, cobre e cristal", { "MiningAreas", "MiningPlatform" }, 38, PAL.Orange },
 	{ "Loja Orion", "Ferramentas, mochilas e ovos", { "Shop", "Floor" }, 30, PAL.Mustard },
 	{ "Estação de Venda", "Minério vira Créditos", { "SaleStation", "Counter" }, 22, PAL.Moss },
@@ -411,11 +414,6 @@ for _, zone in ipairs(Config.Zones) do
 		table.insert(zones, { zone.Name, table.concat(ores, ", "), path, 26, paint(zone.Color) })
 	end
 end
--- Etiqueta numerada de cada área de Terra Nova (TN-01, TN-02…).
-for number, zone in ipairs(zones) do
-	zone.Code = string.format("TN-%02d", number)
-end
-
 -- ---------- Planetas (Workspace.Planets.<Id>) ----------
 -- Instalações de cada planeta: nome, subtítulo, caminho, raio e cor.
 -- Os planetas podem ainda não existir: tudo é procurado com FindFirstChild.
@@ -425,10 +423,6 @@ for _, planet in ipairs(Config.Planets) do planetById[planet.Id] = planet end
 local function planetModel(planetId)
 	local planets = workspace:FindFirstChild("Planets")
 	return planets and planets:FindFirstChild(planetId)
-end
-
-local function planetCode(planet)
-	return string.upper(string.sub(planet.Id, 1, 2))
 end
 
 for _, planet in ipairs(Config.Planets) do
@@ -444,15 +438,16 @@ for _, planet in ipairs(Config.Planets) do
 			end
 		end
 		local list = {
+			{ Config.Pit.Name, "O mesmo buraco, visto daqui", { "Pit", "Lever" }, 13, PAL.Plum },
+			{ "Cratera de " .. planet.Name, "Toque o gongo para chamar o guardião", { "MeteorSite", "Pad" }, 16, color },
 			{ "Pouso de " .. planet.Name, "A nave leva de volta ao Hangar", { "ArrivalPad" }, 14, color },
 			{ "Mina de " .. planet.Name, #ores > 0 and table.concat(ores, ", ") or planet.Subtitle,
 				{ "MiningPlatform" }, 40, color },
 			{ "Venda de " .. planet.Name, "Minério vira Créditos", { "SaleStation", "Counter" }, 16, color },
 			{ "Loja de " .. planet.Name, "Ferramentas e mochilas", { "ShopTerminal" }, 16, color },
 		}
-		for number, zone in ipairs(list) do
+		for _, zone in ipairs(list) do
 			zone[6] = planet.Id -- raiz do caminho: Workspace.Planets.<Id>
-			zone.Code = string.format("%s-%02d", planetCode(planet), number)
 			table.insert(zones, zone)
 		end
 	end
@@ -491,9 +486,18 @@ gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 local BANNER_Y = 0.17
+-- Tela larga: a placa ocupa o topo, livre desde que o nível foi para a esquerda.
+local function bannerPosition(shift)
+	local size = gui.AbsoluteSize
+	if size.X >= 900 and size.Y >= 520 then 
+		-- À direita dos instrumentos (que vão até 468 px).
+		return UDim2.fromOffset(math.max(size.X / 2, 694), 10 + shift)
+	end
+	return UDim2.new(0.5, 0, BANNER_Y, shift)
+end
 local banner = Instance.new("CanvasGroup")
 banner.AnchorPoint = Vector2.new(0.5, 0)
-banner.Position = UDim2.new(0.5, 0, BANNER_Y, 0)
+banner.Position = bannerPosition(0)
 banner.Size = UDim2.new(0.86, 0, 0, 76) -- largura relativa: cabe em celular em pé
 banner.BackgroundTransparency = 1
 banner.Visible = false
@@ -524,32 +528,19 @@ plateStroke.Thickness = 1
 plateStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 plateStroke.Parent = plate
 
--- Etiqueta numerada à esquerda (cor da área, texto tinta).
+-- Faixa lateral na cor da área.
 local tag = Instance.new("Frame")
-tag.Size = UDim2.new(0, 64, 1, 0)
+tag.Size = UDim2.new(0, 12, 1, 0)
 tag.BorderSizePixel = 0
 tag.Parent = plate
 local tagCorner = Instance.new("UICorner")
 tagCorner.CornerRadius = UDim.new(0, 5)
 tagCorner.Parent = tag
-local tagEdge = Instance.new("Frame") -- deixa reto o lado que encosta no texto
-tagEdge.AnchorPoint = Vector2.new(1, 0)
-tagEdge.Position = UDim2.new(1, 0, 0, 0)
-tagEdge.Size = UDim2.new(0, 6, 1, 0)
-tagEdge.BorderSizePixel = 0
-tagEdge.Parent = tag
-local tagText = Instance.new("TextLabel")
-tagText.BackgroundTransparency = 1
-tagText.Size = UDim2.fromScale(1, 1)
-tagText.FontFace = CODE_FONT
-tagText.TextSize = 15
-tagText.TextColor3 = PAL.Ink
-tagText.Parent = tag
 
 local zoneTitle = Instance.new("TextLabel")
 zoneTitle.BackgroundTransparency = 1
-zoneTitle.Position = UDim2.new(0, 76, 0, 6)
-zoneTitle.Size = UDim2.new(1, -88, 0, 36)
+zoneTitle.Position = UDim2.new(0, 28, 0, 6)
+zoneTitle.Size = UDim2.new(1, -40, 0, 36)
 zoneTitle.FontFace = TITLE_FONT
 zoneTitle.TextSize = 30
 zoneTitle.TextScaled = true
@@ -562,8 +553,8 @@ titleLimit.MinTextSize = 16
 titleLimit.Parent = zoneTitle
 local zoneSubtitle = Instance.new("TextLabel")
 zoneSubtitle.BackgroundTransparency = 1
-zoneSubtitle.Position = UDim2.new(0, 76, 0, 42)
-zoneSubtitle.Size = UDim2.new(1, -88, 0, 20)
+zoneSubtitle.Position = UDim2.new(0, 28, 0, 42)
+zoneSubtitle.Size = UDim2.new(1, -40, 0, 20)
 zoneSubtitle.FontFace = BODY_FONT
 zoneSubtitle.TextSize = 16
 zoneSubtitle.TextColor3 = PAL.Graphite
@@ -572,28 +563,25 @@ zoneSubtitle.TextTruncate = Enum.TextTruncate.AtEnd
 zoneSubtitle.Parent = plate
 
 local currentZone
+local announced = false -- a chegada ao jogo já tem a placa de Terra Nova
 local bannerToken = 0
 local function showZone(zone)
+	if playerGui:GetAttribute("GalaxyBossBar") then return end -- o lugar é da barra do guardião
 	bannerToken += 1
 	local token = bannerToken
 	zoneTitle.Text = zone[1]
 	zoneSubtitle.Text = zone[2]
-	tagText.Text = zone.Code or "--"
 	tag.BackgroundColor3 = zone[5]
-	tagEdge.BackgroundColor3 = zone[5]
-	-- Texto da etiqueta: tinta em cores claras, giz nas escuras.
-	local _, _, value = zone[5]:ToHSV()
-	tagText.TextColor3 = value > 0.62 and PAL.Ink or Color3.fromHex("#F2EDE3")
 	banner.GroupTransparency = 0
 	banner.Visible = true
 	if not reducedMotion() then
 		-- Desce 10 px e assenta (sem brilho nem pulsação).
-		banner.Position = UDim2.new(0.5, 0, BANNER_Y, -10)
+		banner.Position = bannerPosition(-10)
 		banner.GroupTransparency = 1
 		TweenService:Create(banner, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{ Position = UDim2.new(0.5, 0, BANNER_Y, 0), GroupTransparency = 0 }):Play()
+			{ Position = bannerPosition(0), GroupTransparency = 0 }):Play()
 	else
-		banner.Position = UDim2.new(0.5, 0, BANNER_Y, 0)
+		banner.Position = bannerPosition(0)
 	end
 	task.delay(2.8, function()
 		if token ~= bannerToken then return end
@@ -604,6 +592,10 @@ local function showZone(zone)
 		end)
 	end)
 end
+
+playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(function()
+	if playerGui:GetAttribute("GalaxyBossBar") then banner.Visible = false end
+end)
 
 local zoneClock = 0
 local lastPlanet
@@ -631,15 +623,15 @@ RunService.Heartbeat:Connect(function(dt)
 	if arrived then
 		local planet = planetById[planetId]
 		if planet then
-			local code = planet.Id == "TerraNova" and "TN-00" or planetCode(planet) .. "-00"
-			showZone({ planet.Name, planet.Subtitle, {}, 0, paint(planet.Color), Code = code })
+			showZone({ planet.Name, planet.Subtitle, {}, 0, paint(planet.Color) })
 		end
 		currentZone = found -- não substitui o título do planeta pelo da zona de pouso
 		return
 	end
 	-- Só anuncia ao entrar numa zona nova (sair para o campo aberto não mostra nada).
-	if found and found ~= currentZone then
+	if found and found ~= currentZone and announced then
 		showZone(found)
 	end
+	announced = true
 	currentZone = found
 end)

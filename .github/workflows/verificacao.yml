@@ -57,6 +57,18 @@ jobs:
         if: always()
         run: luau tests/planets.spec.luau
 
+      - name: Testes de regra - guardiões, relíquias, estrelas e eventos
+        if: always()
+        run: luau tests/guardian.spec.luau
+
+      - name: Testes de regra - Buraco Sem Fundo, constelações e expedições
+        if: always()
+        run: luau tests/pit.spec.luau
+
+      - name: Testes da trilha sonora (compassos, tom e uma melodia por lugar)
+        if: always()
+        run: luau tests/music.spec.luau
+
       - name: Testes de balanceamento (progressão crescente, chances, ovos dos planetas)
         if: always()
         run: luau tests/balance.spec.luau
@@ -89,11 +101,36 @@ jobs:
           ls -la build
 
       # O jogo inteiro (servidor + cliente) num Roblox simulado: cena de entrada completa e pulada.
-      - name: Simulação do jogo (cena de entrada)
+      - name: Simulação do jogo (entrada, relevo, mira, meteoros, Top 50, brinquedos, guardião, eventos, Buraco, desafio e conferência)
         if: always()
         run: |
           python3 tools/simulador/simular.py tools/simulador/cenario_entrada.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_pular.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_relevo.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_mira.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_planetas.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_ranking.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_brinquedos.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_chuva.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_reforco.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_eventos.luau & eventos=$!
+          python3 tools/simulador/simular.py tools/simulador/cenario_guardiao.luau & guardiao=$!
+          python3 tools/simulador/simular.py tools/simulador/cenario_buraco.luau & buraco=$!
+          wait $eventos
+          wait $guardiao
+          python3 tools/simulador/simular.py tools/simulador/cenario_fundo.luau & fundo=$!
+          python3 tools/simulador/simular.py tools/simulador/cenario_desafio.luau & desafio=$!
+          python3 tools/simulador/simular.py tools/simulador/cenario_conferencia.luau & conferencia=$!
+          python3 tools/simulador/simular.py tools/simulador/cenario_meteoro_perdido.luau
+          wait $buraco
+          wait $fundo
+          wait $desafio
+          wait $conferencia
+
+      # Dez bots, um de cada perfil, por uma hora virtual: o jogo continua andando com vários jogadores.
+      - name: Bots jogando (amostra)
+        if: always()
+        run: python3 tools/simular_bots.py --bots 10 --servidores 2 --horas 1
 
       # Arquivo do lugar para abrir direto no Studio (aba Actions > execução > Artifacts).
       - name: Publicar o .rbxlx como artefato da execução

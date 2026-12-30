@@ -39,6 +39,10 @@ equal(done[1].Id, "FirstContact", "Missão Primeiro contato")
 equal(player.credits, 50, "Recompensa de 50 Créditos")
 equal(player.fragments, 1, "Recompensa de 1 Fragmento")
 equal(player.xp, 6, "6 minérios = 6 XP")
+local traveler = InventoryModel.new(Config)
+traveler.capacity = 1000
+traveler:Mine("Emberite")
+equal(traveler.xp, Config.Progression.XpPerPlanetOre, "Minério de planeta dá XP em dobro")
 print("PASS: missão de mineração, XP e recompensa.")
 
 -- Missão 2: vender (10 XP por venda).
@@ -60,25 +64,135 @@ for _ = 1, 15 do farmer:Mine("Iron") end
 farmer:SellAll()
 equal(farmer.xp, 6 + 15 + 10, "Venda grande rende o máximo de 10 XP")
 
--- Missão 3: qualquer compra. Missão 4: equipar Lumini (estado já alcançado conclui na hora).
+-- Missão 3: qualquer compra. Missão 5: equipar Lumini (estado já alcançado conclui na hora).
 equal(player:BuyBackpack("Dust02"), true, "Compra mochila")
 local bought = player:Progress("Buy")
 equal(#bought, 1, "Compra conclui Tecnologia aprimorada")
+-- Missão 4: três depósitos com a rachadura acesa.
+equal(player:CurrentMission().Id, "HotCrack", "Missão 4 ativa")
+equal(#player:Progress("Crack"), 0, "Uma rachadura não basta")
+player:Progress("Crack")
+equal(#player:Progress("Crack"), 1, "A terceira conclui Olho na rachadura")
 player.credits = 200
 equal(player:HatchEgg("StarEgg"), true, "Abre Ovo Estelar (Lumini garantida)")
 local pet = player:Progress("Pet", "Lumini")
 equal(#pet, 1, "Lumini equipada conclui Amigo alienígena")
-equal(player:CurrentMission().Id, "UnknownSignal", "Missão 5 ativa")
+-- Missão 6: o próximo depósito vem sempre dourado; quebrá-lo paga 8× o minério.
+equal(player:CurrentMission().Id, "GoldVein", "Missão 6 ativa")
+equal(player:RollGold(0.99), true, "Durante a missão o próximo depósito é dourado")
+local beforeGold = player.credits
+local paid, gold = player:BreakGold("Iron")
+equal(paid, 5 * Config.GoldVein.ValueFactor, "Veio dourado de ferro paga 40")
+equal(#gold, 1, "Veio dourado conclui a missão 6")
+equal(player.credits - beforeGold, paid + gold[1].Credits, "Créditos do veio e da missão")
 
--- Missão 5 exige nível 3 (acesso à caverna azul).
+-- Missão 7: liberar as Minas do Leste (nível 2 + 1.000).
+equal(player:CurrentMission().Id, "EastMines", "Missão 7 ativa")
+player.xp, player.credits = 100, 1000
+equal((player:UnlockZone("East")), true, "Libera o Leste")
+equal(#player:Progress(nil), 1, "Área liberada conclui a missão 7")
+
+-- Missão 8 exige nível 3 (acesso à caverna azul) e abre os contratos.
+equal(player:CurrentMission().Id, "UnknownSignal", "Missão 8 ativa")
 equal(player:CanUseTransmitter(), false, "Transmissor bloqueado abaixo do nível 3")
+equal(#player.contracts, 0, "Contratos fechados antes do transmissor")
 player.xp = 250
 equal(player:CanUseTransmitter(), true, "Transmissor liberado no nível 3")
-equal(#player:Progress("Transmitter"), 1, "Transmissor conclui a campanha")
+equal(#player:Progress("Transmitter"), 1, "Transmissor conclui a missão 8")
+equal(#player.contracts, Config.Contracts.Slots, "Contratos abertos depois do transmissor")
+
+-- Missão 9: primeira descida no Buraco Sem Fundo.
+equal(player:CurrentMission().Id, "PitFirst", "Missão 9 ativa")
+equal(#select(2, player:ReachDepth(4)), 0, "Andar 4 ainda não basta")
+equal(#select(2, player:ReachDepth(5)), 1, "Andar 5 conclui a missão 9")
+
+-- Missão 10: meteoro. O prêmio segue o melhor minério que o jogador já quebra.
+equal(player:CurrentMission().Id, "StarFall", "Missão 10 ativa")
+local fragmentsBefore, valueBefore = player.fragments, player:BestViableOre().Value
+local meteorPaid, meteorFragments, _, meteorMissions = player:RewardMeteor()
+equal(meteorPaid, valueBefore * Config.Meteor.RewardOres, "Prêmio do meteoro")
+equal(#meteorMissions, 1, "Meteoro conclui a missão 10")
+equal(player.fragments, fragmentsBefore + meteorFragments + meteorMissions[1].Fragments, "Fragmentos do meteoro e da missão")
+
+-- Missões de área em sequência: as já liberadas concluem na hora.
+for _, area in ipairs(Config.Zones) do player.zones[area.Id] = true end
+equal(#player:Progress(nil), 1, "Abismo já liberado conclui na hora")
+equal(player:CurrentMission().Id, "FirstStar", "Depois do Abismo vem a primeira estrela")
+player.cores = Config.Sky[1].Stars[1].Cost
+equal(player:LightStar(Config.Sky[1].Stars[1].Id), true, "Estrela acesa")
+equal(#player:Progress(nil), 1, "A primeira estrela conclui a missão")
+equal(player:CurrentMission().Id, "Reinforce", "Depois da estrela vem o reforço")
+player.toolId, player.credits = "Tool10", 1e6
+equal(player:Reinforce(), true, "Reforço feito")
+equal(#player:Progress("Reinforce"), 1, "O primeiro reforço conclui a missão")
+equal(player:CurrentMission().Id, "FirstTrip", "Depois do reforço vem a primeira expedição")
+equal(player:SendPet("Lumini", "Walk", 0), true, "Pet enviado")
+equal(#player:Progress("Expedition"), 1, "A primeira expedição conclui a missão")
+equal(player:CurrentMission().Id, "BossTerraNova", "Agora é a vez do guardião")
+player.pitBest = 250
+-- Cada mundo: licença, missão do meio e guardião. O estado já alcançado conclui na hora.
+for _, planet in ipairs(Config.Planets) do player.relics[planet.Id] = 1 end
+player.petStars.Lumini = 5
+local kinds = {}
+while player:CurrentMission() and player:CurrentMission().Id ~= "SixSevenOre" do
+	local mission = player:CurrentMission()
+	if player:MissionSatisfied(mission) then
+		player:Progress(nil)
+	else
+		kinds[mission.Kind] = true
+		equal(#player:Progress(mission.Kind, mission.Target, mission.Count - 1), 0, mission.Id .. " não conclui antes da hora")
+		equal(#player:Progress(mission.Kind, "outro alvo") <= (mission.Target and 0 or 9), true, mission.Id .. " só conta o alvo certo")
+		if player:CurrentMission() == mission then player:Progress(mission.Kind, mission.Target) end
+		equal(player:CurrentMission() ~= mission, true, mission.Id .. " conclui na contagem certa")
+	end
+end
+equal(kinds.Mine and kinds.Gold and kinds.Hatch and kinds.Crack and kinds.Meteor, true, "As missões do meio são variadas")
+equal(player:CurrentMission().Id, "SixSevenOre", "No fim de Brainrot: Seis sete")
+player.relics.Brainrot = nil
+for index = 1, 67 do
+	equal(#player:Progress("Mine", "SixSevenium"), index == 67 and 1 or 0, "Seis sete conclui na 67ª")
+end
+equal(player:CurrentMission().Id, "BossBrainrot", "O último guardião")
+local _, _, finale = player:DefeatGuardian("Brainrot", false)
+equal(#finale, 1, "Vencer Don Sessentassete Supremo conclui a missão")
+-- O fim da história: andares e pedidos da Vó se revezam.
+local function deliver(count)
+	for _ = 1, count do
+		local item = player:PotRequest()
+		player.pot.ReadyAt = player.playSeconds
+		for _ = 1, item.Count do player:PotMine(item.Ore) end
+	end
+	return #player:Progress(nil)
+end
+equal(player:CurrentMission().Id, "Pit260", "Falta o fim da história")
+equal(#select(2, player:ReachDepth(260)), 1, "Andar 260")
+equal(player:CurrentMission().Id, "Pot3", "Três ingredientes")
+equal(deliver(2), 0, "Dois ingredientes não bastam")
+equal(deliver(1), 1, "O terceiro ingrediente conclui")
+equal(#select(2, player:ReachDepth(275)), 1, "Andar 275")
+equal(#select(2, player:ReachDepth(299)), 1, "O andar 299 vale pelo 290")
+equal(player:CurrentMission().Id, "Pot8", "Quase lá: falta a panela")
+equal(#select(2, player:ReachDepth(300)), 0, "O fundo só fecha a campanha depois da panela")
+equal(deliver(5), 2, "O oitavo ingrediente conclui, e o fundo já alcançado conclui junto")
 equal(player:CurrentMission(), nil, "Campanha concluída")
-equal(player.fragments, 5, "5 Fragmentos ao todo")
 equal(#player:Progress("Mine", "Iron"), 0, "Sem missões depois da campanha")
-print("PASS: cinco missões em sequência, estado já alcançado e nível da caverna.")
+print("PASS: campanha completa em sequência, estado já alcançado e nível da caverna.")
+
+-- Veio dourado: chance da configuração e garantia depois de PityOres quebras.
+local digger = InventoryModel.new(Config)
+equal(digger:RollGold(Config.GoldVein.Chance), false, "Sorteio acima da chance não dá dourado")
+equal(digger:RollGold(0), true, "Sorteio abaixo da chance dá dourado")
+for _ = 1, Config.GoldVein.PityOres - 1 do equal(digger:RollGold(0.99), false, "Sem dourado antes da garantia") end
+equal(digger:RollGold(0.99), true, "Garantia de veio dourado")
+print("PASS: veio dourado e meteoro.")
+
+-- Saves da versão 2: quem terminou a campanha antiga continua depois do transmissor.
+local oldEnd = InventoryModel.fromData(Config, { Version = 2, MissionIndex = 6 })
+equal(oldEnd:CurrentMission().Id, "StarFall", "Campanha antiga concluída segue no meteoro")
+equal(#oldEnd.contracts, Config.Contracts.Slots, "Contratos continuam abertos")
+equal(InventoryModel.fromData(Config, { Version = 2, MissionIndex = 5 }):CurrentMission().Id, "GoldVein", "Quem estava no transmissor faz as novas antes")
+equal(InventoryModel.fromData(Config, { Version = 3, MissionIndex = 6 }):CurrentMission().Id, "EastMines", "Versão 3 não é deslocada")
+print("PASS: migração da campanha.")
 
 -- Missões encadeadas: se a compra já aconteceu, a missão 3 conclui ao chegar nela.
 local eager = InventoryModel.new(Config)
@@ -87,7 +201,7 @@ eager:Purchase("TitaniumDrill")
 eager.missionIndex = 3
 equal(#eager:Progress(nil), 1, "Compra anterior conclui a missão 3 na hora")
 
--- Renascimento: custo 50.000 × (n + 1), +25% na venda; mantém pets, XP e missões.
+-- Renascimento: custo 50.000 × 3 ^ n, +25% na venda; mantém pets, XP e missões.
 local reborn = InventoryModel.new(Config)
 reborn.credits = 49999
 equal(reborn:Rebirth(), false, "Sem Créditos suficientes")
@@ -108,7 +222,7 @@ equal(snap.OwnedUpgrades.TitaniumDrill, nil, "Ferramentas compradas reiniciadas"
 equal(snap.EquippedPet, "Lumini", "Pet mantido")
 equal(snap.Xp, 500, "XP mantida")
 equal(snap.Rebirths, 1, "1 renascimento")
-equal(snap.RebirthCost, 100000, "Próximo custa 100.000")
+equal(snap.RebirthCost, 150000, "Próximo custa 150.000")
 reborn:Add("Crystal")
 equal(reborn:Sell(), 37, "Cristal 30 × 1,25 = 37 (arredonda para baixo)")
 equal(reborn.lifetimeCredits, 37, "Créditos ganhos acumulados")
@@ -145,7 +259,7 @@ local broken = InventoryModel.fromData(Config, {
 	OwnedPets = { Ghost = true },
 	EquippedPet = "Ghost",
 	Xp = 0 / 0,
-	MissionIndex = 99,
+	Version = InventoryModel.SaveVersion, MissionIndex = 99,
 })
 local fixed = broken:Snapshot()
 equal(fixed.Weight, 3, "Só ferro válido")
@@ -292,7 +406,7 @@ equal(veteran.contracts[1].Kind, "Hatch", "Contrato concluído é trocado por um
 local reloaded = InventoryModel.fromData(Config, veteran:Serialize())
 equal(#reloaded.contracts, Config.Contracts.Slots, "Contratos salvos")
 equal(reloaded.contracts[1].Kind, "Hatch", "Contrato preservado")
-local tampered = InventoryModel.fromData(Config, { MissionIndex = #Config.Missions + 1,
+local tampered = InventoryModel.fromData(Config, { Version = InventoryModel.SaveVersion, MissionIndex = #Config.Missions + 1,
 	Contracts = { { Kind = "Mine", Target = "Unobtainium", Count = 5 }, { Kind = "Hack", Count = 1 } } })
 equal(#tampered.contracts, Config.Contracts.Slots, "Contratos inválidos descartados e repostos")
 print("PASS: contratos da Orion.")
@@ -337,9 +451,22 @@ equal(buyer.perks.Sale, 1, "Melhorias mantidas ao renascer")
 local kept = InventoryModel.fromData(Config, buyer:Serialize())
 equal(kept.capacity, 24, "Melhorias salvas")
 local maxed = InventoryModel.fromData(Config, { Perks = { Capacity = 99, Hack = 3 } })
-equal(maxed.perks.Capacity, 5, "Nível limitado ao máximo")
+equal(maxed.perks.Capacity, #Config.Perks[1].Costs, "Nível limitado ao máximo")
 equal(maxed.perks.Hack, nil, "Melhoria desconhecida descartada")
 maxed.fragments = 100
 equal(select(1, maxed:BuyPerk("Capacity")), false, "Não passa do nível máximo")
 print("PASS: loja de Fragmentos.")
 
+
+-- Tempo de jogo do Top 50: conta só online, não volta e é salvo.
+local runner = InventoryModel.new(Config)
+runner:AddPlayTime(90.5)
+runner:AddPlayTime(-30)
+equal(runner.playSeconds, 90.5, "Tempo negativo não volta o relógio")
+equal(runner:Snapshot().PlaySeconds, 90, "Estado do jogador em segundos inteiros")
+equal(InventoryModel.fromData(Config, runner:Serialize()).playSeconds, 90, "Tempo de jogo salvo")
+local old = InventoryModel.fromData(Config, { Credits = 10 })
+equal(old.playSeconds, 0, "Perfil antigo começa a contar agora")
+old:AddPlayTime(60)
+equal(InventoryModel.fromData(Config, old:Serialize()).playSeconds, 60, "E continua contando depois de salvar")
+print("PASS: tempo de jogo do Top 50.")

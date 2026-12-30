@@ -33,8 +33,6 @@
 --   Theme.contrastText(color)                    Ink ou Chalk, o que ler melhor sobre `color`.
 --   Theme.Font.Mono                              RobotoMono (reserva Code) para números.
 --   Theme.meter(track, fill, options?)           options.Segments (padrão 10).
---   Theme.window(..., { Tag = "LJ-01" })          etiqueta do cabeçalho; também aceita o
---                                                título "LJ-01  Loja Orion" (separa sozinho).
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
@@ -144,7 +142,7 @@ function Theme.format(value): string
 	number = math.round(math.abs(number) * 10) / 10
 	local whole = math.floor(number)
 	local tenth = math.round((number - whole) * 10)
-	local grouped = string.format("%d", whole)
+	local grouped = string.format("%.0f", whole)
 	local count = 1
 	while count > 0 do
 		grouped, count = string.gsub(grouped, "^(%d+)(%d%d%d)", "%1.%2")
@@ -155,17 +153,62 @@ function Theme.format(value): string
 	return (negative and "-" or "") .. grouped
 end
 
--- Versão curta: 1,25 mi a partir de um milhão.
+-- Versão curta: 1,25 mi a partir de um milhão, 1,25 bi a partir de um bilhão.
+-- Maiúsculas com acento: string.upper só conhece ASCII ("Lendário" viraria "LENDáRIO").
+local ACCENTS = { ["á"] = "Á", ["à"] = "À", ["â"] = "Â", ["ã"] = "Ã", ["é"] = "É", ["ê"] = "Ê", ["í"] = "Í", ["ó"] = "Ó", ["ô"] = "Ô", ["õ"] = "Õ",
+	["ú"] = "Ú", ["ç"] = "Ç" }
+function Theme.upper(text: string): string
+	return (string.gsub(string.upper(text), "[\xC2-\xC3][\x80-\xBF]", ACCENTS))
+end
+
+-- Quem continua depois de zerar passa dos quatrilhões; daí em diante, quintilhões e sextilhões.
+local COMPACT_UNITS = { { 1e21, " sex" }, { 1e18, " qui" }, { 1e15, " qua" }, { 1e12, " tri" }, { 1e9, " bi" }, { 1e6, " mi" } }
+-- Fileira de estrelas de pet: losangos cheios (ganhas) e vazados (por ganhar).
+function Theme.pips(parent, size, maximum)
+	local row = Instance.new("Frame")
+	row.Name = "Estrelas"
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.fromOffset(maximum * size * 1.5, size * 1.5)
+	local pips = {}
+	for index = 1, maximum do
+		local pip = Instance.new("Frame")
+		pip.AnchorPoint = Vector2.new(0.5, 0.5)
+		pip.Position = UDim2.new((index - 0.5) / maximum, 0, 0.5, 0)
+		pip.Size = UDim2.fromOffset(size, size)
+		pip.Rotation = 45
+		pip.BorderSizePixel = 0
+		pip.ZIndex = 4
+		Theme.round(pip, 2)
+		Theme.stroke(pip, Theme.Color.Shadow, 1)
+		pip.Parent = row
+		pips[index] = pip
+	end
+	row.Parent = parent
+	return row, function(count)
+		for index, pip in ipairs(pips) do
+			pip.BackgroundColor3 = index <= count and Theme.Color.Gold or Theme.Color.Graphite
+			pip.BackgroundTransparency = index <= count and 0 or 0.35
+		end
+	end
+end
+
 function Theme.compact(value): string
 	local number = tonumber(value) or 0
 	if math.abs(number) < 1000000 then
 		return Theme.format(number)
 	end
-	local text = string.format("%.2f", number / 1000000)
+	local unit, suffix = 1e6, " mi"
+	for _, step in ipairs(COMPACT_UNITS) do
+		if math.abs(number) >= step[1] then
+			unit, suffix = step[1], step[2]
+			break
+		end
+	end
+	local text = string.format("%.2f", number / unit)
 	text = string.gsub(text, "0+$", "")
 	text = string.gsub(text, "%.$", "")
 	text = string.gsub(text, "%.", ",")
-	return text .. " mi"
+	return text .. suffix
 end
 
 -- Luminância relativa (WCAG) para escolher texto legível.
@@ -397,7 +440,7 @@ function Theme.hazardStripe(parent: Instance, options)
 	return stripe
 end
 
--- Etiqueta (adesivo) com código curto em mono: "LJ-01", "VENDA", "A-03".
+-- Etiqueta (adesivo) com texto curto em mono: "VENDA", "PRÓXIMA".
 function Theme.tag(parent: Instance, text: string, color: Color3?, textColor: Color3?)
 	local back = color or C.Bone
 	local tag = Instance.new("TextLabel")
@@ -951,6 +994,13 @@ iconDrawers.rocket = function(p, accent, ink, light)
 	p:mark(13.5, 8, 5, 5, accent, 2.5)
 	p:mark(12, 18, 8, 2, shade(light, 0.4), 0)
 end
+iconDrawers.clock = function(p, accent, ink, light)
+	p:fill(13, 1, 6, 4, accent, 1)
+	p:fill(4, 5, 24, 24, accent, 12)
+	p:mark(7, 8, 18, 18, light, 9)
+	p:mark(15, 10, 2.5, 8, ink, 1)
+	p:mark(15, 16, 7, 2.5, ink, 1)
+end
 iconDrawers.trophy = function(p, accent, ink, light)
 	p:fill(4, 6, 6, 8, shade(accent, 0.2), 3)
 	p:fill(22, 6, 6, 8, shade(accent, 0.2), 3)
@@ -1114,6 +1164,301 @@ iconDrawers.starOre = function(p, accent, ink, light)
 	p:mark(13.5, 13.5, 5, 5, light, 2.5)
 end
 
+-- Minérios e planeta de Brainrot
+iconDrawers.bananaOre = function(p, accent, ink, light)
+	p:fill(20, 2, 5, 7, shade(C.Gold, 0.55), 1, 20)
+	p:fill(16, 6, 10, 10, accent, 3, 20)
+	p:fill(12, 13, 11, 10, accent, 3, 40)
+	p:fill(4, 19, 13, 9, accent, 3, 12)
+	p:mark(17, 10, 4, 5, light, 2)
+	p:mark(22, 11, 4, 5, light, 2)
+	p:mark(18.5, 12, 2, 2.5, ink, 1)
+	p:mark(23.5, 13, 2, 2.5, ink, 1)
+	p:mark(7, 22, 7, 2, tint(accent, 0.5), 1, 12)
+end
+iconDrawers.auraOre = function(p, accent, ink, light)
+	p:fill(5, 1.5, 22, 3, C.Gold, 1.5)
+	p:layer()
+	p:fill(8, 8, 16, 20, accent, 2)
+	p:fill(10, 5, 12, 12, tint(accent, 0.35), 1, 45)
+	p:mark(6, 14, 20, 3, ink, 0)
+	p:mark(8, 16, 7, 4, ink, 0)
+	p:mark(17, 16, 7, 4, ink, 0)
+	p:mark(9, 15, 2, 2, light, 0)
+	p:mark(18, 15, 2, 2, light, 0)
+	p:mark(13, 23, 7, 1.5, ink, 0, -10)
+end
+iconDrawers.sixSevenOre = function(p, accent, ink, light)
+	p:fill(3, 7, 5, 18, C.Gold, 2)
+	p:fill(3, 5, 11, 5, C.Gold, 2)
+	p:fill(3, 14, 12, 5, C.Gold, 2)
+	p:fill(10, 14, 5, 13, C.Gold, 2)
+	p:fill(3, 22, 12, 5, C.Gold, 2)
+	p:fill(17, 5, 12, 5, accent, 2)
+	p:fill(20.5, 7, 5, 21, accent, 2, 20)
+	p:mark(5, 8, 2, 4, light, 1)
+	p:mark(19, 6.5, 5, 1.5, light, 0)
+end
+iconDrawers.planetBrainrot = function(p, accent, ink, light)
+	p:fill(4, 4, 24, 24, C.Pink, 12)
+	p:mark(7, 7, 8, 5, tint(C.Pink, 0.5), 2.5, -20)
+	p:mark(6, 21, 9, 4, C.Gold, 2, 10)
+	p:mark(9, 12, 6, 8, light, 3)
+	p:mark(17, 12, 6, 8, light, 3)
+	p:mark(11, 14.5, 3, 4, ink, 1.5)
+	p:mark(18, 14.5, 3, 4, ink, 1.5)
+	p:mark(13, 23, 8, 2, ink, 1, -6)
+end
+
+-- Minérios e planetas de Lanchônia, Banhônia e Recreio
+local function gaze(p, x, y, gap, size, ink, light)
+	for side = 0, 1 do
+		p:mark(x + side * gap, y, size, size * 1.15, light, size / 2)
+		p:mark(x + side * gap + size * 0.3, y + size * 0.35, size * 0.5, size * 0.6, ink, size * 0.25)
+	end
+end
+iconDrawers.cheeseOre = function(p, accent, ink, light)
+	p:fill(3, 9, 26, 19, accent, 3)
+	p:fill(3, 5, 26, 6, C.Orange, 2)
+	p:mark(5, 22, 5, 4, shade(accent, 0.25), 2)
+	p:mark(22, 20, 5, 5, shade(accent, 0.25), 2.5)
+	p:mark(24, 12, 3, 3, shade(accent, 0.25), 1.5)
+	gaze(p, 9, 13, 8, 6, ink, light)
+	p:mark(13, 23, 7, 1.8, ink, 0.9)
+end
+iconDrawers.ketchupOre = function(p, accent, ink, light)
+	p:fill(14, 0, 4, 6, light, 1)
+	p:fill(10, 4, 12, 6, light, 1.5)
+	p:layer()
+	p:fill(6, 9, 20, 21, accent, 4)
+	p:mark(6, 21, 20, 6, light, 0)
+	p:mark(13, 22, 6, 4, accent, 2)
+	gaze(p, 9.5, 12, 7, 6, ink, light)
+end
+iconDrawers.baconOre = function(p, accent, ink, light)
+	for step = 0, 3 do
+		p:fill(4 + step % 2 * 3, 2 + step * 7, 21, 8, accent, 2, step % 2 == 0 and -8 or 8)
+	end
+	for step = 0, 3 do
+		p:mark(8 + step % 2 * 3, 3 + step * 7, 3, 7, tint(accent, 0.75), 0, step % 2 == 0 and -8 or 8)
+		p:mark(19 + step % 2 * 3, 3 + step * 7, 2, 7, tint(accent, 0.75), 0, step % 2 == 0 and -8 or 8)
+	end
+	gaze(p, 11, 11, 7, 6, ink, light)
+end
+iconDrawers.soapOre = function(p, accent, ink, light)
+	p:fill(2, 9, 28, 19, accent, 8, -6)
+	p:mark(6, 12, 20, 12, tint(accent, 0.35), 5, -6)
+	gaze(p, 9.5, 12, 8, 6, ink, light)
+	p:mark(14, 21, 6, 1.8, ink, 0.9, -6)
+	p:fill(21, 1, 8, 8, tint(C.Teal, 0.6), 4)
+	p:fill(15, 3, 5, 5, tint(C.Teal, 0.6), 2.5)
+end
+iconDrawers.sudsOre = function(p, accent, ink, light)
+	p:fill(2, 15, 14, 14, accent, 7)
+	p:fill(16, 15, 14, 14, accent, 7)
+	p:fill(7, 5, 18, 18, light, 9)
+	p:mark(5, 22, 6, 4, light, 2)
+	p:mark(21, 22, 6, 4, light, 2)
+	gaze(p, 9.5, 10, 7.5, 6, ink, light)
+	p:mark(14, 19, 4, 4, ink, 2)
+end
+iconDrawers.duckOre = function(p, accent, ink, light)
+	p:fill(3, 15, 25, 14, accent, 7)
+	p:fill(8, 3, 17, 16, accent, 8)
+	p:fill(12, 13, 12, 5, C.Orange, 2)
+	p:mark(5, 19, 9, 6, shade(accent, 0.18), 3)
+	gaze(p, 10.5, 6, 7, 5.5, ink, light)
+end
+iconDrawers.eraserOre = function(p, accent, ink, light)
+	p:fill(6, 2, 20, 16, accent, 5, 8)
+	p:fill(4, 21, 20, 8, C.Blue or C.Teal, 2, 8)
+	p:layer()
+	p:fill(4, 15, 22, 9, light, 1, 8)
+	p:mark(6, 18, 17, 2, C.Orange, 0, 8)
+	gaze(p, 10, 5, 7.5, 6, ink, light)
+end
+iconDrawers.chalkOre = function(p, accent, ink, light)
+	p:fill(3, 9, 7, 20, C.Pink, 2, -8)
+	p:fill(22, 8, 7, 21, C.Gold, 2, 8)
+	p:layer()
+	p:fill(10, 2, 12, 28, light, 3)
+	p:mark(10, 21, 12, 6, C.Moss, 0)
+	gaze(p, 10.8, 7, 5.4, 4.8, ink, light)
+	p:mark(14, 16, 4, 1.6, ink, 0.8)
+end
+iconDrawers.gradeOre = function(p, accent, ink, light)
+	p:fill(3, 2, 26, 28, light, 1, -4)
+	for line = 0, 4 do p:mark(4, 7 + line * 5, 24, 1, tint(C.Teal, 0.5), 0, -4) end
+	p:mark(7, 8, 4.5, 16, accent, 1)
+	p:mark(5, 10, 4, 3.5, accent, 1, -30)
+	p:ring(14, 8, 12, 16, accent, 4.2, 0)
+end
+iconDrawers.planetLanchonia = function(p, accent, ink, light)
+	p:fill(3, 3, 26, 13, C.Gold, 8)
+	p:fill(2, 14, 28, 4, C.Moss, 2)
+	p:fill(3, 17, 26, 5, shade(C.Orange, 0.55), 2)
+	p:fill(3, 21, 26, 8, C.Gold, 4)
+	p:mark(6, 17, 9, 3, C.Orange, 0)
+	gaze(p, 9, 6, 8, 6, ink, light)
+	p:mark(6, 6, 2, 1.5, light, 0.7, 20)
+	p:mark(25, 7, 2, 1.5, light, 0.7, -20)
+end
+iconDrawers.planetBanhonia = function(p, accent, ink, light)
+	p:fill(3, 4, 26, 26, accent, 13)
+	p:mark(3, 20, 26, 7, light, 3.5)
+	p:mark(5, 17, 8, 7, light, 3.5)
+	p:mark(17, 17, 9, 7, light, 4)
+	gaze(p, 9, 9, 8, 6, ink, light)
+	p:fill(12, 0, 9, 7, C.Gold, 3.5)
+	p:mark(20, 2, 4, 2, C.Orange, 1)
+end
+iconDrawers.planetRecreio = function(p, accent, ink, light)
+	p:fill(3, 4, 26, 26, light, 13)
+	for line = 0, 3 do p:mark(line == 0 and 7 or 4, 10 + line * 5, line == 0 and 18 or 24, 1.2, tint(accent, 0.3), 0) end
+	p:mark(9, 6, 1.4, 21, C.Orange, 0)
+	gaze(p, 10.5, 10, 8, 6, ink, light)
+	p:fill(21, -1, 5, 17, C.Gold, 1, 32)
+	p:mark(13, 21, 7, 2, ink, 1)
+end
+
+-- Minérios e planetas de Pixelônia, Pijâmia e Festolândia
+iconDrawers.tokenOre = function(p, accent, ink, light)
+	p:fill(3, 23, 13, 6, shade(accent, 0.2), 2)
+	p:fill(17, 24, 12, 5, shade(accent, 0.2), 2)
+	p:layer()
+	p:fill(5, 2, 22, 22, accent, 11)
+	p:ring(8, 5, 16, 16, shade(accent, 0.25), 2, 0)
+	gaze(p, 10, 8, 7, 5.5, ink, light)
+	p:mark(13, 17, 6, 1.8, ink, 0.9)
+end
+iconDrawers.pixelOre = function(p, accent, ink, light)
+	p:fill(3, 18, 6, 11, shade(accent, 0.35), 0)
+	p:fill(23, 14, 6, 15, shade(accent, 0.35), 0)
+	p:fill(9, 6, 14, 23, accent, 0)
+	p:fill(12, 2, 8, 5, tint(accent, 0.45), 0)
+	p:mark(9, 24, 5, 5, tint(accent, 0.45), 0)
+	p:mark(18, 19, 5, 5, shade(accent, 0.35), 0)
+	for side = 0, 1 do
+		p:mark(10.5 + side * 6.5, 10, 4.5, 5.5, light, 0)
+		p:mark(12.5 + side * 6.5, 11.5, 2.5, 4, ink, 0)
+	end
+	p:mark(13, 18, 5, 1.8, ink, 0)
+end
+iconDrawers.lifeOre = function(p, accent, ink, light)
+	p:fill(5, 4, 8, 6, accent, 0)
+	p:fill(19, 4, 8, 6, accent, 0)
+	p:fill(2, 8, 28, 9, accent, 0)
+	p:fill(6, 16, 20, 5, accent, 0)
+	p:fill(10, 20, 12, 4, accent, 0)
+	p:fill(13.5, 23, 5, 5, accent, 0)
+	p:mark(5, 9, 4, 4, tint(accent, 0.7), 0)
+	gaze(p, 10, 9, 7, 5.5, ink, light)
+	p:mark(13, 17.5, 6, 1.8, ink, 0)
+end
+iconDrawers.pillowOre = function(p, accent, ink, light)
+	p:fill(3, 20, 26, 9, tint(C.Blue or C.Teal, 0.4), 4, 2)
+	p:layer()
+	p:fill(4, 4, 24, 18, accent, 6, -5)
+	p:fill(2, 3, 5, 5, accent, 2, 20)
+	p:fill(25, 17, 5, 5, accent, 2, 20)
+	gaze(p, 9.5, 9, 7.5, 5.5, ink, light)
+	p:mark(9, 8.5, 7, 3, shade(accent, 0.2), 1)
+	p:mark(16.5, 8, 7, 3, shade(accent, 0.2), 1)
+	p:mark(14, 17, 4, 3, ink, 1.5)
+end
+iconDrawers.blanketOre = function(p, accent, ink, light)
+	for layer = 0, 2 do p:fill(3 + layer, 23 - layer * 5, 26 - layer * 2, 6, layer % 2 == 0 and accent or tint(accent, 0.35), 3) end
+	p:mark(7, 13, 3, 16, light, 0)
+	p:mark(22, 13, 3, 16, light, 0)
+	p:layer()
+	p:fill(8, 1, 16, 15, accent, 7)
+	p:mark(10, 5, 12, 9, shade(accent, 0.6), 4.5)
+	gaze(p, 10.8, 6.5, 5.6, 4.8, ink, light)
+end
+iconDrawers.dreamOre = function(p, accent, ink, light)
+	p:fill(5, 3, 20, 20, accent, 10)
+	p:mark(16, 3, 10, 14, shade(accent, 0.55), 6)
+	gaze(p, 7, 9, 5.4, 4.8, ink, light)
+	p:mark(9, 16, 5, 1.6, ink, 0.8)
+	p:layer()
+	p:fill(3, 20, 12, 9, light, 4.5)
+	p:fill(12, 18, 12, 11, light, 5.5)
+	p:fill(20, 21, 9, 8, light, 4)
+	p:mark(21, 7, 4, 4, light, 0, 45)
+end
+iconDrawers.confettiOre = function(p, accent, ink, light)
+	p:fill(12, 23, 8, 7, accent, 1)
+	p:fill(9.5, 17, 13, 7, light, 1)
+	p:fill(7, 11, 18, 7, accent, 1)
+	p:fill(5, 9, 22, 4, C.Gold, 1)
+	gaze(p, 10, 14, 7, 5, ink, light)
+	for index, spec in ipairs({ { 6, 2 }, { 12, 4 }, { 17, 1 }, { 22, 4 }, { 26, 1 }, { 2, 6 } }) do
+		p:mark(spec[1], spec[2], 4, 2.5, index % 3 == 0 and C.Pink or index % 3 == 1 and C.Orange or C.Moss, 0, index * 40)
+	end
+end
+iconDrawers.balloonOre = function(p, accent, ink, light)
+	p:fill(1, 8, 11, 13, C.Teal, 5.5, -10)
+	p:fill(20, 8, 11, 13, C.Gold, 5.5, 10)
+	p:layer()
+	p:fill(7, 1, 18, 21, accent, 9)
+	p:fill(14, 21, 4, 3, accent, 1)
+	p:mark(15.4, 24, 1.2, 7, light, 0)
+	p:mark(9.5, 4, 3, 5, tint(accent, 0.7), 1.5, 20)
+	gaze(p, 10.5, 9, 6.5, 5.5, ink, light)
+	p:mark(14, 17, 5, 1.7, ink, 0.8)
+end
+iconDrawers.brigadeiroOre = function(p, accent, ink, light)
+	p:fill(4, 3, 24, 23, accent, 11)
+	for index, spec in ipairs({ { 9, 5 }, { 15, 4 }, { 21, 7 }, { 6, 11 }, { 24, 13 } }) do
+		p:mark(spec[1], spec[2], 4, 1.8, index % 3 == 0 and C.Gold or index % 3 == 1 and C.Orange or light, 0.9, index * 50)
+	end
+	gaze(p, 10, 10, 7.5, 6, ink, light)
+	p:mark(13, 18, 7, 1.8, light, 0.9)
+	p:layer()
+	p:fill(4, 22, 24, 8, C.Gold, 2)
+	for step = 0, 4 do p:mark(7 + step * 4.6, 22, 1.6, 8, tint(C.Gold, 0.5), 0) end
+end
+iconDrawers.planetPixelonia = function(p, accent, ink, light)
+	-- Planeta em degraus: nada aqui é redondo.
+	p:fill(9, 2, 14, 28, C.Moss, 0)
+	p:fill(5, 5, 22, 22, C.Moss, 0)
+	p:fill(2, 9, 28, 14, C.Moss, 0)
+	p:mark(5, 5, 9, 5, tint(C.Moss, 0.4), 0)
+	p:mark(2, 18, 10, 5, shade(C.Orange, 0.35), 0)
+	p:mark(18, 22, 9, 5, shade(C.Orange, 0.35), 0)
+	for side = 0, 1 do
+		p:mark(9 + side * 8, 11, 6, 7, light, 0)
+		p:mark(12 + side * 8, 13, 3, 4, ink, 0)
+	end
+	p:mark(13, 21, 7, 2, ink, 0)
+end
+iconDrawers.planetPijamia = function(p, accent, ink, light)
+	p:fill(3, 5, 25, 25, tint(accent, 0.25), 12.5)
+	p:mark(5, 21, 10, 5, light, 2.5)
+	p:mark(17, 24, 7, 3, light, 1.5)
+	gaze(p, 8, 14, 8.5, 6, ink, light)
+	p:mark(7.5, 13.5, 7, 3.4, tint(accent, 0.25), 1)
+	p:mark(16, 13.5, 7, 3.4, tint(accent, 0.25), 1)
+	p:mark(13, 22, 4, 4, ink, 2)
+	p:layer()
+	p:fill(6, 6, 20, 5, light, 2.5, 6)
+	p:fill(9, 0, 15, 8, shade(accent, 0.4), 4, 8)
+	p:fill(22, 2, 7, 5, shade(accent, 0.4), 2, 40)
+	p:fill(25, 6, 6, 6, light, 3)
+end
+iconDrawers.planetFestolandia = function(p, accent, ink, light)
+	p:fill(3, 7, 26, 23, C.Pink, 11.5)
+	p:mark(4, 20, 24, 3, light, 0)
+	for index, spec in ipairs({ { 6, 13 }, { 24, 12 }, { 9, 25 }, { 21, 25 }, { 15, 26 } }) do
+		p:mark(spec[1], spec[2], 3, 3, index % 2 == 0 and C.Gold or C.Teal, 1.5)
+	end
+	gaze(p, 9, 12, 8, 6, ink, light)
+	p:layer()
+	p:fill(10, 4, 12, 5, C.Teal, 1)
+	p:fill(12, 0, 8, 5, C.Gold, 1)
+	p:fill(14.5, -3, 3, 4, light, 1.5)
+end
+
 -- Pets de Terra Nova: corpo chapado, acessório e rosto simples
 iconDrawers.pet = function(p, accent, ink, light)
 	p:fill(8, 3, 4, 9, accent, 2, -22)
@@ -1138,6 +1483,39 @@ iconDrawers.petCloud = function(p, accent, ink, light)
 	p:fill(18.5, 12, 12, 10, tint(accent, 0.3), 5)
 	p:fill(5, 6, 22, 20, accent, 10)
 	petFace(p, 11, 4.5)
+end
+-- Meteoro caindo: pedra com cauda.
+-- Coroa: guardiões e relíquias.
+iconDrawers.crown = function(p, accent, ink, light)
+	p:fill(3, 6, 6, 14, C.Gold, 1, -14)
+	p:fill(13, 3, 6, 16, C.Gold, 1)
+	p:fill(23, 6, 6, 14, C.Gold, 1, 14)
+	p:layer()
+	p:fill(4, 15, 24, 11, C.Gold, 2)
+	p:mark(4.5, 22, 23, 3, shade(C.Gold, 0.35), 0)
+	p:mark(14, 17, 4, 4, accent, 0, 45)
+	p:mark(8, 17.5, 3, 3, light, 0, 45)
+	p:mark(21, 17.5, 3, 3, light, 0, 45)
+end
+-- Rachadura acesa numa pedra.
+iconDrawers.crack = function(p, accent, ink, light)
+	p:fill(4, 6, 24, 21, C.SteelGray, 7)
+	p:layer()
+	p:mark(16, 6, 3, 8, accent, 0, 24)
+	p:mark(13, 11, 3, 8, accent, 0, -38)
+	p:mark(15.5, 16.5, 3, 9, accent, 0, 20)
+	p:mark(18, 11, 2.4, 6, C.Gold, 0, -60)
+	p:mark(9.5, 18, 2.4, 6, C.Gold, 0, 55)
+end
+iconDrawers.meteor = function(p, accent, ink, light)
+	p:fill(17, 1, 4, 15, C.Gold, 1, 45)
+	p:fill(22, 5, 4, 13, accent, 1, 45)
+	p:fill(12, 0, 3, 12, accent, 1, 45)
+	p:layer()
+	p:fill(3, 11, 18, 17, shade(accent, 0.45), 7)
+	p:mark(7, 15, 5, 4, accent, 2)
+	p:mark(13, 21, 4, 3, accent, 1.5)
+	p:mark(8, 23, 3, 2, light, 1)
 end
 iconDrawers.petBolt = function(p, accent, ink, light)
 	p:fill(6, 2, 5, 10, C.Gold, 1, -25)
@@ -1311,6 +1689,224 @@ iconDrawers.planetNebulon = function(p, accent, ink, light)
 	p:mark(9, 17, 14, 2, tint(C.Plum, 0.35), 0, -8)
 	p:layer()
 	p:ring(2.5, 12, 27, 8, C.Pink, 2, -20)
+end
+
+-- Buraco Sem Fundo, constelações e expedições.
+iconDrawers.pit = function(p, accent, ink, light)
+	p:fill(2, 9, 28, 17, shade(accent, 0.15), 8.5)
+	p:layer()
+	p:fill(6, 12, 20, 11, ink, 5.5)
+	p:mark(11, 16, 3, 4, light, 1.5)
+	p:mark(18, 16, 3, 4, light, 1.5)
+	p:layer()
+	p:fill(14.5, 1.5, 3, 11, C.Gold, 0)
+end
+iconDrawers.core = function(p, accent, ink, light)
+	p:fill(6, 6, 20, 20, accent, 3, 45)
+	p:mark(9, 9, 14, 14, tint(accent, 0.35), 7)
+	p:mark(12, 12, 8, 8, light, 4)
+	p:mark(14, 14, 4, 4, shade(accent, 0.3), 2)
+end
+iconDrawers.sky = function(p, accent, ink, light)
+	p:fill(2.5, 3.5, 27, 25, Color3.fromHex("#2B2F63"), 5)
+	p:mark(7, 15, 11, 1.6, tint(accent, 0.3), 0, -38)
+	p:mark(15, 14, 11, 1.6, tint(accent, 0.3), 0, 42)
+	p:layer()
+	p:fill(4.5, 17, 6, 6, accent, 1, 45)
+	p:fill(12.5, 7, 7, 7, light, 1, 45)
+	p:fill(21.5, 18, 6, 6, accent, 1, 45)
+end
+iconDrawers.map = function(p, accent, ink, light)
+	p:fill(3, 7, 9, 19, light, 0, -3)
+	p:fill(20, 7, 9, 19, light, 0, 3)
+	p:layer()
+	p:fill(11, 6, 10, 19, tint(accent, 0.55), 0)
+	p:mark(6, 18, 5, 2, C.Brick, 0, -20)
+	p:mark(12, 14, 5, 2, C.Brick, 0, 20)
+	p:mark(18, 12, 5, 2, C.Brick, 0, -25)
+	p:mark(23, 17, 6, 2, C.Brick, 0, 45)
+	p:mark(23, 17, 6, 2, C.Brick, 0, -45)
+end
+iconDrawers.book = function(p, accent, ink, light)
+	p:fill(6, 3.5, 21, 25, accent, 2)
+	p:mark(6, 3.5, 4, 25, shade(accent, 0.35), 1)
+	p:mark(12.5, 8, 11, 7, light, 1)
+	p:mark(14.5, 10, 7, 1.5, ink, 0)
+	p:mark(14.5, 12.4, 5, 1.2, ink, 0)
+	p:fill(20, 20, 4, 10, C.Brick, 0)
+end
+iconDrawers.coffee = function(p, accent, ink, light)
+	p:mark(10, 2, 2, 6, light, 1, 15)
+	p:mark(16, 1.5, 2, 6, light, 1, -15)
+	p:ring(18, 13, 11, 11, light, 3)
+	p:layer()
+	p:fill(4, 10, 19, 18, light, 3)
+	p:mark(6.5, 12, 14, 4, Color3.fromHex("#6B4226"), 1)
+	p:mark(8.5, 20, 2.5, 3, ink, 1)
+	p:mark(16, 20, 2.5, 3, ink, 1)
+end
+iconDrawers.burst = function(p, accent, ink, light)
+	for index = 0, 3 do p:fill(14, 2, 4, 28, accent, 1, index * 45) end
+	p:layer()
+	p:fill(9, 9, 14, 14, light, 7)
+	p:mark(12, 12, 8, 8, C.Brick, 4)
+end
+iconDrawers.helmet = function(p, accent, ink, light)
+	p:fill(1.5, 14, 11, 4, WOOD, 1)
+	p:layer()
+	p:fill(8, 7, 20, 14, C.SteelGray, 4)
+	p:mark(10.5, 9, 4, 8, light, 1)
+	p:layer()
+	p:fill(5.5, 19, 25, 5, tint(C.SteelGray, 0.35), 1)
+	p:mark(20, 11, 5, 5, C.Gold, 2.5)
+end
+iconDrawers.bunny = function(p, accent, ink, light)
+	p:fill(9, 1.5, 5, 14, light, 2.5, -8)
+	p:fill(18, 1.5, 5, 14, light, 2.5, 8)
+	p:mark(10.5, 4, 2, 9, C.Pink, 1, -8)
+	p:mark(19.5, 4, 2, 9, C.Pink, 1, 8)
+	p:layer()
+	p:fill(6, 12, 20, 17, light, 8)
+	petFace(p, 18, 4.5, true)
+end
+iconDrawers.dynamite = function(p, accent, ink, light)
+	for index, x in ipairs({ 5, 12.5, 20 }) do p:fill(x, index == 2 and 8 or 10, 7, 20, C.Brick, 2) end
+	p:layer()
+	p:fill(3.5, 17, 25, 5, light, 0)
+	p:mark(16, 3, 2, 7, ink, 0, 15)
+	p:fill(16, 1, 6, 6, C.Gold, 3)
+end
+iconDrawers.echo = function(p, accent, ink, light)
+	p:ring(2, 2, 28, 28, tint(accent, 0.55), 2.5)
+	p:ring(7, 7, 18, 18, tint(accent, 0.2), 2.5)
+	p:layer()
+	p:fill(11.5, 11.5, 9, 9, accent, 4.5)
+end
+iconDrawers.snow = function(p, accent, ink, light)
+	p:fill(5, 5, 23, 23, C.White, 11.5)
+	p:mark(9, 9, 6, 4, tint(accent, 0.6), 2, -25)
+	p:mark(14, 21, 9, 3, tint(accent, 0.45), 1.5)
+	p:mark(2, 26, 5, 1.6, light, 0)
+	p:mark(1, 21, 4, 1.6, light, 0)
+end
+iconDrawers.eye = function(p, accent, ink, light)
+	p:fill(3, 8, 26, 16, light, 8)
+	p:mark(10, 9.5, 13, 13, accent, 6.5)
+	p:mark(13, 12.5, 7, 7, ink, 3.5)
+	p:mark(14, 13, 3, 3, C.White, 1.5)
+	p:fill(5, 3, 22, 3.5, ink, 1, -4)
+end
+iconDrawers.lift = function(p, accent, ink, light)
+	p:fill(5, 2.5, 22, 27, C.SteelGray, 2)
+	p:mark(8, 6, 7, 21, light, 0)
+	p:mark(17, 6, 7, 21, light, 0)
+	p:mark(10.8, 9, 1.6, 8, C.Brick, 0)
+	p:mark(9.2, 14.5, 5, 5, C.Brick, 0, 45)
+	p:mark(19.8, 9, 1.6, 8, C.Brick, 0)
+	p:mark(18.2, 14.5, 5, 5, C.Brick, 0, 45)
+end
+iconDrawers.wind = function(p, accent, ink, light)
+	p:fill(3, 7, 19, 4, light, 2)
+	p:fill(3, 14, 25, 4, tint(accent, 0.4), 2)
+	p:fill(7, 21, 16, 4, light, 2)
+	p:ring(17, 2.5, 9, 9, light, 3)
+	p:ring(18, 20, 9, 9, light, 3)
+end
+iconDrawers.ghost = function(p, accent, ink, light)
+	p:fill(6, 3, 20, 18, C.White, 9)
+	p:fill(6, 12, 20, 14, C.White, 0)
+	for index = 0, 2 do p:fill(6 + index * 6.7, 22, 6.6, 7, C.White, 3.3) end
+	petFace(p, 11, 4.5, false)
+	p:mark(14, 18, 4, 4, ink, 2)
+end
+iconDrawers.dice = function(p, accent, ink, light)
+	p:fill(5, 5, 22, 22, C.Brick, 3, 10)
+	for _, spot in ipairs({ { 10, 8 }, { 19.5, 9.7 }, { 14.2, 14.2 }, { 8.4, 18 }, { 17.8, 19.8 } }) do
+		p:mark(spot[1], spot[2], 4, 4, light, 2)
+	end
+end
+iconDrawers.sixseven = function(p, accent, ink, light)
+	p:fill(2, 3, 13.5, 26, C.Pink, 3, -4)
+	p:fill(17, 3, 13, 26, C.Gold, 3, 4)
+	p:markRing(4.5, 14, 9, 11, light, 2.6, -4)
+	p:mark(4.6, 8, 2.8, 13, light, 1, 6)
+	p:mark(19.5, 8, 9, 2.8, ink, 0, 4)
+	p:mark(22.3, 9, 2.8, 15, ink, 0, 18)
+end
+iconDrawers.mole = function(p, accent, ink, light)
+	local fur = Color3.fromHex("#5B4A6B")
+	p:fill(5, 9, 22, 20, fur, 9)
+	p:layer()
+	p:fill(6, 4, 20, 8, C.Gold, 4)
+	p:fill(3.5, 10, 25, 3.5, C.Gold, 1)
+	p:mark(13.5, 5, 5, 5, C.White, 2.5)
+	petFace(p, 15, 5, false)
+	p:fill(13, 19, 6, 5, Color3.fromHex("#FF8FB0"), 2.5)
+	p:mark(14, 25, 1.8, 3, light, 0)
+	p:mark(16.2, 25, 1.8, 3, light, 0)
+end
+iconDrawers.scarf = function(p, accent, ink, light)
+	p:fill(4, 7, 24, 9, C.Brick, 4)
+	p:fill(18, 13, 8, 16, C.Brick, 1)
+	p:mark(8, 7, 3, 9, light, 0)
+	p:mark(15, 7, 3, 9, light, 0)
+	p:mark(18, 17, 8, 3, light, 0)
+	p:mark(18, 23, 8, 3, light, 0)
+end
+
+-- Fundo do Buraco, desafio do dia e som.
+iconDrawers.daily = function(p, accent, ink, light)
+	p:fill(8, 1.5, 3, 7, C.SteelGray, 1)
+	p:fill(21, 1.5, 3, 7, C.SteelGray, 1)
+	p:layer()
+	p:fill(3.5, 5, 25, 24, light, 2)
+	p:mark(3.5, 5, 25, 7, C.Brick, 2)
+	p:layer()
+	p:fill(11, 15.5, 10, 10, C.Gold, 1)
+	p:fill(11, 15.5, 10, 10, C.Gold, 1, 45)
+end
+iconDrawers.pot = function(p, accent, ink, light)
+	p:mark(10, 1.5, 2, 6, light, 1, 15)
+	p:mark(17, 1, 2, 6, light, 1, -15)
+	p:fill(1.5, 14, 29, 5, shade(C.Brick, 0.25), 2)
+	p:layer()
+	p:fill(5, 11, 22, 17, C.Brick, 4)
+	p:mark(5, 11, 22, 4, Color3.fromHex("#5A3322"), 1.5)
+	p:mark(10, 11.6, 5, 2.4, C.Gold, 1)
+	p:mark(18, 11.6, 4, 2.4, C.Moss, 1)
+	p:mark(8, 18, 3, 7, tint(C.Brick, 0.35), 1.5)
+end
+iconDrawers.stamp = function(p, accent, ink, light)
+	p:fill(3, 3, 26, 26, accent, 3)
+	p:mark(5.5, 5.5, 21, 21, light, 1)
+	p:mark(8, 9, 16, 11, accent, 5.5)
+	p:mark(12, 13, 2.4, 3.4, light, 1)
+	p:mark(17.6, 13, 2.4, 3.4, light, 1)
+	p:mark(8, 22, 16, 2, shade(accent, 0.3), 0)
+end
+iconDrawers.note = function(p, accent, ink, light)
+	p:fill(5, 4, 22, 24, light, 1, -4)
+	for index = 0, 3 do p:mark(8.5, 11 + index * 4, index == 3 and 8 or 15, 1.6, C.Blue, 0, -4) end
+	p:layer()
+	p:fill(12.5, 1, 7, 7, C.Brick, 3.5)
+end
+iconDrawers.music = function(p, accent, ink, light)
+	p:fill(10, 5, 17, 5, accent, 0, -8)
+	p:fill(9.5, 7, 3, 17, accent, 0)
+	p:fill(24, 5, 3, 17, accent, 0)
+	p:layer()
+	p:fill(4, 20, 9, 8, accent, 4)
+	p:fill(18.5, 18, 9, 8, accent, 4)
+	p:mark(6, 21.5, 3, 2, light, 1)
+	p:mark(20.5, 19.5, 3, 2, light, 1)
+end
+iconDrawers.hat = function(p, accent, ink, light)
+	p:fill(12, 2, 8, 24, accent, 2)
+	p:fill(8.5, 14, 15, 12, accent, 2)
+	p:mark(10.5, 9, 11, 3.5, light, 0)
+	p:mark(8.5, 17, 15, 3.5, light, 0)
+	p:layer()
+	p:fill(3, 25, 26, 4.5, shade(accent, 0.2), 1)
 end
 
 -- Desenha o ícone `kind` (32×32). Um nome desconhecido devolve a moldura vazia,
@@ -1642,33 +2238,13 @@ end
 
 -- ---------- Janela modal padrão (loja e menus) ----------
 
--- Código de etiqueta estável a partir do título: "Mochila" → "MC-04".
-local function windowCode(titleText: string): string
-	local letters = {}
-	local word = string.match(titleText, "%a+") or "OR"
-	for letter in string.gmatch(string.upper(word), "%a") do
-		if #letters == 0 or not string.find("AEIOU", letter, 1, true) then
-			table.insert(letters, letter)
-		end
-		if #letters == 2 then break end
-	end
-	while #letters < 2 do table.insert(letters, "X") end
-	local sum = 0
-	for index = 1, #titleText do sum += string.byte(titleText, index) end
-	return string.format("%s-%02d", table.concat(letters), sum % 9 + 1)
-end
-
--- Cabeçalho em faixa sólida: selo do ícone, etiqueta numerada ("LJ-01"),
--- título em caixa normal, botão fechar e faixa de segurança embaixo.
--- options: Accent, MaxSize, ZIndex, Icon, Tag (código da etiqueta).
--- Se o título já vier como "LJ-01  Loja Orion", o código vira a etiqueta.
+-- Cabeçalho em faixa sólida na cor da janela: selo do ícone, título em caixa
+-- normal, botão fechar e faixa de segurança embaixo.
+-- options: Accent, MaxSize, ZIndex, Icon.
 function Theme.window(parent: Instance, titleText: string, options)
 	options = options or {}
 	local accent = options.Accent or C.Orange
 	local maxSize = options.MaxSize or Vector2.new(780, 480)
-	local code, rest = string.match(titleText, "^(%u%u?%u?%-%d+)%s+(.+)$")
-	local tagText = options.Tag or code or windowCode(titleText)
-	local shownTitle = rest or titleText
 
 	local overlay = Instance.new("TextButton")
 	overlay.Name = "Overlay"
@@ -1691,6 +2267,14 @@ function Theme.window(parent: Instance, titleText: string, options)
 	holder.BackgroundTransparency = 1
 	holder.Active = true
 	holder.Parent = overlay
+	-- Celular deitado: a janela usa quase a tela toda (cabem mais itens).
+	local function fit()
+		local short = overlay.AbsoluteSize.Y > 0 and overlay.AbsoluteSize.Y < 420
+		holder.Position = UDim2.fromScale(0.5, short and 0.5 or 0.52)
+		holder.Size = UDim2.fromScale(short and 0.98 or 0.94, short and 0.96 or 0.84)
+	end
+	overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+	fit()
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = maxSize
 	limit.Parent = holder
@@ -1731,7 +2315,8 @@ function Theme.window(parent: Instance, titleText: string, options)
 	header.ZIndex = 3
 	header.Position = UDim2.fromOffset(0, 0)
 	header.Size = UDim2.new(1, 0, 0, 56)
-	header.BackgroundColor3 = C.Graphite
+	-- Cada janela tem a sua cor no cabeçalho: dá para saber qual abriu de relance.
+	header.BackgroundColor3 = accent
 	header.BorderSizePixel = 0
 	Theme.round(header, 6)
 	header.Parent = window
@@ -1739,14 +2324,14 @@ function Theme.window(parent: Instance, titleText: string, options)
 	local headerBase = Instance.new("Frame")
 	headerBase.Name = "HeaderBase"
 	headerBase.BorderSizePixel = 0
-	headerBase.BackgroundColor3 = C.Graphite
+	headerBase.BackgroundColor3 = accent
 	headerBase.Position = UDim2.new(0, 0, 1, -6)
 	headerBase.Size = UDim2.new(1, 0, 0, 6)
 	headerBase.Parent = header
 	local hazard = Theme.hazardStripe(header, {
 		Position = UDim2.new(0, 0, 1, 0),
 		Size = UDim2.new(1, 0, 0, 6),
-		Color = accent == C.Orange and C.Orange or accent,
+		Color = accent,
 	})
 	hazard.ZIndex = 2
 
@@ -1755,18 +2340,15 @@ function Theme.window(parent: Instance, titleText: string, options)
 	badge.AnchorPoint = Vector2.new(0, 0.5)
 	badge.Position = UDim2.new(0, 10, 0.5, 0)
 
-	local tag = Theme.tag(header, tagText, accent)
-	tag.ZIndex = 2
-	tag.AnchorPoint = Vector2.new(0, 0.5)
-	tag.Position = UDim2.new(0, 60, 0.5, 0)
-	local titleLeft = 60 + tag.Size.X.Offset + 10
-
-	local title = Theme.title(header, shownTitle, 26, C.Chalk)
+	local titleLeft = 62
+	-- Tinta escura sobre cores claras, giz sobre cores escuras.
+	local bright = accent.R * 0.3 + accent.G * 0.59 + accent.B * 0.11 > 0.5
+	local title = Theme.title(header, titleText, 30, bright and C.Ink or C.Chalk)
 	title.Font = Theme.Font.Hero
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.Position = UDim2.fromOffset(titleLeft, 2)
 	title.Size = UDim2.new(1, -(titleLeft + 62), 1, -4)
-	Theme.fitText(title, 26, 12)
+	Theme.fitText(title, 30, 12)
 
 	local close = Theme.action(header, "X", C.Brick, { Size = UDim2.fromOffset(42, 42), Radius = 12, TextSize = 22, Name = "Close" })
 	close.AnchorPoint = Vector2.new(1, 0.5)
@@ -1788,7 +2370,6 @@ function Theme.window(parent: Instance, titleText: string, options)
 		Window = window,
 		Header = header,
 		Badge = badge,
-		Tag = tag,
 		Hazard = hazard,
 		Title = title,
 		Close = close,
@@ -1830,6 +2411,78 @@ function Theme.closeWindow(parts, onClosed)
 	TweenService:Create(parts.Overlay, Theme.Motion.Exit, { BackgroundTransparency = 1 }):Play()
 	tween.Completed:Once(finish)
 	tween:Play()
+end
+
+-- Faixa de mundo: separa listas longas (loja, pets, minérios) por planeta. Devolve
+-- a moldura e a etiqueta da direita, para "3/5" ou "você está aqui".
+function Theme.worldBanner(parent, name: string, icon: string, color: Color3)
+	local banner = Instance.new("Frame")
+	banner.Name = "WorldBanner"
+	banner.Size = UDim2.new(1, 0, 0, 40)
+	banner.BackgroundColor3 = color
+	banner.BorderSizePixel = 0
+	Theme.round(banner, 6)
+	-- Degradê da cor do planeta para o grafite, com três listras inclinadas.
+	local fade = Instance.new("UIGradient")
+	fade.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(74, 78, 92))
+	fade.Parent = banner
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = color:Lerp(Color3.new(0, 0, 0), 0.55)
+	stroke.Thickness = 2
+	stroke.Parent = banner
+	local badge = Theme.badge(banner, icon, color, 34)
+	badge.AnchorPoint = Vector2.new(0, 0.5)
+	badge.Position = UDim2.new(0, 6, 0.5, 0)
+	badge.ZIndex = 3
+	local title = Instance.new("TextLabel")
+	title.Name = "Title"
+	title.BackgroundTransparency = 1
+	title.Font = Theme.Font.Label
+	title.Text = Theme.upper(name)
+	title.TextSize = 19
+	title.TextColor3 = Color3.new(1, 1, 1)
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Position = UDim2.fromOffset(50, 0)
+	title.Size = UDim2.new(1, -186, 1, 0)
+	title.ZIndex = 3
+	local ink = Instance.new("UIStroke")
+	ink.Color = Color3.fromHex("#16131C")
+	ink.Thickness = 2
+	ink.Parent = title
+	title.Parent = banner
+	local note = Instance.new("TextLabel")
+	note.Name = "Note"
+	note.AnchorPoint = Vector2.new(1, 0.5)
+	note.Position = UDim2.new(1, -8, 0.5, 0)
+	note.Size = UDim2.fromOffset(120, 24)
+	note.BackgroundColor3 = Color3.fromHex("#16131C")
+	note.BackgroundTransparency = 0.25
+	note.BorderSizePixel = 0
+	note.Font = Theme.Font.Label
+	note.Text = ""
+	note.TextSize = 13
+	note.TextColor3 = Color3.new(1, 1, 1)
+	note.ZIndex = 3
+	Theme.round(note, 12)
+	note.Parent = banner
+	banner.Parent = parent
+	-- Faixa estreita (celular em pé): nome em cima, contagem embaixo.
+	local function arrange()
+		if banner.AbsoluteSize.X <= 0 then return end
+		local zoom = math.max(badge.AbsoluteSize.X, 1) / 34
+		local narrow = banner.AbsoluteSize.X / zoom < 270
+		title.TextSize = narrow and 16 or 19
+		title.Position = UDim2.fromOffset(narrow and 46 or 50, narrow and 2 or 0)
+		title.Size = narrow and UDim2.new(1, -50, 0, 20) or UDim2.new(1, -186, 1, 0)
+		note.AnchorPoint = narrow and Vector2.zero or Vector2.new(1, 0.5)
+		note.Position = narrow and UDim2.fromOffset(46, 23) or UDim2.new(1, -8, 0.5, 0)
+		note.Size = narrow and UDim2.fromOffset(92, 15) or UDim2.fromOffset(120, 24)
+		note.TextSize = narrow and 11 or 13
+	end
+	banner:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+	arrange()
+	return banner, note
 end
 
 return Theme

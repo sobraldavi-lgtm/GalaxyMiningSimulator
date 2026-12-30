@@ -611,7 +611,7 @@
                   0.18
                 ],
                 "BackgroundTransparency": 0.15,
-                "Text": "Ferro espacial\nClique para minerar",
+                "Text": "Ferro espacial\nSegure para minerar",
                 "TextColor3": [
                   0.84,
                   0.93,
@@ -907,7 +907,7 @@
                   0.18
                 ],
                 "BackgroundTransparency": 0.15,
-                "Text": "Cobre lunar\nClique para minerar",
+                "Text": "Cobre lunar\nSegure para minerar",
                 "TextColor3": [
                   0.67,
                   0.35,
@@ -1203,7 +1203,7 @@
                   0.18
                 ],
                 "BackgroundTransparency": 0.15,
-                "Text": "Cristal azul\nClique para minerar",
+                "Text": "Cristal azul\nSegure para minerar",
                 "TextColor3": [
                   0.2,
                   0.55,
@@ -1500,7 +1500,7 @@
                   0.16
                 ],
                 "BackgroundTransparency": 0.1,
-                "Text": "Prata cósmica\nClique para minerar",
+                "Text": "Prata cósmica\nSegure para minerar",
                 "TextColor3": [
                   0.82,
                   0.87,
@@ -1779,7 +1779,7 @@
                   0.16
                 ],
                 "BackgroundTransparency": 0.1,
-                "Text": "Ouro estelar\nClique para minerar",
+                "Text": "Ouro estelar\nSegure para minerar",
                 "TextColor3": [
                   1.0,
                   0.78,
@@ -2058,7 +2058,7 @@
                   0.16
                 ],
                 "BackgroundTransparency": 0.1,
-                "Text": "Esmeralda alienígena\nClique para minerar",
+                "Text": "Esmeralda alienígena\nSegure para minerar",
                 "TextColor3": [
                   0.15,
                   0.95,
@@ -2337,7 +2337,7 @@
                   0.16
                 ],
                 "BackgroundTransparency": 0.1,
-                "Text": "Rubi solar\nClique para minerar",
+                "Text": "Rubi solar\nSegure para minerar",
                 "TextColor3": [
                   1.0,
                   0.18,
@@ -2616,7 +2616,7 @@
                   0.16
                 ],
                 "BackgroundTransparency": 0.1,
-                "Text": "Obsidiana negra\nClique para minerar",
+                "Text": "Obsidiana negra\nSegure para minerar",
                 "TextColor3": [
                   0.45,
                   0.2,
@@ -2895,7 +2895,7 @@
                   0.16
                 ],
                 "BackgroundTransparency": 0.1,
-                "Text": "Diamante galáctico\nClique para minerar",
+                "Text": "Diamante galáctico\nSegure para minerar",
                 "TextColor3": [
                   0.7,
                   0.95,
@@ -5088,131 +5088,6 @@
           "BottomSurface": "Smooth"
         }
       },
-      "CaveSign": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Size": [
-            1,
-            1,
-            1
-          ],
-          "Position": [
-            0,
-            12,
-            -148
-          ],
-          "Color": [
-            0.858,
-            0.828,
-            0.762
-          ],
-          "Material": "Metal",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "Transparency": 1,
-          "CanCollide": false,
-          "CanTouch": false,
-          "CanQuery": false
-        },
-        "Label": {
-          "$className": "BillboardGui",
-          "$properties": {
-            "Size": {
-              "UDim2": [
-                [
-                  10,
-                  0
-                ],
-                [
-                  2.28,
-                  0
-                ]
-              ]
-            },
-            "AlwaysOnTop": false,
-            "MaxDistance": 110
-          },
-          "Text": {
-            "$className": "TextLabel",
-            "$properties": {
-              "Size": {
-                "UDim2": [
-                  [
-                    1,
-                    0
-                  ],
-                  [
-                    1,
-                    0
-                  ]
-                ]
-              },
-              "BackgroundColor3": [
-                0.914,
-                0.882,
-                0.812
-              ],
-              "BackgroundTransparency": 0,
-              "Text": "Caverna Azul\nÁrea futura",
-              "TextColor3": [
-                0.102,
-                0.11,
-                0.118
-              ],
-              "TextScaled": true,
-              "TextWrapped": true,
-              "FontFace": {
-                "Font": {
-                  "family": "rbxasset://fonts/families/Oswald.json",
-                  "weight": "Bold",
-                  "style": "Normal"
-                }
-              }
-            },
-            "Padding": {
-              "$className": "UIPadding",
-              "$properties": {
-                "PaddingLeft": {
-                  "UDim": [
-                    0,
-                    8
-                  ]
-                },
-                "PaddingRight": {
-                  "UDim": [
-                    0,
-                    8
-                  ]
-                },
-                "PaddingTop": {
-                  "UDim": [
-                    0,
-                    6
-                  ]
-                },
-                "PaddingBottom": {
-                  "UDim": [
-                    0,
-                    6
-                  ]
-                }
-              }
-            },
-            "Corner": {
-              "$className": "UICorner",
-              "$properties": {
-                "CornerRadius": {
-                  "UDim": [
-                    0,
-                    4
-                  ]
-                }
-              }
-            }
-          }
-        }
-      },
       "Transmitter": {
         "$className": "Part",
         "$properties": {
@@ -6901,374 +6776,23 @@
     "Expansion": {
       "$path": "terra-nova-expansion.project.json"
     },
-    "Leaderboards": {
-      "$className": "Folder",
-      "BoardLifetime": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -14.3,
-            6.5,
-            -25.7
-          ],
-          "Size": [
-            14,
-            9,
-            0.8
-          ],
-          "Orientation": [
-            0,
-            -150.91,
-            0
-          ],
-          "Color": [
-            0.182,
-            0.207,
-            0.223
-          ],
-          "Material": "Metal",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth"
-        }
-      },
-      "BoardLifetimePostL": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -7.659,
-            6,
-            -29.395
-          ],
-          "Size": [
-            1,
-            12,
-            1
-          ],
-          "Orientation": [
-            0,
-            -150.91,
-            0
-          ],
-          "Color": [
-            0.162,
-            0.184,
-            0.198
-          ],
-          "Material": "Metal",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth"
-        }
-      },
-      "BoardLifetimeCapL": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -7.659,
-            12.4,
-            -29.395
-          ],
-          "Size": [
-            1.6,
-            1.6,
-            1.6
-          ],
-          "Orientation": [
-            0,
-            -150.91,
-            0
-          ],
-          "Color": [
-            1.0,
-            0.754,
-            0.451
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "Shape": "Ball",
-          "CanCollide": false,
-          "CanTouch": false
-        }
-      },
-      "BoardLifetimePostR": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -20.941,
-            6,
-            -22.005
-          ],
-          "Size": [
-            1,
-            12,
-            1
-          ],
-          "Orientation": [
-            0,
-            -150.91,
-            0
-          ],
-          "Color": [
-            0.18,
-            0.204,
-            0.22
-          ],
-          "Material": "Metal",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth"
-        }
-      },
-      "BoardLifetimeCapR": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -20.941,
-            12.4,
-            -22.005
-          ],
-          "Size": [
-            1.6,
-            1.6,
-            1.6
-          ],
-          "Orientation": [
-            0,
-            -150.91,
-            0
-          ],
-          "Color": [
-            1.0,
-            0.758,
-            0.453
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "Shape": "Ball",
-          "CanCollide": false,
-          "CanTouch": false
-        }
-      },
-      "BoardLifetimeBase": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -14.3,
-            0.9,
-            -25.7
-          ],
-          "Size": [
-            16,
-            0.6,
-            2.4
-          ],
-          "Orientation": [
-            0,
-            -150.91,
-            0
-          ],
-          "Color": [
-            0.462,
-            0.445,
-            0.416
-          ],
-          "Material": "Concrete",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth"
-        }
-      },
-      "BoardRebirths": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -25.7,
-            6.5,
-            -14.3
-          ],
-          "Size": [
-            14,
-            9,
-            0.8
-          ],
-          "Orientation": [
-            0,
-            -119.09,
-            0
-          ],
-          "Color": [
-            0.162,
-            0.184,
-            0.198
-          ],
-          "Material": "Metal",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth"
-        }
-      },
-      "BoardRebirthsPostL": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -22.005,
-            6,
-            -20.941
-          ],
-          "Size": [
-            1,
-            12,
-            1
-          ],
-          "Orientation": [
-            0,
-            -119.09,
-            0
-          ],
-          "Color": [
-            0.18,
-            0.205,
-            0.221
-          ],
-          "Material": "Metal",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth"
-        }
-      },
-      "BoardRebirthsCapL": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -22.005,
-            12.4,
-            -20.941
-          ],
-          "Size": [
-            1.6,
-            1.6,
-            1.6
-          ],
-          "Orientation": [
-            0,
-            -119.09,
-            0
-          ],
-          "Color": [
-            1.0,
-            0.741,
-            0.443
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "Shape": "Ball",
-          "CanCollide": false,
-          "CanTouch": false
-        }
-      },
-      "BoardRebirthsPostR": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -29.395,
-            6,
-            -7.659
-          ],
-          "Size": [
-            1,
-            12,
-            1
-          ],
-          "Orientation": [
-            0,
-            -119.09,
-            0
-          ],
-          "Color": [
-            0.165,
-            0.188,
-            0.203
-          ],
-          "Material": "Metal",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth"
-        }
-      },
-      "BoardRebirthsCapR": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -29.395,
-            12.4,
-            -7.659
-          ],
-          "Size": [
-            1.6,
-            1.6,
-            1.6
-          ],
-          "Orientation": [
-            0,
-            -119.09,
-            0
-          ],
-          "Color": [
-            0.949,
-            0.666,
-            0.398
-          ],
-          "Material": "Neon",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth",
-          "Shape": "Ball",
-          "CanCollide": false,
-          "CanTouch": false
-        }
-      },
-      "BoardRebirthsBase": {
-        "$className": "Part",
-        "$properties": {
-          "Anchored": true,
-          "Position": [
-            -25.7,
-            0.9,
-            -14.3
-          ],
-          "Size": [
-            16,
-            0.6,
-            2.4
-          ],
-          "Orientation": [
-            0,
-            -119.09,
-            0
-          ],
-          "Color": [
-            0.455,
-            0.439,
-            0.41
-          ],
-          "Material": "Concrete",
-          "TopSurface": "Smooth",
-          "BottomSurface": "Smooth"
-        }
-      }
-    },
     "Details": {
       "$path": "terra-nova-details.project.json"
     },
     "Frontier": {
       "$path": "terra-nova-frontier.project.json"
+    },
+    "SalePosts": {
+      "$path": "terra-nova-outposts.project.json"
+    },
+    "MeteorSite": {
+      "$path": "terra-nova-meteor.project.json"
+    },
+    "Ranking": {
+      "$path": "terra-nova-ranking.project.json"
+    },
+    "Pit": {
+      "$path": "pit-terra-nova.project.json"
     }
   }
 }

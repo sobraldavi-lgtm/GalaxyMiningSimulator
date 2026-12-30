@@ -115,6 +115,37 @@ pouso e o minerador com o título. Os cortes são uma comporta que fecha e abre.
 todos, sempre pode ser pulada (botão, Espaço, Enter ou B) e respeita "Movimento reduzido"
 (planos parados). Não mostra HUD, prompts nem letreiros até devolver o controle.
 
+## Direção 10.0: bichos, relevo e equipamento de verdade
+
+- **Pets** (`PetModels.luau`): 15 bichos reconhecíveis por qualquer jogador de simulador,
+  cabeça grande, olho grande com brilho, focinho, orelhas e pose própria. Espécies comuns
+  ao gênero, modelos nossos: não copiar pet, nome ou arte de outro jogo.
+- **Ferramentas e mochilas** (`GearModels.luau`): famílias com silhueta diferente (broca,
+  picareta, martelo, lâmina, laser; lona, casco, jato e uma por planeta) que crescem com o preço.
+- **Relevo** (`TerrainShape.luau` + `Terrain.server.luau`): Terrain do Roblox com colinas
+  longe das construções e serra na borda. Vulkar tem vulcões, Cryon picos, Nebulon mesas, Brainrot balas de goma, Pixelônia degraus, Pijâmia travesseiros e Festolândia chapéus de festa.
+- **Brainrot** (`BrainrotModels.luau`): rosa-chiclete com banana de acento. Um mesmo bicho aparece
+  em pet, ferramenta, mochila e estátua. Mistura de duas coisas que não combinam (pombo + tênis,
+  sapo + torradeira, polvo + macarrão, vaca + foguete) e nome italiano de mentira. Sempre original.
+- **Mundos-piada:** Lanchônia amarelo-queijo com vermelho; Banhônia água com espuma branca e amarelo-pato;
+  Recreio verde-lousa com papel e cores primárias. Pixelônia verde de degraus com preto de tela e amarelo-ficha;
+  Pijâmia lilás com colchas de retalho; Festolândia rosa-bolo com vermelho e turquesa de bexiga. Uma cor manda, o resto é acento.
+- **Pixels nossos:** em Pixelônia, nada de cano verde, bloco com interrogação, invasores ou bolinha comendo ponto,
+  que são marcas de outros jogos. Os desenhos de tela usam o Miaupixel e a ficha.
+- **Mundo que responde:** cada mundo novo tem algo para mexer (jogar, dançar, pular alto, estourar, assoprar), sem
+  recompensa e sem atrapalhar a mina.
+- **Rosto em tudo:** todo minério tem olhos e faz careta ao levar um golpe; ferramentas e mochilas dos mundos
+  antigos levam o bicho do planeta. O rosto olha para a câmera e nunca some no veio dourado.
+- **Guardiões gigantes** (`GuardianModels.luau`): os bichos do mundo em versão exagerada (a mãe do gato, a coxinha rei, a prova final), com
+  andar pesado, braços que anunciam o golpe e falas curtas. Vermelho no chão é só perigo.
+- **Buraco Sem Fundo:** a mesma torre torta nos onze mundos, porque uma pessoa só cavou tudo. As paredes contam por baixo de que planeta se está. Pedra tem
+  cara: calma, assustada, chorando. Rochedo tem bigode de musgo e um capacete que não serve.
+- **Coleção por mundo:** loja, minérios e pets agrupados em faixas com a cor e o ícone do planeta.
+- **Retratos** (`Portrait.luau`): a interface mostra o modelo 3D do item, nunca ícone genérico.
+- **Janelas:** cabeçalho na cor da janela; sem códigos decorativos ("LJ-01").
+- **Topo da tela livre:** nível junto dos créditos; um cartão de comemoração por vez, nunca
+  sobre janela ou revelação de pet. No celular, menus na gaveta e "Minerar" no polegar.
+
 ## Regras de convivência (iguais às da expansão)
 
 - Não mudar regras de jogo, balanceamento, nomes de instâncias usados por scripts

@@ -185,9 +185,16 @@ trackerCount.TextStrokeTransparency = 0.4
 trackerCount.Size = UDim2.fromScale(1, 1)
 trackerCount.ZIndex = 3
 local trackerBadgeKey
+-- Tocar no rastreador abre a lista de missões, ou a aba do Céu em que esta se resolve.
+local SKY_TABS = { Sky = "Constelações", Expedition = "Expedições", Pot = "Diário" }
+local trackerTab
 tracker.Activated:Connect(function()
 	Sound.play("click")
-	playerGui:SetAttribute("GalaxyMenuRequest", "Missões#" .. os.clock())
+	if trackerTab then
+		playerGui:SetAttribute("GalaxySkyRequest", trackerTab .. "#" .. os.clock())
+	else
+		playerGui:SetAttribute("GalaxyMenuRequest", "Missões#" .. os.clock())
+	end
 end)
 
 -- ---------- Aviso de modo de teste (sem DataStore) ----------
@@ -218,10 +225,15 @@ dialogBand.BorderSizePixel = 0
 dialogBand.ZIndex = 2
 Theme.round(dialogBand, 4)
 dialogBand.Parent = dialog
-local orbiBadge = Theme.badge(dialog, "robot", P.Teal, 52)
-orbiBadge.AnchorPoint = Vector2.new(0, 0.5)
-orbiBadge.Position = UDim2.new(0, -10, 0.5, 4)
-orbiBadge.ZIndex = 4
+local orbiBadge
+local function setSpeaker(icon, color)
+	if orbiBadge then orbiBadge:Destroy() end
+	orbiBadge = Theme.badge(dialog, icon, color, 52)
+	orbiBadge.AnchorPoint = Vector2.new(0, 0.5)
+	orbiBadge.Position = UDim2.new(0, -10, 0.5, 4)
+	orbiBadge.ZIndex = 4
+end
+setSpeaker("robot", P.Teal)
 local dialogName = text(dialog, "ORBI  rádio 3", 12, P.Chalk, MONO)
 dialogName.TextXAlignment = Enum.TextXAlignment.Left
 dialogName.Position = UDim2.fromOffset(52, 1)
@@ -246,15 +258,33 @@ local function hideDialog()
 	tween:Play()
 end
 dialog.Activated:Connect(hideDialog)
+-- No celular o rádio sai da frente da gaveta de menus e dos botões do mundo.
+playerGui:GetAttributeChangedSignal("GalaxyDrawerOpen"):Connect(function()
+	if playerGui:GetAttribute("GalaxyDrawerOpen") then hideDialog() end
+end)
+game:GetService("ProximityPromptService").PromptShown:Connect(function()
+	if gui.AbsoluteSize.X < 900 or gui.AbsoluteSize.Y < 520 then hideDialog() end
+end)
 
 -- Texto aparece letra a letra (máquina de escrever), como uma transmissão.
-local function say(text)
+local heldLine -- fala que chegou no meio de uma luta: espera a barra do guardião sair
+-- grandma = quem fala é a Vó, pelo telefone.
+local function say(text, grandma)
+	if playerGui:GetAttribute("GalaxyBossBar") then
+		heldLine = { text, grandma }
+		return
+	end
 	dialogToken += 1
+	if dialog:GetAttribute("Grandma") ~= (grandma or nil) then
+		dialog:SetAttribute("Grandma", grandma or nil)
+		dialogName.Text = grandma and "VÓ ÓRBITA  telefone" or "ORBI  rádio 3"
+		setSpeaker(grandma and "scarf" or "robot", grandma and P.Brick or P.Teal)
+	end
 	local token = dialogToken
 	dialog.Visible = true
 	dialogScale.Scale = 1
 	Theme.pop(dialog, 0.1)
-	Sound.play("open", 1.3)
+	Sound.play(grandma and "phone" or "open", grandma and 1 or 1.3)
 	if Theme.reducedMotion(dialog) then
 		dialogText.Text = text
 	else
@@ -275,23 +305,42 @@ local function say(text)
 	end)
 end
 
+playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(function()
+	if playerGui:GetAttribute("GalaxyBossBar") then
+		hideDialog()
+		return
+	end
+	local line, token = heldLine, dialogToken
+	heldLine = nil
+	-- Só se nada mais novo tiver sido dito nesse meio-tempo.
+	if line then task.delay(2.5, function() if token == dialogToken then say(line[1], line[2]) end end) end
+end)
+
 -- ---------- Celebrações (fila para não sobrepor) ----------
 local queue = {}
 local showing = false
 
+local BUSY = { "GalaxyHatching", "GalaxyMenuOpen", "GalaxyShopOpen", "GalaxyHangarOpen" }
 local function showNext()
+	-- Um cartão por vez, e nunca por cima da revelação de um pet ou de uma janela.
 	if showing or #queue == 0 then return end
+	for _, name in ipairs(BUSY) do
+		if playerGui:GetAttribute(name) then return end
+	end
 	showing = true
 	local item = table.remove(queue, 1)
 	Sound.play("reward", item.Pitch or 1.2)
 	if item.Confetti then Theme.confetti(stage, item.Confetti) end
 	local holder = Instance.new("Frame")
 	holder.AnchorPoint = Vector2.new(0.5, 0.5)
-	holder.Position = UDim2.fromScale(0.5, 0.38)
+	holder.Position = UDim2.fromScale(0.5, 0.46)
 	holder.Size = UDim2.fromOffset(440, 220)
 	holder.BackgroundTransparency = 1
 	holder.Parent = stage
+	-- Em telas pequenas o cartão encolhe: não pode esconder o jogo.
+	local full = (stage.AbsoluteSize.Y < 520 or stage.AbsoluteSize.X < 480) and 0.7 or 1
 	local scale = Instance.new("UIScale")
+	scale.Scale = full
 	scale.Parent = holder
 	-- Ficha carimbada: ícone/plaqueta em cima e folha osso com o registro.
 	if item.BadgeText then
@@ -332,8 +381,8 @@ local function showNext()
 	detail.ZIndex = 5
 	Theme.fitText(detail, 16, 9)
 	if not Theme.reducedMotion(holder) then
-		scale.Scale = 0.7
-		TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		scale.Scale = full * 0.7
+		TweenService:Create(scale, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = full }):Play()
 	end
 	task.delay(2.6, function()
 		local function finish()
@@ -353,7 +402,11 @@ end
 
 local function celebrate(item)
 	table.insert(queue, item)
-	showNext()
+	-- Espera um passo: a revelação do mesmo pacote do servidor marca a tela antes.
+	task.delay(0.1, showNext)
+end
+for _, name in ipairs(BUSY) do
+	playerGui:GetAttributeChangedSignal(name):Connect(function() task.delay(0.1, showNext) end)
 end
 
 -- ---------- Layout ----------
@@ -362,19 +415,22 @@ local function layout()
 	local size = gui.AbsoluteSize
 	local wide = size.X >= 900 and size.Y >= 520
 	wideLayout = wide
-	-- Celular deitado (estreito mas largo o bastante): XP e missão lado a lado,
-	-- para a pilha do topo não invadir o painel de mineração em telas baixas.
+	-- Celular deitado (estreito mas largo o bastante): nível e missão no canto
+	-- direito, instrumentos no esquerdo; o meio da tela fica para o jogo.
 	local split = not wide and size.X >= 560
-	xpBar.Position = wide and UDim2.new(0.5, 8, 0, 72) or split and UDim2.new(0.25, 12, 0, 146)
-		or UDim2.new(0.5, 8, 0, 140)
-	xpBar.Size = wide and UDim2.new(0.5, 0, 0, 30) or split and UDim2.new(0.5, -36, 0, 30) or UDim2.new(1, -40, 0, 30)
-	tracker.AnchorPoint = wide and Vector2.new(1, 0) or Vector2.new(0.5, 0)
-	tracker.Position = wide and UDim2.new(1, -14, 0, 74) or split and UDim2.new(0.75, 0, 0, 136)
-		or UDim2.new(0.5, 0, 0, 176)
-	tracker.Size = wide and UDim2.fromOffset(250, 104) or split and UDim2.new(0.5, -16, 0, 50)
-		or UDim2.new(1, -24, 0, 50)
+	xpBar.Position = wide and UDim2.fromOffset(248, 76) or split and UDim2.new(0.75, 4, 0, 6)
+		or UDim2.new(0.5, 40, 0, 72)
+	xpBar.Size = wide and UDim2.fromOffset(440, 30) or split and UDim2.new(0.5, -40, 0, 28) or UDim2.new(1, -116, 0, 28)
+	tracker.AnchorPoint = (wide or split) and Vector2.new(1, 0) or Vector2.new(0.5, 0)
+	tracker.Position = wide and UDim2.new(1, -14, 0, 74) or split and UDim2.new(1, -10, 0, 40)
+		or UDim2.new(0.5, 34, 0, 106)
+	tracker.Size = wide and UDim2.fromOffset(250, 104) or split and UDim2.new(0.36, 0, 0, 50)
+		or UDim2.new(1, -92, 0, 50)
 	local trackerLimit = tracker:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", tracker)
 	trackerLimit.MaxSize = Vector2.new(wide and 250 or 420, 104)
+	-- Canto inferior livre para o botão Minerar no celular.
+	testChip.AnchorPoint = wide and Vector2.new(1, 1) or split and Vector2.zero or Vector2.new(0, 1)
+	testChip.Position = wide and UDim2.new(1, -10, 1, -10) or split and UDim2.fromOffset(8, 124) or UDim2.new(0, 12, 1, -80)
 	trackerHeader.Visible = wide
 	trackerGoal.Visible = wide
 	trackerBadgeHolder.Position = wide and UDim2.fromOffset(10, 28) or UDim2.fromOffset(6, 1)
@@ -388,8 +444,8 @@ local function layout()
 	trackerTrack.Position = UDim2.fromOffset(left, wide and 72 or 28)
 	trackerTrack.Size = UDim2.new(1, -(left + 12), 0, wide and 18 or 14)
 	-- Acima do painel de mineração e à esquerda do selo de combo.
-	dialog.Position = wide and UDim2.new(0, 206, 1, -128) or UDim2.new(0, 26, 1, -170)
-	dialog.Size = wide and UDim2.fromOffset(340, 92) or UDim2.new(1, -40, 0, 84)
+	dialog.Position = wide and UDim2.new(0, 206, 1, -128) or split and UDim2.new(0.2, 0, 1, -92) or UDim2.new(0, 26, 1, -170)
+	dialog.Size = wide and UDim2.fromOffset(340, 92) or split and UDim2.new(0.5, 0, 0, 72) or UDim2.new(1, -40, 0, 84)
 	local dialogLimit = dialog:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", dialog)
 	dialogLimit.MaxSize = Vector2.new(420, 92)
 end
@@ -400,29 +456,57 @@ layout()
 local lastMission
 local cargoFull = false
 
-ClientState.Subscribe(function(s)
-	-- Barra de XP
-	local span = math.max(s.NextLevelXp - s.LevelFloorXp, 1)
-	local ratio = math.clamp((s.Xp - s.LevelFloorXp) / span, 0, 1)
-	Theme.tween(xpFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
-	levelNumber.Text = tostring(s.Level)
-	xpText.Text = string.format("Nível %d   %s/%s XP", s.Level, Theme.format(s.Xp - s.LevelFloorXp), Theme.format(span))
-	fragments.Text = Theme.format(s.Fragments) .. " frag."
-	testChip.Visible = s.SaveMode == "memory"
+local testMode = false
+local function updateChip()
+	testChip.Visible = testMode and not playerGui:GetAttribute("GalaxyDrawerOpen") and not playerGui:GetAttribute("GalaxyBossBar")
+end
+playerGui:GetAttributeChangedSignal("GalaxyDrawerOpen"):Connect(updateChip)
+playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(updateChip)
 
+-- Celular em pé: o menu aberto passa por baixo do rastreador, então ele sai da frente.
+local trackerWanted = false
+local function updateTracker()
+	tracker.Visible = trackerWanted and not (gui.AbsoluteSize.X < 500 and playerGui:GetAttribute("GalaxyDrawerOpen"))
+end
+playerGui:GetAttributeChangedSignal("GalaxyDrawerOpen"):Connect(updateTracker)
+
+-- Com um pedido da Vó aberto, o rastreador reveza entre ele e a missão.
+local potTurn, lastState = false, nil
+local function drawTracker(s)
+	lastState = s
 	-- Rastreador de missão (some com a mochila cheia em telas estreitas)
-	cargoFull = s.Weight >= s.Capacity
+	cargoFull = s.Full == true
 	local mission = Config.Missions[s.MissionIndex]
 	-- Depois da campanha, o rastreador mostra o contrato mais perto de terminar.
+	local item, have, wait = ArtStyle.potRequest(s)
+	local request = item and wait == 0 and (potTurn or not mission or mission.Kind == "Pot")
+	if request then mission = nil end
 	local contract
-	if not mission and s.Contracts then
+	if not mission and not request and s.Contracts then
 		for _, candidate in ipairs(s.Contracts) do
 			if not contract or candidate.Progress / candidate.Count > contract.Progress / contract.Count then
 				contract = candidate
 			end
 		end
 	end
-	tracker.Visible = (mission ~= nil or contract ~= nil) and (wideLayout or not cargoFull)
+	trackerWanted = (mission ~= nil or contract ~= nil or request) and (wideLayout or not cargoFull)
+	updateTracker()
+	trackerTab = request and "Diário" or mission and SKY_TABS[mission.Kind]
+	if request then
+		local ore = Config.Ores[item.Ore]
+		trackerHeader.Text = "PEDIDO DA VÓ " .. s.Pot.Done + 1 .. "/" .. #Config.Pot.Items
+		trackerTitle.Text = item.Name
+		trackerGoal.Text = "Minere " .. ore.Name .. " em " .. ArtStyle.oreWorld(item.Ore)
+		trackerCount.Text = have .. "/" .. item.Count
+		Theme.tween(trackerFill, Theme.Motion.Enter, { Size = UDim2.fromScale(math.clamp(have / item.Count, 0, 1), 1) })
+		local key = "pot" .. item.Ore
+		if trackerBadgeKey ~= key then
+			trackerBadgeKey = key
+			trackerBadgeHolder:ClearAllChildren()
+			Theme.badge(trackerBadgeHolder, "pot", P.Brick, 48)
+			Theme.pop(tracker, 0.08)
+		end
+	end
 	if contract then
 		local label, icon, color = ArtStyle.contract(contract)
 		trackerHeader.Text = "CONTRATO ORION"
@@ -442,14 +526,9 @@ ClientState.Subscribe(function(s)
 	if mission then
 		trackerHeader.Text = string.format("MISSÃO %d/%d", s.MissionIndex, #Config.Missions)
 		trackerTitle.Text = mission.Title
-		trackerGoal.Text = mission.Goal
-		local current, goal = s.MissionProgress, mission.Count
-		if mission.Kind == "Transmitter" and s.Level < Config.Progression.CaveLevel then
-			current, goal = s.Level, Config.Progression.CaveLevel
-			trackerCount.Text = "Nível " .. s.Level .. "/" .. goal
-		else
-			trackerCount.Text = math.min(current, goal) .. "/" .. goal
-		end
+		trackerGoal.Text = mission.Kind == "Pot" and wait and wait > 0 and "A Vó liga de novo daqui a pouco" or mission.Goal
+		local current, goal, progressText = ArtStyle.missionProgress(mission, s)
+		trackerCount.Text = progressText
 		Theme.tween(trackerFill, Theme.Motion.Enter, { Size = UDim2.fromScale(math.clamp(current / goal, 0, 1), 1) })
 		if trackerBadgeKey ~= mission.Id then
 			trackerBadgeKey = mission.Id
@@ -458,6 +537,32 @@ ClientState.Subscribe(function(s)
 			Theme.pop(tracker, 0.08)
 		end
 	end
+end
+task.spawn(function()
+	while true do
+		task.wait(potTurn and 6 or 9)
+		local item, _, wait = ArtStyle.potRequest(lastState)
+		local mission = lastState and Config.Missions[lastState.MissionIndex]
+		local both = item ~= nil and wait == 0 and mission ~= nil and mission.Kind ~= "Pot"
+		if both or potTurn then
+			potTurn = both and not potTurn
+			drawTracker(lastState)
+		end
+	end
+end)
+
+ClientState.Subscribe(function(s)
+	-- Barra de XP
+	local span = math.max(s.NextLevelXp - s.LevelFloorXp, 1)
+	local ratio = math.clamp((s.Xp - s.LevelFloorXp) / span, 0, 1)
+	Theme.tween(xpFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
+	levelNumber.Text = tostring(s.Level)
+	xpText.Text = string.format("Nível %d   %s/%s XP", s.Level, Theme.format(s.Xp - s.LevelFloorXp), Theme.format(span))
+	fragments.Text = Theme.format(s.Fragments) .. " frag."
+	testMode = s.SaveMode == "memory"
+	updateChip()
+
+	drawTracker(s)
 
 	-- Celebrações vindas do servidor
 	if s.CompletedMissions then
@@ -469,6 +574,42 @@ ClientState.Subscribe(function(s)
 				Icon = done.Contract and "coin" or "star", Color = done.Contract and P.Mustard or P.Moss,
 			})
 		end
+	end
+	if s.PotDone then
+		local dish = s.PotDone
+		celebrate({
+			Title = dish.Index == dish.Total and "Panela completa!" or "Ingrediente entregue",
+			Detail = dish.Name .. "   +" .. Theme.compact(dish.Credits) .. " Cr   " .. dish.Index .. "/" .. dish.Total,
+			Icon = "pot", Color = P.Brick, Confetti = dish.Index == dish.Total and 60 or nil, Pitch = 1.1,
+		})
+		for _, id in ipairs(dish.Hats) do
+			for _, hat in ipairs(Config.Hats) do
+				if hat.Id == id then celebrate({ Title = "Chapéu novo", Detail = hat.Name .. ". Troque na janela do desafio do dia.", Icon = "hat", Color = Color3.fromHex(hat.Color) }) end
+			end
+		end
+		playerGui:SetAttribute("GalaxyPotGuide", nil)
+	end
+	if s.PotCall then
+		-- Ligação nova: nunca no meio da descida, da abertura ou de outra fala.
+		local item = ArtStyle.potRequest(s)
+		if item then
+			task.delay(1.2, function()
+				while playerGui:GetAttribute("GalaxyCutscene") or playerGui:GetAttribute("GalaxyPit") or dialog.Visible do task.wait(0.5) end
+				say(item.Say, true)
+			end)
+		end
+	end
+	if s.Relic then
+		-- Relíquia nova, relíquia que virou dourada ou só mais uma vitória.
+		local guardian = ArtStyle.guardian(s.Relic.Id)
+		local power = s.Relic.Gilded and Config.Guardian.GoldRelicPower or Config.Guardian.RelicPower
+		task.delay(1.6, celebrate, { -- depois do "GUARDIÃO VENCIDO!"
+			Title = (s.Relic.First or s.Relic.Gilded) and guardian.Relic or "Guardião vencido",
+			Detail = (s.Relic.First or s.Relic.Gilded)
+				and string.format("%s: +%d%% de poder para sempre", s.Relic.Gilded and "Relíquia dourada" or "Relíquia", math.round(power * 100))
+				or "+" .. Theme.compact(s.Relic.Credits) .. " Cr   +" .. s.Relic.Fragments .. " frag.",
+			Icon = "crown", Color = Color3.fromHex(guardian.Color), Confetti = 36, Pitch = 0.9,
+		})
 	end
 	if s.LevelUp then
 		local reward = Config.Progression.LevelRewards[s.LevelUp]
@@ -483,6 +624,7 @@ ClientState.Subscribe(function(s)
 	if s.MissionIndex ~= lastMission then
 		local first = lastMission == nil
 		lastMission = s.MissionIndex
+		local mission = Config.Missions[s.MissionIndex]
 		local text = mission and mission.Orbi
 			or (not first and "Campanha encerrada. Bom trabalho, minerador. Os contratos seguem abertos.")
 		if text then
@@ -528,7 +670,9 @@ local function planetStatus(planet, s)
 		info.previousOk = previous == nil or zoneIsFree(previous) or zones[previous.Id] == true
 		info.levelOk = (s and s.Level or 1) >= zone.Level
 		info.creditsOk = (s and s.Credits or 0) >= zone.Price
-		info.ready = info.previousOk and info.levelOk and info.creditsOk
+		info.guardian = ArtStyle.guardianInTheWay(zone, s)
+		info.depth = ArtStyle.depthInTheWay(zone, s)
+		info.ready = info.previousOk and info.levelOk and info.creditsOk and not info.guardian and not info.depth
 	end
 	return info
 end
@@ -537,6 +681,8 @@ local function blockReason(info, s)
 	local zone = info.zone
 	if not info.previousOk and info.previous then return "Libere " .. info.previous.Name end
 	if not info.levelOk then return "Nível " .. zone.Level end
+	if info.guardian then return "Vença " .. info.guardian.Name end
+	if info.depth then return "Desça ao andar " .. info.depth end
 	if not info.creditsOk then
 		return "Faltam " .. Theme.compact(zone.Price - (s and s.Credits or 0)) .. " Cr"
 	end
@@ -549,7 +695,7 @@ hangarGui.ResetOnSpawn = false
 hangarGui.DisplayOrder = 20
 hangarGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 hangarGui.Parent = playerGui
-local hangar = Theme.window(hangarGui, "HG-02  Hangar Orion", { MaxSize = Vector2.new(860, 500), Accent = P.Teal, Icon = "rocket" })
+local hangar = Theme.window(hangarGui, "Hangar Orion", { MaxSize = Vector2.new(860, 500), Accent = P.Teal, Icon = "rocket" })
 local hangarBody = hangar.Body
 
 -- Mapa (esquerda ou topo) e lista de destinos (direita ou embaixo).
@@ -577,12 +723,6 @@ mapTitle.Position = UDim2.fromOffset(12, 6)
 mapTitle.Size = UDim2.new(1, -24, 0, 22)
 mapTitle.ZIndex = 5
 Theme.fitText(mapTitle, 16, 9)
-local mapSheet = text(map, "FOLHA 01", 11, P.Graphite, MONO)
-mapSheet.AnchorPoint = Vector2.new(1, 1)
-mapSheet.Position = UDim2.new(1, -10, 1, -6)
-mapSheet.Size = UDim2.fromOffset(80, 14)
-mapSheet.TextXAlignment = Enum.TextXAlignment.Right
-mapSheet.ZIndex = 5
 
 local list = Instance.new("ScrollingFrame")
 list.Name = "Destinations"
@@ -617,12 +757,8 @@ shipBadge.Position = UDim2.new(0, 10, 0.5, 0)
 local shipName = text(shipCard, "Orion Scout", 18, P.Chalk)
 shipName.TextXAlignment = Enum.TextXAlignment.Left
 shipName.Position = UDim2.fromOffset(68, 8)
-shipName.Size = UDim2.new(1, -140, 0, 22)
+shipName.Size = UDim2.new(1, -78, 0, 22)
 Theme.fitText(shipName, 18, 10)
-local shipCode = tag(shipCard, "NV-01", 11, P.Bone)
-shipCode.AnchorPoint = Vector2.new(1, 0)
-shipCode.Position = UDim2.new(1, -10, 0, 10)
-shipCode.Size = UDim2.fromOffset(50, 16)
 local shipLine = text(shipCard, "", 12, P.Dust, Theme.Font.Body)
 shipLine.TextXAlignment = Enum.TextXAlignment.Left
 shipLine.Position = UDim2.fromOffset(68, 32)
@@ -648,9 +784,21 @@ end
 -- ----- Nós do mapa -----
 local planetCount = #Config.Planets
 local function nodeAnchor(index)
-	local x = planetCount > 1 and 0.16 + (index - 1) * (0.68 / (planetCount - 1)) or 0.5
-	local y = index % 2 == 1 and 0.64 or 0.38
-	return x, y
+	-- Rota em zigue-zague de baixo para cima: o último planeta fica no alto da carta.
+	-- O número de colunas é o que deixa os planetas maiores nesse formato de mapa.
+	-- Devolve pixels e escala.
+	local sizePx = map.AbsoluteSize
+	local columns, best = 2, 0
+	for try = 2, math.ceil(planetCount / 2) do
+		local fit = math.min(sizePx.X / (try * 96), math.max(sizePx.Y - 34, 60) / math.ceil(planetCount / try) / 122)
+		if fit > best + 0.02 then columns, best = try, fit end
+	end
+	local rowCount = math.ceil(planetCount / columns)
+	local step, column = math.floor((index - 1) / columns), (index - 1) % columns
+	if step % 2 == 1 then column = columns - 1 - column end
+	local pitch = math.max(sizePx.Y - 34, 60) / rowCount
+	local scale = math.clamp(math.min(sizePx.X / (columns * 96), pitch / 122), 0.4, 1)
+	return (column + 0.5) * sizePx.X / columns, 32 + (rowCount - 1 - step) * pitch + 38 * scale, scale
 end
 
 local nodes = {}
@@ -699,11 +847,11 @@ local function drawRoute(path, length)
 	paintRoute(path)
 end
 local function placePaths()
-	local sizePx = map.AbsoluteSize
 	for index, path in ipairs(paths) do
-		local ax, ay = nodeAnchor(index)
+		local ax, ay, scale = nodeAnchor(index)
 		local bx, by = nodeAnchor(index + 1)
-		ax, ay, bx, by = ax * sizePx.X, ay * sizePx.Y, bx * sizePx.X, by * sizePx.Y
+		-- Subida entre fileiras: a linha para antes do nome e do carimbo do planeta de cima.
+		if ax == bx then by += 72 * scale end
 		local length = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
 		path.Position = UDim2.fromOffset((ax + bx) / 2, (ay + by) / 2)
 		path.Size = UDim2.fromOffset(length, 2)
@@ -717,7 +865,6 @@ local selectPlanet -- definida depois das linhas
 
 for index, planet in ipairs(Config.Planets) do
 	local color = Color3.fromHex(planet.Color)
-	local x, y = nodeAnchor(index)
 	-- Botão transparente: tocar no planeta destaca a linha correspondente.
 	local node = Instance.new("TextButton")
 	node.Name = planet.Id
@@ -725,7 +872,6 @@ for index, planet in ipairs(Config.Planets) do
 	node.AutoButtonColor = false
 	node.BackgroundTransparency = 1
 	node.AnchorPoint = Vector2.new(0.5, 0.5)
-	node.Position = UDim2.fromScale(x, y)
 	node.Size = UDim2.fromOffset(76, 76)
 	node.ZIndex = 3
 	node.Parent = map
@@ -772,11 +918,13 @@ for index, planet in ipairs(Config.Planets) do
 end
 
 local function layoutMap()
-	local sizePx = map.AbsoluteSize
-	if sizePx.X <= 0 then return end
+	if map.AbsoluteSize.X <= 0 then return end
 	-- Nós e rótulos encolhem juntos em mapas pequenos (celular em pé).
-	local scale = math.clamp(math.min(sizePx.X / (planetCount * 112), sizePx.Y / 300), 0.5, 1)
-	for _, entry in pairs(nodes) do entry.scale.Scale = scale end
+	for index, planet in ipairs(Config.Planets) do
+		local x, y, scale = nodeAnchor(index)
+		nodes[planet.Id].node.Position = UDim2.fromOffset(x, y)
+		nodes[planet.Id].scale.Scale = scale
+	end
 	placePaths()
 end
 map:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutMap)
@@ -802,9 +950,6 @@ for index, planet in ipairs(Config.Planets) do
 	stripe.Parent = row
 	local badge = Theme.badge(row, ArtStyle.planetIcon(planet.Id), color, 52)
 	badge.Position = UDim2.fromOffset(14, 12)
-	local code = tag(row, string.format("RT-%02d", index), 10, P.Bone)
-	code.Position = UDim2.fromOffset(14, 70)
-	code.Size = UDim2.fromOffset(52, 15)
 	local name = text(row, planet.Name, 18, P.Chalk)
 	name.TextXAlignment = Enum.TextXAlignment.Left
 	name.Position = UDim2.fromOffset(76, 8)
@@ -951,6 +1096,12 @@ refreshHangar = function()
 			}
 			if info.previous then
 				table.insert(parts, info.previous.Name .. (info.previousOk and " (ok)" or " (falta)"))
+			end
+			if zone.Guardian then
+				table.insert(parts, ArtStyle.guardian(zone.Guardian).Name .. (info.guardian and " (falta vencer)" or " (vencido)"))
+			end
+			if zone.Depth then
+				table.insert(parts, "andar " .. zone.Depth .. " do Buraco" .. (info.depth and " (falta)" or " (ok)"))
 			end
 			entry.detail.Text = "Exige " .. table.concat(parts, ", ") .. "."
 			entry.detail.TextColor3 = info.ready and P.Moss or P.Dust

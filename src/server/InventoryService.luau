@@ -1,14 +1,16 @@
 -- Serviço de inventário, economia e progressão (autoridade do servidor).
 -- Carrega/salva via DataService, publica o estado ao cliente, mantém os
--- leaderstats e os placares, e valida toda ação pedida pelo cliente.
+-- leaderstats e o ranking, e valida toda ação pedida pelo cliente.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local HttpService = game:GetService("HttpService")
 local AnalyticsService = game:GetService("AnalyticsService")
+local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local InventoryModel = require(script.Parent:WaitForChild("InventoryModel"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
+local Telemetry = require(script.Parent:WaitForChild("Telemetry"))
+local RankingService = require(script.Parent:WaitForChild("RankingService"))
 
 local Service = {}
 local inventories = {} -- só jogadores com dados já carregados
@@ -28,6 +30,7 @@ local lastZone = {}
 local lastTravel = {} -- última viagem concluída (Config.TravelCooldown)
 local lastTravelRequest = {} -- freio de pedidos repetidos (mensagens)
 local hatchRandom = Random.new() -- sorteio dos ovos só no servidor
+local goldRandom = Random.new() -- sorteio dos veios dourados
 local initialized = false
 local remote
 local shopFloor
@@ -39,7 +42,6 @@ local PLANET_SHOP_RANGE = 16
 local ORION_SHOP_RANGE = 45
 
 local AUTOSAVE_INTERVAL = 120
-local LEADERBOARD_INTERVAL = 90
 
 local function getInventory(player)
 	return inventories[player]
@@ -67,7 +69,7 @@ local function updateLeaderstats(player, inventory)
 		end
 		stats.Parent = player
 	end
-	stats["Créditos"].Value = inventory.credits
+	stats["Créditos"].Value = math.min(inventory.credits, 9e18) -- IntValue guarda 64 bits
 	stats["Nível"].Value = (inventory:GetLevel())
 	stats["Renasc."].Value = inventory.rebirths
 end
@@ -126,6 +128,9 @@ function publish(player, message, tone, extra)
 	if player:GetAttribute("EquippedTool") ~= snapshot.ToolId then
 		player:SetAttribute("EquippedTool", snapshot.ToolId)
 	end
+	if player:GetAttribute("ToolLevel") ~= snapshot.ToolLevel then
+		player:SetAttribute("ToolLevel", snapshot.ToolLevel)
+	end
 	if player:GetAttribute("EquippedPet") ~= snapshot.EquippedPet then
 		player:SetAttribute("EquippedPet", snapshot.EquippedPet)
 	end
@@ -142,6 +147,16 @@ function publish(player, message, tone, extra)
 	if player:GetAttribute("UnlockedZones") ~= zoneText then
 		player:SetAttribute("UnlockedZones", zoneText)
 	end
+	-- Recorde do Buraco (bandeiras e placas) e cachecol da Vó: todos os clientes veem.
+	if player:GetAttribute("PitBest") ~= snapshot.PitBest then
+		player:SetAttribute("PitBest", snapshot.PitBest)
+	end
+	if player:GetAttribute("Scarf") ~= snapshot.Scarf then
+		player:SetAttribute("Scarf", snapshot.Scarf)
+	end
+	if player:GetAttribute("Hat") ~= snapshot.Hat then
+		player:SetAttribute("Hat", snapshot.Hat)
+	end
 	player:SetAttribute("VIP", snapshot.Passes.VIP == true)
 	player:SetAttribute("NebulaTrail", snapshot.Passes.NebulaTrail == true and snapshot.Settings.GalaxyHideTrail ~= true)
 	if player:GetAttribute("EquippedBackpack") ~= snapshot.BackpackId then
@@ -153,6 +168,7 @@ function publish(player, message, tone, extra)
 		logMissions(player, inventory, extra.Missions)
 		snapshot.LevelUp = extra.LevelUp
 		snapshot.Hatches = extra.Hatches
+		snapshot.Relic = extra.Relic -- guardião vencido agora: a HUD mostra a relíquia
 		if extra.Missions and #extra.Missions > 0 then
 			local list = {}
 			for _, mission in ipairs(extra.Missions) do
@@ -164,8 +180,18 @@ function publish(player, message, tone, extra)
 	end
 	snapshot.SaveMode = DataService.IsAvailable() and "cloud" or "memory"
 	snapshot.ServerDay = today()
+	snapshot.ServerTime = os.time()
 	snapshot.DailyAvailable = inventory:DailyAvailable(today())
-	if extra then snapshot.DailyClaim = extra.DailyClaim end
+	if snapshot.Daily.Day ~= today() then snapshot.Daily = { Day = today(), Tries = 0, Best = 0, Stamps = 0 } end
+	snapshot.DailyScore = snapshot.Daily.Best
+	if extra then
+		snapshot.DailyClaim = extra.DailyClaim
+		snapshot.StarLit = extra.StarLit -- estrela acesa agora
+		snapshot.PotDone = extra.PotDone -- ingrediente entregue agora: { Name, Index, Total, Credits, Hats }
+		snapshot.PotCall = extra.PotCall -- a Vó acabou de ligar com um pedido
+		snapshot.TripDone = extra.TripDone -- expedição recebida agora: { Pet, Credits, Cores }
+		snapshot.GoTo = extra.GoTo -- compra recusada por distância: a HUD acende o caminho
+	end
 	updateLeaderstats(player, inventory)
 	remote:FireClient(player, snapshot)
 end
@@ -184,7 +210,13 @@ function Service.CanFit(player, oreType)
 				{ LevelUp = levelUp, Missions = missions })
 		end
 	end
-	return inventory:CanFit(oreType)
+	local fits = inventory:CanFit(oreType)
+	-- Trocou para um minério que não cabe: a HUD precisa saber que é hora de vender.
+	if not fits and inventory.lastOre ~= oreType then
+		inventory.lastOre = oreType
+		publish(player)
+	end
+	return fits
 end
 
 Service.Publish = function(player, message, tone, extra)
@@ -202,6 +234,12 @@ function Service.GetPower(player)
 	return inventory and inventory:GetMiningPower() or 0
 end
 
+-- Dano na rachadura: a última estrela do Porquinho aumenta.
+function Service.GetCrackFactor(player)
+	local inventory = getInventory(player)
+	return Config.Crack.Factor + (inventory and inventory:SkyBonus("Crack") or 0)
+end
+
 function Service.Train(player)
 	local inventory = getInventory(player)
 	if not inventory then return end
@@ -214,11 +252,151 @@ end
 function Service.Add(player, oreType)
 	local inventory = getInventory(player)
 	if not inventory then return false end
-	local success, levelUp, missions = inventory:Mine(oreType)
+	local success, levelUp, missions, dish = inventory:Mine(oreType)
 	if success then
-		publish(player, "+1 " .. Config.Ores[oreType].Name, "pickup", { LevelUp = levelUp, Missions = missions })
+		publish(player, "+1 " .. Config.Ores[oreType].Name, "pickup", { LevelUp = levelUp, Missions = missions, PotDone = dish })
+		if dish then
+			Telemetry.PotItem(player, dish.Name, dish.Index)
+			task.spawn(Service.SaveNow, player)
+		end
 	end
 	return success
+end
+
+-- O próximo depósito vem dourado? (sorteio só no servidor)
+function Service.RollGold(player)
+	local inventory = getInventory(player)
+	return inventory ~= nil and inventory:RollGold(goldRandom:NextNumber())
+end
+
+local function logReward(player, inventory, credits, name)
+	logCredits(player, Enum.AnalyticsEconomyFlowType.Source, credits, inventory.credits,
+		Enum.AnalyticsEconomyTransactionType.Gameplay.Name, name)
+end
+
+function Service.BreakGold(player, oreType)
+	local inventory = getInventory(player)
+	if not inventory then return 0 end
+	local credits, missions = inventory:BreakGold(oreType)
+	logReward(player, inventory, credits, "GoldVein")
+	publish(player, "Veio dourado! +" .. credits .. " Créditos.", "sale", { Missions = missions })
+	return credits
+end
+
+function Service.RewardMeteor(player)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local credits, fragments, levelUp, missions = inventory:RewardMeteor()
+	logReward(player, inventory, credits, "Meteor")
+	publish(player, "Meteoro quebrado! +" .. credits .. " Créditos e +" .. fragments .. " Fragmento.", "sale",
+		{ LevelUp = levelUp, Missions = missions })
+end
+
+-- Quebrou o depósito com a rachadura acesa (só conta para missão).
+function Service.BreakCrack(player)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local missions = inventory:Progress("Crack")
+	if #missions > 0 then publish(player, nil, nil, { Missions = missions }) end
+end
+
+function Service.RewardGuardian(player, id, perfect)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local prize, levelUp, missions = inventory:DefeatGuardian(id, perfect)
+	if not prize then return end
+	logReward(player, inventory, prize.Credits, "Guardian")
+	local guardian = InventoryModel.FindGuardian(Config, id)
+	local message = guardian.Name .. " vencido! +" .. prize.Credits .. " Créditos"
+		.. (prize.Fragments > 0 and " e +" .. prize.Fragments .. " Fragmentos" or "") .. "."
+	publish(player, message, "sale", { LevelUp = levelUp, Missions = missions,
+		Relic = { Id = id, Credits = prize.Credits, Fragments = prize.Fragments, First = prize.First, Gilded = prize.Gilded } })
+	if prize.First or prize.Gilded then task.spawn(Service.SaveNow, player) end
+end
+
+-- Derrota para um guardião: o jogador aprende os golpes dele. Devolve o bônus novo.
+function Service.LearnGuardian(player, id)
+	local inventory = getInventory(player)
+	return inventory and inventory:LearnLesson(id) or 0
+end
+
+-- Poder contra um guardião: o de mineração mais o que as derrotas ensinaram.
+function Service.GetGuardianPower(player, id)
+	local inventory = getInventory(player)
+	return inventory and inventory:GetMiningPower() * (1 + inventory:LessonBonus(id)) or 0
+end
+
+-- ---------- Buraco Sem Fundo ----------
+
+function Service.GetPitPower(player)
+	local inventory = getInventory(player)
+	return inventory and inventory:PitPower() or 0
+end
+
+-- Andar inédito vencido: o recorde vale na hora, mesmo que a descida termine mal.
+function Service.ReachDepth(player, depth)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local before = inventory.pitBest
+	local record, missions = inventory:ReachDepth(depth)
+	if not record then return end
+	Telemetry.Record(player, before, depth)
+	publish(player, nil, nil, { Missions = missions, PotCall = before < Config.Pot.From and depth >= Config.Pot.From or nil })
+end
+
+-- Desafio do dia: gasta uma tentativa (devolve o dia, ou nil se acabaram) e guarda o resultado.
+function Service.StartDaily(player)
+	local inventory = getInventory(player)
+	local day = today()
+	if not inventory or not inventory:StartDaily(day) then return nil end
+	publish(player)
+	task.spawn(Service.SaveNow, player) -- a tentativa conta mesmo se o jogador cair
+	return day
+end
+
+function Service.FinishDaily(player, day, score)
+	local inventory = getInventory(player)
+	local prize = inventory and inventory:FinishDaily(day, score)
+	if not prize then return nil end
+	publish(player)
+	if prize.Record then task.spawn(Service.SaveNow, player) end
+	return prize
+end
+
+-- Fim da descida. Devolve { Cores, Credits } pagos.
+-- Perdeu para um Rochedo ainda não vencido: aprende. Devolve o bônus acumulado.
+function Service.LearnPit(player)
+	local inventory = getInventory(player)
+	return inventory and inventory:LearnPit() or nil
+end
+
+function Service.FinishPit(player, cores, ores, floors, record)
+	local inventory = getInventory(player)
+	if not inventory then return { Cores = 0, Credits = 0 } end
+	local prize, levelUp = inventory:FinishPit(cores, ores, floors)
+	if prize.Credits > 0 then logReward(player, inventory, prize.Credits, "Pit") end
+	publish(player, nil, nil, { LevelUp = levelUp })
+	if record then task.spawn(Service.SaveNow, player) end
+	return prize
+end
+
+-- Estrela pega na Chuva de Estrelas.
+function Service.RewardShard(player)
+	local inventory = getInventory(player)
+	if not inventory then return end
+	local credits = inventory:CollectShard()
+	logReward(player, inventory, credits, "StarRain")
+	publish(player, "Estrela! +" .. credits .. " Créditos.", "pickup")
+end
+
+-- Evento de mundo em andamento (nil = nenhum): vale para todos, inclusive quem entrar agora.
+local worldEvent
+function Service.SetWorldEvent(event)
+	worldEvent = event
+	for player, inventory in pairs(inventories) do
+		inventory.worldEvent = event
+		publish(player)
+	end
 end
 
 local function alive(player)
@@ -258,6 +436,7 @@ end
 
 -- ---------- Salvamento ----------
 local saving = {}
+local kept = {} -- [jogador] = progresso real guardado durante a conferência no Studio
 
 -- Devolve true quando os dados foram gravados (ou o DataStore está em modo memória).
 -- mustRun: espera uma gravação em andamento em vez de pular (saída, recibos).
@@ -272,11 +451,11 @@ local function save(player, release, mustRun)
 	local inventory = getInventory(player)
 	if not inventory then return false end
 	saving[player] = true
-	local ok, result = pcall(DataService.Save, player, inventory:Serialize(), release)
+	local ok, result = pcall(DataService.Save, player, kept[player] or inventory:Serialize(), release)
 	saving[player] = nil
 	task.spawn(function()
-		DataService.SubmitScore("Lifetime", player.UserId, inventory.lifetimeCredits)
-		DataService.SubmitScore("Rebirths", player.UserId, inventory.rebirths)
+		if not kept[player] then RankingService.Submit(player, inventory) end
+		if release then RankingService.Forget(player) end
 	end)
 	return ok and result == true
 end
@@ -284,6 +463,46 @@ end
 -- Gravação imediata, com resultado (usada para confirmar recibos de compra).
 function Service.SaveNow(player)
 	return save(player, false, true)
+end
+
+-- Ponto da campanha em que o jogador saiu (docs/MEDICAO.md).
+local joinedAt = {}
+local function logLeave(player)
+	local inventory, since = getInventory(player), joinedAt[player]
+	joinedAt[player] = nil
+	if not inventory or not since then return end
+	local index = math.min(inventory.missionIndex, #Config.Missions + 1)
+	local mission = Config.Missions[index]
+	Telemetry.Left(player, math.round((os.clock() - since) / 6) / 10, player:GetAttribute("CurrentPlanet") or "TerraNova",
+		mission and string.format("%02d %s", index, mission.Title) or "Campanha completa",
+		player:GetAttribute("PitDepth") and "No Buraco" or "Na superfície")
+end
+
+-- ---------- Conferência no Studio (StudioCheck.server.luau) ----------
+-- Perfil emprestado: enquanto dura, o que se grava é a cópia do progresso real tirada antes.
+function Service.BeginTest(player)
+	assert(RunService:IsStudio(), "perfil de teste só existe no Studio")
+	local inventory = getInventory(player)
+	kept[player] = kept[player] or inventory:Serialize()
+	return inventory
+end
+
+function Service.IsTesting(player) return kept[player] ~= nil end
+
+function Service.EndTest(player)
+	local data = kept[player]
+	if not data then return false end
+	if player:GetAttribute("PitDepth") then -- o prêmio da descida emprestada cairia no progresso real
+		publish(player, "Suba do Buraco antes de voltar ao seu progresso.", "warning")
+		return false
+	end
+	kept[player] = nil
+	local inventory = InventoryModel.fromData(Config, data, Monetization)
+	inventory.worldEvent = worldEvent
+	inventories[player] = inventory
+	player:SetAttribute("EquippedPet", inventory.equippedPets[1])
+	publish(player, "Seu progresso está de volta.", "info")
+	return true
 end
 
 local function load(player)
@@ -299,7 +518,9 @@ local function load(player)
 		return
 	end
 	local inventory = InventoryModel.fromData(Config, data, Monetization)
+	inventory.worldEvent = worldEvent
 	inventories[player] = inventory
+	joinedAt[player] = os.clock()
 	-- Passo 1 do funil para quem ainda está no tutorial (o Roblox conta cada
 	-- jogador uma vez por passo), inclusive saves anteriores à analytics.
 	if inventory.missionIndex <= #Config.Missions then
@@ -312,46 +533,6 @@ local function load(player)
 	local missions = inventory:Progress(nil)
 	publish(player, data and "Progresso carregado. Bem-vindo de volta!" or nil, "info", { Missions = missions })
 	loadedEvent:Fire(player, inventory)
-end
-
--- ---------- Placares ----------
-local nameCache = {}
-local function displayName(userId)
-	if nameCache[userId] then return nameCache[userId] end
-	local online = Players:GetPlayerByUserId(userId)
-	if online then
-		nameCache[userId] = online.DisplayName
-		return online.DisplayName
-	end
-	local ok, name = pcall(function() return Players:GetNameFromUserIdAsync(userId) end)
-	nameCache[userId] = ok and name or ("Explorador " .. userId)
-	return nameCache[userId]
-end
-
-local leaderboardData
-local function refreshLeaderboards()
-	for _, board in ipairs({ { "Lifetime", "lifetimeCredits" }, { "Rebirths", "rebirths" } }) do
-		local entries = DataService.TopScores(board[1], 10)
-		if entries == false then
-			-- Falha momentânea: mantém o último placar publicado.
-			continue
-		end
-		if not entries then
-			-- Sem DataStore: placar só com quem está neste servidor.
-			entries = {}
-			for player, inventory in pairs(inventories) do
-				table.insert(entries, { UserId = player.UserId, Value = inventory[board[2]] })
-			end
-			table.sort(entries, function(a, b) return a.Value > b.Value end)
-			while #entries > 10 do table.remove(entries) end
-		end
-		local list = {}
-		for rank, entry in ipairs(entries) do
-			list[rank] = { Name = displayName(entry.UserId), Value = entry.Value }
-		end
-		leaderboardData:SetAttribute(board[1], HttpService:JSONEncode(list))
-	end
-	leaderboardData:SetAttribute("UpdatedAt", os.time())
 end
 
 -- ---------- Viagem entre planetas ----------
@@ -387,6 +568,10 @@ local function travel(player, inventory, planetId, now)
 		return
 	end
 	local planet = result
+	if player:GetAttribute("PitDepth") then
+		publish(player, "Suba do " .. Config.Pit.Name .. " antes de viajar.", "warning")
+		return
+	end
 	local root = alive(player)
 	if not root then
 		publish(player, "Aguarde o personagem renascer para viajar.", "warning")
@@ -410,6 +595,25 @@ local function travel(player, inventory, planetId, now)
 	character:PivotTo(target)
 	player:SetAttribute("CurrentPlanet", planet.Id)
 	publish(player, "Viagem concluída: bem-vindo a " .. planet.Name .. "!", "success")
+end
+
+-- Conferência no Studio: chega a um mundo, ou à entrada do Buraco ("Pit"), sem licença nem espera.
+function Service.PlaceForTest(player, place)
+	assert(RunService:IsStudio(), "atalho de teste só existe no Studio")
+	local root = alive(player)
+	if not root or player:GetAttribute("PitDepth") then return false end
+	local target
+	if place == "Pit" then
+		local back = workspace.TerraNova.Pit:FindFirstChild("Return")
+		target = back and CFrame.new(back.Position + Vector3.new(0, 3.2, 0))
+	else
+		target = arrivalCFrame(place)
+	end
+	if not target then return false end
+	root.AssemblyLinearVelocity = Vector3.zero
+	player.Character:PivotTo(target)
+	player:SetAttribute("CurrentPlanet", place == "Pit" and "TerraNova" or place)
+	return true
 end
 
 -- ---------- Ações do cliente ----------
@@ -453,6 +657,46 @@ function handleAction(player, action, argument, extra)
 		if ok then task.spawn(save, player, false) end
 		return
 	end
+	if action == "Reinforce" then
+		if now - (lastBackpack[player] or -math.huge) < 0.4 then return end
+		lastBackpack[player] = now
+		local ok, message = inventory:Reinforce()
+		publish(player, message, ok and "success" or "error", { Missions = ok and inventory:Progress("Reinforce") or nil, Reinforced = ok or nil })
+		return
+	end
+	if action == "LightStar" then
+		if typeof(argument) ~= "string" or now - (lastBackpack[player] or -math.huge) < 0.4 then return end
+		lastBackpack[player] = now
+		local ok, message, whole = inventory:LightStar(argument)
+		publish(player, message, ok and "success" or "error",
+			{ Missions = ok and inventory:Progress(nil) or nil, StarLit = ok and { Id = argument, Complete = whole } or nil })
+		if ok then task.spawn(save, player, false) end
+		return
+	end
+	if action == "SendPet" or action == "ClaimPet" then
+		if typeof(argument) ~= "string" or now - (lastPetChange[player] or -math.huge) < 0.4 then return end
+		lastPetChange[player] = now
+		if action == "SendPet" then
+			if typeof(extra) ~= "string" then return end
+			local ok, message = inventory:SendPet(argument, extra, os.time())
+			publish(player, message, ok and "pet" or "error", { Missions = ok and inventory:Progress("Expedition") or nil })
+			if ok then task.spawn(save, player, false) end
+			return
+		end
+		local ok, message, prize = inventory:ClaimExpedition(argument, os.time())
+		if ok then logReward(player, inventory, prize.Credits, "Expedition") end
+		publish(player, message, ok and "success" or "warning",
+			{ TripDone = ok and { Pet = argument, Credits = prize.Credits, Cores = prize.Cores } or nil })
+		if ok then task.spawn(save, player, false) end
+		return
+	end
+	if action == "SetHat" then
+		if argument ~= nil and typeof(argument) ~= "string" or now - (lastPetChange[player] or -math.huge) < 0.3 then return end
+		lastPetChange[player] = now
+		local ok, message = inventory:SetHat(argument)
+		publish(player, message, not ok and "warning" or nil)
+		return
+	end
 	if action == "SetAutoSell" then
 		if now - (lastSettings[player] or -math.huge) < 0.5 then return end
 		lastSettings[player] = now
@@ -478,7 +722,7 @@ function handleAction(player, action, argument, extra)
 		lastHatch[player] = now
 		-- Ovos só no OVNI da Estação de Pets.
 		if not petTerminal or (root.Position - petTerminal.Position).Magnitude > 40 then
-			publish(player, "Vá até o OVNI da Estação de Pets para abrir ovos.", "warning")
+			publish(player, "Os ovos ficam no OVNI. Siga a linha laranja.", "warning", { GoTo = "Pets" })
 			return
 		end
 		-- Quantidade: 1 ou Config.MultiOpen (validada no modelo).
@@ -488,6 +732,7 @@ function handleAction(player, action, argument, extra)
 		end)
 		local missions = ok and inventory:Progress("Pet", results[1].PetId) or nil
 		if ok then
+			for _, mission in ipairs(inventory:Progress("Hatch", argument, amount)) do table.insert(missions, mission) end
 			for _, contract in ipairs(inventory:UpdateContracts("Hatch", nil, amount)) do
 				table.insert(missions, contract)
 			end
@@ -524,7 +769,7 @@ function handleAction(player, action, argument, extra)
 		if typeof(argument) ~= "string" or #argument > 32 or now - (lastZone[player] or -math.huge) < 0.5 then return end
 		lastZone[player] = now
 		local ok, message = inventory:UnlockZone(argument)
-		publish(player, message, ok and "success" or "error")
+		publish(player, message, ok and "success" or "error", { Missions = ok and inventory:Progress(nil) or nil })
 		if ok then task.spawn(save, player, false) end
 		return
 	end
@@ -541,7 +786,7 @@ function handleAction(player, action, argument, extra)
 		end
 		-- Compra presencial: exige estar perto da Loja Orion ou de um terminal de loja de planeta.
 		if not nearShop(root.Position) then
-			publish(player, "Vá até a Loja Orion ou a um terminal de loja para comprar.", "warning")
+			publish(player, "Você está longe da loja. Siga a linha laranja.", "warning", { GoTo = "Shop" })
 			return
 		end
 		local ok, message
@@ -576,7 +821,8 @@ end
 
 -- Prompt de venda num balcão (Estação de Venda de Terra Nova ou terminal de planeta).
 -- Cada balcão valida a distância do próprio balcão; o intervalo é por jogador.
-local function createSalePrompt(counter, objectText)
+-- rate: fração do preço (postos das minas pagam menos que a Estação de Venda).
+local function createSalePrompt(counter, objectText, rate)
 	local sell = createPrompt(counter, "SellMinerals", "Vender minerais", objectText, 12, 0.2)
 	sell.Triggered:Connect(function(player)
 		local inventory = getInventory(player)
@@ -587,7 +833,7 @@ local function createSalePrompt(counter, objectText)
 		-- O prompt é só a entrada; validar a proximidade novamente no servidor.
 		if not root or not counter.Parent
 			or (root.Position - counter.Position).Magnitude > sell.MaxActivationDistance then return end
-		local earned, levelUp, missions = inventory:SellAll()
+		local earned, levelUp, missions = inventory:SellAll(rate)
 		logCredits(player, Enum.AnalyticsEconomyFlowType.Source, earned, inventory.credits,
 			Enum.AnalyticsEconomyTransactionType.Gameplay.Name, "Sale")
 		publish(player, earned > 0 and ("Venda concluída: +" .. earned .. " Créditos.") or "Sua mochila está vazia.",
@@ -602,11 +848,25 @@ end
 local configuredPlanets = {}
 local PLANET_PART_TIMEOUT = 15
 
+-- Praça do Top 50: o terminal abre a lista completa no cliente.
+local function setupRanking(model, place)
+	task.spawn(function()
+		local plaza = model:WaitForChild("Ranking", PLANET_PART_TIMEOUT)
+		local terminal = plaza and plaza:WaitForChild("Terminal", PLANET_PART_TIMEOUT)
+		if terminal then
+			createPrompt(terminal, "OpenRanking", "Ver o Top 50", "Ranking global", 12)
+		else
+			warn("[Ranking] " .. place .. ": praça do Top 50 ausente; prompt não criado.")
+		end
+	end)
+end
+
 local function setupPlanet(model)
 	local planet = InventoryModel.FindPlanet(Config, model.Name)
 	if not planet or planet.Id == "TerraNova" or configuredPlanets[model] then return end
 	configuredPlanets[model] = true
 	model.Destroying:Connect(function() configuredPlanets[model] = nil end)
+	setupRanking(model, planet.Id)
 	task.spawn(function()
 		local ship = model:WaitForChild("ShipTerminal", PLANET_PART_TIMEOUT)
 		if ship and ship:IsA("BasePart") then
@@ -661,16 +921,31 @@ function Service.Init()
 	remote.OnServerEvent:Connect(trackedAction)
 	remote.Parent = ReplicatedStorage
 
-	leaderboardData = Instance.new("Folder")
-	leaderboardData.Name = "LeaderboardData"
-	leaderboardData.Parent = ReplicatedStorage
+	RankingService.Start(inventories)
 
 	local world = workspace:WaitForChild("TerraNova")
+	setupRanking(world, "TerraNova")
 	local counter = world:WaitForChild("SaleStation"):WaitForChild("Counter")
 	petTerminal = world:WaitForChild("PetShop"):WaitForChild("Terminal")
 	createPrompt(petTerminal, "OpenPets", "Abrir ovos / equipar pets", "OVNI de resgate", 10)
 
 	createSalePrompt(counter, "Estação de Venda")
+
+	-- Postos de venda ao lado das minas (cenário opcional: pode chegar depois).
+	task.spawn(function()
+		local posts = world:WaitForChild("SalePosts", 15)
+		if not posts then
+			warn("[Venda] TerraNova.SalePosts ausente; postos das minas não criados.")
+			return
+		end
+		for _, post in ipairs(posts:GetChildren()) do
+			local postCounter = post:WaitForChild("Counter", 15)
+			if postCounter then
+				createSalePrompt(postCounter, string.format("Posto da mina, paga %d%%", Config.SalePost.Rate * 100),
+					Config.SalePost.Rate)
+			end
+		end
+	end)
 
 	-- A loja é um menu: o prompt só pede ao cliente para abrir a interface.
 	local shop = world:WaitForChild("Shop")
@@ -733,8 +1008,11 @@ function Service.Init()
 	end
 
 	Players.PlayerRemoving:Connect(function(player)
+		logLeave(player)
+		if Service.BeforeLeave then Service.BeforeLeave(player) end
 		save(player, true)
 		inventories[player] = nil
+		kept[player] = nil
 		lastSnapshot[player] = nil
 		lastPetChange[player] = nil
 		lastSale[player] = nil
@@ -754,6 +1032,7 @@ function Service.Init()
 		local pending = 0
 		for player in pairs(inventories) do
 			pending += 1
+			if Service.BeforeLeave then Service.BeforeLeave(player) end
 			task.spawn(function()
 				save(player, true)
 				pending -= 1
@@ -766,7 +1045,7 @@ function Service.Init()
 		end
 	end)
 
-	-- Boosts: o tempo só corre para quem está no jogo com o perfil carregado.
+	-- Tempo de jogo e boosts: só correm para quem está no jogo com o perfil carregado.
 	task.spawn(function()
 		local last = os.clock()
 		while true do
@@ -775,6 +1054,7 @@ function Service.Init()
 			local dt = math.min(now - last, 5)
 			last = now
 			for player, inventory in pairs(inventories) do
+				if inventory:AddPlayTime(dt) then publish(player, nil, nil, { PotCall = true }) end
 				if next(inventory.boosts) and inventory:TickBoosts(dt) then
 					publish(player, "Um boost terminou.", "info")
 				end
@@ -788,12 +1068,6 @@ function Service.Init()
 			for player in pairs(inventories) do
 				task.spawn(save, player, false)
 			end
-		end
-	end)
-	task.spawn(function()
-		while true do
-			pcall(refreshLeaderboards)
-			task.wait(LEADERBOARD_INTERVAL)
 		end
 	end)
 end

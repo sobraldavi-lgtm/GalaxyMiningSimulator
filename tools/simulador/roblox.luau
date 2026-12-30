@@ -24,6 +24,8 @@ Vector2 = { new = v2, zero = v2(), one = v2(1, 1), xAxis = v2(1), yAxis = v2(0, 
 local v3m = {}
 function v3m.Dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 function v3m.Cross(a, b) return v3(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end
+function v3m.Min(a, b) return v3(math.min(a.X, b.X), math.min(a.Y, b.Y), math.min(a.Z, b.Z)) end
+function v3m.Max(a, b) return v3(math.max(a.X, b.X), math.max(a.Y, b.Y), math.max(a.Z, b.Z)) end
 function v3m.Lerp(a, b, t) return v3(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t, a.Z + (b.Z - a.Z) * t) end
 V3.__index = function(self, key)
 	if key == "Magnitude" then return math.sqrt(self.X ^ 2 + self.Y ^ 2 + self.Z ^ 2) end
@@ -233,6 +235,8 @@ Font = {
 	fromEnum = function(e) return setmetatable({ Family = e.Name, Weight = Enum.FontWeight.Regular, Style = Enum.FontStyle.Normal }, FT) end,
 }
 RaycastParams = { new = function() return setmetatable({ FilterType = Enum.RaycastFilterType.Exclude, FilterDescendantsInstances = {}, IgnoreWater = false, CollisionGroup = "Default", RespectCanCollide = false }, RP) end }
+local R3 = plain("Region3")
+Region3 = { new = function(a, b) return setmetatable({ Min = a, Max = b, Size = b - a }, R3) end }
 local RNG = valueType("Random")
 local rngm = {}
 RNG.__index = rngm
@@ -276,6 +280,40 @@ local realOs = os
 os = { clock = function() return Sim.now end, date = realOs.date,
 	time = function(t) return t and realOs.time(t) or 1798000000 + math.floor(Sim.now) end }
 local sleepers = {}
+-- Fila por horário (Sim.events): com muitos bots, o relógio salta de evento em
+-- evento em vez de percorrer todas as tarefas a cada quadro.
+local heap, order = nil, 0
+local function before(a, b) return a.at < b.at or a.at == b.at and a.n < b.n end
+local function sleep(item)
+	if not heap then table.insert(sleepers, item) return end
+	order += 1
+	item.n = order
+	local i = #heap + 1
+	while i > 1 do
+		local up = i // 2
+		if before(heap[up], item) then break end
+		heap[i] = heap[up]
+		i = up
+	end
+	heap[i] = item
+end
+local function popSleeper()
+	local top, last = heap[1], table.remove(heap)
+	local size = #heap
+	if size > 0 then
+		local i = 1
+		while true do
+			local child = i * 2
+			if child > size then break end
+			if child < size and before(heap[child + 1], heap[child]) then child += 1 end
+			if before(last, heap[child]) then break end
+			heap[i] = heap[child]
+			i = child
+		end
+		heap[i] = last
+	end
+	return top
+end
 local function report(co, err)
 	local text = tostring(err) .. "\n" .. debug.traceback(co)
 	table.insert(Sim.errors, text)
@@ -288,11 +326,11 @@ end
 local function toThread(f) return type(f) == "thread" and f or coroutine.create(f) end
 task = {
 	spawn = function(f, ...) local co = toThread(f) resume(co, ...) return co end,
-	defer = function(f, ...) local co = toThread(f) table.insert(sleepers, { at = Sim.now, co = co, args = { ... } }) return co end,
-	delay = function(t, f, ...) local co = toThread(f) table.insert(sleepers, { at = Sim.now + (t or 0), co = co, args = { ... } }) return co end,
+	defer = function(f, ...) local co = toThread(f) sleep({ at = Sim.now, co = co, args = { ... } }) return co end,
+	delay = function(t, f, ...) local co = toThread(f) sleep({ at = Sim.now + (t or 0), co = co, args = { ... } }) return co end,
 	wait = function(t)
 		local start = Sim.now
-		table.insert(sleepers, { at = Sim.now + math.max(t or 0, 1e-4), co = coroutine.running(), args = {} })
+		sleep({ at = Sim.now + math.max(t or 0, heap and 1 / 60 or 1e-4), co = coroutine.running(), args = {} })
 		coroutine.yield()
 		return Sim.now - start
 	end,
@@ -338,7 +376,7 @@ local DEFAULT = {
 	Range = 8, Brightness = 1, Health = 100, MaxHealth = 100, HipHeight = 2, Rotation = 0, FillTransparency = 0.5, OutlineTransparency = 0,
 	Reflectance = 0, LayoutOrder = 0, ResetOnSpawn = true, DisplayOrder = 0, PixelsPerStud = 50, LightInfluence = 1, StarCount = 3000,
 	ScrollingEnabled = true, HoldDuration = 0, MaxActivationDistance = 10, RequiresLineOfSight = true, AutoButtonColor = true,
-	GlobalShadows = true, ClockTime = 14, MaxDistance = 0, CharacterAutoLoads = true, Interactable = true, TextStrokeTransparency = 1, WaitForChild = nil,
+	GlobalShadows = true, ClockTime = 14, MaxDistance = 0, CharacterAutoLoads = true, Gravity = 196.2, Interactable = true, TextStrokeTransparency = 1, WaitForChild = nil,
 }
 local function defaultOf(class, key, kind)
 	if DEFAULT[key] ~= nil and typeof(DEFAULT[key]) == kind then return DEFAULT[key] end
@@ -417,6 +455,8 @@ INST.__newindex = function(self, key, value)
 	if d.props[key] == value and value ~= nil then return end
 	if key == "CFrame" and isA(d.class, "BasePart") and d.props.CFrame then Sim.moved(self, value) end
 	d.props[key] = value
+	-- Objetos de valor (NumberValue…): Changed dispara com o valor novo.
+	if key == "Value" and d.sig.Changed then fire(d.sig.Changed, value) end
 	if next(d.sig) then changed(self, key); if key == "CFrame" then changed(self, "Position") end end
 end
 INST.__tostring = function(self) return self.Name end
@@ -426,6 +466,12 @@ readers.AbsoluteSize = function(self) local s = Sim.layout(self) return v2(s.w, 
 readers.AbsolutePosition = function(self) local s = Sim.layout(self) return v2(s.x, s.y - (Sim.inset(self) and 58 or 0)) end
 readers.AbsoluteContentSize = function(self) return Sim.contentSize(self) end
 readers.TextBounds = function(self) return v2(#self.Text * self.TextSize * 0.5, self.TextSize) end
+readers.TextFits = function() return true end -- fonte aproximada: o corte de texto só se vê no Studio
+readers.FloorMaterial = function(self)
+	local root = self.Parent and self.Parent:FindFirstChild("HumanoidRootPart")
+	local hit = root and workspace:Raycast(root.Position, v3(0, -6, 0))
+	return hit and Enum.Material.Plastic or Enum.Material.Air
+end
 readers.ViewportSize = function() return Sim.viewport end
 readers.WorldPosition = function(self, d) if d.class == "Attachment" and d.parent then return d.parent.CFrame * d.props.Position end end
 readers.MoveDirection = function() return v3() end
@@ -471,6 +517,7 @@ Instance = { new = function(class, parent)
 end }
 Sim.data, Sim.create, Sim.isA = data, create, isA
 
+function methods.GetServerTimeNow(self) assert(data[self].class == "Workspace") return 1798000000 + Sim.now end
 function methods.GetChildren(self) return table.clone(data[self].children) end
 function methods.GetDescendants(self)
 	local out = {}
@@ -556,6 +603,9 @@ function methods.PivotTo(self, target)
 	table.insert(list, self)
 	Sim.moving = true
 	for _, p in ipairs(list) do if isA(data[p].class, "BasePart") then p.CFrame = offset * p.CFrame end end
+	-- A peça do pivô recebe o alvo exato: sem isso o arredondamento dobra a cada teleporte.
+	local primary = data[self].props.PrimaryPart
+	if primary then primary.CFrame = target end
 	Sim.moving = false
 end
 -- Peça soldada não ancorada acompanha quem a carrega (só Weld/WeldConstraint).
@@ -607,15 +657,64 @@ methods.FireServer = function(self, ...)
 end
 methods.FireClient = function(self, player, ...)
 	assert(typeof(player) == "Instance", "FireClient precisa de Player")
+	if player ~= LocalPlayer then
+		local hear = data[player].hear
+		if hear then hear(self, ...) end
+		return
+	end
 	local sig, args = getSig(self, "OnClientEvent"), table.pack(...)
 	if #sig.list == 0 then sig.queue = sig.queue or {} table.insert(sig.queue, args) return end
 	task.defer(function() fire(sig, table.unpack(args, 1, args.n)) end)
 end
 methods.FireAllClients = function(self, ...) methods.FireClient(self, LocalPlayer, ...) end
 methods.Fire = function(self, ...) fire(getSig(self, "Event"), ...) end
+methods.ChangeState = function(self, state) data[self].state = state end
 methods.InputHoldBegin = function(self) end
 methods.InputHoldEnd = function(self) end
 
+-- Terreno: guarda topo, base e material de cada coluna de 4 studs (o jogo só
+-- escreve relevos em forma de mapa de alturas, sem cavernas).
+Sim.ground = {}
+local function groundKey(x, z) return math.floor(x / 4) * 100003 + math.floor(z / 4) end
+function methods.WriteVoxels(self, region, resolution, materials, occupancy)
+	assert(data[self].class == "Terrain" and resolution == 4, "WriteVoxels: resolução precisa ser 4")
+	local low, size = region.Min, region.Size / 4
+	assert(low.X % 4 == 0 and low.Y % 4 == 0 and low.Z % 4 == 0, "WriteVoxels: região fora da grade de 4 studs")
+	assert(#materials == size.X and #materials[1] == size.Y and #materials[1][1] == size.Z and #occupancy == size.X, "WriteVoxels: tamanho das tabelas não bate com a região")
+	assert(size.X * size.Y * size.Z <= 4194304, "WriteVoxels: região grande demais")
+	for x = 1, size.X do
+		for z = 1, size.Z do
+			local top, bottom, material
+			for y = 1, size.Y do
+				local filled = occupancy[x][y][z]
+				if filled > 0 then
+					local floor = low.Y + (y - 1) * 4
+					bottom = bottom or floor + 4 - filled * 4
+					top, material = floor + filled * 4, materials[x][y][z]
+				end
+			end
+			if top then Sim.ground[groundKey(low.X + x * 4 - 4, low.Z + z * 4 - 4)] = { low.X + x * 4 - 2, low.Z + z * 4 - 2, top, bottom, material.Name } end
+		end
+	end
+end
+Sim.groundColors = {}
+function methods.SetMaterialColor(self, material, color) Sim.groundColors[material.Name] = color end
+function Sim.groundAt(x, z) local c = Sim.ground[groundKey(x, z)] return c and c[3], c and c[4], c end
+local function rayGround(origin, direction, limit)
+	local length = direction.Magnitude
+	if length < 0.01 then return nil end
+	local steps = math.ceil(math.min(length, 600) / 1.5)
+	for i = 0, steps do
+		local t = math.min(i * 1.5 / length, 1)
+		if t > limit then return nil end
+		local x, y, z = origin.X + direction.X * t, origin.Y + direction.Y * t, origin.Z + direction.Z * t
+		if y < 130 then
+			local top, bottom, c = Sim.groundAt(x, z)
+			if top and y <= top and y >= bottom then return t, c[5] end
+		end
+	end
+	return nil
+end
 -- Raio contra caixas orientadas (cilindros e esferas usam a caixa).
 local function filterOf(params)
 	local list = params and params.FilterDescendantsInstances or {}
@@ -652,8 +751,78 @@ function methods.Raycast(self, origin, direction, params)
 			if ok and normal and (not bestT or lo < bestT) and pass(part) then best, bestT, bestN = part, lo, normal end
 		end
 	end
+	if pass(workspace.Terrain) then
+		local t, material = rayGround(origin, direction, bestT or 1)
+		if t then
+			return setmetatable({ Instance = workspace.Terrain, Position = origin + direction * t, Normal = v3(0, 1, 0), Distance = t * direction.Magnitude, Material = Enum.Material[material] }, RR)
+		end
+	end
 	if not best then return nil end
 	return setmetatable({ Instance = best, Position = origin + direction * bestT, Normal = bestN, Distance = bestT * direction.Magnitude, Material = best.Material }, RR)
+end
+-- Mundo parado: guarda as peças numa grade e lembra o resultado de cada raio. Só os
+-- personagens são conferidos sempre. Chamar antes de entrar qualquer jogador.
+function Sim.freezeWorld()
+	local CELL, grid, memo = 24, {}, {}
+	local slow = methods.Raycast
+	for _, part in ipairs(Sim.parts()) do
+		local d = data[part].props
+		if d.CanQuery ~= false then
+			local c, s = d.CFrame, d.Size or v3(4, 1.2, 2)
+			local rx = (math.abs(c[4]) * s.X + math.abs(c[5]) * s.Y + math.abs(c[6]) * s.Z) / 2
+			local rz = (math.abs(c[10]) * s.X + math.abs(c[11]) * s.Y + math.abs(c[12]) * s.Z) / 2
+			for x = (c[1] - rx) // CELL, (c[1] + rx) // CELL do
+				for z = (c[3] - rz) // CELL, (c[3] + rz) // CELL do
+					local key = x * 100003 + z
+					grid[key] = grid[key] or {}
+					table.insert(grid[key], part)
+				end
+			end
+		end
+	end
+	local pool
+	Sim.parts = function() return pool end
+	methods.Raycast = function(self, origin, direction, params)
+		local key = string.format("%.3f,%.3f,%.3f,%.3f,%.3f,%.3f", origin.X, origin.Y, origin.Z, direction.X, direction.Y, direction.Z)
+		local hit = memo[key]
+		if hit == nil then
+			local seen = {}
+			pool = {}
+			local x1, x2, z1, z2 = origin.X, origin.X + direction.X, origin.Z, origin.Z + direction.Z
+			for x = math.min(x1, x2) // CELL, math.max(x1, x2) // CELL do
+				for z = math.min(z1, z2) // CELL, math.max(z1, z2) // CELL do
+					for _, part in ipairs(grid[x * 100003 + z] or {}) do
+						if not seen[part] then seen[part] = true table.insert(pool, part) end
+					end
+				end
+			end
+			hit = slow(self, origin, direction, params) or false
+			memo[key] = hit
+		end
+		-- Corpos entre a cabeça e o ponto.
+		pool = {}
+		local own = params.FilterDescendantsInstances
+		local skip = {}
+		for _, x in ipairs(own) do skip[x] = true end
+		for _, p in ipairs(Sim.crowd) do
+			local body = data[p].props.Character
+			local root = body and data[body].props.PrimaryPart
+			if root and not skip[body] then
+				local c = data[root].props.CFrame
+				if math.abs(c[1] - origin.X) < 20 and math.abs(c[3] - origin.Z) < 20 then
+					for _, part in ipairs(data[body].children) do if data[part].props.Size then table.insert(pool, part) end end
+				end
+			end
+		end
+		if #pool > 0 then
+			local terrain = workspace.Terrain
+			table.insert(own, terrain)
+			local bodyHit = slow(self, origin, direction, params)
+			table.remove(own)
+			if bodyHit and (not hit or bodyHit.Distance < hit.Distance) then return bodyHit end
+		end
+		return hit or nil
+	end
 end
 function Sim.parts()
 	if Sim.partFrame ~= Sim.frame then
@@ -670,6 +839,8 @@ function methods.ViewportPointToRay(self, x, y)
 	local dir = c:VectorToWorldSpace(v3((x / size.X * 2 - 1) * h * size.X / size.Y, (1 - y / size.Y * 2) * h, -1).Unit)
 	return setmetatable({ Origin = c.Position, Direction = dir }, RAY)
 end
+-- Igual ao anterior, mas descontando a barra superior (coordenadas de toque e de GUI).
+function methods.ScreenPointToRay(self, x, y) return methods.ViewportPointToRay(self, x, y + 58) end
 function methods.WorldToViewportPoint(self, point)
 	local p, size = self.CFrame:PointToObjectSpace(point), Sim.viewport
 	local h = math.tan(math.rad(self.FieldOfView) / 2)
@@ -699,6 +870,13 @@ function Sim.layout(self, guard)
 	local parent = data[self].parent
 	if not parent or not isA(data[parent].class, "GuiBase2d") then return { x = 0, y = 0, w = 0, h = 0 } end
 	local p = Sim.layout(parent)
+	local pad = methods.FindFirstChildOfClass(parent, "UIPadding")
+	if pad then
+		local left, right, top, bottom = pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom
+		local l, r = left and left.Offset or 0, right and right.Offset or 0
+		local u, d = top and top.Offset or 0, bottom and bottom.Offset or 0
+		p = { x = p.x + l, y = p.y + u, w = p.w - l - r, h = p.h - u - d }
+	end
 	local s, at, anchor = self.Size, self.Position, self.AnchorPoint
 	local w, h = p.w * s.X.Scale + s.X.Offset, p.h * s.Y.Scale + s.Y.Offset
 	local limit = methods.FindFirstChildOfClass(self, "UISizeConstraint")
@@ -814,6 +992,12 @@ local own = {} -- métodos específicos por classe
 methods.GetService = function(_, name) return service(name) end
 methods.IsLoaded = function() return Sim.now >= (Sim.loadTime or 1) end
 workspace = service("Workspace")
+do
+	local terrain = Instance.new("Terrain")
+	terrain.Name = "Terrain"
+	terrain.Parent = workspace
+	data[workspace].props.Terrain = terrain
+end
 data[game].props.JobId, data[game].props.PlaceId, data[game].props.GameId, data[game].props.CreatorId, data[game].props.PrivateServerId = "sim", 0, 0, 1, ""
 data[game].props.CreatorType = Enum.CreatorType.User
 methods.BindToClose = function(_, f) Sim.close = f end
@@ -840,7 +1024,8 @@ methods.Create = function(_, object, info, goal)
 end
 methods.AddItem = function(_, object, seconds) assert(typeof(object) == "Instance") task.delay(seconds or 10, function() object:Destroy() end) end
 methods.RemoveDefaultLoadingScreen = function() end
-methods.PreloadAsync = function() end
+methods.PreloadAsync = function(_, list, callback) for _, item in ipairs(list) do if callback then callback(item, Enum.AssetFetchStatus.Success) end end end
+methods.InvokeServer = function(self, ...) return data[self].props.OnServerInvoke(LocalPlayer, ...) end
 methods.SetCoreGuiEnabled = function(_, kind, on) assert(typeof(kind) == "EnumItem") Sim.core = Sim.core or {} Sim.core[kind.Name] = on end
 methods.GetCoreGuiEnabled = function(_, kind) return not Sim.core or Sim.core[kind.Name] ~= false end
 methods.SetCore = function() end
@@ -852,30 +1037,170 @@ methods.GetMouseLocation = function() return Sim.mouse or v2(640, 360) end
 methods.IsKeyDown = function() return false end
 methods.GetGuiObjectsAtPosition = function() return {} end
 methods.LogOnboardingFunnelStepEvent = function() end
+-- Medição: guarda o que iria para o painel e confere os limites da documentação.
+Sim.analytics = {}
+local function measured(kind, name, value, fields)
+	assert(type(name) == "string" and #name > 0 and #name <= 50, "nome de evento inválido: " .. tostring(name))
+	assert(type(value) == "number", "valor de evento inválido em " .. name)
+	local count = 0
+	for key, text in pairs(fields or {}) do
+		count += 1
+		assert(ENUMS.AnalyticsCustomFieldKeys and table.find(ENUMS.AnalyticsCustomFieldKeys, key) or string.match(key, "^CustomField0[1-3]$"), "campo inválido: " .. tostring(key))
+		assert(type(text) == "string", "campo sem texto em " .. name)
+	end
+	assert(count <= 3, "campos demais em " .. name)
+	table.insert(Sim.analytics, { Kind = kind, Name = name, Value = value, Fields = fields })
+end
+methods.LogCustomEvent = function(_, player, name, value, fields) assert(player, "sem jogador") measured("custom", name, value or 1, fields) end
+methods.LogFunnelStepEvent = function(_, player, funnel, session, step, stepName, fields)
+	assert(player and type(session) == "string" and step >= 1 and step <= 100, "passo de funil inválido")
+	measured("funnel", funnel, step, fields)
+	Sim.analytics[#Sim.analytics].Step, Sim.analytics[#Sim.analytics].Session = stepName, session
+end
+local guid = 0
+methods.GenerateGUID = function() guid += 1 return string.format("sim-%08d", guid) end
 methods.LogEconomyEvent = function() end
-methods.LogCustomEvent = function() end
 methods.UserOwnsGamePassAsync = function() return false end
 methods.GetProductInfo = function() error("sem rede no simulador") end
 methods.GetProductInfoAsync = methods.GetProductInfo
 methods.PromptProductPurchase = function() end
 methods.PromptGamePassPurchase = function() end
 methods.PromptPurchase = function() end
-methods.GetNameFromUserIdAsync = function() return "Minerador" end
-methods.JSONEncode = function() return "{}" end
-methods.JSONDecode = function() return {} end
-local store = {}
-methods.GetDataStore = function() error("You must publish this place to the web to access DataStore. (simulado)") end
-methods.GetOrderedDataStore = methods.GetDataStore
+methods.GetNameFromUserIdAsync = function(_, id) return Sim.names[id] or "Minerador" end
+Sim.names = {}
+methods.GetUserInfosByUserIdsAsync = function(_, ids)
+	assert(#ids <= 200, "GetUserInfosByUserIdsAsync aceita até 200 ids")
+	local out = {}
+	for _, id in ipairs(ids) do table.insert(out, { Id = id, Username = Sim.names[id] or "Minerador", DisplayName = Sim.names[id] or "Minerador", HasVerifiedBadge = false }) end
+	return out
+end
+-- JSON: o que o jogo usa (texto, número, booleano, lista e objeto).
+local function encode(v)
+	local kind = type(v)
+	if kind == "string" then return '"' .. v:gsub('[%c"\\]', function(c) return string.format("\\u%04x", c:byte()) end) .. '"' end
+	if kind == "number" then return v == math.floor(v) and math.abs(v) < 1e15 and string.format("%d", v) or string.format("%.17g", v) end
+	if kind == "boolean" then return tostring(v) end
+	assert(kind == "table", "JSONEncode: tipo " .. kind)
+	local out = {}
+	if #v > 0 or next(v) == nil then
+		for i, x in ipairs(v) do out[i] = encode(x) end
+		return "[" .. table.concat(out, ",") .. "]"
+	end
+	for k, x in pairs(v) do table.insert(out, encode(tostring(k)) .. ":" .. encode(x)) end
+	return "{" .. table.concat(out, ",") .. "}"
+end
+local function decodeJson(s)
+	local at = 1
+	local value
+	local function skip() at = s:find("[^ \t\r\n]", at) or #s + 1 end
+	local function text()
+		local out = {}
+		at += 1
+		while true do
+			local stop = s:find('["\\]', at)
+			assert(stop, "JSON inválido")
+			table.insert(out, s:sub(at, stop - 1))
+			if s:sub(stop, stop) == '"' then at = stop + 1 return table.concat(out) end
+			local c = s:sub(stop + 1, stop + 1)
+			if c == "u" then
+				table.insert(out, utf8.char(tonumber(s:sub(stop + 2, stop + 5), 16)))
+				at = stop + 6
+			else
+				table.insert(out, ({ n = "\n", t = "\t", r = "\r" })[c] or c)
+				at = stop + 2
+			end
+		end
+	end
+	function value()
+		skip()
+		local c = s:sub(at, at)
+		if c == '"' then return text() end
+		if c == "{" or c == "[" then
+			local out, close = {}, c == "{" and "}" or "]"
+			at += 1
+			skip()
+			while s:sub(at, at) ~= close do
+				local key
+				if c == "{" then skip() key = text() skip() assert(s:sub(at, at) == ":", "JSON inválido") at += 1 end
+				local v = value()
+				if key then out[key] = v else table.insert(out, v) end
+				skip()
+				if s:sub(at, at) == "," then at += 1 else assert(s:sub(at, at) == close, "JSON inválido") end
+			end
+			at += 1
+			return out
+		end
+		local word = s:match("^[%w%+%-%.]+", at)
+		assert(word, "JSON inválido")
+		at += #word
+		if word == "true" then return true elseif word == "false" then return false elseif word == "null" then return nil end
+		return assert(tonumber(word), "JSON inválido")
+	end
+	return value()
+end
+methods.JSONEncode = function(_, v) return encode(v) end
+methods.JSONDecode = function(_, s) return decodeJson(s) end
+-- DataStore: desligado por padrão (Studio sem API). Com Sim.stores = {} vira um
+-- armazenamento em memória; os ordenados aceitam só inteiros, como o real.
+local function copyData(v)
+	if type(v) ~= "table" then return v end
+	local out = {}
+	for k, x in pairs(v) do out[k] = copyData(x) end
+	return out
+end
+local STORE = { __type = "DataStore" }
+STORE.__index = STORE
+function STORE:GetAsync(key) return copyData(self.values[key]) end
+function STORE:SetAsync(key, value)
+	if self.ordered then assert(type(value) == "number" and value == math.floor(value) and value >= 0 and value < 2 ^ 63, "OrderedDataStore só guarda inteiros") end
+	Sim.storeWrites = (Sim.storeWrites or 0) + 1
+	self.values[key] = copyData(value)
+end
+function STORE:UpdateAsync(key, transform)
+	local value = transform(copyData(self.values[key]))
+	if value ~= nil then self.values[key] = copyData(value) end
+	return copyData(value)
+end
+function STORE:GetSortedAsync(ascending, size)
+	assert(self.ordered and size >= 1 and size <= 100, "GetSortedAsync: página de 1 a 100")
+	local list = {}
+	for key, value in pairs(self.values) do table.insert(list, { key = key, value = value }) end
+	table.sort(list, function(a, b) if ascending then return a.value < b.value end return a.value > b.value end)
+	return { GetCurrentPage = function() return table.move(list, 1, math.min(size, #list), 1, {}) end }
+end
+local function openStore(name, ordered)
+	if not Sim.stores then error("You must publish this place to the web to access DataStore. (simulado)") end
+	local key = (ordered and "ordered/" or "") .. name
+	Sim.stores[key] = Sim.stores[key] or setmetatable({ values = {}, ordered = ordered }, STORE)
+	return Sim.stores[key]
+end
+methods.GetDataStore = function(_, name) return openStore(name, false) end
+methods.GetOrderedDataStore = function(_, name) return openStore(name, true) end
 methods.GetRequestBudgetForRequestType = function() return 100 end
 methods.Kick = function(_, why) table.insert(Sim.warnings, "KICK " .. tostring(why)) end
 local players = service("Players")
-methods.GetPlayers = function() return LocalPlayer and data[LocalPlayer].parent and { LocalPlayer } or {} end
-methods.GetPlayerByUserId = function(_, id) return LocalPlayer and LocalPlayer.UserId == id and LocalPlayer or nil end
-methods.GetPlayerFromCharacter = function(_, c) return LocalPlayer and LocalPlayer.Character == c and LocalPlayer or nil end
+Sim.crowd = {} -- jogadores extras (Sim.addPlayer)
+methods.GetPlayers = function()
+	local list = table.clone(Sim.crowd)
+	if LocalPlayer and data[LocalPlayer].parent then table.insert(list, 1, LocalPlayer) end
+	return list
+end
+methods.GetPlayerByUserId = function(self, id) for _, p in ipairs(methods.GetPlayers(self)) do if p.UserId == id then return p end end return nil end
+methods.GetPlayerFromCharacter = function(self, c) for _, p in ipairs(methods.GetPlayers(self)) do if p.Character == c then return p end end return nil end
 data[players].props.RespawnTime = 5
 
 -- ---------- Cena vinda do Rojo ----------
 local decode = {
+	N = function(raw)
+		local n, keys = raw:split(","), {}
+		for i = 1, #n - 2, 3 do table.insert(keys, NumberSequenceKeypoint.new(tonumber(n[i]), tonumber(n[i + 1]), tonumber(n[i + 2]))) end
+		return NumberSequence.new(keys)
+	end,
+	C = function(raw)
+		local n, keys = raw:split(","), {}
+		for i = 1, #n - 4, 5 do table.insert(keys, ColorSequenceKeypoint.new(tonumber(n[i]), Color3.new(tonumber(n[i + 1]), tonumber(n[i + 2]), tonumber(n[i + 3])))) end
+		return ColorSequence.new(keys)
+	end,
 	n = tonumber, b = function(v) return v == "1" end, s = function(v) return (v:gsub("\\n", "\n"):gsub("\\t", "\t")) end,
 	v = function(v) local p = v:split(",") return v3(tonumber(p[1]), tonumber(p[2]), tonumber(p[3])) end,
 	w = function(v) local p = v:split(",") return v2(tonumber(p[1]), tonumber(p[2])) end,
@@ -973,6 +1298,19 @@ function Sim.step(dt)
 	fire(getSig(run, "Heartbeat"), dt)
 	fire(getSig(run, "PostSimulation"), dt)
 end
+-- Avança o relógio de evento em evento (sem quadros, animações nem Heartbeat).
+function Sim.events(untilTime, stop)
+	if not heap then
+		heap = {}
+		for _, s in ipairs(sleepers) do sleep(s) end
+		sleepers = {}
+	end
+	while #heap > 0 and heap[1].at <= untilTime and not (stop and stop()) do
+		local s = popSleeper()
+		if s.at > Sim.now then Sim.now = s.at end
+		resume(s.co, table.unpack(s.args))
+	end
+end
 function Sim.run(seconds) local stop = Sim.now + seconds while Sim.now < stop do Sim.step() end end
 
 -- ---------- Entrada do jogador ----------
@@ -983,8 +1321,9 @@ local function limb(model, name, size, at, color)
 	p.Parent = model
 	return p
 end
-function Sim.spawnCharacter(at)
-	local model = create("Model", LocalPlayer.Name)
+function Sim.spawnCharacter(at, owner)
+	owner = owner or LocalPlayer
+	local model = create("Model", owner.Name)
 	local skin, shirt, trousers = c3(0.92, 0.76, 0.6), c3(0.2, 0.32, 0.46), c3(0.22, 0.23, 0.26)
 	local root = limb(model, "HumanoidRootPart", v3(2, 2, 1), at, skin)
 	root.Transparency = 1
@@ -996,10 +1335,34 @@ function Sim.spawnCharacter(at)
 	for _, p in ipairs(parts) do local w = create("WeldConstraint") w.Part0 = root w.Part1 = p w.Parent = p end
 	create("Humanoid").Parent = model
 	model.PrimaryPart = root
-	data[LocalPlayer].props.Character = model
+	data[owner].props.Character = model
 	model.Parent = workspace
-	fire(getSig(LocalPlayer, "CharacterAdded"), model)
+	fire(getSig(owner, "CharacterAdded"), model)
 	return model
+end
+-- Jogador extra (bot). hear(remote, ...) recebe o que o servidor manda com FireClient.
+function Sim.addPlayer(name, id, hear)
+	local p = create("Player", name)
+	data[p].props.UserId, data[p].props.DisplayName, data[p].props.MembershipType = id, name, Enum.MembershipType.None
+	data[p].hear = hear
+	Sim.names[id] = name
+	setParent(p, players)
+	table.insert(Sim.crowd, p)
+	fire(getSig(players, "PlayerAdded"), p)
+	local spawnAt = workspace:FindFirstChild("SpawnLocation")
+	Sim.spawnCharacter(CFrame.new((spawnAt and spawnAt.Position or v3()) + v3((#Sim.crowd % 7 - 3) * 1.1, 3.5, (#Sim.crowd % 5 - 2) * 1.4)), p)
+	return p
+end
+function Sim.removePlayer(p)
+	fire(getSig(players, "PlayerRemoving"), p)
+	table.remove(Sim.crowd, table.find(Sim.crowd, p))
+	if p.Character then p.Character:Destroy() end
+	setParent(p, nil)
+end
+function Sim.fireServer(remote, from, ...) fire(getSig(remote, "OnServerEvent"), from, ...) end
+-- Só o servidor, sem jogador local (cenário com muitos bots).
+function Sim.startServer()
+	runUnder(service("ServerScriptService"), "Script")
 end
 function Sim.start(options)
 	options = options or {}
@@ -1065,35 +1428,82 @@ local function json(v)
 	for k, x in pairs(v) do table.insert(t, '"' .. esc(tostring(k)) .. '":' .. json(x)) end
 	return "{" .. table.concat(t, ",") .. "}"
 end
+local viewport
 local function tree(self)
 	local d = data[self]
+	if d.class == "ViewportFrame" then
+		local out = {}
+		for k, v in pairs(d.props) do if type(v) ~= "function" and typeof(v) ~= "Instance" then table.insert(out, '"' .. k .. '":' .. json(v)) end end
+		return '{"class":"ViewportFrame","p":{' .. table.concat(out, ",") .. '},"c":[],"vp":' .. viewport(self) .. "}"
+	end
 	local out = {}
 	for k, v in pairs(d.props) do if type(v) ~= "function" and typeof(v) ~= "Instance" then table.insert(out, '"' .. k .. '":' .. json(v)) end end
 	local kids = {}
-	for _, c in ipairs(d.children) do table.insert(kids, tree(c)) end
+	for _, c in ipairs(d.children) do
+		-- Placas presas a peças não fazem parte da tela, mesmo quando são filhas de um ScreenGui.
+		if data[c].class ~= "BillboardGui" and data[c].class ~= "SurfaceGui" then table.insert(kids, tree(c)) end
+	end
 	return '{"class":"' .. d.class .. '","p":{' .. table.concat(out, ",") .. '},"c":[' .. table.concat(kids, ",") .. "]}"
 end
-local function litParts()
-	local out = {}
-	for _, p in ipairs(workspace:GetDescendants()) do
-		local d = data[p]
-		if isA(d.class, "BasePart") and (p.Transparency < 1 or #d.children > 0) or d.class == "Highlight" then
-			if d.class ~= "Highlight" then
-				local extra, guis = "", {}
-				local t = 1 - (1 - p.Transparency) * (1 - p.LocalTransparencyModifier)
-				for _, c in ipairs(d.children) do
-					local class = data[c].class
-					if class == "SpecialMesh" then extra ..= ',"mesh":' .. json(c.MeshType) .. ',"ms":' .. json(c.Scale == v3() and v3(1, 1, 1) or c.Scale)
-					elseif class == "SurfaceGui" and c.Enabled then table.insert(guis, tree(c))
-					elseif class == "BillboardGui" and c.Enabled then extra ..= ',"bill":' .. tree(c)
-					elseif class == "ParticleEmitter" and c.Enabled then
-						extra ..= ',"fx":' .. json({ c = c.Color, r = c.Rate, s = c.Size, t = c.Transparency, l = c.Lifetime, v = c.Speed, e = c.LightEmission, a = c.Acceleration })
-					elseif isA(class, "Light") and c.Enabled then extra ..= ',"light":' .. json({ c = c.Color, r = c.Range, b = c.Brightness }) end
-				end
-				table.insert(out, '{"n":' .. json(d.props.Name) .. ',"k":"' .. d.class .. '","f":' .. json(p.CFrame) .. ',"s":' .. json(p.Size) .. ',"c":' .. json(p.Color)
-					.. ',"m":' .. json(p.Material) .. ',"h":' .. (d.class == "Part" and json(p.Shape) or '"' .. d.class .. '"') .. ',"t":' .. json(t)
-					.. ',"r":' .. json(p.Reflectance) .. ',"sh":' .. json(p.CastShadow) .. (#guis > 0 and ',"gui":[' .. table.concat(guis, ",") .. "]" or "") .. extra .. "}")
+-- SurfaceGui e BillboardGui na PlayerGui com Adornee aparecem na peça, como no jogo.
+local worn, floating = {}, {}
+local function wear()
+	table.clear(worn)
+	table.clear(floating)
+	for _, g in ipairs(LocalPlayer and LocalPlayer.PlayerGui:GetDescendants() or {}) do
+		local at = data[g].class == "SurfaceGui" and g.Enabled and g.Adornee
+		if at then
+			worn[at] = worn[at] or {}
+			table.insert(worn[at], tree(g))
+		end
+		local over = data[g].class == "BillboardGui" and g.Enabled and g.Adornee
+		if over then
+			-- Preso num Attachment: vale a peça dele, com a distância até ela.
+			local part = data[over].class == "Attachment" and over.Parent or over
+			if part and data[part].class ~= "Model" then
+				floating[part] = ',"bill":' .. tree(g) .. (part ~= over and ',"at":' .. json(over.WorldPosition - part.Position) or "")
 			end
+		end
+	end
+end
+local function partJson(p)
+	local d = data[p]
+	local extra, guis = floating[p] or "", worn[p] and table.clone(worn[p]) or {}
+	local t = 1 - (1 - p.Transparency) * (1 - p.LocalTransparencyModifier)
+	for _, c in ipairs(d.children) do
+		local class = data[c].class
+		if class == "SpecialMesh" then extra ..= ',"mesh":' .. json(c.MeshType) .. ',"ms":' .. json(c.Scale == v3() and v3(1, 1, 1) or c.Scale)
+		elseif class == "SurfaceGui" and c.Enabled then table.insert(guis, tree(c))
+		elseif class == "BillboardGui" and c.Enabled then extra ..= ',"bill":' .. tree(c)
+		elseif class == "ParticleEmitter" and c.Enabled then
+			extra ..= ',"fx":' .. json({ c = c.Color, r = c.Rate, s = c.Size, t = c.Transparency, l = c.Lifetime, v = c.Speed, e = c.LightEmission, a = c.Acceleration })
+		elseif isA(class, "Light") and c.Enabled then extra ..= ',"light":' .. json({ c = c.Color, r = c.Range, b = c.Brightness }) end
+	end
+	return '{"n":' .. json(d.props.Name) .. ',"k":"' .. d.class .. '","f":' .. json(p.CFrame) .. ',"s":' .. json(p.Size) .. ',"c":' .. json(p.Color)
+		.. ',"m":' .. json(p.Material) .. ',"h":' .. (d.class == "Part" and json(p.Shape) or '"' .. d.class .. '"') .. ',"t":' .. json(t)
+		.. ',"r":' .. json(p.Reflectance) .. ',"sh":' .. json(p.CastShadow) .. (#guis > 0 and ',"gui":[' .. table.concat(guis, ",") .. "]" or "") .. extra .. "}"
+end
+local function litParts(root)
+	local out = {}
+	if not root then wear() end
+	for _, p in ipairs((root or workspace):GetDescendants()) do
+		local d = data[p]
+		if d.class ~= "Terrain" and isA(d.class, "BasePart") and (p.Transparency < 1 or #d.children > 0) then table.insert(out, partJson(p)) end
+	end
+	return "[" .. table.concat(out, ",") .. "]"
+end
+-- Cena de um ViewportFrame: peças e câmera próprias.
+function viewport(self)
+	local camera = self.CurrentCamera
+	if not camera then return "null" end
+	return '{"cam":' .. json(camera.CFrame) .. ',"fov":' .. json(camera.FieldOfView) .. ',"parts":' .. litParts(self) .. "}"
+end
+-- Colunas de terreno perto da câmera: [x, z, topo, base, material].
+local function groundJson(at)
+	local out = {}
+	for _, c in pairs(Sim.ground) do
+		if math.abs(c[1] - at.X) < 900 then
+			table.insert(out, string.format('[%d,%d,%.2f,%.2f,"%s"]', c[1], c[2], c[3], c[4], c[5]))
 		end
 	end
 	return "[" .. table.concat(out, ",") .. "]"
@@ -1109,8 +1519,10 @@ function Sim.shot(name)
 	local fx = {}
 	for _, c in ipairs(L:GetChildren()) do table.insert(fx, tree(c)) end
 	for _, c in ipairs(camera:GetChildren()) do if c:IsA("PostEffect") then table.insert(fx, tree(c)) end end
+	local colors = {}
+	for name, color in pairs(Sim.groundColors) do table.insert(colors, '"' .. name .. '":' .. json(color)) end
 	realPrint("QUADRO\t" .. name .. '\t{"cam":' .. json(camera.CFrame) .. ',"fov":' .. json(camera.FieldOfView) .. ',"view":' .. json(Sim.viewport)
-		.. ',"light":' .. tree(L):gsub('"c":%[.*$', '"c":[' .. table.concat(fx, ",") .. "]}") .. ',"parts":' .. litParts()
+		.. ',"light":' .. tree(L):gsub('"c":%[.*$', '"c":[' .. table.concat(fx, ",") .. "]}") .. ',"parts":' .. litParts() .. ',"ground":' .. groundJson(camera.CFrame.Position) .. ',"groundColors":{' .. table.concat(colors, ",") .. "}"
 		.. ',"gui":[' .. table.concat(gui, ",") .. "]}")
 end
 function Sim.finish()

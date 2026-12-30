@@ -8,8 +8,11 @@ sem executar Luau) e simula um jogador "eficiente":
 - poder total = ferramenta x (1 + pets, limitado a BonusCap); sem treino, perks,
   boosts, renascimento ou VIP (cenário conservador, sem Robux);
 - minera sempre o minério liberado de maior Créditos/s, enche a mochila e anda
-  até o terminal de venda (WALK_SECONDS por viagem); a partir do nível de
-  AutoSell pode usar a venda automática (80%) se render mais;
+  até vender: Estação (WALK_SECONDS), posto da mina (POST_SECONDS, preço
+  SalePost.Rate) ou terminal do planeta (distância da planta, planet_layout);
+  a partir do nível de AutoSell pode usar a venda automática se render mais;
+- antes de cada licença desce o Buraco Sem Fundo (DIVES) e acende estrelas do Céu;
+- veios dourados entram pela média (chance + garantia); meteoros não entram;
 - compra sempre o próximo item mais barato entre: próxima ferramenta, próxima
   mochila, próxima área (se nível e área anterior permitirem) e ovos da fase
   (quantidade fixa por ovo, bônus de pets "típico" da fase, ver PET_PLAN).
@@ -23,12 +26,37 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import planet_layout
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "src" / "shared" / "MiningConfig.luau"
 
-WALK_SECONDS = 20.0  # ida e volta mina <-> terminal de venda, por mochila
+WALK_SECONDS = 20.0  # ida e volta mina <-> Estação de Venda, por mochila
+POST_SECONDS = 7.0  # ida e volta mina <-> posto da mina
+WALK_SPEED = 16.0  # studs/s
+STOP_SECONDS = 3.0  # parar, usar o balcão e voltar a mirar
+CRACK_SHARE = 0.6  # parte dos golpes dados no depósito com a rachadura acesa
+GUARDIAN_MIN_BLOWS = 70  # Config.Guardian.MinBlows
+FIGHT_UPTIME = 0.65  # parte da luta em que se consegue bater (o resto é desviar e quebrar o escudo)
+FIGHT_SECONDS = 110.0  # ir à cratera, vencer o guardião e voltar
+# Buraco Sem Fundo: descidas por mundo, duração e andares de cada uma, e quantas estrelas
+# do Céu já estão acesas ao chegar a cada mundo (medianas dos bots, docs/RELATORIO-BOTS.md).
+DIVES, DIVE_SECONDS, DIVE_FLOORS = 3, 220.0, 15
+STARS_ON_ARRIVAL = (4, 7, 9, 10, 11, 12, 13, 14, 14, 15)
+
+
+def planet_walk(planet):
+    """Ida e volta média dos depósitos até o balcão do planeta, pela planta."""
+    lay = planet_layout.LAYOUT[planet]
+    spots = [p for ore in lay["deposits"] for p in ore]
+    mean = sum(math.dist(p, lay["sale"]) for p in spots) / len(spots)
+    return 2 * mean / WALK_SPEED + STOP_SECONDS
+
+
 DT = 1.0  # passo da simulação (s)
-PLANETS = ("Vulkar", "Cryon", "Nebulon")
+PLANETS = ("Vulkar", "Cryon", "Nebulon", "Lanchonia", "Banhonia", "Recreio",
+           "Pixelonia", "Pijamia", "Festolandia", "Brainrot")
 
 # Pets "típicos": ao comprar o ovo (Count aberturas), o bônus equipado passa a
 # ser Bonus (soma estimada dos melhores pets prováveis nos espaços do momento).
@@ -39,6 +67,13 @@ PET_PLAN = {
     "MagmaEgg": {"Count": 3, "Bonus": 1.47, "After": "Vulkar"},  # Pyrra + Magmor + Glacio
     "FrostEgg": {"Count": 3, "Bonus": 2.05, "After": "Cryon"},  # Pinguix + Yetin + Magmor
     "PrismEgg": {"Count": 3, "Bonus": 2.95, "After": "Nebulon"},  # Prismo + Vazix + Yetin
+    "LancheEgg": {"Count": 3, "Bonus": 4.8, "After": "Lanchonia"},  # Salsichau + Fritouriço + Astralis
+    "BanhoEgg": {"Count": 3, "Bonus": 7.7, "After": "Banhonia"},  # Patonildo + Papelúcio + Sashimiau
+    "RecreioEgg": {"Count": 3, "Bonus": 14, "After": "Recreio"},  # Lapirafa + Mochiluga + Desentupolvo
+    "PixelEgg": {"Count": 3, "Bonus": 26, "After": "Pixelonia"},  # Joystinha + Controlagarto + Colacol
+    "PijamaEgg": {"Count": 3, "Bonus": 48, "After": "Pijamia"},  # Pantufoca + Contovelha + Joystinha
+    "FestaEgg": {"Count": 3, "Bonus": 91, "After": "Festolandia"},  # Cornetucano + Bexigau + Pantufoca
+    "BrainrotEgg": {"Count": 3, "Bonus": 303, "After": "Brainrot"},  # Sapoleone + Pombolini + Cornetucano
 }
 
 
@@ -88,11 +123,18 @@ def load():
     config = {
         "Power": float(re.search(r"^\tPower = ([\d.]+)", text, re.M).group(1)),
         "HitInterval": float(re.search(r"^\tHitInterval = ([\d.]+)", text, re.M).group(1)),
+        "RelicPower": float(re.search(r"\bRelicPower = ([\d.]+)", text).group(1)),
+        "Guardians": {g["Id"]: g for g in list_entries(section(text, "Guardians"))},
+        "CrackFactor": float(re.search(r"Crack = table\.freeze\(\{[^}]*?Factor = ([\d.]+)", text).group(1)),
+        "GuardianDuration": float(re.search(r"Guardian = table\.freeze\(\{\s*Duration = ([\d.]+)", text).group(1)),
         "BonusCap": float(re.search(r"BonusCap = ([\d.]+)", text).group(1)),
         "LevelXp": [int(x) for x in re.search(r"LevelXp = table\.freeze\(\{([^}]*)\}", text).group(1).split(",")],
         "LevelStepAfter": int(re.search(r"LevelStepAfter = (\d+)", text).group(1)),
+        "XpPerPlanetOre": int(re.search(r"XpPerPlanetOre = (\d+)", text).group(1)),
         "XpPerSale": int(re.search(r"XpPerSale = (\d+)", text).group(1)),
         "AutoSell": fields(re.search(r"AutoSell = table\.freeze\(\{([^}]*)\}", text).group(1)),
+        "SalePost": fields(re.search(r"SalePost = table\.freeze\(\{([^}]*)\}", text).group(1)),
+        "GoldVein": fields(re.search(r"GoldVein = table\.freeze\(\{([^}]*)\}", text).group(1)),
         "Pets": list_entries(section(text, "Pets")),
         "Eggs": list_entries(section(text, "Eggs")),
         "Zones": list_entries(section(text, "Zones")),
@@ -100,6 +142,20 @@ def load():
         "Upgrades": map_entries(section(text, "Upgrades")),
         "Ores": map_entries(section(text, "Ores")),
     }
+    gold = config["GoldVein"]
+    # Quebras médias até um veio, com sorteio p e garantia na quebra N: (1-(1-p)^N)/p.
+    every = (1 - (1 - gold["Chance"]) ** gold["PityOres"]) / gold["Chance"]
+    config["GoldBonus"] = gold["ValueFactor"] / every
+    # Estrelas da mais barata para a mais cara: bônus acumulados de poder, venda e carga.
+    stars = []
+    for group in re.findall(r"Stars = table\.freeze\(\{(.*?)\n\t\t\}\), Complete = table\.freeze\(\{([^}]*)\}", section(text, "Sky"), re.S):
+        inner = [fields(s) for s in re.findall(r"table\.freeze\(\{([^}]*)\}", group[0])]
+        for key, value in fields(group[1]).items():
+            if key != "Text":
+                inner[-1][key] = inner[-1].get(key, 0) + value
+        stars += inner
+    config["Stars"] = sorted(stars, key=lambda star: star["Cost"])
+    config["PitOres"] = float(re.search(r"\bOres = ([\d.]+), Xp", section(text, "Pit")).group(1))
     return config
 
 
@@ -115,7 +171,7 @@ def level_of(config, xp):
 
 
 def hits(resistance, power):
-    return math.ceil(resistance / max(power, 0.01) - 1e-9)
+    return max(1, math.ceil(resistance / max(power, 0.01) - 1e-9))
 
 
 # ---------------------------------------------------------------- simulação
@@ -132,26 +188,38 @@ class Player:
         self.zones = {"Starter"}
         self.eggs = set()
         self.log = []
+        self.fights = []
+        self.stars = 0
+        self.relics = 0  # guardiões vencidos: um antes de cada licença de planeta
 
     def total_power(self):
-        return self.power * (1 + min(self.pet_bonus, self.c["BonusCap"]))
+        return self.power * (1 + min(self.pet_bonus, self.c["BonusCap"])) * (1 + self.relics * self.c["RelicPower"]) * (1 + self.sky("Power"))
+
+    def sky(self, field):
+        return sum(star.get(field, 0) for star in self.c["Stars"][:self.stars])
 
     def capacity(self):
-        return self.c["Backpacks"][self.backpack]["Capacity"]
+        return self.c["Backpacks"][self.backpack]["Capacity"] * (1 + self.sky("Capacity"))
 
     def ore_rate(self, ore_id):
         """Créditos/s, minérios/s e XP/s minerando só este minério."""
         ore = self.c["Ores"][ore_id]
         per_bag = max(1, int(self.capacity() // ore["Weight"]))
-        mine_time = per_bag * hits(ore["Resistance"], self.total_power()) * self.c["HitInterval"]
-        xp_bag = per_bag + min(self.c["XpPerSale"], per_bag)
-        best = (per_bag * ore["Value"] / (mine_time + WALK_SECONDS), per_bag / (mine_time + WALK_SECONDS),
-                xp_bag / (mine_time + WALK_SECONDS))
+        # Golpes médios: parte dos depósitos com a rachadura acesa, parte sem.
+        blows = (CRACK_SHARE * hits(ore["Resistance"], self.total_power() * self.c["CrackFactor"])
+                 + (1 - CRACK_SHARE) * hits(ore["Resistance"], self.total_power()))
+        mine_time = per_bag * blows * self.c["HitInterval"]
+        xp_bag = per_bag * (self.c["XpPerPlanetOre"] if ore.get("Planet") else 1) + min(self.c["XpPerSale"], per_bag)
+        gold = self.c["GoldBonus"]  # pago na hora, sempre a 100%
+        sale = 1 + self.sky("Sale")
+        planet = ore.get("Planet")
+        options = [(planet_walk(planet), 1.0)] if planet else [
+            (WALK_SECONDS, 1.0), (POST_SECONDS, self.c["SalePost"]["Rate"])]
         auto = self.c["AutoSell"]
         if level_of(self.c, self.xp) >= auto["Level"]:
-            rate = per_bag * ore["Value"] * auto["Rate"] / mine_time
-            if rate > best[0]:
-                best = (rate, per_bag / mine_time, xp_bag / mine_time)
+            options.append((0.0, auto["Rate"]))
+        best = max((per_bag * ore["Value"] * sale * (rate + gold) / (mine_time + walk), per_bag / (mine_time + walk),
+                    xp_bag / (mine_time + walk)) for walk, rate in options)
         return best
 
     def unlocked_ores(self):
@@ -188,6 +256,15 @@ class Player:
             self.backpack = ident
         elif kind == "zone":
             self.zones.add(ident)
+            if ident in PLANETS:
+                # O guardião do mundo anterior precisa cair antes: ida, luta e relíquia.
+                self.fights.append((ident, self.total_power()))
+                self.relics += 1
+                self.time += FIGHT_SECONDS
+                # E o Rochedo que segura a rota: descidas, Créditos do tesouro e estrelas novas.
+                self.time += DIVES * DIVE_SECONDS
+                self.credits += DIVES * DIVE_FLOORS * self.c["PitOres"] * self.c["Ores"][self.best_ore()]["Value"]
+                self.stars = STARS_ON_ARRIVAL[PLANETS.index(ident)]
         elif kind == "egg":
             self.eggs.add(ident)
             self.pet_bonus = max(self.pet_bonus, PET_PLAN[ident]["Bonus"])
@@ -225,7 +302,7 @@ def run(verbose=False):
     unlock_time = {"Starter": 0.0}
     last_best = None
     best_history = []
-    limit = 12 * 3600
+    limit = 16 * 3600
     arrival, closing = {}, {}
     previous_zone = None
 
@@ -250,13 +327,16 @@ def run(verbose=False):
             best_history.append((player.time, best, player.ore_rate(best)[0], player.total_power()))
             last_best = best
     if not player.finished():
-        failures.append("simulação não terminou em 12 h")
+        failures.append("simulação não terminou em 16 h")
     if previous_zone is not None:
         closing[previous_zone] = (player.total_power(), end_rates(previous_zone))
 
     zone_by_ore = {ore: z["Id"] for z in config["Zones"] for ore in z["Ores"]}
     print("== Galaxy Mining Simulator: simulação da economia ==")
-    print(f"Hipóteses: 1 golpe/{config['HitInterval']} s, {WALK_SECONDS:.0f} s de caminhada por venda, "
+    print(f"Hipóteses: 1 golpe/{config['HitInterval']} s, {WALK_SECONDS:.0f} s até a Estação, "
+          f"{POST_SECONDS:.0f} s até o posto, "
+          + ", ".join(f"{p} {planet_walk(p):.0f} s" for p in PLANETS)
+          + f", veios dourados +{config['GoldBonus'] * 100:.0f}% do valor minerado, "
           "sem treino/perks/boosts/renascimento/Robux; pets típicos por fase.\n")
 
     print("-- Áreas liberadas --")
@@ -290,6 +370,18 @@ def run(verbose=False):
     for t, ore, rate, power in best_history:
         print(f"  {fmt_time(t):>9}  {config['Ores'][ore]['Name']:<22} {rate:>10,.0f} Cr/s  poder {power:,.0f}".replace(",", "."))
 
+    print("\n-- Guardiões (poder ao comprar a licença seguinte) --")
+    fights = list(player.fights) + [("fim", player.total_power())]
+    for guardian, (_, power) in zip(config["Guardians"].values(), fights):
+        blows = hits(guardian["Health"], min(power, guardian["Health"] / GUARDIAN_MIN_BLOWS))
+        seconds = blows * config["HitInterval"] / FIGHT_UPTIME
+        weak = hits(guardian["Health"], power / 3) * config["HitInterval"]
+        print(f"  {guardian['Name']:<26} {blows:>3} golpes, ~{seconds:.0f} s de luta; com 1/3 do poder, {weak:.0f} s só batendo")
+        if not 25 <= seconds <= config["GuardianDuration"] * 0.85:
+            failures.append(f"guardião {guardian['Id']}: {seconds:.0f} s de luta (meta 25–{config['GuardianDuration'] * 0.85:.0f})")
+        if guardian["Id"] != "Brainrot" and weak <= config["GuardianDuration"]:
+            failures.append(f"guardião {guardian['Id']}: cai com um terço do poder esperado")
+
     print("\n-- Golpes por minério dos planetas --")
     # Poder real da simulação (ferramenta x pets) ao liberar o planeta e ao fim da fase.
     for planet in PLANETS:
@@ -317,7 +409,7 @@ def run(verbose=False):
     # ---- metas
     print("\n-- Metas --")
     # Duração de cada fase de planeta: da licença do planeta até a licença do
-    # próximo (Nebulon: até a última compra). Terra Nova: até a licença de Vulkar.
+    # próximo (Brainrot: até a última compra). Terra Nova: até a licença de Vulkar.
     order = ["Starter"] + list(PLANETS)
     for index, planet in enumerate(PLANETS):
         start = unlock_time.get(planet)
@@ -326,18 +418,20 @@ def run(verbose=False):
             failures.append(f"{planet} não foi liberado")
             continue
         minutes = (end - start) / 60
-        ok = 20 <= minutes <= 60
-        print(f"  {'OK ' if ok else 'FALHA'} fase {planet}: {minutes:.1f} min (meta 20–60)")
+        # Brainrot: só as compras; depois delas ainda faltam Don Sessentassete e cinquenta andares.
+        shortest = 25 if planet == "Brainrot" else 30
+        ok = shortest <= minutes <= 80
+        print(f"  {'OK ' if ok else 'FALHA'} fase {planet}: {minutes:.1f} min (meta 30–80)")
         if not ok:
-            failures.append(f"fase {planet}: {minutes:.1f} min (meta 20–60)")
+            failures.append(f"fase {planet}: {minutes:.1f} min (meta 30–80)")
     if unlock_time.get("Vulkar") is not None:
         print(f"  info Terra Nova até a licença de Vulkar: {fmt_time(unlock_time['Vulkar'])}")
     planet_tools = [(i, g, t) for i, g, t in tool_gaps if config["Upgrades"][i].get("Planet")]
-    slow = [(i, g) for i, g, _ in planet_tools if not 60 <= g <= 6 * 60]
-    print(f"  {'OK ' if not slow else 'FALHA'} ferramentas dos planetas em 1–6 min desde a compra anterior: "
+    slow = [(i, g) for i, g, _ in planet_tools if not 60 <= g <= 12 * 60]
+    print(f"  {'OK ' if not slow else 'FALHA'} ferramentas dos planetas em 1–12 min desde a compra anterior: "
           + ", ".join(f"{i} {g / 60:.1f}" for i, g, _ in planet_tools))
     for ident, gap in slow:
-        failures.append(f"{ident}: {gap / 60:.1f} min desde a compra anterior (meta 1–6)")
+        failures.append(f"{ident}: {gap / 60:.1f} min desde a compra anterior (meta 1–12)")
     # Monotonicidade: ao liberar o planeta, seu minério rende mais Cr/s que o
     # melhor anterior; no fim da fase, o minério mais forte do planeta é o que mais rende.
     for planet in PLANETS:
