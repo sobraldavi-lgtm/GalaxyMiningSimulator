@@ -68,7 +68,14 @@ local function worldModel(id: string)
 	return planets and planets:FindFirstChild(id)
 end
 
+local function living(): boolean
+	local humanoid, root = body()
+	return humanoid ~= nil and root ~= nil and humanoid.Health > 0
+end
+
 local function checkWorld(id: string, name: string)
+	-- Quem caiu no mundo anterior ainda está renascendo: sem personagem, o servidor recusa a visita.
+	waitFor(12, living)
 	local placed = server:InvokeServer("Visit", id)
 	if not placed then
 		add(false, name .. ": ponto de chegada não encontrado")
@@ -79,7 +86,8 @@ local function checkWorld(id: string, name: string)
 	local floor = humanoid and humanoid.FloorMaterial ~= Enum.Material.Air
 	local before = root and root.Position.Y or 0
 	local fps, worst = frames(2.4)
-	local sunk = root and root.Parent and before - root.Position.Y > 6
+	local lost = not living()
+	local sunk = not lost and root and root.Parent and before - root.Position.Y > 6
 	local model = worldModel(id)
 	local deposits = model and model:FindFirstChild("OreDeposits")
 	local ores = 0
@@ -90,6 +98,7 @@ local function checkWorld(id: string, name: string)
 	local lever = pit and pit:FindFirstChild("OpenPit", true) ~= nil
 	local missing = {}
 	if not floor then table.insert(missing, "personagem sem piso") end
+	if lost then table.insert(missing, "personagem caiu do mapa ou morreu") end
 	if sunk then table.insert(missing, "personagem afundando") end
 	if ores == 0 then table.insert(missing, "sem minérios") end
 	if not lever then table.insert(missing, "Buraco sem alavanca") end
@@ -223,6 +232,7 @@ end
 
 -- ---------- Painel ----------
 local gui = Instance.new("ScreenGui")
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Name = "GalaxyStudioCheck"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 95

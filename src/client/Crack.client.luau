@@ -39,6 +39,7 @@ local function piece(frame, size, color, transparency, shape)
 end
 
 local sign = Instance.new("BillboardGui")
+sign.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 sign.Name = "GalaxyCrackSign"
 sign.Size = UDim2.fromOffset(136, 40)
 sign.StudsOffset = Vector3.new(0, 7.4, 0)

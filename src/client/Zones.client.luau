@@ -70,6 +70,7 @@ local function buildFence(zone)
 	end
 	local function board(part, face)
 		local surface = Instance.new("SurfaceGui")
+		surface.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 		surface.Face = face
 		surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 		surface.PixelsPerStud = 40

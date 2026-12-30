@@ -5,6 +5,7 @@ Aponta identificadores nunca declarados e locais de nível superior usados antes
 serem declarados (em Luau isso vira uma global nula e falha em tempo de execução).
 Falsos positivos conhecidos: "self" e a palavra "function". Com `luau-analyze` no PATH, também
 aponta nomes usados fora do escopo em que foram declarados (viram nil sem erro nenhum).
+Também exige ZIndexBehavior em cada tela ou placa criada por script.
 Não substitui o teste no Studio.
 
 Uso (na raiz do projeto): python3 tools/lint_luau.py src/*/*.luau
@@ -98,6 +99,12 @@ def unknown(paths):
 allp=[]
 for p in sys.argv[1:]: allp+=lint(p)
 allp+=unknown(sys.argv[1:])
+# Toda tela ou placa declara ZIndexBehavior: o padrão do Roblox (Global) deixa o fundo cobrir o desenho.
+for p in sys.argv[1:]:
+    texto=open(p,encoding='utf8').read()
+    for m in re.finditer(r'(\w+) = Instance\.new\("(?:Billboard|Surface|Screen)Gui"\)',texto):
+        if not re.search(r'\b'+m[1]+r'\.ZIndexBehavior = ',texto[m.end():m.end()+900]):
+            allp.append(f"{p}:{texto.count(chr(10),0,m.start())+1}: {m[1]} sem ZIndexBehavior")
 seen=set()
 for p in allp:
     if p not in seen and '"self"' not in p and '"function"' not in p: print(p); seen.add(p)

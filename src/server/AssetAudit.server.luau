@@ -30,12 +30,14 @@ local function contentText(value)
 	return ok and text or ""
 end
 
--- O próprio Roblox põe objetos no lugar durante o Play: o PlayerModule (controles e câmera) e
--- o avatar de cada jogador, com roupas, animações e scripts. Não são do projeto nem são antigos.
+-- O próprio Roblox põe objetos no lugar durante o Play: controles, câmera, sons, chat e o
+-- avatar de cada jogador, com roupas, animações e scripts. Não são do projeto nem são antigos.
+local ROBLOX = { PlayerModule = true, PlayerScriptsLoader = true, RbxCharacterSounds = true,
+	ChatServiceRunner = true, ChatScript = true, BubbleChat = true }
 local function fromRoblox(object: Instance): boolean
 	local parent: Instance? = object
 	while parent and parent ~= game do
-		if parent.Name == "PlayerModule" or parent.Name == "RbxCharacterSounds" then return true end
+		if ROBLOX[parent.Name] then return true end
 		if parent:IsA("Model") and Players:GetPlayerFromCharacter(parent) then return true end
 		parent = parent.Parent
 	end
@@ -69,7 +71,7 @@ task.delay(3, function()
 		end
 	end
 	-- Peça antiga ao lado da nova, com o mesmo nome e outra classe: sobra de uma versão anterior
-	-- do cenário num lugar salvo. O Rojo remove ao conectar (tools/limpar_sobras.py).
+	-- do cenário num lugar salvo. O Rojo remove ao conectar (tools/fechar_cenario.py).
 	local leftovers, example = 0, ""
 	for _, rootName in ipairs({ "TerraNova", "Planets" }) do
 		local root = workspace:FindFirstChild(rootName)

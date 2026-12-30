@@ -12,27 +12,12 @@
         "CanQuery": true,
         "CanTouch": false,
         "CastShadow": true,
-        "Size": [
-          20.5,
-          0.5,
-          16.4
-        ],
-        "Position": [
-          86,
-          0.75,
-          58
-        ],
-        "Color": [
-          0.516,
-          0.501,
-          0.472
-        ],
+        "Size": [20.5, 0.5, 16.4],
+        "Position": [86, 0.75, 58],
+        "Color": [0.516, 0.501, 0.472],
         "Material": "Concrete",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [86, 0.75, 58, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "EntryDeck": {
@@ -44,27 +29,12 @@
         "CanQuery": true,
         "CanTouch": false,
         "CastShadow": true,
-        "Size": [
-          2.6,
-          0.22,
-          6.9
-        ],
-        "Position": [
-          75.4,
-          0.72,
-          54.8
-        ],
-        "Color": [
-          0.516,
-          0.501,
-          0.472
-        ],
+        "Size": [2.6, 0.22, 6.9],
+        "Position": [75.4, 0.72, 54.8],
+        "Color": [0.516, 0.501, 0.472],
         "Material": "Concrete",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [75.4, 0.72, 54.8, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "BackWall": {
@@ -76,27 +46,12 @@
         "CanQuery": true,
         "CanTouch": false,
         "CastShadow": true,
-        "Size": [
-          0.55,
-          6.9,
-          15.9
-        ],
-        "Position": [
-          95.75,
-          4.45,
-          58
-        ],
-        "Color": [
-          0.873,
-          0.843,
-          0.776
-        ],
+        "Size": [0.55, 6.9, 15.9],
+        "Position": [95.75, 4.45, 58],
+        "Color": [0.873, 0.843, 0.776],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [95.75, 4.45, 58, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "MachineWall": {
@@ -108,27 +63,12 @@
         "CanQuery": true,
         "CanTouch": false,
         "CastShadow": true,
-        "Size": [
-          19.8,
-          6.9,
-          0.6
-        ],
-        "Position": [
-          86.0,
-          4.45,
-          65.7
-        ],
-        "Color": [
-          0.186,
-          0.212,
-          0.228
-        ],
+        "Size": [19.8, 6.9, 0.6],
+        "Position": [86.0, 4.45, 65.7],
+        "Color": [0.186, 0.212, 0.228],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [86.0, 4.45, 65.7, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "Pylon-21.2": {
@@ -140,28 +80,13 @@
         "CanQuery": true,
         "CanTouch": false,
         "CastShadow": true,
-        "Size": [
-          7.2,
-          1.2,
-          1.2
-        ],
-        "Position": [
-          76.4,
-          4.6,
-          64.2
-        ],
-        "Color": [
-          0.891,
-          0.394,
-          0.107
-        ],
+        "Size": [7.2, 1.2, 1.2],
+        "Position": [76.4, 4.6, 64.2],
+        "Color": [0.891, 0.394, 0.107],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          90
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 180, 90],
+        "Shape": "Cylinder",
+        "CFrame": [76.4, 4.6, 64.2, 0, 1, 0, 1, 0, 0, 0, 0, -1]
       }
     },
     "Shoulder-21.2": {
@@ -173,27 +98,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          19.8,
-          0.7,
-          2.2
-        ],
-        "Position": [
-          86.0,
-          7.9,
-          64.2
-        ],
-        "Color": [
-          0.889,
-          0.393,
-          0.107
-        ],
+        "Size": [19.8, 0.7, 2.2],
+        "Position": [86.0, 7.9, 64.2],
+        "Color": [0.889, 0.393, 0.107],
         "Material": "Metal",
-        "Orientation": [
-          -12,
-          180,
-          0
-        ]
+        "Orientation": [-12, 180, 0],
+        "CFrame": [86.0, 7.9, 64.2, -1, 0, 0, 0, 0.978148, 0.207912, 0, 0.207912, -0.978148]
       }
     },
     "Pylon-7.8": {
@@ -205,28 +115,13 @@
         "CanQuery": true,
         "CanTouch": false,
         "CastShadow": true,
-        "Size": [
-          7.2,
-          1.2,
-          1.2
-        ],
-        "Position": [
-          76.4,
-          4.6,
-          50.8
-        ],
-        "Color": [
-          0.997,
-          0.441,
-          0.119
-        ],
+        "Size": [7.2, 1.2, 1.2],
+        "Position": [76.4, 4.6, 50.8],
+        "Color": [0.997, 0.441, 0.119],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          90
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 180, 90],
+        "Shape": "Cylinder",
+        "CFrame": [76.4, 4.6, 50.8, 0, 1, 0, 1, 0, 0, 0, 0, -1]
       }
     },
     "Shoulder-7.8": {
@@ -238,27 +133,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          19.8,
-          0.7,
-          2.2
-        ],
-        "Position": [
-          86.0,
-          7.9,
-          50.8
-        ],
-        "Color": [
-          1.0,
-          0.449,
-          0.122
-        ],
+        "Size": [19.8, 0.7, 2.2],
+        "Position": [86.0, 7.9, 50.8],
+        "Color": [1.0, 0.449, 0.122],
         "Material": "Metal",
-        "Orientation": [
-          12,
-          180,
-          0
-        ]
+        "Orientation": [12, 180, 0],
+        "CFrame": [86.0, 7.9, 50.8, -1, 0, 0, 0, 0.978148, -0.207912, 0, -0.207912, -0.978148]
       }
     },
     "Hood": {
@@ -270,27 +150,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          20.4,
-          0.75,
-          12
-        ],
-        "Position": [
-          86.0,
-          8.65,
-          57.5
-        ],
-        "Color": [
-          1.0,
-          0.448,
-          0.121
-        ],
+        "Size": [20.4, 0.75, 12],
+        "Position": [86.0, 8.65, 57.5],
+        "Color": [1.0, 0.448, 0.121],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [86.0, 8.65, 57.5, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "IntakeCrown": {
@@ -302,27 +167,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          1.35,
-          2.1,
-          14.6
-        ],
-        "Position": [
-          76.35,
-          7.56,
-          58
-        ],
-        "Color": [
-          0.163,
-          0.185,
-          0.2
-        ],
+        "Size": [1.35, 2.1, 14.6],
+        "Position": [76.35, 7.56, 58],
+        "Color": [0.163, 0.185, 0.2],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [76.35, 7.56, 58, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "StationName": {
@@ -334,27 +184,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          0.25,
-          1.28,
-          11.8
-        ],
-        "Position": [
-          75.53,
-          7.61,
-          58
-        ],
-        "Color": [
-          0.971,
-          0.938,
-          0.863
-        ],
+        "Size": [0.25, 1.28, 11.8],
+        "Position": [75.53, 7.61, 58],
+        "Color": [0.971, 0.938, 0.863],
         "Material": "SmoothPlastic",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [75.53, 7.61, 58, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       },
       "Lettering": {
         "$className": "SurfaceGui",
@@ -364,7 +199,8 @@
           "SizingMode": "PixelsPerStud",
           "PixelsPerStud": 40,
           "MaxDistance": 55,
-          "LightInfluence": 1
+          "LightInfluence": 1,
+          "ZIndexBehavior": "Sibling"
         },
         "Caption": {
           "$className": "TextLabel",
@@ -373,22 +209,12 @@
             "BackgroundTransparency": 1,
             "Size": {
               "UDim2": [
-                [
-                  1,
-                  0
-                ],
-                [
-                  1,
-                  0
-                ]
+                [1, 0],
+                [1, 0]
               ]
             },
             "Text": "Estação de Venda",
-            "TextColor3": [
-              0.102,
-              0.11,
-              0.118
-            ],
+            "TextColor3": [0.102, 0.11, 0.118],
             "TextScaled": true,
             "FontFace": {
               "Font": {
@@ -403,28 +229,16 @@
             "$ignoreUnknownInstances": false,
             "$properties": {
               "PaddingLeft": {
-                "UDim": [
-                  0,
-                  8
-                ]
+                "UDim": [0, 8]
               },
               "PaddingRight": {
-                "UDim": [
-                  0,
-                  8
-                ]
+                "UDim": [0, 8]
               },
               "PaddingTop": {
-                "UDim": [
-                  0,
-                  5
-                ]
+                "UDim": [0, 5]
               },
               "PaddingBottom": {
-                "UDim": [
-                  0,
-                  5
-                ]
+                "UDim": [0, 5]
               }
             }
           }
@@ -440,27 +254,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          0.18,
-          0.15,
-          6.7
-        ],
-        "Position": [
-          75.35,
-          6.63,
-          54.8
-        ],
-        "Color": [
-          0.895,
-          0.396,
-          0.107
-        ],
+        "Size": [0.18, 0.15, 6.7],
+        "Position": [75.35, 6.63, 54.8],
+        "Color": [0.895, 0.396, 0.107],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [75.35, 6.63, 54.8, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "ScreenWall": {
@@ -472,28 +271,13 @@
         "CanQuery": true,
         "CanTouch": false,
         "CastShadow": true,
-        "Size": [
-          12,
-          4.6,
-          0.25
-        ],
-        "Position": [
-          88.9,
-          3.55,
-          50.25
-        ],
-        "Color": [
-          0.007,
-          0.891,
-          0.966
-        ],
+        "Size": [12, 4.6, 0.25],
+        "Position": [88.9, 3.55, 50.25],
+        "Color": [0.007, 0.891, 0.966],
         "Material": "Glass",
         "Transparency": 0.67,
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [88.9, 3.55, 50.25, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "ScreenRail": {
@@ -505,27 +289,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          12.3,
-          0.32,
-          0.52
-        ],
-        "Position": [
-          88.9,
-          1.42,
-          50.25
-        ],
-        "Color": [
-          0.186,
-          0.211,
-          0.228
-        ],
+        "Size": [12.3, 0.32, 0.52],
+        "Position": [88.9, 1.42, 50.25],
+        "Color": [0.186, 0.211, 0.228],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [88.9, 1.42, 50.25, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "ConveyorBase": {
@@ -537,27 +306,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          9.1,
-          0.85,
-          2.7
-        ],
-        "Position": [
-          89.80000000000001,
-          1.55,
-          63.65
-        ],
-        "Color": [
-          0.18,
-          0.205,
-          0.221
-        ],
+        "Size": [9.1, 0.85, 2.7],
+        "Position": [89.80000000000001, 1.55, 63.65],
+        "Color": [0.18, 0.205, 0.221],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [89.80000000000001, 1.55, 63.65, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "Roller0": {
@@ -569,28 +323,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.25,
-          0.23,
-          0.23
-        ],
-        "Position": [
-          93.80000000000001,
-          2.09,
-          63.65
-        ],
-        "Color": [
-          0.386,
-          0.407,
-          0.428
-        ],
+        "Size": [2.25, 0.23, 0.23],
+        "Position": [93.80000000000001, 2.09, 63.65],
+        "Color": [0.386, 0.407, 0.428],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          270,
-          0
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 270, 0],
+        "Shape": "Cylinder",
+        "CFrame": [93.80000000000001, 2.09, 63.65, 0, 0, -1, 0, 1, 0, 1, 0, 0]
       }
     },
     "Roller1": {
@@ -602,28 +341,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.25,
-          0.23,
-          0.23
-        ],
-        "Position": [
-          92.74000000000001,
-          2.09,
-          63.65
-        ],
-        "Color": [
-          0.378,
-          0.399,
-          0.419
-        ],
+        "Size": [2.25, 0.23, 0.23],
+        "Position": [92.74000000000001, 2.09, 63.65],
+        "Color": [0.378, 0.399, 0.419],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          270,
-          0
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 270, 0],
+        "Shape": "Cylinder",
+        "CFrame": [92.74000000000001, 2.09, 63.65, 0, 0, -1, 0, 1, 0, 1, 0, 0]
       }
     },
     "Roller2": {
@@ -635,28 +359,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.25,
-          0.23,
-          0.23
-        ],
-        "Position": [
-          91.68,
-          2.09,
-          63.65
-        ],
-        "Color": [
-          0.34,
-          0.359,
-          0.377
-        ],
+        "Size": [2.25, 0.23, 0.23],
+        "Position": [91.68, 2.09, 63.65],
+        "Color": [0.34, 0.359, 0.377],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          270,
-          0
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 270, 0],
+        "Shape": "Cylinder",
+        "CFrame": [91.68, 2.09, 63.65, 0, 0, -1, 0, 1, 0, 1, 0, 0]
       }
     },
     "Roller3": {
@@ -668,28 +377,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.25,
-          0.23,
-          0.23
-        ],
-        "Position": [
-          90.62,
-          2.09,
-          63.65
-        ],
-        "Color": [
-          0.339,
-          0.357,
-          0.375
-        ],
+        "Size": [2.25, 0.23, 0.23],
+        "Position": [90.62, 2.09, 63.65],
+        "Color": [0.339, 0.357, 0.375],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          270,
-          0
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 270, 0],
+        "Shape": "Cylinder",
+        "CFrame": [90.62, 2.09, 63.65, 0, 0, -1, 0, 1, 0, 1, 0, 0]
       }
     },
     "Roller4": {
@@ -701,28 +395,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.25,
-          0.23,
-          0.23
-        ],
-        "Position": [
-          89.56,
-          2.09,
-          63.65
-        ],
-        "Color": [
-          0.336,
-          0.354,
-          0.373
-        ],
+        "Size": [2.25, 0.23, 0.23],
+        "Position": [89.56, 2.09, 63.65],
+        "Color": [0.336, 0.354, 0.373],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          270,
-          0
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 270, 0],
+        "Shape": "Cylinder",
+        "CFrame": [89.56, 2.09, 63.65, 0, 0, -1, 0, 1, 0, 1, 0, 0]
       }
     },
     "Roller5": {
@@ -734,28 +413,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.25,
-          0.23,
-          0.23
-        ],
-        "Position": [
-          88.5,
-          2.09,
-          63.65
-        ],
-        "Color": [
-          0.34,
-          0.358,
-          0.377
-        ],
+        "Size": [2.25, 0.23, 0.23],
+        "Position": [88.5, 2.09, 63.65],
+        "Color": [0.34, 0.358, 0.377],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          270,
-          0
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 270, 0],
+        "Shape": "Cylinder",
+        "CFrame": [88.5, 2.09, 63.65, 0, 0, -1, 0, 1, 0, 1, 0, 0]
       }
     },
     "Roller6": {
@@ -767,28 +431,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.25,
-          0.23,
-          0.23
-        ],
-        "Position": [
-          87.44,
-          2.09,
-          63.65
-        ],
-        "Color": [
-          0.379,
-          0.4,
-          0.421
-        ],
+        "Size": [2.25, 0.23, 0.23],
+        "Position": [87.44, 2.09, 63.65],
+        "Color": [0.379, 0.4, 0.421],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          270,
-          0
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 270, 0],
+        "Shape": "Cylinder",
+        "CFrame": [87.44, 2.09, 63.65, 0, 0, -1, 0, 1, 0, 1, 0, 0]
       }
     },
     "Roller7": {
@@ -800,28 +449,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.25,
-          0.23,
-          0.23
-        ],
-        "Position": [
-          86.38,
-          2.09,
-          63.65
-        ],
-        "Color": [
-          0.345,
-          0.364,
-          0.383
-        ],
+        "Size": [2.25, 0.23, 0.23],
+        "Position": [86.38, 2.09, 63.65],
+        "Color": [0.345, 0.364, 0.383],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          270,
-          0
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 270, 0],
+        "Shape": "Cylinder",
+        "CFrame": [86.38, 2.09, 63.65, 0, 0, -1, 0, 1, 0, 1, 0, 0]
       }
     },
     "IntakeDrum": {
@@ -833,28 +467,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.6,
-          3.2,
-          3.2
-        ],
-        "Position": [
-          84.9,
-          3.02,
-          63.5
-        ],
-        "Color": [
-          0.851,
-          0.66,
-          0.161
-        ],
+        "Size": [2.6, 3.2, 3.2],
+        "Position": [84.9, 3.02, 63.5],
+        "Color": [0.851, 0.66, 0.161],
         "Material": "Metal",
         "Shape": "Cylinder",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [84.9, 3.02, 63.5, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "DrumSeal": {
@@ -866,28 +485,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          0.35,
-          2.68,
-          2.68
-        ],
-        "Position": [
-          83.53,
-          3.02,
-          63.5
-        ],
-        "Color": [
-          0.186,
-          0.211,
-          0.228
-        ],
+        "Size": [0.35, 2.68, 2.68],
+        "Position": [83.53, 3.02, 63.5],
+        "Color": [0.186, 0.211, 0.228],
         "Material": "Metal",
         "Shape": "Cylinder",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [83.53, 3.02, 63.5, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "DrumCore": {
@@ -899,28 +503,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          0.38,
-          1.12,
-          1.12
-        ],
-        "Position": [
-          83.30000000000001,
-          3.02,
-          63.5
-        ],
-        "Color": [
-          0.941,
-          0.661,
-          0.395
-        ],
+        "Size": [0.38, 1.12, 1.12],
+        "Position": [83.30000000000001, 3.02, 63.5],
+        "Color": [0.941, 0.661, 0.395],
         "Material": "Neon",
         "Shape": "Cylinder",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [83.30000000000001, 3.02, 63.5, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "ExtractorPipe": {
@@ -932,28 +521,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          5.3,
-          0.55,
-          0.55
-        ],
-        "Position": [
-          82.19999999999999,
-          5.95,
-          64.35
-        ],
-        "Color": [
-          0.342,
-          0.361,
-          0.379
-        ],
+        "Size": [5.3, 0.55, 0.55],
+        "Position": [82.19999999999999, 5.95, 64.35],
+        "Color": [0.342, 0.361, 0.379],
         "Material": "Metal",
         "Shape": "Cylinder",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [82.19999999999999, 5.95, 64.35, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "ExtractorRiser": {
@@ -965,28 +539,13 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.7,
-          0.55,
-          0.55
-        ],
-        "Position": [
-          84.75,
-          4.66,
-          64.35
-        ],
-        "Color": [
-          0.386,
-          0.407,
-          0.428
-        ],
+        "Size": [2.7, 0.55, 0.55],
+        "Position": [84.75, 4.66, 64.35],
+        "Color": [0.386, 0.407, 0.428],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          90
-        ],
-        "Shape": "Cylinder"
+        "Orientation": [0, 180, 90],
+        "Shape": "Cylinder",
+        "CFrame": [84.75, 4.66, 64.35, 0, 1, 0, 1, 0, 0, 0, 0, -1]
       }
     },
     "Bin0": {
@@ -998,27 +557,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.8,
-          1.6,
-          2.9
-        ],
-        "Position": [
-          93.0,
-          1.78,
-          60.8
-        ],
-        "Color": [
-          0.197,
-          0.532,
-          0.562
-        ],
+        "Size": [2.8, 1.6, 2.9],
+        "Position": [93.0, 1.78, 60.8],
+        "Color": [0.197, 0.532, 0.562],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [93.0, 1.78, 60.8, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "BinLip0": {
@@ -1030,27 +574,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.95,
-          0.19,
-          3
-        ],
-        "Position": [
-          93.0,
-          2.55,
-          60.8
-        ],
-        "Color": [
-          0.16,
-          0.182,
-          0.197
-        ],
+        "Size": [2.95, 0.19, 3],
+        "Position": [93.0, 2.55, 60.8],
+        "Color": [0.16, 0.182, 0.197],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [93.0, 2.55, 60.8, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "OreLoad0": {
@@ -1062,27 +591,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          1.15,
-          1.54,
-          0.83
-        ],
-        "Position": [
-          93.0,
-          3.12,
-          60.8
-        ],
-        "Color": [
-          0.662,
-          0.411,
-          0.952
-        ],
+        "Size": [1.15, 1.54, 0.83],
+        "Position": [93.0, 3.12, 60.8],
+        "Color": [0.662, 0.411, 0.952],
         "Material": "Glass",
-        "Orientation": [
-          9,
-          210,
-          -18
-        ]
+        "Orientation": [9, 210, -18],
+        "CFrame": [93.0, 3.12, 60.8, -0.799469, -0.342006, -0.493844, -0.305212, 0.939347, -0.156434, 0.517393, 0.025663, -0.855363]
       }
     },
     "Bin1": {
@@ -1094,27 +608,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.8,
-          1.6,
-          2.9
-        ],
-        "Position": [
-          89.85,
-          1.78,
-          60.8
-        ],
-        "Color": [
-          0.196,
-          0.529,
-          0.558
-        ],
+        "Size": [2.8, 1.6, 2.9],
+        "Position": [89.85, 1.78, 60.8],
+        "Color": [0.196, 0.529, 0.558],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [89.85, 1.78, 60.8, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "BinLip1": {
@@ -1126,27 +625,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          2.95,
-          0.19,
-          3
-        ],
-        "Position": [
-          89.85,
-          2.55,
-          60.8
-        ],
-        "Color": [
-          0.159,
-          0.181,
-          0.195
-        ],
+        "Size": [2.95, 0.19, 3],
+        "Position": [89.85, 2.55, 60.8],
+        "Color": [0.159, 0.181, 0.195],
         "Material": "Metal",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [89.85, 2.55, 60.8, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "OreLoad1": {
@@ -1158,27 +642,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          1.15,
-          1.54,
-          0.83
-        ],
-        "Position": [
-          89.85,
-          3.12,
-          60.8
-        ],
-        "Color": [
-          0.007,
-          0.891,
-          0.966
-        ],
+        "Size": [1.15, 1.54, 0.83],
+        "Position": [89.85, 3.12, 60.8],
+        "Color": [0.007, 0.891, 0.966],
         "Material": "Glass",
-        "Orientation": [
-          9,
-          210,
-          -18
-        ]
+        "Orientation": [9, 210, -18],
+        "CFrame": [89.85, 3.12, 60.8, -0.799469, -0.342006, -0.493844, -0.305212, 0.939347, -0.156434, 0.517393, 0.025663, -0.855363]
       }
     },
     "CounterName": {
@@ -1190,27 +659,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          6.65,
-          0.65,
-          0.12
-        ],
-        "Position": [
-          86.4,
-          2.48,
-          58.37
-        ],
-        "Color": [
-          0.849,
-          0.82,
-          0.754
-        ],
+        "Size": [6.65, 0.65, 0.12],
+        "Position": [86.4, 2.48, 58.37],
+        "Color": [0.849, 0.82, 0.754],
         "Material": "SmoothPlastic",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [86.4, 2.48, 58.37, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       },
       "Lettering": {
         "$className": "SurfaceGui",
@@ -1220,7 +674,8 @@
           "SizingMode": "PixelsPerStud",
           "PixelsPerStud": 40,
           "MaxDistance": 55,
-          "LightInfluence": 1
+          "LightInfluence": 1,
+          "ZIndexBehavior": "Sibling"
         },
         "Caption": {
           "$className": "TextLabel",
@@ -1229,22 +684,12 @@
             "BackgroundTransparency": 1,
             "Size": {
               "UDim2": [
-                [
-                  1,
-                  0
-                ],
-                [
-                  1,
-                  0
-                ]
+                [1, 0],
+                [1, 0]
               ]
             },
             "Text": "Entrega de minérios",
-            "TextColor3": [
-              0.102,
-              0.11,
-              0.118
-            ],
+            "TextColor3": [0.102, 0.11, 0.118],
             "TextScaled": true,
             "FontFace": {
               "Font": {
@@ -1259,28 +704,16 @@
             "$ignoreUnknownInstances": false,
             "$properties": {
               "PaddingLeft": {
-                "UDim": [
-                  0,
-                  8
-                ]
+                "UDim": [0, 8]
               },
               "PaddingRight": {
-                "UDim": [
-                  0,
-                  8
-                ]
+                "UDim": [0, 8]
               },
               "PaddingTop": {
-                "UDim": [
-                  0,
-                  5
-                ]
+                "UDim": [0, 5]
               },
               "PaddingBottom": {
-                "UDim": [
-                  0,
-                  5
-                ]
+                "UDim": [0, 5]
               }
             }
           }
@@ -1296,27 +729,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          8.1,
-          0.15,
-          0.15
-        ],
-        "Position": [
-          86.4,
-          3.05,
-          58.36
-        ],
-        "Color": [
-          0.849,
-          0.659,
-          0.161
-        ],
+        "Size": [8.1, 0.15, 0.15],
+        "Position": [86.4, 3.05, 58.36],
+        "Color": [0.849, 0.659, 0.161],
         "Material": "SmoothPlastic",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [86.4, 3.05, 58.36, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "AisleInlay": {
@@ -1328,27 +746,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          6.6,
-          0.04,
-          0.28
-        ],
-        "Position": [
-          83.5,
-          1.032,
-          54.8
-        ],
-        "Color": [
-          0.958,
-          0.743,
-          0.182
-        ],
+        "Size": [6.6, 0.04, 0.28],
+        "Position": [83.5, 1.032, 54.8],
+        "Color": [0.958, 0.743, 0.182],
         "Material": "SmoothPlastic",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [83.5, 1.032, 54.8, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       }
     },
     "InteriorLight": {
@@ -1360,27 +763,12 @@
         "CanQuery": false,
         "CanTouch": false,
         "CastShadow": false,
-        "Size": [
-          11,
-          0.12,
-          1.1
-        ],
-        "Position": [
-          86.0,
-          8.18,
-          56.3
-        ],
-        "Color": [
-          0.851,
-          0.822,
-          0.756
-        ],
+        "Size": [11, 0.12, 1.1],
+        "Position": [86.0, 8.18, 56.3],
+        "Color": [0.851, 0.822, 0.756],
         "Material": "SmoothPlastic",
-        "Orientation": [
-          0,
-          180,
-          0
-        ]
+        "Orientation": [0, 180, 0],
+        "CFrame": [86.0, 8.18, 56.3, -1, 0, 0, 0, 1, 0, 0, 0, -1]
       },
       "Wash": {
         "$className": "SurfaceLight",
@@ -1391,11 +779,7 @@
           "Range": 12,
           "Angle": 100,
           "Shadows": false,
-          "Color": [
-            1.0,
-            0.702,
-            0.42
-          ]
+          "Color": [1.0, 0.702, 0.42]
         }
       }
     }

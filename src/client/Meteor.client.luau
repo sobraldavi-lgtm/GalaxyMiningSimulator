@@ -132,6 +132,7 @@ end
 
 -- ---------- Vida do meteoro ----------
 local health = Instance.new("BillboardGui")
+health.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 health.Name = "GalaxyMeteorHealth"
 health.Size = UDim2.fromOffset(240, 62)
 health.StudsOffset = Vector3.new(0, 9, 0)

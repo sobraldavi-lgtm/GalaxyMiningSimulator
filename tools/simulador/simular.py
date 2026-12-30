@@ -99,9 +99,10 @@ def cena(fontes):
         classe = item.get("class")
         props = item.find("Properties")
         nome, campos = classe, []
-        pos = giro = None
         for p in props if props is not None else []:
             k, t = p.get("name"), p.tag
+            if t == "Vector3" and k in ("Position", "Orientation"):
+                continue  # o Roblox não lê estes dois ao abrir um lugar: vale o CFrame
             if k == "Name":
                 nome = p.text or classe
             elif k == "Source":
@@ -110,12 +111,7 @@ def cena(fontes):
                 campos.append(f"$source:s:{chave}")
             elif t in ("Vector3",):
                 v = f"{num(p,'X')},{num(p,'Y')},{num(p,'Z')}"
-                if k == "Position":
-                    pos = v
-                elif k == "Orientation":
-                    giro = v
-                else:
-                    campos.append(f"{'Size' if k == 'size' else k}:v:{v}")
+                campos.append(f"{'Size' if k == 'size' else k}:v:{v}")
             elif t == "CoordinateFrame":
                 campos.append("CFrame:f:" + ",".join(num(p, c) for c in "X Y Z R00 R01 R02 R10 R11 R12 R20 R21 R22".split()))
             elif t == "Color3uint8":
@@ -143,8 +139,6 @@ def cena(fontes):
                 campos.append(f"{k}:s:" + (p.text or "").replace("\t", "\\t").replace("\n", "\\n"))
             elif t == "BinaryString" and k == "AttributesSerialize" and p.text:
                 campos.extend(atributos(p.text))
-        if pos or giro:
-            campos.append(f"CFrame:o:{pos or '0,0,0'},{giro or '0,0,0'}")
         linhas.append("\t".join([eu, pai, classe, nome] + campos))
         for f in item.findall("Item"):
             visita(f, eu)

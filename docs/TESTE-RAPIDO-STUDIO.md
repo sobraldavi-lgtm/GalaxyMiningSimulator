@@ -1,6 +1,6 @@
 # Teste rápido no Studio (20 minutos)
 
-O jogo foi aberto no Roblox Studio uma vez, em 30/12/2026, e parou na cena de entrada (já corrigida). O resto só foi conferido em um simulador, que não mostra som, física nem o visual de verdade. Este roteiro cobre o que falta. A parte repetitiva um botão faz sozinho.
+O jogo foi aberto no Roblox Studio duas vezes, em 30/12/2026: a cena de entrada travou e, depois, o arquivo pronto abriu com o mapa empilhado (os dois já corrigidos). O resto só foi conferido em um simulador, que não mostra som, física nem o visual de verdade. Este roteiro cobre o que falta. A parte repetitiva um botão faz sozinho.
 
 ## 1. Abrir (2 min)
 
@@ -9,7 +9,7 @@ Escolha um dos dois jeitos:
 - **Arquivo pronto (mais simples):** abra `GalaxyMiningSimulator.rbxlx` no Roblox Studio e não conecte o Rojo.
 - **Seu lugar, com o Rojo:** atualize a pasta do projeto, reinicie `rojo serve`, clique em **Connect** e aceite as mudanças. Na primeira vez a lista traz muitas remoções dentro de TerraNova e Planets: são peças de versões antigas.
 
-Depois abra a **Saída** (Output) e aperte **Play**. A primeira linha do jogo precisa ser `[Galaxy] Versão 2026.12.30-2`. Se aparecer outra versão, ou nenhuma, é um arquivo antigo.
+Depois abra a **Saída** (Output) e aperte **Play**. A primeira linha do jogo precisa ser `[Galaxy] Versão 2026.12.30-3`. Se aparecer outra versão, ou nenhuma, é um arquivo antigo.
 
 ## 2. Passeio automático (3 min)
 

@@ -9,7 +9,7 @@ mochila → vender → comprar ferramentas e mochilas → liberar áreas e plane
    cada execução da aba **Actions** do GitHub, seção *Artifacts*).
 2. Abra o arquivo no Roblox Studio e clique em **Play** (F5). **Use sempre o arquivo
    novo, não um lugar antigo:** o Output do servidor deve mostrar
-   `[Galaxy] Versão 2026.12.30-2`. Sem essa linha, o Studio está rodando código antigo
+   `[Galaxy] Versão 2026.12.30-3`. Sem essa linha, o Studio está rodando código antigo
    (foi a causa do erro `InventoryService:128: attempt to call a nil value`).
 3. Sem acesso às APIs, o jogo roda em **modo de teste** (progresso só em memória e aviso
    "MODO DE TESTE"). Para testar o salvamento, veja "Testar o salvamento no Studio".
@@ -106,8 +106,10 @@ Cliente e servidor contêm scripts Bootstrap de diagnóstico.
 O cenário TerraNova e o SpawnLocation padrão são gerenciados pelo Rojo.
 O restante do Workspace é preservado, incluindo o Baseplate original.
 Dentro de TerraNova e Planets, conectar o Rojo **remove** o que não está nos arquivos: são
-peças de versões antigas guardadas no lugar salvo. Depois de rodar um gerador de cenário,
-execute `python3 tools/limpar_sobras.py` para os objetos novos também seguirem essa regra.
+peças de versões antigas guardadas no lugar salvo.
+Depois de editar o cenário ou rodar um gerador, execute `python3 tools/fechar_cenario.py`:
+ele grava o CFrame de cada peça (o Studio não lê Position ao abrir um arquivo) e mantém essa regra.
+Depois do `rojo build`, `python3 tools/conferir_lugar.py` confirma que o Studio lê o arquivo inteiro.
 Editar as peças de TerraNova no arquivo do cenário: alterações feitas apenas no Studio
 não são exportadas automaticamente para o projeto.
 As pastas Client, Server e Shared também são gerenciadas pelo Rojo.
@@ -137,7 +139,7 @@ Conferir a prévia das alterações antes de aceitar a sincronização.
 **Antes do `rojo serve`, atualize a pasta local** com a versão do GitHub (no
 GitHub Desktop: *Fetch origin* e *Pull*; no terminal: `git pull`). Se o Rojo servir
 uma pasta antiga, o Studio roda o código antigo e o Output não mostra
-`[Galaxy] Versão 2026.12.30-2`.
+`[Galaxy] Versão 2026.12.30-3`.
 
 Rojo envia alterações dos arquivos locais para o Studio.
 Editar scripts gerenciados nos arquivos locais; não contar com exportação automática

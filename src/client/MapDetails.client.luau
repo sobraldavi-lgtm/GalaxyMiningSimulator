@@ -288,6 +288,7 @@ local function buildStatue(params)
 	light.Brightness = 0.8
 	light.Parent = tip
 	local plaque = Instance.new("BillboardGui")
+	plaque.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	plaque.Size = UDim2.fromOffset(220, 58)
 	plaque.StudsOffset = Vector3.new(0, 3, 0)
 	plaque.MaxDistance = 70

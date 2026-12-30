@@ -203,6 +203,7 @@ beam.Transparency = NumberSequence.new({
 beam.Enabled = false
 
 local marker = Instance.new("BillboardGui")
+marker.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 marker.Name = "GalaxyGuideMarker"
 marker.AlwaysOnTop = true
 marker.Size = UDim2.fromOffset(220, 74)

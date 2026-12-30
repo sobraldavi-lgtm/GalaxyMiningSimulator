@@ -357,6 +357,7 @@ local function buildShaft()
 	for index = 1, 2 do
 		local board = PitModels.plain(model, "Placa", v(12, 4.6, 0.5), Color3.fromHex("#74492A"), Enum.Material.WoodPlanks)
 		local surface = Instance.new("SurfaceGui")
+		surface.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 		surface.Name = "PitSign" .. index
 		surface.Face = Enum.NormalId.Front
 		surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -572,6 +573,7 @@ end
 -- "Z z z" subindo da pedra que cochilou.
 local function snooze(art)
 	local letter = Instance.new("BillboardGui")
+	letter.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	letter.Name = "PitSnooze"
 	letter.Size = UDim2.fromOffset(110, 50)
 	letter.LightInfluence = 0
@@ -615,6 +617,7 @@ local function adopt(piece)
 		if turn then
 			-- Número da senha, legível de qualquer lugar do elevador.
 			local tag = Instance.new("SurfaceGui")
+			tag.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 			tag.Name = "PitTurn"
 			tag.Face = Enum.NormalId.Front
 			tag.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -1515,6 +1518,7 @@ end)
 
 -- ---------- Placa de recordes na entrada de cada mundo ----------
 local board = Instance.new("SurfaceGui")
+board.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 board.Name = "PitRecords"
 board.Face = Enum.NormalId.Front
 board.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud

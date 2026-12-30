@@ -5,7 +5,7 @@
 - Fase atual: versão publicável (áreas, pets, salvamento e monetização); testes no Studio pendentes.
 - Por decisão do usuário, depósitos renovam imediatamente após quebrar; manter intervalo de 0,2 s entre golpes do GDD.
 - O cenário estático fica em src/world/terra-nova.project.json e sincroniza em Workspace/TerraNova.
-- Editar o cenário gerenciado nos arquivos para preservar as alterações no Rojo.
+- Editar o cenário gerenciado nos arquivos para preservar as alterações no Rojo. Mudar Position/Orientation e rodar `python3 tools/fechar_cenario.py` (grava o CFrame, sem o qual o arquivo pronto abre com o mapa empilhado); depois do build, `python3 tools/conferir_lugar.py`.
 - Preservar mineração por cliques, viagens em naves e criaturas alienígenas colecionáveis.
 - Escopo: Terra Nova com 3 áreas + 10 planetas (Vulkar, Cryon, Nebulon, Lanchônia, Banhônia, Recreio, Pixelônia, Pijâmia, Festolândia e, por último, Brainrot; docs/EXPANSAO-PLANETAS.md), 61 missões, onze guardiões (vencer o de um mundo abre a licença do seguinte), Buraco Sem Fundo (descidas com cartas; o andar também trava as licenças; o fim é o 300; não criar descida em grupo, por decisão do usuário), desafio do dia (sem prêmio na campanha), pedidos da Vó, constelações, expedições de pets, diário, rachadura, reforço de ferramenta, estrelas de pet, eventos do servidor, veios dourados, meteoros e Top 50 global em todos os mundos; monetização só com itens determinísticos (docs/MONETIZACAO.md).
 - Cliente: entrada e apresentação; servidor: regras, recompensas, compras e dados.

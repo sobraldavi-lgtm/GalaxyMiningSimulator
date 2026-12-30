@@ -93,9 +93,9 @@ jobs:
         if: always()
         run: python3 tools/check_mining_sight.py
 
-      - name: Rojo apaga sobras de versões antigas do cenário
+      - name: Cenário fechado (posições, ordem das placas e sobras de versões antigas)
         if: always()
-        run: python3 tools/limpar_sobras.py --conferir
+        run: python3 tools/fechar_cenario.py --conferir
 
       - name: Build do Rojo
         if: always()
@@ -103,6 +103,7 @@ jobs:
           mkdir -p build
           rojo build default.project.json -o build/GalaxyMiningSimulator.rbxlx
           ls -la build
+          python3 tools/conferir_lugar.py
 
       # O jogo inteiro (servidor + cliente) num Roblox simulado: cena de entrada completa e pulada.
       - name: Simulação do jogo (entrada, relevo, mira, meteoros, Top 50, brinquedos, guardião, eventos, Buraco, desafio e conferência)

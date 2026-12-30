@@ -396,6 +396,7 @@ local function syncTotems()
 			beam.Parent = core
 			-- Vida em pinos: cada golpe apaga um, igual para novato e veterano.
 			local board = Instance.new("BillboardGui")
+			board.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 			board.Size = UDim2.fromOffset(130, 40)
 			board.StudsOffset = v(0, 2.6, 0)
 			board.AlwaysOnTop = true

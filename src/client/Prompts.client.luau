@@ -134,6 +134,7 @@ local function build(prompt, inputType)
 		accent = accent:Lerp(planetColors[planetId], 0.35)
 	end
 	local billboard = Instance.new("BillboardGui")
+	billboard.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	billboard.Name = prompt.Name
 	billboard.AlwaysOnTop = true
 	billboard.Size = UDim2.fromOffset(270, 84)

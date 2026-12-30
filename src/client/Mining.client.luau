@@ -293,6 +293,7 @@ local function makePlate(anchor, oreType)
 	if not ore then return end
 	local color = Color3.fromHex(ore.Color or "#FFFFFF")
 	local billboard = Instance.new("BillboardGui")
+	billboard.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	billboard.Name = oreType
 	billboard.Adornee = anchor
 	billboard.Size = UDim2.fromOffset(230, 74)
@@ -952,6 +953,7 @@ remote.OnClientEvent:Connect(function(result)
 		if target and target.Parent and (broke or showDamage) then
 			-- Números empilhados com leve desvio lateral; a quebra ganha destaque.
 			local popup = Instance.new("BillboardGui")
+			popup.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 			popup.Name = "MiningFeedback"
 			popup.Adornee = target
 			if result.Pit then
