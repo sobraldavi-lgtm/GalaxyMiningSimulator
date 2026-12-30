@@ -60,6 +60,7 @@ local function vipTag(character, on)
 	end
 	if not head or existing then return end
 	local tag = Instance.new("BillboardGui")
+	tag.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	tag.Name = "GalaxyVIPTag"
 	tag.Size = UDim2.fromOffset(70, 26)
 	tag.StudsOffset = Vector3.new(0, 2.6, 0)

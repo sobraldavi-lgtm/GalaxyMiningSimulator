@@ -80,6 +80,7 @@ anchor.Anchored, anchor.CanCollide, anchor.CanTouch, anchor.CanQuery, anchor.Tra
 anchor.Size = v(0.2, 0.2, 0.2)
 anchor.Parent = folder
 local note = Instance.new("BillboardGui")
+note.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 note.Name = "GalaxyToyNote"
 note.Size = UDim2.fromOffset(300, 54)
 note.LightInfluence = 0
@@ -154,6 +155,7 @@ local best = 0 -- recorde desta sessão
 local function arcade(screen, marquee)
 	if marquee then
 		local sign = Instance.new("SurfaceGui")
+		sign.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 		sign.Name = "GalaxyArcadeSign"
 		sign.Face = Enum.NormalId.Front
 		sign.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
@@ -175,6 +177,7 @@ local function arcade(screen, marquee)
 		marquee = sign
 	end
 	local gui = Instance.new("SurfaceGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "GalaxyArcade"
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize

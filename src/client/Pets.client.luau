@@ -79,6 +79,7 @@ local function decorate(model, root, pet, owner, tagHeight, width)
 	shadow.CastShadow = false
 	shadow.Parent = model
 	local tag = Instance.new("BillboardGui")
+	tag.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	tag.Name = "NameTag"
 	tag.Size = UDim2.fromOffset(160, 40)
 	tag.StudsOffset = Vector3.new(0, tagHeight, 0)

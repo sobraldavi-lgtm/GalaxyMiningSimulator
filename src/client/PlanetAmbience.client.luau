@@ -386,6 +386,7 @@ do
 			-- Face traseira (+Z) voltada para o planeta.
 			panel.CFrame = CFrame.fromMatrix((from + to) / 2, (to - from).Unit, Vector3.yAxis)
 			local gui = Instance.new("SurfaceGui")
+			gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 			gui.Face = Enum.NormalId.Back
 			gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 			gui.CanvasSize = Vector2.new(32, 256)

@@ -15,27 +15,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            1.45,
-            0.25,
-            1.05
-          ],
-          "Position": [
-            6.5,
-            0.65,
-            -18.0
-          ],
-          "Orientation": [
-            0,
-            -22.41,
-            0
-          ],
-          "Color": [
-            0.454,
-            0.438,
-            0.409
-          ],
-          "Material": "Concrete"
+          "Size": [1.45, 0.25, 1.05],
+          "Position": [6.5, 0.65, -18.0],
+          "Orientation": [0, -22.41, 0],
+          "Color": [0.454, 0.438, 0.409],
+          "Material": "Concrete",
+          "CFrame": [6.5, 0.65, -18.0, 0.92448, 0, -0.381232, 0, 1, 0, 0.381232, 0, 0.92448]
         }
       },
       "Stem": {
@@ -47,27 +32,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            0.28,
-            3.1,
-            0.3
-          ],
-          "Position": [
-            6.5,
-            2.17,
-            -18.0
-          ],
-          "Orientation": [
-            0,
-            -22.41,
-            0
-          ],
-          "Color": [
-            0.161,
-            0.183,
-            0.198
-          ],
-          "Material": "Metal"
+          "Size": [0.28, 3.1, 0.3],
+          "Position": [6.5, 2.17, -18.0],
+          "Orientation": [0, -22.41, 0],
+          "Color": [0.161, 0.183, 0.198],
+          "Material": "Metal",
+          "CFrame": [6.5, 2.17, -18.0, 0.92448, 0, -0.381232, 0, 1, 0, 0.381232, 0, 0.92448]
         }
       },
       "Face": {
@@ -79,27 +49,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.5,
-            0.88,
-            0.24
-          ],
-          "Position": [
-            6.5,
-            3.36,
-            -18.0
-          ],
-          "Orientation": [
-            0,
-            -22.41,
-            0
-          ],
-          "Color": [
-            1.0,
-            0.445,
-            0.121
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.5, 0.88, 0.24],
+          "Position": [6.5, 3.36, -18.0],
+          "Orientation": [0, -22.41, 0],
+          "Color": [1.0, 0.445, 0.121],
+          "Material": "SmoothPlastic",
+          "CFrame": [6.5, 3.36, -18.0, 0.92448, 0, -0.381232, 0, 1, 0, 0.381232, 0, 0.92448]
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -109,7 +64,8 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 1
+            "LightInfluence": 1,
+            "ZIndexBehavior": "Sibling"
           },
           "Text": {
             "$className": "TextLabel",
@@ -117,23 +73,13 @@
             "$properties": {
               "Size": {
                 "UDim2": [
-                  [
-                    1,
-                    0
-                  ],
-                  [
-                    1,
-                    0
-                  ]
+                  [1, 0],
+                  [1, 0]
                 ]
               },
               "BackgroundTransparency": 1,
               "Text": "MINA",
-              "TextColor3": [
-                0.102,
-                0.11,
-                0.118
-              ],
+              "TextColor3": [0.102, 0.11, 0.118],
               "TextScaled": true,
               "FontFace": {
                 "Font": {
@@ -155,27 +101,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.48,
-            0.08,
-            0.25
-          ],
-          "Position": [
-            6.5,
-            2.9,
-            -18.0
-          ],
-          "Orientation": [
-            0,
-            -22.41,
-            0
-          ],
-          "Color": [
-            0.184,
-            0.209,
-            0.226
-          ],
-          "Material": "Metal"
+          "Size": [5.48, 0.08, 0.25],
+          "Position": [6.5, 2.9, -18.0],
+          "Orientation": [0, -22.41, 0],
+          "Color": [0.184, 0.209, 0.226],
+          "Material": "Metal",
+          "CFrame": [6.5, 2.9, -18.0, 0.92448, 0, -0.381232, 0, 1, 0, 0.381232, 0, 0.92448]
         }
       }
     },
@@ -191,27 +122,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            1.45,
-            0.25,
-            1.05
-          ],
-          "Position": [
-            -18.0,
-            0.65,
-            -5.0
-          ],
-          "Orientation": [
-            0,
-            73.37,
-            0
-          ],
-          "Color": [
-            0.462,
-            0.445,
-            0.416
-          ],
-          "Material": "Concrete"
+          "Size": [1.45, 0.25, 1.05],
+          "Position": [-18.0, 0.65, -5.0],
+          "Orientation": [0, 73.37, 0],
+          "Color": [0.462, 0.445, 0.416],
+          "Material": "Concrete",
+          "CFrame": [-18.0, 0.65, -5.0, 0.28619, 0, 0.958173, 0, 1, 0, -0.958173, 0, 0.28619]
         }
       },
       "Stem": {
@@ -223,27 +139,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            0.28,
-            3.1,
-            0.3
-          ],
-          "Position": [
-            -18.0,
-            2.17,
-            -5.0
-          ],
-          "Orientation": [
-            0,
-            73.37,
-            0
-          ],
-          "Color": [
-            0.162,
-            0.184,
-            0.199
-          ],
-          "Material": "Metal"
+          "Size": [0.28, 3.1, 0.3],
+          "Position": [-18.0, 2.17, -5.0],
+          "Orientation": [0, 73.37, 0],
+          "Color": [0.162, 0.184, 0.199],
+          "Material": "Metal",
+          "CFrame": [-18.0, 2.17, -5.0, 0.28619, 0, 0.958173, 0, 1, 0, -0.958173, 0, 0.28619]
         }
       },
       "Face": {
@@ -255,27 +156,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.5,
-            0.88,
-            0.24
-          ],
-          "Position": [
-            -18.0,
-            3.36,
-            -5.0
-          ],
-          "Orientation": [
-            0,
-            73.37,
-            0
-          ],
-          "Color": [
-            0.956,
-            0.923,
-            0.849
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.5, 0.88, 0.24],
+          "Position": [-18.0, 3.36, -5.0],
+          "Orientation": [0, 73.37, 0],
+          "Color": [0.956, 0.923, 0.849],
+          "Material": "SmoothPlastic",
+          "CFrame": [-18.0, 3.36, -5.0, 0.28619, 0, 0.958173, 0, 1, 0, -0.958173, 0, 0.28619]
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -285,7 +171,8 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 1
+            "LightInfluence": 1,
+            "ZIndexBehavior": "Sibling"
           },
           "Text": {
             "$className": "TextLabel",
@@ -293,23 +180,13 @@
             "$properties": {
               "Size": {
                 "UDim2": [
-                  [
-                    1,
-                    0
-                  ],
-                  [
-                    1,
-                    0
-                  ]
+                  [1, 0],
+                  [1, 0]
                 ]
               },
               "BackgroundTransparency": 1,
               "Text": "Loja Orion",
-              "TextColor3": [
-                0.102,
-                0.11,
-                0.118
-              ],
+              "TextColor3": [0.102, 0.11, 0.118],
               "TextScaled": true,
               "FontFace": {
                 "Font": {
@@ -331,27 +208,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.48,
-            0.08,
-            0.25
-          ],
-          "Position": [
-            -18.0,
-            2.9,
-            -5.0
-          ],
-          "Orientation": [
-            0,
-            73.37,
-            0
-          ],
-          "Color": [
-            1.0,
-            0.448,
-            0.121
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.48, 0.08, 0.25],
+          "Position": [-18.0, 2.9, -5.0],
+          "Orientation": [0, 73.37, 0],
+          "Color": [1.0, 0.448, 0.121],
+          "Material": "SmoothPlastic",
+          "CFrame": [-18.0, 2.9, -5.0, 0.28619, 0, 0.958173, 0, 1, 0, -0.958173, 0, 0.28619]
         }
       }
     },
@@ -367,27 +229,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            1.45,
-            0.25,
-            1.05
-          ],
-          "Position": [
-            -8.5,
-            0.65,
-            16.0
-          ],
-          "Orientation": [
-            0,
-            150.02,
-            0
-          ],
-          "Color": [
-            0.465,
-            0.448,
-            0.418
-          ],
-          "Material": "Concrete"
+          "Size": [1.45, 0.25, 1.05],
+          "Position": [-8.5, 0.65, 16.0],
+          "Orientation": [0, 150.02, 0],
+          "Color": [0.465, 0.448, 0.418],
+          "Material": "Concrete",
+          "CFrame": [-8.5, 0.65, 16.0, -0.8662, 0, 0.499698, 0, 1, 0, -0.499698, 0, -0.8662]
         }
       },
       "Stem": {
@@ -399,27 +246,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            0.28,
-            3.1,
-            0.3
-          ],
-          "Position": [
-            -8.5,
-            2.17,
-            16.0
-          ],
-          "Orientation": [
-            0,
-            150.02,
-            0
-          ],
-          "Color": [
-            0.185,
-            0.211,
-            0.228
-          ],
-          "Material": "Metal"
+          "Size": [0.28, 3.1, 0.3],
+          "Position": [-8.5, 2.17, 16.0],
+          "Orientation": [0, 150.02, 0],
+          "Color": [0.185, 0.211, 0.228],
+          "Material": "Metal",
+          "CFrame": [-8.5, 2.17, 16.0, -0.8662, 0, 0.499698, 0, 1, 0, -0.499698, 0, -0.8662]
         }
       },
       "Face": {
@@ -431,27 +263,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.5,
-            0.88,
-            0.24
-          ],
-          "Position": [
-            -8.5,
-            3.36,
-            16.0
-          ],
-          "Orientation": [
-            0,
-            150.02,
-            0
-          ],
-          "Color": [
-            0.963,
-            0.93,
-            0.855
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.5, 0.88, 0.24],
+          "Position": [-8.5, 3.36, 16.0],
+          "Orientation": [0, 150.02, 0],
+          "Color": [0.963, 0.93, 0.855],
+          "Material": "SmoothPlastic",
+          "CFrame": [-8.5, 3.36, 16.0, -0.8662, 0, 0.499698, 0, 1, 0, -0.499698, 0, -0.8662]
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -461,7 +278,8 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 1
+            "LightInfluence": 1,
+            "ZIndexBehavior": "Sibling"
           },
           "Text": {
             "$className": "TextLabel",
@@ -469,23 +287,13 @@
             "$properties": {
               "Size": {
                 "UDim2": [
-                  [
-                    1,
-                    0
-                  ],
-                  [
-                    1,
-                    0
-                  ]
+                  [1, 0],
+                  [1, 0]
                 ]
               },
               "BackgroundTransparency": 1,
               "Text": "Estação de Pets",
-              "TextColor3": [
-                0.102,
-                0.11,
-                0.118
-              ],
+              "TextColor3": [0.102, 0.11, 0.118],
               "TextScaled": true,
               "FontFace": {
                 "Font": {
@@ -507,27 +315,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.48,
-            0.08,
-            0.25
-          ],
-          "Position": [
-            -8.5,
-            2.9,
-            16.0
-          ],
-          "Orientation": [
-            0,
-            150.02,
-            0
-          ],
-          "Color": [
-            1.0,
-            0.443,
-            0.12
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.48, 0.08, 0.25],
+          "Position": [-8.5, 2.9, 16.0],
+          "Orientation": [0, 150.02, 0],
+          "Color": [1.0, 0.443, 0.12],
+          "Material": "SmoothPlastic",
+          "CFrame": [-8.5, 2.9, 16.0, -0.8662, 0, 0.499698, 0, 1, 0, -0.499698, 0, -0.8662]
         }
       }
     },
@@ -543,27 +336,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            1.45,
-            0.25,
-            1.05
-          ],
-          "Position": [
-            17.0,
-            0.65,
-            6.0
-          ],
-          "Orientation": [
-            0,
-            -112.31,
-            0
-          ],
-          "Color": [
-            0.459,
-            0.442,
-            0.413
-          ],
-          "Material": "Concrete"
+          "Size": [1.45, 0.25, 1.05],
+          "Position": [17.0, 0.65, 6.0],
+          "Orientation": [0, -112.31, 0],
+          "Color": [0.459, 0.442, 0.413],
+          "Material": "Concrete",
+          "CFrame": [17.0, 0.65, 6.0, -0.379618, 0, -0.925143, 0, 1, 0, 0.925143, 0, -0.379618]
         }
       },
       "Stem": {
@@ -575,27 +353,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            0.28,
-            3.1,
-            0.3
-          ],
-          "Position": [
-            17.0,
-            2.17,
-            6.0
-          ],
-          "Orientation": [
-            0,
-            -112.31,
-            0
-          ],
-          "Color": [
-            0.185,
-            0.21,
-            0.227
-          ],
-          "Material": "Metal"
+          "Size": [0.28, 3.1, 0.3],
+          "Position": [17.0, 2.17, 6.0],
+          "Orientation": [0, -112.31, 0],
+          "Color": [0.185, 0.21, 0.227],
+          "Material": "Metal",
+          "CFrame": [17.0, 2.17, 6.0, -0.379618, 0, -0.925143, 0, 1, 0, 0.925143, 0, -0.379618]
         }
       },
       "Face": {
@@ -607,27 +370,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.5,
-            0.88,
-            0.24
-          ],
-          "Position": [
-            17.0,
-            3.36,
-            6.0
-          ],
-          "Orientation": [
-            0,
-            -112.31,
-            0
-          ],
-          "Color": [
-            0.858,
-            0.829,
-            0.762
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.5, 0.88, 0.24],
+          "Position": [17.0, 3.36, 6.0],
+          "Orientation": [0, -112.31, 0],
+          "Color": [0.858, 0.829, 0.762],
+          "Material": "SmoothPlastic",
+          "CFrame": [17.0, 3.36, 6.0, -0.379618, 0, -0.925143, 0, 1, 0, 0.925143, 0, -0.379618]
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -637,7 +385,8 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 1
+            "LightInfluence": 1,
+            "ZIndexBehavior": "Sibling"
           },
           "Text": {
             "$className": "TextLabel",
@@ -645,23 +394,13 @@
             "$properties": {
               "Size": {
                 "UDim2": [
-                  [
-                    1,
-                    0
-                  ],
-                  [
-                    1,
-                    0
-                  ]
+                  [1, 0],
+                  [1, 0]
                 ]
               },
               "BackgroundTransparency": 1,
               "Text": "Venda / Hangar",
-              "TextColor3": [
-                0.102,
-                0.11,
-                0.118
-              ],
+              "TextColor3": [0.102, 0.11, 0.118],
               "TextScaled": true,
               "FontFace": {
                 "Font": {
@@ -683,27 +422,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.48,
-            0.08,
-            0.25
-          ],
-          "Position": [
-            17.0,
-            2.9,
-            6.0
-          ],
-          "Orientation": [
-            0,
-            -112.31,
-            0
-          ],
-          "Color": [
-            0.882,
-            0.39,
-            0.106
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.48, 0.08, 0.25],
+          "Position": [17.0, 2.9, 6.0],
+          "Orientation": [0, -112.31, 0],
+          "Color": [0.882, 0.39, 0.106],
+          "Material": "SmoothPlastic",
+          "CFrame": [17.0, 2.9, 6.0, -0.379618, 0, -0.925143, 0, 1, 0, 0.925143, 0, -0.379618]
         }
       }
     },
@@ -719,27 +443,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            1.45,
-            0.25,
-            1.05
-          ],
-          "Position": [
-            39.0,
-            0.65,
-            -7.4
-          ],
-          "Orientation": [
-            0,
-            -88.25,
-            0
-          ],
-          "Color": [
-            0.464,
-            0.447,
-            0.417
-          ],
-          "Material": "Concrete"
+          "Size": [1.45, 0.25, 1.05],
+          "Position": [39.0, 0.65, -7.4],
+          "Orientation": [0, -88.25, 0],
+          "Color": [0.464, 0.447, 0.417],
+          "Material": "Concrete",
+          "CFrame": [39.0, 0.65, -7.4, 0.030539, 0, -0.999534, 0, 1, 0, 0.999534, 0, 0.030539]
         }
       },
       "Stem": {
@@ -751,27 +460,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            0.28,
-            3.1,
-            0.3
-          ],
-          "Position": [
-            39.0,
-            2.17,
-            -7.4
-          ],
-          "Orientation": [
-            0,
-            -88.25,
-            0
-          ],
-          "Color": [
-            0.183,
-            0.208,
-            0.224
-          ],
-          "Material": "Metal"
+          "Size": [0.28, 3.1, 0.3],
+          "Position": [39.0, 2.17, -7.4],
+          "Orientation": [0, -88.25, 0],
+          "Color": [0.183, 0.208, 0.224],
+          "Material": "Metal",
+          "CFrame": [39.0, 2.17, -7.4, 0.030539, 0, -0.999534, 0, 1, 0, 0.999534, 0, 0.030539]
         }
       },
       "Face": {
@@ -783,27 +477,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.5,
-            0.88,
-            0.24
-          ],
-          "Position": [
-            39.0,
-            3.36,
-            -7.4
-          ],
-          "Orientation": [
-            0,
-            -88.25,
-            0
-          ],
-          "Color": [
-            0.962,
-            0.929,
-            0.855
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.5, 0.88, 0.24],
+          "Position": [39.0, 3.36, -7.4],
+          "Orientation": [0, -88.25, 0],
+          "Color": [0.962, 0.929, 0.855],
+          "Material": "SmoothPlastic",
+          "CFrame": [39.0, 3.36, -7.4, 0.030539, 0, -0.999534, 0, 1, 0, 0.999534, 0, 0.030539]
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -813,7 +492,8 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 1
+            "LightInfluence": 1,
+            "ZIndexBehavior": "Sibling"
           },
           "Text": {
             "$className": "TextLabel",
@@ -821,23 +501,13 @@
             "$properties": {
               "Size": {
                 "UDim2": [
-                  [
-                    1,
-                    0
-                  ],
-                  [
-                    1,
-                    0
-                  ]
+                  [1, 0],
+                  [1, 0]
                 ]
               },
               "BackgroundTransparency": 1,
               "Text": "↖  VENDA",
-              "TextColor3": [
-                0.102,
-                0.11,
-                0.118
-              ],
+              "TextColor3": [0.102, 0.11, 0.118],
               "TextScaled": true,
               "FontFace": {
                 "Font": {
@@ -859,27 +529,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.48,
-            0.08,
-            0.25
-          ],
-          "Position": [
-            39.0,
-            2.9,
-            -7.4
-          ],
-          "Orientation": [
-            0,
-            -88.25,
-            0
-          ],
-          "Color": [
-            0.892,
-            0.395,
-            0.107
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.48, 0.08, 0.25],
+          "Position": [39.0, 2.9, -7.4],
+          "Orientation": [0, -88.25, 0],
+          "Color": [0.892, 0.395, 0.107],
+          "Material": "SmoothPlastic",
+          "CFrame": [39.0, 2.9, -7.4, 0.030539, 0, -0.999534, 0, 1, 0, 0.999534, 0, 0.030539]
         }
       }
     },
@@ -895,27 +550,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.5,
-            0.88,
-            0.24
-          ],
-          "Position": [
-            39,
-            2.37,
-            -7.4
-          ],
-          "Orientation": [
-            0,
-            -90,
-            0
-          ],
-          "Color": [
-            0.97,
-            0.937,
-            0.862
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.5, 0.88, 0.24],
+          "Position": [39, 2.37, -7.4],
+          "Orientation": [0, -90, 0],
+          "Color": [0.97, 0.937, 0.862],
+          "Material": "SmoothPlastic",
+          "CFrame": [39, 2.37, -7.4, 0, 0, -1, 0, 1, 0, 1, 0, 0]
         },
         "Lettering": {
           "$className": "SurfaceGui",
@@ -925,7 +565,8 @@
             "SizingMode": "PixelsPerStud",
             "PixelsPerStud": 48,
             "MaxDistance": 38,
-            "LightInfluence": 1
+            "LightInfluence": 1,
+            "ZIndexBehavior": "Sibling"
           },
           "Text": {
             "$className": "TextLabel",
@@ -933,23 +574,13 @@
             "$properties": {
               "Size": {
                 "UDim2": [
-                  [
-                    1,
-                    0
-                  ],
-                  [
-                    1,
-                    0
-                  ]
+                  [1, 0],
+                  [1, 0]
                 ]
               },
               "BackgroundTransparency": 1,
               "Text": "→  HANGAR",
-              "TextColor3": [
-                0.102,
-                0.11,
-                0.118
-              ],
+              "TextColor3": [0.102, 0.11, 0.118],
               "TextScaled": true,
               "FontFace": {
                 "Font": {
@@ -971,27 +602,12 @@
           "CanQuery": false,
           "CanTouch": false,
           "CastShadow": false,
-          "Size": [
-            5.48,
-            0.08,
-            0.25
-          ],
-          "Position": [
-            39,
-            1.9100000000000001,
-            -7.4
-          ],
-          "Orientation": [
-            0,
-            -90,
-            0
-          ],
-          "Color": [
-            0.998,
-            0.441,
-            0.12
-          ],
-          "Material": "SmoothPlastic"
+          "Size": [5.48, 0.08, 0.25],
+          "Position": [39, 1.9100000000000001, -7.4],
+          "Orientation": [0, -90, 0],
+          "Color": [0.998, 0.441, 0.12],
+          "Material": "SmoothPlastic",
+          "CFrame": [39, 1.9100000000000001, -7.4, 0, 0, -1, 0, 1, 0, 1, 0, 0]
         }
       }
     }

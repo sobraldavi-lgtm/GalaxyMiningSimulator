@@ -10,6 +10,7 @@ local PAPER, INK = Color3.fromHex("#FFFDF8"), Color3.fromHex("#1B1A20")
 
 function TalkBubble.new(name: string, distance: number)
 	local bubble = Instance.new("BillboardGui")
+	bubble.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	bubble.Name = name
 	bubble.Size = UDim2.fromOffset(250, 74)
 	bubble.LightInfluence = 0

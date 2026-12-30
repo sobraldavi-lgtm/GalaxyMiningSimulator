@@ -58,6 +58,7 @@
             1.5,
             0
           ],
+          "CFrame": [0, 1.5, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
           "Size": [
             8,
             1,
@@ -80,6 +81,7 @@
       "$properties": {
         "ClockTime": 3.3,
         "GeographicLatitude": 23,
+        "GlobalShadows": true,
         "Brightness": 3,
         "ExposureCompensation": 0.35,
         "Ambient": [
@@ -168,6 +170,22 @@
             0.985,
             0.965
           ]
+        }
+      }
+    },
+    "TextChatService": {
+      "$className": "TextChatService",
+      "$ignoreUnknownInstances": true,
+      "$properties": {
+        "ChatVersion": "TextChatService"
+      }
+    },
+    "MaterialService": {
+      "$className": "MaterialService",
+      "$ignoreUnknownInstances": true,
+      "$properties": {
+        "Use2022MaterialsXml": {
+          "Bool": true
         }
       }
     },
