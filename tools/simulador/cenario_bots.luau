@@ -29,9 +29,10 @@ local places = { TerraNova = { arrival = Vector3.new(150, 4, 27), ship = world.H
 		{ counter = world.SaleStation.Counter, rate = 1, name = "Estação" },
 		{ counter = world.SalePosts.PostEast.Counter, rate = Config.SalePost.Rate, name = "posto" },
 		{ counter = world.SalePosts.PostWest.Counter, rate = Config.SalePost.Rate, name = "posto" } } } }
-local ovni, transmitter = world.PetShop.Terminal, world.Cave.Transmitter
+local transmitter = world.Cave.Transmitter
 local worldOf, bases, zoneOf = {}, {}, {}
 places.TerraNova.pit = world.Pit
+places.TerraNova.ovni = world.PetShop.Terminal.Position
 for index, zone in ipairs(Config.Zones) do
 	for _, ore in ipairs(zone.Ores) do
 		worldOf[ore] = zone.Planet or "TerraNova"
@@ -42,7 +43,7 @@ for index, zone in ipairs(Config.Zones) do
 	if zone.Planet then
 		local model = planets[zone.Planet]
 		places[zone.Planet] = { arrival = model.ArrivalPad.Position + Vector3.new(0, 4, 0), ship = model.ShipTerminal.Position,
-			shop = model.ShopTerminal.Position, site = model.MeteorSite, pit = model.Pit, sales = { { counter = model.SaleStation.Counter, rate = 1, name = "venda" } } }
+			shop = model.ShopTerminal.Position, ovni = model.PetShop.Terminal.Position, site = model.MeteorSite, pit = model.Pit, sales = { { counter = model.SaleStation.Counter, rate = 1, name = "venda" } } }
 	end
 end
 local tools, packIndex, eggs, petById = {}, {}, Config.Eggs, {}
@@ -681,7 +682,7 @@ local function newBot(p)
 		end
 	end
 
-	-- Ovos: vão ao OVNI de Terra Nova, abrem de 3 em 3 (ou 1) e equipam os melhores.
+	-- Ovos: vão ao OVNI do mundo em que estão, abrem de 3 em 3 (ou 1) e equipam os melhores.
 	local eggPlan = {} -- [ovo] = aberturas
 	local function eggWorth(egg)
 		if egg.Zone and not state.Zones[egg.Zone] then return false end
@@ -698,8 +699,7 @@ local function newBot(p)
 	end
 	local function openEggs(egg, count, forced)
 		local left, from = Sim.now, planet
-		if planet ~= "TerraNova" and not travel("TerraNova") then return end
-		walk(ovni.Position, 7)
+		walk(places[planet].ovni, 7)
 		menu(0.8)
 		for _ = 1, count do
 			local credits = state.Credits

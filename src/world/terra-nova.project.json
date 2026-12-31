@@ -3687,7 +3687,7 @@
           "Position": [-52, 7, 69],
           "Color": [0.872, 0.842, 0.775],
           "Material": "Metal",
-          "Shape": "Ball",
+          "Shape": "Block",
           "Orientation": [0, 0, 0],
           "Transparency": 0,
           "CanCollide": false,
@@ -3695,6 +3695,13 @@
           "CanQuery": false,
           "CastShadow": false,
           "CFrame": [-52, 7, 69, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+        },
+        "Oval": {
+          "$className": "SpecialMesh",
+          "$ignoreUnknownInstances": false,
+          "$properties": {
+            "MeshType": "Sphere"
+          }
         }
       },
       "SaucerTrim": {
@@ -3725,7 +3732,7 @@
           "Position": [-52, 8.2, 69],
           "Color": [0.03, 0.327, 0.978],
           "Material": "Glass",
-          "Shape": "Ball",
+          "Shape": "Block",
           "Orientation": [0, 0, 0],
           "Transparency": 0.15,
           "CanCollide": false,
@@ -3733,6 +3740,13 @@
           "CanQuery": false,
           "CastShadow": false,
           "CFrame": [-52, 8.2, 69, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+        },
+        "Oval": {
+          "$className": "SpecialMesh",
+          "$ignoreUnknownInstances": false,
+          "$properties": {
+            "MeshType": "Sphere"
+          }
         }
       },
       "Terminal": {

@@ -5,7 +5,24 @@ do servidor e o mapa são os do jogo. O ritmo de clique, o tempo nos menus e as 
 são suposições minhas, listadas em `PERFIS`, no arquivo `tools/simular_bots.py`. Os tempos servem para
 comparar uma opção com outra; o tempo de um jogador real pode ser bem diferente.
 
-## Rodada atual: o fim do Buraco e a feijoada da Vó (30/12/2026)
+## Conferência rápida: um OVNI de pets em cada mundo (31/12/2026)
+
+Os mesmos 20 bots, com o mesmo sorteio inicial, na versão anterior e na nova. A pergunta: **com ovos em todos os mundos, a campanha ficou mais curta?
+Quase nada.**
+
+| Medida | Só Terra Nova | Um por mundo |
+| --- | --- | --- |
+| Zeraram | 20 de 20 | 20 de 20 |
+| Primeiro | 8h14 | 8h19 |
+| Bot do meio | 11h09 | 11h01 |
+| Último | 16h46 | 13h56 |
+| Tempo indo buscar ovo fora de Terra Nova, média da campanha toda | 5,7 min | 2,8 min |
+| Viagens de nave, do meio | 44 | 23 |
+| Ovos abertos, do meio | 60 | 57 |
+
+A diferença do bot do meio é menor que a do sorteio entre rodadas; com 20 bots, a do último também pode ser só sorte. Preços e chances são os mesmos.
+
+## Rodada de 100: o fim do Buraco e a feijoada da Vó (30/12/2026)
 
 Com os três andares novos do 251 ao 300, os pedidos da Vó e 61 missões. A pergunta desta rodada: **a campanha ficou mais fácil? Não.**
 

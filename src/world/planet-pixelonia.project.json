@@ -8976,6 +8976,9 @@
     },
     "Pit": {
       "$path": "pit-pixelonia.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-pixelonia.project.json"
     }
   }
 }

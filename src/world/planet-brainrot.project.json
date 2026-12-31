@@ -7678,6 +7678,9 @@
     },
     "Pit": {
       "$path": "pit-brainrot.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-brainrot.project.json"
     }
   }
 }

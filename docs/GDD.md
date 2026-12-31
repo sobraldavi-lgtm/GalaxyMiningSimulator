@@ -338,8 +338,8 @@ Pixelônia; Festolândia: nível 40, 25 tri e Pijâmia; Brainrot: nível 44, 400
 Orion Scout em Terra Nova ou terminal da nave em cada planeta), que também abre o mapa
 galáctico para viajar. A viagem é validada no servidor (licença, personagem vivo e
 intervalo de 3 s) e leva à plataforma de chegada do planeta. Cada planeta tem terminal
-de venda e de loja; os ovos dos planetas ficam no OVNI de Terra Nova e exigem o planeta
-liberado. Missões de licença e "tecnologia de nave" continuam como ideia futura.
+de venda, de loja e um OVNI de pets (31/12/2026). O catálogo de ovos é o mesmo em todos, e os
+ovos de planeta exigem o planeta liberado. Missões de licença e "tecnologia de nave" continuam como ideia futura.
 Números e tempos estimados: docs/BALANCEAMENTO.md.
 
 ---
@@ -646,7 +646,8 @@ Escolhidas com o usuário como **hipóteses para testes** (centralizadas em
 
 ## Decisão: pets por gacha de ovos — 08/11/2026
 
-Por decisão do usuário, pets passam a ser obtidos **apenas em ovos** no OVNI,
+Por decisão do usuário, pets passam a ser obtidos **apenas em ovos** nos OVNIs (um por mundo
+desde 31/12/2026, também por decisão do usuário; preços e chances não mudam),
 substituindo o resgate direto. Isso altera a regra anterior "sem sorteios
 aleatórios" do MVP. Regras mantidas para proteger o jogador:
 

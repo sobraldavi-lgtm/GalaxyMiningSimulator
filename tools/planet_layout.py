@@ -163,12 +163,17 @@ RANK = {"Vulkar": (-36.2, 89.3), "Cryon": (101.4, 23.6), "Nebulon": (-54.8, 85.5
 PIT = {"Vulkar": (37, 79), "Cryon": (46, 77), "Nebulon": (-89, 25), "Lanchonia": (66, -20), "Banhonia": (62, 66), "Recreio": (-77, 49),
        "Pixelonia": (-44, 97), "Pijamia": (64, 79), "Festolandia": (6, 88), "Brainrot": (-19, 64)}
 
+# OVNI de pets (build_ovnis.py), virado para o pouso.
+PETS = {"Vulkar": (16, 49), "Cryon": (60, 24), "Nebulon": (-115, 43), "Lanchonia": (87, -29), "Banhonia": (41, 57), "Recreio": (-51, 26),
+        "Pixelonia": (-41, 75), "Pijamia": (46, 43), "Festolandia": (15, 113), "Brainrot": (-35, 89)}
+
 LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon(), "Lanchonia": _lanchonia(),
           "Banhonia": _banhonia(), "Recreio": _recreio(),
           "Pixelonia": _pixelonia(), "Pijamia": _pijamia(), "Festolandia": _festolandia(), "Brainrot": _brainrot()}
 for _id, _at in RANK.items():
     LAYOUT[_id]["rank"] = _at
     LAYOUT[_id]["pit"] = PIT[_id]
+    LAYOUT[_id]["pets"] = PETS[_id]
 METEOR_RADIUS = 13
 
 
@@ -185,7 +190,7 @@ def reserved_shapes(pid):
     px, pz = lay["pad"]
     sx, sz = lay["ship"]
     out = [("pouso", [((px + sx) / 2, (pz + sz) / 2)], 26), ("venda", [lay["sale"]], 18), ("loja", [lay["shop"]], 18),
-           ("cratera", [lay["meteor"]], METEOR_RADIUS + 7), ("buraco", [lay["pit"]], 13)]
+           ("cratera", [lay["meteor"]], METEOR_RADIUS + 7), ("buraco", [lay["pit"]], 13), ("ovni", [lay["pets"]], 9)]
     for i, floor in enumerate(lay["floors"]):
         if floor[0] == "disc":
             out.append((f"mina {i}", [floor[1]], floor[2] + 9))

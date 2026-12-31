@@ -6605,6 +6605,9 @@
     },
     "Pit": {
       "$path": "pit-nebulon.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-nebulon.project.json"
     }
   }
 }

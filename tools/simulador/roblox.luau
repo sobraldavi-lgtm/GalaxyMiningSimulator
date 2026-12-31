@@ -1474,7 +1474,7 @@ local function partJson(p)
 	local t = 1 - (1 - p.Transparency) * (1 - p.LocalTransparencyModifier)
 	for _, c in ipairs(d.children) do
 		local class = data[c].class
-		if class == "SpecialMesh" then extra ..= ',"mesh":' .. json(c.MeshType) .. ',"ms":' .. json(c.Scale == v3() and v3(1, 1, 1) or c.Scale)
+		if class == "SpecialMesh" then extra ..= ',"mesh":' .. json(c.MeshType) .. ',"ms":' .. json((c.Scale == nil or c.Scale == v3()) and v3(1, 1, 1) or c.Scale)
 		elseif class == "SurfaceGui" and c.Enabled then table.insert(guis, tree(c))
 		elseif class == "BillboardGui" and c.Enabled then extra ..= ',"bill":' .. tree(c)
 		elseif class == "ParticleEmitter" and c.Enabled then

@@ -1,0 +1,982 @@
+{
+  "name": "pets",
+  "tree": {
+    "$className": "Model",
+    "$ignoreUnknownInstances": false,
+    "Rim": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.3, 15.6, 15.6],
+        "Position": [21646.0, 0.62, 43.0],
+        "Color": [0.45, 0.4, 0.78],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanQuery": false,
+        "CastShadow": true,
+        "CFrame": [21646.0, 0.62, 43.0, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Deck": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.36, 14.4, 14.4],
+        "Position": [21646.0, 0.72, 43.0],
+        "Color": [0.86, 0.83, 0.96],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanQuery": false,
+        "CastShadow": true,
+        "CFrame": [21646.0, 0.72, 43.0, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Ring": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.1, 6.6, 6.6],
+        "Position": [21646.0, 0.93, 43.0],
+        "Color": [0.655, 0.608, 1.0],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.0, 0.93, 43.0, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "RingInside": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.1, 5.8, 5.8],
+        "Position": [21646.0, 0.96, 43.0],
+        "Color": [0.86, 0.83, 0.96],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.0, 0.96, 43.0, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Beam": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [5.6, 4.6, 4.6],
+        "Position": [21646.0, 3.9, 43.0],
+        "Color": [0.655, 0.608, 1.0],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "Transparency": 0.82,
+        "CFrame": [21646.0, 3.9, 43.0, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Egg": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [2.3, 3, 2.3],
+        "Position": [21646.0, 3.4, 43.0],
+        "Color": [0.694, 0.653, 0.996],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true,
+        "CFrame": [21646.0, 3.4, 43.0, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      },
+      "Oval": {
+        "$className": "SpecialMesh",
+        "$ignoreUnknownInstances": false,
+        "$properties": {
+          "MeshType": "Sphere"
+        }
+      },
+      "Light": {
+        "$className": "PointLight",
+        "$ignoreUnknownInstances": false,
+        "$properties": {
+          "Color": [0.655, 0.608, 1.0],
+          "Brightness": 1.3,
+          "Range": 18,
+          "Shadows": false
+        }
+      }
+    },
+    "EggBand": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [2.42, 0.7, 2.42],
+        "Position": [21646.0, 3.3, 43.0],
+        "Color": [0.857, 0.839, 0.981],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.0, 3.3, 43.0, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      },
+      "Oval": {
+        "$className": "SpecialMesh",
+        "$ignoreUnknownInstances": false,
+        "$properties": {
+          "MeshType": "Sphere"
+        }
+      }
+    },
+    "Terminal": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [3.4, 2.1, 1.4],
+        "Position": [21651.597, 1.9, 43.175],
+        "Color": [0.2, 0.2, 0.23],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "CastShadow": true,
+        "CFrame": [21651.597, 1.9, 43.175, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "TerminalTop": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [3.8, 0.25, 1.9],
+        "Position": [21651.697, 3.05, 43.178],
+        "Color": [0.45, 0.4, 0.78],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [-12, -91.79, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21651.697, 3.05, 43.178, -0.031236, 0.20781, -0.97767, 0, 0.978148, 0.207912, 0.999512, 0.006494, -0.030554]
+      }
+    },
+    "TerminalScreen": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [2.7, 0.9, 0.12],
+        "Position": [21652.337, 2.2, 43.198],
+        "Color": [0.655, 0.608, 1.0],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21652.337, 2.2, 43.198, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "SignPost": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.5, 5.6, 0.5],
+        "Position": [21650.21, 3.2, 49.135],
+        "Color": [0.2, 0.2, 0.23],
+        "Material": "Metal",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "CanQuery": false,
+        "CastShadow": true,
+        "CFrame": [21650.21, 3.2, 49.135, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "SignBoard": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [5.4, 2.5, 0.3],
+        "Position": [21650.56, 6, 49.145],
+        "Color": [0.93, 0.89, 0.79],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, -3],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21650.56, 6, 49.145, -0.031194, -0.001635, -0.999512, -0.052336, 0.99863, 0, 0.998142, 0.05231, -0.031236]
+      },
+      "LetteringFront": {
+        "$className": "SurfaceGui",
+        "$ignoreUnknownInstances": false,
+        "$properties": {
+          "Face": "Front",
+          "SizingMode": "PixelsPerStud",
+          "PixelsPerStud": 40,
+          "MaxDistance": 150,
+          "LightInfluence": 0.3,
+          "ZIndexBehavior": "Sibling"
+        },
+        "Title": {
+          "$className": "TextLabel",
+          "$ignoreUnknownInstances": false,
+          "$properties": {
+            "Size": {
+              "UDim2": [
+                [1, 0],
+                [0.56, 0]
+              ]
+            },
+            "Text": "OVNI DE PETS",
+            "TextColor3": [0.13, 0.1, 0.14],
+            "TextScaled": true,
+            "TextWrapped": true,
+            "Font": "Oswald",
+            "BackgroundTransparency": 1
+          },
+          "Padding": {
+            "$className": "UIPadding",
+            "$ignoreUnknownInstances": false,
+            "$properties": {
+              "PaddingLeft": {
+                "UDim": [0.05, 0]
+              },
+              "PaddingRight": {
+                "UDim": [0.05, 0]
+              },
+              "PaddingTop": {
+                "UDim": [0.1, 0]
+              },
+              "PaddingBottom": {
+                "UDim": [0.02, 0]
+              }
+            }
+          }
+        },
+        "Egg": {
+          "$className": "TextLabel",
+          "$ignoreUnknownInstances": false,
+          "$properties": {
+            "Size": {
+              "UDim2": [
+                [1, 0],
+                [0.42, 0]
+              ]
+            },
+            "Text": "Ovo de Travesseiro",
+            "TextColor3": [0.37, 0.325, 0.62],
+            "TextScaled": true,
+            "TextWrapped": true,
+            "Font": "Oswald",
+            "BackgroundTransparency": 1,
+            "Position": {
+              "UDim2": [
+                [0, 0],
+                [0.54, 0]
+              ]
+            }
+          },
+          "Padding": {
+            "$className": "UIPadding",
+            "$ignoreUnknownInstances": false,
+            "$properties": {
+              "PaddingLeft": {
+                "UDim": [0.05, 0]
+              },
+              "PaddingRight": {
+                "UDim": [0.05, 0]
+              },
+              "PaddingTop": {
+                "UDim": [0.04, 0]
+              },
+              "PaddingBottom": {
+                "UDim": [0.14, 0]
+              }
+            }
+          }
+        }
+      },
+      "LetteringBack": {
+        "$className": "SurfaceGui",
+        "$ignoreUnknownInstances": false,
+        "$properties": {
+          "Face": "Back",
+          "SizingMode": "PixelsPerStud",
+          "PixelsPerStud": 40,
+          "MaxDistance": 150,
+          "LightInfluence": 0.3,
+          "ZIndexBehavior": "Sibling"
+        },
+        "Title": {
+          "$className": "TextLabel",
+          "$ignoreUnknownInstances": false,
+          "$properties": {
+            "Size": {
+              "UDim2": [
+                [1, 0],
+                [0.56, 0]
+              ]
+            },
+            "Text": "OVNI DE PETS",
+            "TextColor3": [0.13, 0.1, 0.14],
+            "TextScaled": true,
+            "TextWrapped": true,
+            "Font": "Oswald",
+            "BackgroundTransparency": 1
+          },
+          "Padding": {
+            "$className": "UIPadding",
+            "$ignoreUnknownInstances": false,
+            "$properties": {
+              "PaddingLeft": {
+                "UDim": [0.05, 0]
+              },
+              "PaddingRight": {
+                "UDim": [0.05, 0]
+              },
+              "PaddingTop": {
+                "UDim": [0.1, 0]
+              },
+              "PaddingBottom": {
+                "UDim": [0.02, 0]
+              }
+            }
+          }
+        },
+        "Egg": {
+          "$className": "TextLabel",
+          "$ignoreUnknownInstances": false,
+          "$properties": {
+            "Size": {
+              "UDim2": [
+                [1, 0],
+                [0.42, 0]
+              ]
+            },
+            "Text": "Ovo de Travesseiro",
+            "TextColor3": [0.37, 0.325, 0.62],
+            "TextScaled": true,
+            "TextWrapped": true,
+            "Font": "Oswald",
+            "BackgroundTransparency": 1,
+            "Position": {
+              "UDim2": [
+                [0, 0],
+                [0.54, 0]
+              ]
+            }
+          },
+          "Padding": {
+            "$className": "UIPadding",
+            "$ignoreUnknownInstances": false,
+            "$properties": {
+              "PaddingLeft": {
+                "UDim": [0.05, 0]
+              },
+              "PaddingRight": {
+                "UDim": [0.05, 0]
+              },
+              "PaddingTop": {
+                "UDim": [0.04, 0]
+              },
+              "PaddingBottom": {
+                "UDim": [0.14, 0]
+              }
+            }
+          }
+        }
+      }
+    },
+    "Hull": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [12.4, 3.6, 12.4],
+        "Position": [21646.0, 8.2, 43.0],
+        "Color": [0.7, 0.64, 0.95],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true,
+        "CFrame": [21646.0, 8.2, 43.0, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      },
+      "Oval": {
+        "$className": "SpecialMesh",
+        "$ignoreUnknownInstances": false,
+        "$properties": {
+          "MeshType": "Sphere"
+        }
+      }
+    },
+    "Trim": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.35, 12.6, 12.6],
+        "Position": [21646.0, 8.2, 43.0],
+        "Color": [0.98, 0.98, 0.97],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.0, 8.2, 43.0, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Tassel": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [1.2, 1.2, 1.2],
+        "Position": [21650.81, 8.1, 38.481],
+        "Color": [1, 0.87, 0.52],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true,
+        "CFrame": [21650.81, 8.1, 38.481, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "TasselTail": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.7, 1.5, 0.7],
+        "Position": [21651.003, 7.0, 38.3],
+        "Color": [1, 0.87, 0.52],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -46.79, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21651.003, 7.0, 38.3, 0.684674, 0, -0.728849, 0, 1, 0, 0.728849, 0, 0.684674]
+      }
+    },
+    "Tassel2": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [1.2, 1.2, 1.2],
+        "Position": [21641.481, 8.1, 38.19],
+        "Color": [1, 0.87, 0.52],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true,
+        "CFrame": [21641.481, 8.1, 38.19, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "TasselTail2": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.7, 1.5, 0.7],
+        "Position": [21641.3, 7.0, 37.997],
+        "Color": [1, 0.87, 0.52],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, 43.21, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21641.3, 7.0, 37.997, 0.728849, 0, 0.684674, 0, 1, 0, -0.684674, 0, 0.728849]
+      }
+    },
+    "Tassel3": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [1.2, 1.2, 1.2],
+        "Position": [21641.19, 8.1, 47.519],
+        "Color": [1, 0.87, 0.52],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true,
+        "CFrame": [21641.19, 8.1, 47.519, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "TasselTail3": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.7, 1.5, 0.7],
+        "Position": [21640.997, 7.0, 47.7],
+        "Color": [1, 0.87, 0.52],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, 133.21, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21640.997, 7.0, 47.7, -0.684674, 0, 0.728849, 0, 1, 0, -0.728849, 0, -0.684674]
+      }
+    },
+    "Tassel4": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [1.2, 1.2, 1.2],
+        "Position": [21650.519, 8.1, 47.81],
+        "Color": [1, 0.87, 0.52],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true,
+        "CFrame": [21650.519, 8.1, 47.81, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "TasselTail4": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.7, 1.5, 0.7],
+        "Position": [21650.7, 7.0, 48.003],
+        "Color": [1, 0.87, 0.52],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, 223.21, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21650.7, 7.0, 48.003, -0.728849, 0, -0.684674, 0, 1, 0, 0.684674, 0, -0.728849]
+      }
+    },
+    "Moon": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [5.4, 4.2, 5.4],
+        "Position": [21646.0, 9.8, 43.0],
+        "Color": [1, 0.93, 0.68],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true,
+        "CFrame": [21646.0, 9.8, 43.0, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      },
+      "Oval": {
+        "$className": "SpecialMesh",
+        "$ignoreUnknownInstances": false,
+        "$properties": {
+          "MeshType": "Sphere"
+        }
+      }
+    },
+    "Lid": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.85, 0.16, 0.2],
+        "Position": [21648.318, 10.6, 44.073],
+        "Color": [0.13, 0.1, 0.14],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [-18, -91.79, -10],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21648.318, 10.6, 44.073, -0.084396, 0.29875, -0.950592, -0.165149, 0.936608, 0.309017, 0.982651, 0.183069, -0.029707]
+      }
+    },
+    "Lid2": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.85, 0.16, 0.2],
+        "Position": [21648.38, 10.6, 42.074],
+        "Color": [0.13, 0.1, 0.14],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [-18, -91.79, 10],
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21648.38, 10.6, 42.074, 0.022872, 0.309598, -0.950592, 0.165149, 0.936608, 0.309017, 0.986003, -0.164058, -0.029707]
+      }
+    },
+    "Cap": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.95, 4.2, 4.2],
+        "Position": [21646.0, 11.7, 43.0],
+        "Color": [0.4, 0.5, 0.88],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.0, 11.7, 43.0, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Cap2": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.95, 3.3, 3.3],
+        "Position": [21646.005, 12.55, 42.85],
+        "Color": [0.98, 0.98, 0.97],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.005, 12.55, 42.85, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Cap3": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.95, 2.4, 2.4],
+        "Position": [21646.016, 13.4, 42.5],
+        "Color": [0.4, 0.5, 0.88],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.016, 13.4, 42.5, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Cap4": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.95, 1.5, 1.5],
+        "Position": [21646.033, 14.25, 41.951],
+        "Color": [0.98, 0.98, 0.97],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.033, 14.25, 41.951, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Cap5": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.95, 0.9, 0.9],
+        "Position": [21646.053, 15.1, 41.301],
+        "Color": [0.4, 0.5, 0.88],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 90],
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.053, 15.1, 41.301, 0, 0.031236, -0.999512, 1, 0, 0, 0, -0.999512, -0.031236]
+      }
+    },
+    "Pompom": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [1.2, 1.2, 1.2],
+        "Position": [21646.081, 15.0, 40.401],
+        "Color": [0.98, 0.98, 0.97],
+        "Material": "Fabric",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": true,
+        "CFrame": [21646.081, 15.0, 40.401, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "Lamp": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.8, 0.8, 0.8],
+        "Position": [21650.898, 6.95, 43.153],
+        "Color": [1, 0.88, 0.5],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21650.898, 6.95, 43.153, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "Lamp2": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.8, 0.8, 0.8],
+        "Position": [21649.571, 6.95, 39.645],
+        "Color": [0.75, 0.7, 1],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21649.571, 6.95, 39.645, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "Lamp3": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.8, 0.8, 0.8],
+        "Position": [21646.153, 6.95, 38.102],
+        "Color": [1, 0.88, 0.5],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21646.153, 6.95, 38.102, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "Lamp4": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.8, 0.8, 0.8],
+        "Position": [21642.645, 6.95, 39.429],
+        "Color": [0.75, 0.7, 1],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21642.645, 6.95, 39.429, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "Lamp5": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.8, 0.8, 0.8],
+        "Position": [21641.102, 6.95, 42.847],
+        "Color": [1, 0.88, 0.5],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21641.102, 6.95, 42.847, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "Lamp6": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.8, 0.8, 0.8],
+        "Position": [21642.429, 6.95, 46.355],
+        "Color": [0.75, 0.7, 1],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21642.429, 6.95, 46.355, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "Lamp7": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.8, 0.8, 0.8],
+        "Position": [21645.847, 6.95, 47.898],
+        "Color": [1, 0.88, 0.5],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21645.847, 6.95, 47.898, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    },
+    "Lamp8": {
+      "$className": "Part",
+      "$ignoreUnknownInstances": false,
+      "$properties": {
+        "Anchored": true,
+        "Size": [0.8, 0.8, 0.8],
+        "Position": [21649.355, 6.95, 46.571],
+        "Color": [0.75, 0.7, 1],
+        "Material": "Neon",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Orientation": [0, -91.79, 0],
+        "Shape": "Ball",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false,
+        "CFrame": [21649.355, 6.95, 46.571, -0.031236, 0, -0.999512, 0, 1, 0, 0.999512, 0, -0.031236]
+      }
+    }
+  }
+}

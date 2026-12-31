@@ -69,10 +69,9 @@ local function layout()
 	local step = meteor and meteor.MeteorStrip.Visible and 48 or 0
 	local boss = playerGui:GetAttribute("GalaxyBossBar") and 70 or 0
 	strip.AnchorPoint = (wide or split) and Vector2.new(1, 0) or Vector2.new(0.5, 0)
-	strip.Position = wide and UDim2.new(1, -14, 0, 186 + step) or split and UDim2.new(1, -10, 0, 96 + step)
+	strip.Position = wide and UDim2.new(1, -14, 0, 140 + step) or split and UDim2.new(1, -10, 0, 96 + step)
 		or UDim2.new(0.5, 34, 0, 162 + step + boss)
-	-- Empilhada, fica mais baixa: em 720p não encosta na "Próxima compra".
-	strip.Size = wide and UDim2.fromOffset(250, step > 0 and 40 or 46) or split and UDim2.new(0.36, 0, 0, 46) or UDim2.new(1, -92, 0, 46)
+	strip.Size = wide and UDim2.fromOffset(250, 46) or split and UDim2.new(0.36, 0, 0, 46) or UDim2.new(1, -92, 0, 46)
 end
 
 local shown

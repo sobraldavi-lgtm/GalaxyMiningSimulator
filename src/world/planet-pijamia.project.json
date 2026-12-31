@@ -8008,6 +8008,9 @@
     },
     "Pit": {
       "$path": "pit-pijamia.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-pijamia.project.json"
     }
   }
 }

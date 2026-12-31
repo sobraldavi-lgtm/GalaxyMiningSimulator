@@ -83,7 +83,7 @@ local function decorate(model, root, pet, owner, tagHeight, width)
 	tag.Name = "NameTag"
 	tag.Size = UDim2.fromOffset(160, 40)
 	tag.StudsOffset = Vector3.new(0, tagHeight, 0)
-	tag.MaxDistance = 45
+	tag.MaxDistance = 22 -- o nome é para quem chega perto, não para a praça inteira
 	tag.LightInfluence = 0
 	tag.Parent = root
 	local color = Color3.fromHex(pet.Color)
@@ -111,6 +111,10 @@ local function decorate(model, root, pet, owner, tagHeight, width)
 	bonus.TextStrokeColor3 = INK
 	bonus.TextStrokeTransparency = 0
 	bonus.Parent = tag
+	-- Os seus: apresenta e sai da frente. O nome fica na Mochila, aba Pets.
+	if owner == localPlayer then
+		task.delay(6, function() tag.Enabled = false end)
+	end
 	return shadow
 end
 

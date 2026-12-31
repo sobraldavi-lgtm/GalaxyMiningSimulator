@@ -7494,6 +7494,9 @@
     },
     "Pit": {
       "$path": "pit-vulkar.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-vulkar.project.json"
     }
   }
 }

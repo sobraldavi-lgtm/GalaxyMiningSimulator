@@ -379,7 +379,11 @@ local function resolve(origin)
 		if mission.Kind == "Buy" then
 			return findIn(here, "ShopTerminal"), mission.Goal
 		end
-		-- OVNI, caverna e o resto só existem em Terra Nova.
+		-- Cada mundo tem o seu OVNI de pets.
+		local spec = missionTargets[mission.Kind]
+		local ovni = spec and spec[1] == "PetShop" and findIn(here, "PetShop", "Terminal")
+		if ovni then return ovni, mission.Goal end
+		-- Caverna e o resto só existem em Terra Nova.
 		return shipTarget(here), "Volte pela nave: " .. mission.Goal
 	end
 	if mission.Kind == "Transmitter" and state.Level < Config.Progression.CaveLevel then

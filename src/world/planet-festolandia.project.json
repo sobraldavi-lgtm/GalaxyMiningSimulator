@@ -8582,6 +8582,9 @@
     },
     "Pit": {
       "$path": "pit-festolandia.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-festolandia.project.json"
     }
   }
 }

@@ -382,13 +382,14 @@ task.spawn(function()
 end)
 
 -- ---------- Títulos de zona ----------
+local POST_NOTE = "Paga " .. math.round(Config.SalePost.Rate * 100) .. "% do preço, sem caminhada"
 -- { nome, subtítulo, caminho, raio, cor da etiqueta, [planeta] }
 local zones = {
 	{ "Praça Orion", "Ponto de chegada de Terra Nova", { "Arrival", "LandingPad" }, 20, PAL.Petrol },
 	-- A caverna vem antes da mina: fica dentro do raio da mina.
 	{ "Caverna Azul", "Tem um sinal estranho aqui dentro", { "Cave", "BackWall" }, 14, PAL.Petrol },
-	{ "Posto de Venda", "Paga 90% do preço, sem caminhada", { "SalePosts", "PostEast", "Counter" }, 11, PAL.Mustard },
-	{ "Posto de Venda", "Paga 90% do preço, sem caminhada", { "SalePosts", "PostWest", "Counter" }, 11, PAL.Mustard },
+	{ "Posto de Venda", POST_NOTE, { "SalePosts", "PostEast", "Counter" }, 11, PAL.Mustard },
+	{ "Posto de Venda", POST_NOTE, { "SalePosts", "PostWest", "Counter" }, 11, PAL.Mustard },
 	{ Config.Pit.Name, "Quem cavou isto?", { "Pit", "Lever" }, 13, PAL.Plum },
 	{ "Cratera", "Toque o gongo para chamar o guardião", { "MeteorSite", "Pad" }, 16, PAL.Brick },
 	{ "Mina de Terra Nova", "Ferro, cobre e cristal", { "MiningAreas", "MiningPlatform" }, 38, PAL.Orange },
@@ -446,6 +447,7 @@ for _, planet in ipairs(Config.Planets) do
 				{ "MiningPlatform" }, 40, color },
 			{ "Venda de " .. planet.Name, "Minério vira Créditos", { "SaleStation", "Counter" }, 16, color },
 			{ "Loja de " .. planet.Name, "Ferramentas e mochilas", { "ShopTerminal" }, 16, color },
+			{ "OVNI de " .. planet.Name, "Ovos e pets", { "PetShop", "Terminal" }, 14, color },
 		}
 		for _, zone in ipairs(list) do
 			zone[6] = planet.Id -- raiz do caminho: Workspace.Planets.<Id>

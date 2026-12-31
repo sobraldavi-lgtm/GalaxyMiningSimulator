@@ -127,6 +127,7 @@ jobs:
           wait $guardiao
           python3 tools/simulador/simular.py tools/simulador/cenario_fundo.luau & fundo=$!
           python3 tools/simulador/simular.py tools/simulador/cenario_desafio.luau & desafio=$!
+          python3 tools/simulador/simular.py tools/simulador/cenario_ovnis.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_conferencia.luau & conferencia=$!
           python3 tools/simulador/simular.py tools/simulador/cenario_meteoro_perdido.luau
           wait $buraco

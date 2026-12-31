@@ -70,7 +70,7 @@ return table.freeze({
 		Comum = "#B9C3D6", Incomum = "#2EE59D", Raro = "#22B8FF", ["Épico"] = "#B05CFF", ["Lendário"] = "#FFC531",
 		Secreto = "#FF4FA3",
 	}),
-	-- Ovos do OVNI (gacha). Chances em pontos percentuais; cada ovo soma 100.
+	-- Ovos dos OVNIs, um por mundo, todos com o mesmo catálogo (gacha). Chances em pontos percentuais; cada ovo soma 100.
 	-- Valores são hipótese para testes. As chances são sempre mostradas ao jogador.
 	Eggs = table.freeze({
 		table.freeze({ Id = "StarEgg", Name = "Ovo Estelar", Price = 75, Color = "#55B5FF",
@@ -217,7 +217,7 @@ return table.freeze({
 			Orbi = "Nebulon é o último ponto do mapa oficial. Ninguém da Orion voltou de lá com a mochila vazia." }),
 		table.freeze({ Id = "MidNebulon", Title = "Ninho no escuro", Kind = "Hatch", Target = "PrismEgg", Count = 3,
 			Goal = "Abra 3 Ovos Prismáticos no OVNI", Credits = 9000000, Fragments = 3,
-			Orbi = "Achei ninhos vazios em Nebulon. Os ovos já estão no OVNI de Terra Nova. Abra três." }),
+			Orbi = "Achei ninhos vazios em Nebulon. Os ovos já estão no OVNI, perto do pouso. Abra três." }),
 		table.freeze({ Id = "BossNebulon", Title = "O dono do escuro", Kind = "Guardian", Target = "Nebulon", Count = 1,
 			Goal = "Vença o Dragão do Vazio na cratera de Nebulon", Credits = 18000000, Fragments = 4,
 			Orbi = "O Dragão do Vazio dorme em cima do mapa que eu preciso. Peça com jeito. Ou com a picareta." }),
@@ -696,6 +696,7 @@ return table.freeze({
 	ClientSettings = table.freeze({
 		"GalaxyReduceMotion", "GalaxyMute", "GalaxyHideDamage", "GalaxyHideOrePlates",
 		"GalaxyHideDust", "GalaxyHideGuide", "GalaxyLowGraphics", "GalaxyHideTrail", "GalaxyMuteMusic",
+		"GalaxyShowRadar",
 	}),
 	-- Espaços de pet equipados: 1 no início e mais por nível de explorador
 	-- (GDD: segundo espaço no nível 4). O passe "Espaços de Pet" soma PassBonus.

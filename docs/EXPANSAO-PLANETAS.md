@@ -44,7 +44,8 @@ que já tinham passado da missão 16 voltam a ela; licenças que o jogador já t
   `CanMine` das áreas).
 - Vender: o terminal de venda de cada planeta funciona como a Estação de Venda.
   Comprar ferramentas e mochilas: o terminal de loja de cada planeta funciona como a
-  Loja Orion. Ovos: só no OVNI de Terra Nova; ovos com `Zone` exigem a área liberada.
+  Loja Orion. Ovos: no OVNI de qualquer mundo (até 40 studs do balcão), com o mesmo
+  catálogo; ovos com `Zone` exigem a área liberada.
 - Pets: bônus somados limitados a `PetSlots.BonusCap` (agora +170.000%). Raridade nova:
   `Lendário`.
 - Tudo é validado no servidor; o cliente só pede e apresenta.
@@ -83,6 +84,7 @@ Filhos obrigatórios de cada planeta (nomes exatos, usados pelo servidor e clien
 | `ShipTerminal` | Part | prompt `OpenHangar` (abre o Hangar/mapa da galáxia) |
 | `SaleStation` | Model com `Counter` (Part) | prompt `SellMinerals` |
 | `ShopTerminal` | Part | prompt `OpenShop` |
+| `PetShop` | Model com `Terminal` (Part), ligado por `$path` a `pets-<id>.project.json` | OVNI de pets; prompt `OpenPets` (`tools/build_ovnis.py`) |
 | `MiningPlatform` | Part, topo y=0,9 | piso principal da mina (os outros ficam em `MineTrim`) |
 | `OreDeposits` | Folder → `<OreId>` (Folder) → `Base0..2`, `Sample0..2` (Parts), `Name` | mesma convenção de `TerraNova.OreDeposits` |
 | `MeteorSite` | Model com `Pad` (disco) e `Board` (placar) | cratera do meteoro |

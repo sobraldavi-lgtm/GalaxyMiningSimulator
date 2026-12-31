@@ -8387,6 +8387,9 @@
     },
     "Pit": {
       "$path": "pit-banhonia.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-banhonia.project.json"
     }
   }
 }

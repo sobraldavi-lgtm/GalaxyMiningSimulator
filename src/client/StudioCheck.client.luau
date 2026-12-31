@@ -96,12 +96,15 @@ local function checkWorld(id: string, name: string)
 	end
 	local pit = model and model:FindFirstChild("Pit")
 	local lever = pit and pit:FindFirstChild("OpenPit", true) ~= nil
+	local ovni = model and model:FindFirstChild("PetShop")
+	local eggs = ovni and ovni:FindFirstChild("OpenPets", true) ~= nil
 	local missing = {}
 	if not floor then table.insert(missing, "personagem sem piso") end
 	if lost then table.insert(missing, "personagem caiu do mapa ou morreu") end
 	if sunk then table.insert(missing, "personagem afundando") end
 	if ores == 0 then table.insert(missing, "sem minérios") end
 	if not lever then table.insert(missing, "Buraco sem alavanca") end
+	if not eggs then table.insert(missing, "sem OVNI de pets") end
 	if fps < 25 then table.insert(missing, "lento") end
 	add(#missing == 0, string.format("%s: %d quadros/s, pior quadro %d ms, %d minérios%s", name, math.round(fps), math.round(worst), ores,
 		#missing > 0 and " (" .. table.concat(missing, ", ") .. ")" or ""))

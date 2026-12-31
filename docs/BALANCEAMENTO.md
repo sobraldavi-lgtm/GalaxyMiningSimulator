@@ -94,7 +94,7 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 
 - Ovos com Créditos (nunca com Robux): Estelar 75, Cometa 600, Supernova 2.500, com
   chances visíveis, primeiro pet garantido (Gato) e garantia de Raro+ na 10ª abertura.
-- Ovos dos planetas, só no OVNI de Terra Nova e com o planeta liberado:
+- Ovos dos planetas, no OVNI de qualquer mundo e com o planeta liberado:
 
 | Ovo | Preço | Planeta | Chances (bônus de poder) |
 | --- | --- | --- | --- |

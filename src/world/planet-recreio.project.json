@@ -8285,6 +8285,9 @@
     },
     "Pit": {
       "$path": "pit-recreio.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-recreio.project.json"
     }
   }
 }

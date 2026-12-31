@@ -598,11 +598,11 @@ local function nextGoal(category)
 	return best
 end
 
--- Dica do rodapé: no terminal de loja de um planeta, lembra que ovos ficam em Terra Nova.
+-- Dica do rodapé: diz em que balcão se está e onde ficam os ovos.
 local function shopHint()
 	local planet = ArtStyle.planet(player:GetAttribute("CurrentPlanet"))
 	if planet and planet.Id ~= "TerraNova" then
-		return "Terminal de " .. planet.Name .. ". Mesmo catálogo. Ovos só no OVNI de Terra Nova."
+		return "Terminal de " .. planet.Name .. ". Mesmo catálogo. Ovos no OVNI, perto do pouso."
 	end
 	return "Balcão da Loja Orion. Criaturas no OVNI de resgate."
 end
@@ -789,6 +789,16 @@ local function refresh()
 	end
 end
 
+-- Rola a ficha até a faixa de um mundo.
+local function scrollToWorld(planet)
+	for _, banner in ipairs(banners) do
+		if banner.category == selected and banner.planet == planet then
+			local offset = banner.frame.AbsolutePosition.Y - scroller.AbsolutePosition.Y + scroller.CanvasPosition.Y
+			scroller.CanvasPosition = Vector2.new(0, math.max(0, offset - 4))
+		end
+	end
+end
+
 -- Rola a ficha até a próxima meta depois que o layout se ajusta.
 local function scrollToGoal()
 	scroller.CanvasPosition = Vector2.zero
@@ -826,12 +836,7 @@ do
 		badge.AnchorPoint = Vector2.new(0.5, 0.5)
 		badge.Position = UDim2.fromScale(0.5, 0.5)
 		jump.Activated:Connect(function()
-			for _, banner in ipairs(banners) do
-				if banner.category == selected and banner.planet == planet then
-					local offset = banner.frame.AbsolutePosition.Y - scroller.AbsolutePosition.Y + scroller.CanvasPosition.Y
-					scroller.CanvasPosition = Vector2.new(0, math.max(0, offset - 4))
-				end
-			end
+			scrollToWorld(planet)
 		end)
 	end
 	for _, item in ipairs(items) do
@@ -883,7 +888,7 @@ for index, category in ipairs(categories) do
 end
 
 -- ---------- Abrir / fechar ----------
-local function open()
+local function open(world)
 	if shop.Overlay.Visible or playerGui:GetAttribute("GalaxyMenuOpen") then return end
 	playerGui:SetAttribute("GalaxyMenuOpen", true)
 	playerGui:SetAttribute("GalaxyShopOpen", true)
@@ -891,7 +896,13 @@ local function open()
 	hint.Visible = true
 	refresh()
 	Theme.openWindow(shop)
-	scrollToGoal()
+	if world then
+		task.defer(scrollToWorld, world)
+		-- A janela abre 4% maior e encolhe: acerta de novo quando ela para.
+		task.delay(Theme.Motion.Enter.Time + 0.05, scrollToWorld, world)
+	else
+		scrollToGoal()
+	end
 	if UserInputService:GetLastInputType().Name:match("^Gamepad") then
 		task.defer(function()
 			GuiService.SelectedObject = tabs[selected] and tabs[selected].button or nil
@@ -940,7 +951,9 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt, triggeringPlayer
 		open()
 	elseif prompt.Name == "OpenPets" then
 		selected = "Pets"
-		open()
+		-- No OVNI de um planeta, a lista já começa nos ovos daquele mundo.
+		local planet = ArtStyle.planet(player:GetAttribute("CurrentPlanet"))
+		open(planet and planet.Id ~= "TerraNova" and planet or nil)
 	end
 end)
 

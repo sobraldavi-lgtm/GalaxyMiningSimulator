@@ -71,6 +71,7 @@ VALORES = {
     "NormalId": dict(Right=0, Top=1, Back=2, Left=3, Bottom=4, Front=5),
     "TextXAlignment": dict(Left=0, Right=1, Center=2), "TextYAlignment": dict(Top=0, Center=1, Bottom=2),
     "SurfaceGuiSizingMode": dict(FixedSize=0, PixelsPerStud=1), "FillDirection": dict(Horizontal=0, Vertical=1),
+    "MeshType": dict(Head=0, Torso=1, Wedge=2, Sphere=3, Cylinder=4, FileMesh=5, Brick=6),
     "SortOrder": dict(Name=0, Custom=1, LayoutOrder=2), "ApplyStrokeMode": dict(Contextual=0, Border=1),
     "HorizontalAlignment": dict(Center=0, Left=1, Right=2), "VerticalAlignment": dict(Center=0, Top=1, Bottom=2),
 }

@@ -7733,6 +7733,9 @@
     },
     "Pit": {
       "$path": "pit-lanchonia.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-lanchonia.project.json"
     }
   }
 }

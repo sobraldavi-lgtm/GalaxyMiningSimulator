@@ -372,6 +372,38 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 87. **Som:** música muda ao trocar de mundo, entrar no Buraco e lutar; Música e Efeitos se desligam separadamente em Ajustes.
 88. **Save da versão anterior:** quem já tinha vencido o andar 300 continua com a campanha concluída.
 
+## Entrega: OVNI de pets em cada mundo e tela limpa (31/12/2026)
+
+| Verificação | Tipo | Resultado |
+| --- | --- | --- |
+| Compilação, lint, `check_blocks`, JSON, `rojo build`, `conferir_lugar` e `check_mining_sight` | Executado | OK |
+| Suítes de regras em `tests/` e simulação da economia | Executado / Simulado | PASS |
+| Cenários do simulador, com o novo `cenario_ovnis` | Simulado | OK |
+| Ovo abre ao lado do OVNI dos 11 mundos e é recusado a 60 studs | Simulado (servidor real) | OK |
+| Painéis fixos: 7,4% de uma janela de 1593×701, sem sobreposição, quatro teclas | Simulado | OK |
+| Fotos da HUD em 1593×701, 1920×1080, 844×390 e 390×844, e dos 11 OVNIs | Simulado (desenho aproximado) | Revisado |
+| Campanha com 20 bots antes e depois | Simulado | 11h09 e 11h01 no bot do meio |
+| Chat no canto de baixo, Tab para a lista de jogadores, rolagem da loja até os ovos do mundo, fps com os OVNIs | **Não executado** (sem Studio) | Pendente: "Tela" em `TESTE-RAPIDO-STUDIO.md` |
+
+Corrigido de passagem: as placas dos postos de venda diziam "PAGA 90%", mas a regra paga 95% desde uma entrega anterior.
+
+## Terceiro teste no Studio: 25 de 25 (30/12/2026)
+
+O usuário rodou o passeio automático na versão `2026.12.30-3`, numa janela de 1593×701. **Este é um teste
+de verdade, no Studio**, e não no simulador.
+
+| Medida | Resultado |
+| --- | --- |
+| Itens certos | **25 de 25**, sem erro no Output do cliente nem do servidor |
+| Mineração, nove menus, descida ao andar 231 e volta | Funcionaram |
+| Quadros por segundo | Terra Nova 31, Vulkar 48, Cryon 45, Nebulon 38, Lanchônia 45, Banhônia 37, Recreio 42, Pixelônia 39, Pijâmia 39, Festolândia 39, Brainrot 35 |
+| Pior quadro em Terra Nova | 38 ms, com 54 minérios à vista |
+| Sons | 3 carregados, nenhum áudio próprio (as músicas dependem de IDs do usuário) |
+| Salvamento | Só em memória (Studio sem acesso à API): **gravar e ler de verdade ainda não foi testado** |
+
+Depois o usuário jogou 32 minutos sem sair de Terra Nova, aprovou o ritmo e disse duas coisas: a tela está
+poluída e faltam OVNIs de pets nos outros mundos. A entrega seguinte responde às duas.
+
 ## Segundo teste no Studio: o arquivo pronto abria com o mapa empilhado (30/12/2026)
 
 O usuário abriu o `GalaxyMiningSimulator.rbxlx` da versão `2026.12.30-2` e rodou o passeio automático:

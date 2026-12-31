@@ -871,6 +871,12 @@ iconDrawers.mission = function(p, accent, ink, light)
 	p:mark(11, 17, 11, 2, ink, 0, -4)
 	p:mark(11.5, 22, 7, 2, ink, 0, -4)
 end
+iconDrawers.menu = function(p, accent, ink, light)
+	p:fill(4, 4, 11, 11, light, 2)
+	p:fill(17, 4, 11, 11, accent, 2)
+	p:fill(4, 17, 11, 11, accent, 2)
+	p:fill(17, 17, 11, 11, light, 2)
+end
 iconDrawers.settings = function(p, accent, ink, light)
 	for _, y in ipairs({ 7, 15, 23 }) do
 		p:fill(4, y, 24, 3, light, 1)
