@@ -8285,6 +8285,15 @@
     },
     "Pit": {
       "$path": "pit-recreio.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-recreio.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-recreio-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-recreio-grande.project.json"
     }
   }
 }

@@ -25,6 +25,12 @@ local EGG_STYLE = {
 	StarEgg = "pintas", CometEgg = "faixas", NovaEgg = "pintas", MagmaEgg = "faixas", FrostEgg = "faixas", PrismEgg = "pintas",
 	LancheEgg = "lanche", BanhoEgg = "espuma", RecreioEgg = "caderno",
 	PixelEgg = "pixels", PijamaEgg = "sono", FestaEgg = "festa", BrainrotEgg = "pintas",
+	-- OVNI pequeno
+	BrasaEgg = "pintas", NeveEgg = "pintas", PoeiraEgg = "faixas", CodornaEgg = "codorna", SaboneteEgg = "espuma", BorrachaEgg = "borracha",
+	OitoBitsEgg = "pixels", CochiloEgg = "faixas", ConfeteEgg = "festa", MemeEgg = "pintas",
+	-- OVNI grande (todos de coroa)
+	ErupcaoEgg = "faixas", AvalancheEgg = "faixas", EclipseEgg = "eclipse", BanqueteEgg = "faixas", BanheiraEgg = "faixas", BoletimEgg = "caderno",
+	FaseFinalEgg = "pixels", SonoEgg = "pintas", FogosEgg = "pintas", Egg67 = "chefe",
 }
 local function eggModel(egg)
 	local model = Instance.new("Model")
@@ -49,6 +55,18 @@ local function eggModel(egg)
 		part.Material = Enum.Material.SmoothPlastic
 		part.Parent = model
 	end
+	-- Ovo do OVNI grande: coroa, para reconhecer o caro de longe.
+	local function crown()
+		if egg.Ship ~= "PetShopBig" then return end
+		local gold = Color3.fromHex("#FFC93C")
+		oval(v(1.24, 0.42, 1.24), cf(0, 1.3, 0), gold)
+		oval(v(1.0, 0.44, 1.0), cf(0, 1.36, 0), Color3.fromHex("#8A2F3C"))
+		for index = 0, 6 do
+			local turn = rad(index * 360 / 7)
+			box(v(0.3, 0.62, 0.1), cf(math.sin(turn) * 0.56, 1.58, math.cos(turn) * 0.56) * CFrame.Angles(0, turn, 0), gold)
+			oval(v(0.17, 0.17, 0.17), cf(math.sin(turn) * 0.58, 1.95, math.cos(turn) * 0.58), gold)
+		end
+	end
 	if EGG_STYLE[egg.Id] == "pixels" then
 		-- Ovo de oito bits: andares quadrados, sem uma curva sequer.
 		for _, floor in ipairs({ { -1.0, 1.3, 0.4 }, { -0.6, 1.9, 0.4 }, { 0, 2.2, 0.8 }, { 0.6, 1.8, 0.4 }, { 1.0, 1.3, 0.4 }, { 1.34, 0.7, 0.3 } }) do
@@ -58,6 +76,7 @@ local function eggModel(egg)
 		for _, spot in ipairs({ { -0.5, 0.3, light }, { -0.14, 0.3, light }, { -0.5, -0.06, light }, { 0.4, -0.3, deep }, { 0.04, -0.66, deep }, { 0.4, 0.66, Color3.fromHex("#FFC93C") } }) do
 			box(v(0.36, 0.36, 0.1), cf(spot[1], spot[2], -1.08 + (math.abs(spot[2]) > 0.5 and 0.16 or 0)), spot[3])
 		end
+		crown()
 		return model
 	end
 	-- Duas elipses: base larga e topo mais fino.
@@ -94,6 +113,32 @@ local function eggModel(egg)
 			oval(v(wide, 0.09, wide), cf(0, y, 0), color)
 		end
 		oval(v(0.09, 2.7, 1.9), cf(0.42, 0.14, -0.03), Color3.fromHex("#E2453C"))
+	elseif EGG_STYLE[egg.Id] == "codorna" then
+		-- Casca de codorna: manchas miúdas de café.
+		for index = 0, 17 do
+			local direction = (CFrame.Angles(0, rad(index * 47 % 190 - 95), 0) * CFrame.Angles(rad(index * 31 % 110 - 45), 0, 0)).LookVector
+			local at = v(direction.X * 0.95, direction.Y * 1.3 + 0.05, direction.Z * 0.95)
+			local wide = 0.16 + index % 4 * 0.07
+			oval(v(wide, wide * 0.8, 0.12), CFrame.lookAt(at, at + direction), Color3.fromHex(index % 3 == 0 and "#4A3526" or "#7A5A3E"))
+		end
+	elseif EGG_STYLE[egg.Id] == "borracha" then
+		-- Borracha de duas cores com a cinta de papel no meio.
+		oval(v(2.03, 1.7, 2.03), cf(0, -0.52, 0), Color3.fromHex("#4F86F0"))
+		oval(v(2.08, 0.62, 2.08), cf(0, 0.02, 0), Color3.fromHex("#FFFDF8"))
+		oval(v(2.1, 0.12, 2.1), cf(0, 0.2, 0), Color3.fromHex("#2C4A8A"))
+		oval(v(2.1, 0.12, 2.1), cf(0, -0.16, 0), Color3.fromHex("#2C4A8A"))
+	elseif EGG_STYLE[egg.Id] == "eclipse" then
+		-- Sol tapado: disco escuro com o aro aceso.
+		oval(v(1.5, 1.5, 0.3), cf(0, 0, -0.88), Color3.fromHex("#FFF1C4"))
+		oval(v(1.24, 1.24, 0.34), cf(0, 0, -0.96), Color3.fromHex("#1B1426"))
+	elseif EGG_STYLE[egg.Id] == "chefe" then
+		-- Ovo 67: óculos escuros e bigode.
+		for _, side in ipairs({ -1, 1 }) do
+			box(v(0.74, 0.4, 0.14), cf(side * 0.42, 0.42, -0.98) * CFrame.Angles(0, rad(side * -18), rad(side * 5)), Color3.fromHex("#17151C"))
+			oval(v(0.6, 0.22, 0.2), cf(side * 0.27, -0.1, -1.0) * CFrame.Angles(0, 0, rad(side * 14)), Color3.fromHex("#17151C"))
+		end
+		box(v(0.3, 0.1, 0.14), cf(0, 0.5, -1.04), Color3.fromHex("#17151C"))
+		box(v(0.2, 0.08, 0.05), cf(0.3, 0.5, -1.1), Color3.fromHex("#FFFDF8"))
 	elseif EGG_STYLE[egg.Id] == "sono" then
 		-- Ovo de pijama: olhos fechados, touca caída e cobertor até o queixo.
 		oval(v(2.12, 1.5, 2.12), cf(0, -0.62, 0), Color3.fromHex("#6A56C8"))
@@ -132,6 +177,7 @@ local function eggModel(egg)
 			oval(v(spot[3], spot[3], 0.16), CFrame.lookAt(at, at + direction), light)
 		end
 	end
+	crown()
 	return model
 end
 
@@ -164,6 +210,11 @@ local function build(kind, id)
 	return nil
 end
 
+-- Só o modelo, para usar fora de um retrato (o ovo que gira no OVNI).
+function Portrait.model(kind, id)
+	return (build(kind, id))
+end
+
 -- Câmera na distância exata em que o modelo cabe no quadro.
 local function frameCamera(camera, model, direction)
 	local look = CFrame.lookAt(Vector3.zero, -direction.Unit)
@@ -189,7 +240,7 @@ local waiting = {}
 local function shown(object)
 	while object do
 		if object:IsA("GuiObject") and not object.Visible then return false end
-		if object:IsA("ScreenGui") then return object.Enabled end
+		if object:IsA("LayerCollector") then return object.Enabled end -- tela, placa ou painel flutuante
 		object = object.Parent
 	end
 	return false

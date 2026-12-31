@@ -338,8 +338,8 @@ Pixelônia; Festolândia: nível 40, 25 tri e Pijâmia; Brainrot: nível 44, 400
 Orion Scout em Terra Nova ou terminal da nave em cada planeta), que também abre o mapa
 galáctico para viajar. A viagem é validada no servidor (licença, personagem vivo e
 intervalo de 3 s) e leva à plataforma de chegada do planeta. Cada planeta tem terminal
-de venda e de loja; os ovos dos planetas ficam no OVNI de Terra Nova e exigem o planeta
-liberado. Missões de licença e "tecnologia de nave" continuam como ideia futura.
+de venda, de loja e três OVNIs de pets (31/12/2026), cada um com um ovo só de pets dali; os
+ovos de planeta exigem o planeta liberado. Missões de licença e "tecnologia de nave" continuam como ideia futura.
 Números e tempos estimados: docs/BALANCEAMENTO.md.
 
 ---
@@ -646,12 +646,13 @@ Escolhidas com o usuário como **hipóteses para testes** (centralizadas em
 
 ## Decisão: pets por gacha de ovos — 08/11/2026
 
-Por decisão do usuário, pets passam a ser obtidos **apenas em ovos** no OVNI,
+Por decisão do usuário, pets passam a ser obtidos **apenas em ovos** nos OVNIs (três por mundo
+desde 31/12/2026, também por decisão do usuário; ver "Três OVNIs por mundo" abaixo),
 substituindo o resgate direto. Isso altera a regra anterior "sem sorteios
 aleatórios" do MVP. Regras mantidas para proteger o jogador:
 
 - Ovos custam **Créditos** (sem Robux, sem monetização no MVP).
-- As **chances de cada pet são sempre mostradas** no cartão do ovo.
+- As **chances de cada pet são sempre mostradas** no painel do ovo, dentro do OVNI.
 - O sorteio acontece **só no servidor**; o cliente apenas anima o resultado.
 - Quem ainda não tem pets e abre um ovo que contém Gato recebe **Gato**, para
   que a missão "Amigo alienígena" não dependa de sorte.
@@ -669,13 +670,32 @@ Raridades: Gato Comum, Corgi Incomum, Coelho e Axolote Raros, Panda e Unicórnio
 Se ovos forem vendidos por Robux no futuro, as regras do Roblox exigem mostrar as
 chances antes da compra (já atendido) e a decisão deve ser revisada à parte.
 
+### Três OVNIs por mundo — 31/12/2026 (ideia do usuário)
+
+Cada mundo tem três OVNIs, e cada OVNI vende um ovo só com pets daquele mundo. Para completar a
+coleção, é preciso voltar aos mundos de nave.
+
+| OVNI | O que vende |
+| --- | --- |
+| Pequeno | Ovo barato, com os pets mais comuns do mundo |
+| Médio | O ovo que o mundo já tinha, com o mesmo preço e as mesmas chances |
+| Grande | Ovo muito mais caro, com mais chance dos raros (Secreto 4% em vez de 1%) |
+
+Em Terra Nova são os três ovos de sempre: Estelar, Cometa e Supernova. O ovo grande compra
+**certeza, não desconto**: em média, um Lendário ou Secreto custa ali pelo menos o mesmo que no
+médio (`tests/planets.spec.luau` confere).
+
+**Sem menu, por decisão do usuário:** o ovo se abre na própria nave. Ele flutua no feixe de luz; ao
+chegar perto aparecem ao lado os bichos, as chances e o preço, e as teclas **E** (abrir 1) e **F**
+(abrir 3). A loja não vende ovos. O álbum diz em qual OVNI e mundo cada pet aparece e mostra o caminho.
+
 ### Gacha: abrir 3 e garantia de raro — 08/11/2026 (aprovado pelo usuário)
 
 - **Abrir 3:** abre 3 ovos de uma vez pelo preço × 3 (sem desconto).
 - **Garantia de raro:** cada ovo tem um contador salvo. Depois de 9 aberturas
   seguidas desse ovo sem pet Raro ou Épico, a 10ª é garantida Raro+, sorteada
   entre os Raro+ do próprio ovo pelas chances dele. Qualquer Raro+ zera o contador.
-  A loja mostra "Raro em N" em cada ovo; o Ovo Supernova só tem Raro+ ("SEMPRE RARO+").
+  O painel do ovo mostra "raro em N"; ovo que só tem Raro+ mostra "sempre raro+".
 
 ## Prêmio diário, venda automática e contratos — 08/11/2026 (aprovados pelo usuário)
 
@@ -784,7 +804,7 @@ difícil, e expandir. Decisões (números em `MiningConfig.luau` e em docs/BALAN
   para outro. Quem ignora minera como antes.
 - **Reforço de ferramenta:** de +1 a +5, cada um com +4% de poder, pago em Créditos e feito em qualquer lugar pela Mochila. Abre com o Abismo do
   Oeste. Vale só para a ferramenta em uso e se perde ao trocar ou renascer. É a compra menor entre uma ferramenta e a próxima.
-- **Estrelas de pet:** pet repetido sobe uma estrela no que você já tem (até 5), cada uma com +10% do bônus dele, e continua
+- **Estrelas de pet:** pet repetido sobe uma estrela no que você já tem (até 5), cada uma com +5% do bônus dele, e continua
   devolvendo parte do preço.
 - **Eventos do servidor:** a cada 330 s, entre dois meteoros, um de cinco: Febre do Ouro, Chuva de Estrelas, Feira da Orion, Turbo Coletivo ou Hora do Estudo.
 - **42 missões** (eram 20; hoje são 61): cada planeta tem abrir a licença, uma tarefa do mundo e o guardião.

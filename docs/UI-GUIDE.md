@@ -65,10 +65,27 @@ Família, kit de formas e ícone de cada item ficam em `src/client/ArtStyle.luau
 
 Tudo que anima respeita **Movimento reduzido**.
 
+## Tela limpa (31/12/2026)
+
+O usuário jogou 32 minutos e achou a tela poluída. Regra desde então: **o meio da tela é do jogo; cada informação aparece num lugar só, e só quando serve para agir.**
+
+| Onde (tela larga) | O que fica |
+| --- | --- |
+| Canto superior esquerdo | Créditos, Carga e Poder numa faixa de 396×48; nível e XP numa linha fina embaixo (os números aparecem ao passar o mouse) |
+| Lateral esquerda | Quatro teclas: Loja, Mochila, Missões e **Menu (N)**, que abre as outras sete |
+| Canto superior direito | Missão e próxima compra, cada uma com um cartão de 250×58; o botão "Comprar", "Reforçar" ou "Ir vender" só aparece quando dá para agir. Evento e meteoro entram embaixo, enquanto duram |
+| Base, no meio | Painel do minério mirado, com uma linha |
+| Canto inferior esquerdo | Fala do ORBI, só quando ele tem algo novo |
+| Canto inferior direito | Chat do Roblox, menor (`ChatWindowConfiguration`) |
+
+- A lista de jogadores do Roblox começa fechada no computador; **Tab** abre.
+- Avisos do tipo "+1 minério", "venda feita" e "poder +1" saíram: o contador já mostra.
+- Painéis fixos cobrem cerca de 7% de uma janela de 1593×701. `cenario_ovnis` falha se passarem de 9%, se um cobrir outro ou se houver mais de quatro teclas.
+
 ## Telas
 
 - **Carregamento** (`src/first/Loading.client.luau`, em ReplicatedFirst): céu estrelado, planeta com anel e lua orbitando, logotipo, barra de progresso e dicas.
-- **HUD:** três pílulas no topo (Créditos com contagem animada e "+N"; Carga com medidor ciano → âmbar → vermelho pulsando; Poder com treino até o limite), menu 2×2 de botões 3D à esquerda e o cartão **Próxima meta** à direita: o item mais barato que falta, com progresso de Créditos e atalho para a loja. Com a mochila cheia, ele vira o alerta **MOCHILA CHEIA!**, com o botão "IR VENDER". Em telas pequenas, a navegação fica em linha e o cartão só aparece no alerta.
+- **HUD (tela larga):** ver "Tela limpa", acima. Em celular, os mostradores ficam numa faixa fina no topo e o teclado inteiro numa gaveta (botão Menu); o cartão de compra só aparece como alerta.
 - **Prêmio diário (G):** janela com os 7 dias (resgatado, HOJE!, em breve), a sequência atual e o botão RESGATAR; abre sozinha uma vez por sessão quando há prêmio, e o botão Prêmio mostra "!".
 - **Contratos da Orion:** seção na janela de Missões e no rastreador da HUD (o contrato mais perto de terminar), com celebração "CONTRATO CONCLUÍDO!"; o guia aponta para o minério de contratos de mineração.
 - **Venda automática:** em Ajustes, interruptor a partir do nível 5 (antes disso, uma linha bloqueada explica o requisito).
@@ -77,22 +94,22 @@ Tudo que anima respeita **Movimento reduzido**.
 - **Mapa** (`MapDetails.client.luau`): cerca de 140 grupos de flora alienígena (cogumelos com pintas brilhantes, grama, brotos de cristal e flores-lanterna) só no chão aberto, sem cobrir caminhos, crateras ou construções; títulos de zona ao entrar em cada área (Praça, Mina, Caverna Azul, Loja, Venda, Pets, Hangar).
 - **Loja de Fragmentos:** quarta aba da loja (a barra lateral agora rola em telas baixas). Cada cartão mostra o nível, uma barra de nível, o efeito atual → próximo e o preço em ◆; o "!" da Loja também acende quando há Fragmentos para uma melhoria.
 - **Moedas na venda:** ao vender, moedas se espalham e voam até o contador de Créditos.
-- **Radar** (`Radar.client.luau`): mostrador redondo no canto inferior direito, só em telas largas e altas (900×640 ou mais). Gira com a câmera (o topo é para onde ela olha) e mostra Mina, Loja, Venda, Pets e Hangar com o ícone e a cor de cada um; os que estão a mais de 170 studs ficam na borda, translúcidos. A legenda mostra o ponto mais próximo e a distância.
+- **Radar** (`Radar.client.luau`): **desligado de início**; liga em Ajustes > Radar. Mostrador redondo à direita, abaixo dos cartões, só em telas largas e altas (900×640 ou mais). Gira com a câmera e mostra Mina, Loja, Venda, Pets e nave ou Hangar; os que estão a mais de 170 studs ficam na borda, translúcidos.
 - **Feixes de luz:** colunas finas e translúcidas na cor de cada área sobre a Mina, a Loja, a Estação de Venda, a Estação de Pets e o Hangar, para achar os prédios de longe.
 - **Contorno do minério:** ao alcance, o contorno de seleção usa a cor do próprio minério (âmbar quando fora de alcance).
 - **Selos de aviso na navegação:** "!" vermelho pulsando na Loja (há ferramenta ou mochila melhor, ou o primeiro ovo, ao alcance do saldo), no Renascer (já dá para renascer) e na Mochila (cheia). Quando um item melhor passa a caber no saldo, aparece uma vez por sessão o aviso "Já dá para comprar: …".
-- **Combo de mineração:** a partir de 3 golpes seguidos (até 1,2 s entre eles), um selo "COMBO ×N" aparece sobre o painel: ciano, dourado a partir de 10 e rosa a partir de 25. É só visual e não dá bônus.
+- **Combo de mineração:** aparece sobre o painel a partir de 10 golpes seguidos (até 1,2 s entre eles). É só visual e não dá bônus.
 - **Notificações:** até três, em pílulas com ícone e cor pelo `Tone` do servidor.
 - **Mochila:** resumo e grade de minérios (cor, quantidade, preço e peso); aba Pets com o botão "EQUIPAR MELHOR", raios atrás do pet equipado e cadeado nos que faltam resgatar.
 - **Missões:** prévia com ORBI em balão de fala e as cinco missões do GDD como "EM BREVE". O sistema de missões não existe ainda.
 - **Ajustes** (salvos com o progresso): Movimento reduzido, Sons, Números de dano, Placas dos minérios, Poeira cósmica, Guia de objetivo e Efeitos do cenário (modo de desempenho).
 - **Guia de objetivo** (`Guide.client.luau`): feixe ciano e dourado do personagem até o alvo e marcador com nome e distância; some a 14 studs do alvo.
 - **Loja Orion:** cartões 3D na cor do item, com comparação com o equipamento atual, selo **PRÓXIMA** com brilho e raios, progresso até o preço, contadores por categoria e confete nas compras.
-- **Mineração:** painel com esfera grande na cor do minério, barra de resistência com valores, "faltam N golpes", contorno colorido, clarão e números de dano empilhados, além de sons de golpe e de quebra.
-- **Placas dos minérios:** acima de cada grupo de depósitos, com nome, resistência, golpes necessários com o poder atual (⌈resistência ÷ poder⌉, como no GDD) e um selo FÁCIL, MÉDIO, DIFÍCIL ou EXTREMO.
+- **Mineração:** painel de uma linha na base, com ícone, nome, "faltam N golpes" e barra; contorno colorido, clarão e números de dano, além de sons de golpe e de quebra. A dica de controles só aparece nos primeiros golpes.
+- **Placas dos minérios:** acima de cada grupo de depósitos, até 48 studs, com nome, resistência, golpes necessários com o poder atual (⌈resistência ÷ poder⌉, como no GDD) e um selo FÁCIL, MÉDIO, DIFÍCIL ou EXTREMO. A placa do minério mirado some: o painel de baixo já diz tudo.
 - **Prompts:** cartões holográficos com tecla 3D que se enche ao segurar; no toque, a tecla é um botão.
 - **Mundo vivo** (só no cliente): planetas e anéis giram, ilhas, orbes e postes flutuam, nuvens derivam, estrelas dos postes rodam, chamas dos foguetes tremulam e hologramas dos portais pulsam. Só peças decorativas sem colisão de `TerraNova/Expansion` se movem.
-- **Ovos (gacha):** na loja, a aba Ovos mostra cada ovo com as chances por pet na cor da raridade (✔ nos já obtidos) e o contador da coleção. Botões ABRIR e ×3 e selo "Raro em N" (garantia). Ao abrir (1 ou 3 lado a lado), os ovos tremem cada vez mais, racha num clarão e revela o pet com raios, selo de raridade e "NOVO!" ou "REPETIDO". A aba Pets da mochila mostra a raridade e em qual ovo cada pet nasce.
+- **Ovos (gacha):** não há menu (pedido do usuário). O ovo se abre na nave, em `EggStands.client.luau`: o ovo desenhado gira no feixe de luz (o do OVNI grande usa coroa) e, a até 14 studs, um painel aparece ao lado dele com o retrato, a chance na cor da raridade e a marca ✔ de cada bicho que você já tem, o contador "raro em N" (garantia) e duas teclas com o preço: **E** abre 1, **F** abre 3 (X e Y no controle; no celular, tocar na tecla). Sem saldo, as teclas ficam cinza. O painel acompanha o ovo e desvia dos cartões do alto e das bordas; em pé, no celular, ele sobe para cima do ovo. A loja não vende ovo. O álbum de pets diz a melhor chance, o ovo, o OVNI e o mundo de cada pet que falta, e puxa a linha laranja até lá (passando pela nave, se for em outro mundo). Ao abrir (1 ou 3 lado a lado), os ovos tremem cada vez mais, racha num clarão e revela o pet com raios, selo de raridade e "NOVO!" ou "REPETIDO".
 - **Celebração:** raios, confete e cartão central no resgate de pet; vinheta "TERRA NOVA" depois do carregamento.
 
 - **Hangar com onze mundos:** o mapa escolhe quantas colunas usar para os planetas ficarem o maior possível

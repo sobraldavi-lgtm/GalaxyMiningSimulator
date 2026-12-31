@@ -100,10 +100,10 @@ for _, pet in ipairs(Config.Pets) do
 	petById[pet.Id] = pet
 end
 local inEgg = {}
-local previousEggPrice = 0
+local previousPrice = {} -- por OVNI: cada mundo cobra mais que o anterior
 for _, egg in ipairs(Config.Eggs) do
-	check(egg.Price > previousEggPrice, egg.Id .. " custa mais que o ovo anterior")
-	previousEggPrice = egg.Price
+	check(egg.Price > (previousPrice[egg.Ship] or 0), egg.Id .. " custa mais que o ovo do mundo anterior")
+	previousPrice[egg.Ship] = egg.Price
 	local total = 0
 	for _, entry in ipairs(egg.Odds) do
 		local petId, chance = entry[1], entry[2]
@@ -116,7 +116,9 @@ for _, egg in ipairs(Config.Eggs) do
 	check(math.abs(total - 100) < 1e-9, egg.Id .. " soma 100 (recebido " .. total .. ")")
 	if egg.Zone then
 		check(zoneById[egg.Zone] ~= nil, egg.Id .. " exige área existente")
-		check(egg.Price < zoneById[egg.Zone].Price, egg.Id .. " custa menos que a licença de " .. egg.Zone)
+		if egg.Ship ~= "PetShopBig" then
+			check(egg.Price < zoneById[egg.Zone].Price, egg.Id .. " custa menos que a licença de " .. egg.Zone)
+		end
 	end
 end
 check(petById[Config.FirstEggPet] ~= nil, "pet do primeiro ovo existe")

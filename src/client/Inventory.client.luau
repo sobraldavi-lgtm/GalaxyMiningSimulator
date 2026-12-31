@@ -16,7 +16,9 @@ local GuiService = game:GetService("GuiService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
+local StarterGui = game:GetService("StarterGui")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
+local PetShips = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PetShips"))
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local RankingView = require(script.Parent:WaitForChild("RankingView"))
@@ -311,8 +313,6 @@ goalCard.Name = "NextGoal"
 local _, goalStroke = plate(goalCard, CHARCOAL, 3, 5)
 goalCard.Visible = false
 goalCard.Parent = gui
-local goalHeader = text(goalCard, "Próxima compra", 13, DUST, DISPLAY)
-goalHeader.TextXAlignment = Enum.TextXAlignment.Left
 local goalBadgeHolder = Instance.new("Frame")
 goalBadgeHolder.BackgroundTransparency = 1
 goalBadgeHolder.Size = UDim2.fromOffset(48, 48)
@@ -335,11 +335,21 @@ goalAmount.TextStrokeColor3 = SHADOW
 goalAmount.TextStrokeTransparency = 0
 goalAmount.Size = UDim2.fromScale(1, 1)
 goalAmount.ZIndex = 3
-local goalButton = Theme.action(goalCard, "Abrir loja", ORANGE, { Size = UDim2.new(1, -24, 0, 40), TextSize = 16 })
+local goalButton = Theme.action(goalCard, "Comprar", ORANGE, { Size = UDim2.new(1, -66, 0, 26), TextSize = 14 })
+goalButton.ZIndex = 5
+goalButton.Visible = false
+-- O cartão inteiro responde ao toque; o botão só aparece quando há algo a fazer.
+local goalTap = Instance.new("TextButton")
+goalTap.Name = "Tap"
+goalTap.Text = ""
+goalTap.BackgroundTransparency = 1
+goalTap.Size = UDim2.fromScale(1, 1)
+goalTap.ZIndex = 4
+goalTap.Parent = goalCard
 local goalBadge
 local goalBadgeKey
 local goalMode = "goal"
-local goalKind -- tipo do item da meta atual (Egg, Tool, Backpack, Reinforce)
+local goalKind, goalEgg -- tipo do item da meta atual (Egg, Tool, Backpack, Reinforce) e, se for ovo, qual
 
 -- ---------- Notificações empilhadas ----------
 local toasts = Instance.new("Frame")
@@ -441,7 +451,8 @@ end
 
 local function notify(message, tone)
 	if not message or message == "" then return end
-	if tone == "power" and playerGui:GetAttribute("GalaxyBossBar") then return end -- treino não interrompe a luta
+	-- Treino e venda já aparecem no painel de cima (número que sobe, moedas voando).
+	if tone == "power" or tone == "sale" and (message:match("^Venda") or message:match("^Veio dourado")) then return end
 	local style = tones[tone] or tones.info
 	-- Números longos do servidor viram "88.000" ou "1,2 bi".
 	message = message:gsub("%d%d%d%d+", function(digits) return Theme.compact(tonumber(digits)) end)
@@ -653,7 +664,7 @@ local function locatePart(target, label, quiet)
 end
 
 local function locate(groupName, partName, label, quiet)
-	-- Em outro planeta, a venda aponta para o terminal de venda local (mesma regra da Estação).
+	-- Em outro planeta, a venda aponta para o balcão dali.
 	local planet = ArtStyle.planet(Players.LocalPlayer:GetAttribute("CurrentPlanet"))
 	if groupName == "SaleStation" and planet and planet.Id ~= "TerraNova" then
 		local planets = workspace:FindFirstChild("Planets")
@@ -661,7 +672,7 @@ local function locate(groupName, partName, label, quiet)
 		local group = model and model:FindFirstChild(groupName)
 		local target = group and group:FindFirstChild(partName)
 		if target then
-			locatePart(target, "o terminal de venda de " .. planet.Name)
+			locatePart(target, "o terminal de venda de " .. planet.Name, quiet)
 			return
 		end
 	end
@@ -682,6 +693,32 @@ local function locate(groupName, partName, label, quiet)
 		return
 	end
 	locatePart(group and group:FindFirstChild(partName), label, quiet)
+end
+
+-- Caminho até o OVNI que vende um ovo. Se ele fica em outro mundo, primeiro a nave; ao
+-- chegar lá, a linha continua até o OVNI.
+local locateEgg
+do
+	local pending
+	function locateEgg(egg, quiet)
+		local here = Players.LocalPlayer:GetAttribute("CurrentPlanet") or "TerraNova"
+		pending = nil
+		if PetShips.world(egg) == here then
+			locatePart(PetShips.terminal(workspace, egg), "o " .. PetShips.ship(Config, egg).Name, quiet)
+			return
+		end
+		local model = PetShips.model(workspace, here)
+		local hangar = model and model:FindFirstChild("Hangar")
+		locatePart(hangar and hangar:FindFirstChild("Terminal") or model and model:FindFirstChild("ShipTerminal"),
+			"a nave: o ovo fica no " .. PetShips.place(Config, egg), quiet)
+		pending = egg
+	end
+	Players.LocalPlayer:GetAttributeChangedSignal("CurrentPlanet"):Connect(function()
+		local egg = pending
+		if egg and PetShips.world(egg) == Players.LocalPlayer:GetAttribute("CurrentPlanet") then
+			task.delay(1.5, function() if pending == egg then locateEgg(egg) end end)
+		end
+	end)
 end
 
 -- Construtores de conteúdo (recebem o ScrollingFrame da janela).
@@ -920,13 +957,6 @@ local function buildOres(body)
 end
 
 -- ----- Mochila: Pets -----
--- Em qual ovo cada pet pode nascer (o mais barato), para orientar o jogador.
-local eggSourceOf = {}
-for _, egg in ipairs(Config.Eggs) do
-	for _, entry in ipairs(egg.Odds) do
-		eggSourceOf[entry[1]] = eggSourceOf[entry[1]] or (egg.Name .. ", " .. entry[2] .. "%")
-	end
-end
 local function buildPets(body)
 	local intro = sectionWell(body, 1, 64)
 	local introText = text(intro, "", 14, CHALK)
@@ -995,7 +1025,12 @@ local function buildPets(body)
 		button.Activated:Connect(function()
 			if not state then return end
 			if not state.OwnedPets[pet.Id] then
-				locate("PetShop", "Terminal", "o OVNI de resgate")
+				-- Diz o ovo, o OVNI e o mundo; mostra o caminho se o mundo já está liberado.
+				local egg, chance = PetShips.best(Config, pet.Id)
+				local open = not egg.Zone or state.Zones[egg.Zone]
+				if open then locateEgg(egg, true) end
+				notify(pet.Name .. ": " .. chance .. "% no " .. egg.Name .. ", " .. PetShips.place(Config, egg) .. "."
+					.. (open and "" or " Libere esse mundo no Hangar."), "warning")
 			elseif table.find(state.EquippedPets or {}, pet.Id) then
 				remote:FireServer("UnequipPet", pet.Id)
 			else
@@ -1016,8 +1051,16 @@ local function buildPets(body)
 			end
 		end
 	end)
-	wideAction(body, 2, "Ir ao OVNI de resgate", "pin", TEAL, function()
-		locate("PetShop", "Terminal", "o OVNI de resgate")
+	wideAction(body, 2, "Ir ao OVNI mais perto", "egg", TEAL, function()
+		local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		local nearest, distance
+		for _, ship in ipairs(Config.PetShips) do
+			local egg = PetShips.sold(Config, Players.LocalPlayer:GetAttribute("CurrentPlanet") or "TerraNova", ship.Id)
+			local terminal = egg and PetShips.terminal(workspace, egg)
+			local far = root and terminal and (terminal.Position - root.Position).Magnitude
+			if far and (not distance or far < distance) then nearest, distance = egg, far end
+		end
+		if nearest then locateEgg(nearest) end
 	end)
 
 	view.update = function(s)
@@ -1064,7 +1107,8 @@ local function buildPets(body)
 				Theme.setText(entry.button, "Equipar")
 				Theme.setTint(entry.button, ORANGE)
 			else
-				Theme.setText(entry.button, eggSourceOf[entry.pet.Id] or "Sai em ovos")
+				local egg, chance = PetShips.best(Config, id)
+				Theme.setText(entry.button, egg.Name .. ", " .. chance .. "%")
 				Theme.setTint(entry.button, C.Gray)
 			end
 		end
@@ -1970,6 +2014,7 @@ local function buildSettings(body)
 		{ "Placas dos minérios", "Nome, resistência e golpes que faltam.", "GalaxyHideOrePlates", true, "gem" },
 		{ "Poeira cósmica", "Partículas flutuando em volta de você.", "GalaxyHideDust", true, "sparkle" },
 		{ "Guia de objetivo", "Feixe e marcador até a missão atual.", "GalaxyHideGuide", true, "pin" },
+		{ "Radar", "Mapinha redondo com mina, venda, loja, pets e nave (telas grandes).", "GalaxyShowRadar", false, "pin" },
 		{ "Efeitos do cenário", "Céu, animações e enfeites dos minérios. Desligue em aparelho lento.",
 			"GalaxyLowGraphics", true, "star" },
 	}
@@ -2124,7 +2169,7 @@ local function toggleMenu(name)
 	end
 end
 
-goalButton.Activated:Connect(function()
+local function goalAction()
 	if goalMode == "full" then
 		locate("SaleStation", "Counter", "a Estação de Venda")
 	elseif goalKind == "Reinforce" then
@@ -2134,32 +2179,41 @@ goalButton.Activated:Connect(function()
 		else
 			toggleMenu("Mochila")
 		end
+	elseif goalKind == "Egg" then
+		-- Ovo se abre no OVNI: mostra o caminho.
+		locateEgg(PetShips.egg(Config, goalEgg))
 	else
 		-- Abre a loja já na aba do item da meta.
-		local categories = { Egg = "Pets", Tool = "Tools", Backpack = "Backpacks" }
+		local categories = { Tool = "Tools", Backpack = "Backpacks" }
 		playerGui:SetAttribute("GalaxyShopCategory", goalKind and categories[goalKind] or nil)
 		toggleMenu("Loja")
 	end
-end)
+end
+goalButton.Activated:Connect(goalAction)
+goalTap.Activated:Connect(goalAction)
 
 -- Teclas do painel: ícone + rótulo curto; a cor fica só no desenho do ícone.
+-- Na tela larga ficam à mostra só as três do dia a dia e a tecla Menu, que abre
+-- o resto ao lado. O último número é o lugar na grade de três colunas.
 local buttons = {}
 local alertDots = {}
+local MAIN = { Loja = true, ["Mochila"] = true, ["Missões"] = true }
+local openSlot = {}
 for index, entry in ipairs({
-	{ "shop", "Loja", ORANGE, "L" },
-	{ "pack", "Mochila", TEAL, "B" },
-	{ "mission", "Missões", BONE, "M" },
-	{ "gift", "Prêmio", MUSTARD, "G" },
-	{ "pin", "Áreas", TEAL, "J" },
-	{ "sky", "Céu", Color3.fromHex("#B58CFF"), "C" },
-	{ "trophy", "Top 50", MUSTARD, "T" },
-	{ "rebirth", "Renascer", PLUM, "R" },
-	{ "star", "Premium", PLUM, "K" },
-	{ "settings", "Ajustes", STEEL, "P" },
+	{ "shop", "Loja", ORANGE, "L", 1 },
+	{ "pack", "Mochila", TEAL, "B", 4 },
+	{ "mission", "Missões", BONE, "M", 7 },
+	{ "gift", "Prêmio", MUSTARD, "G", 2 },
+	{ "pin", "Áreas", TEAL, "J", 5 },
+	{ "sky", "Céu", Color3.fromHex("#B58CFF"), "C", 8 },
+	{ "trophy", "Top 50", MUSTARD, "T", 11 },
+	{ "rebirth", "Renascer", PLUM, "R", 3 },
+	{ "star", "Premium", PLUM, "K", 6 },
+	{ "settings", "Ajustes", STEEL, "P", 9 },
 }) do
 	local target = entry[2] == "Ajustes" and "Configurações" or entry[2]
 	local button = Theme.navigationAction(navKeys, entry[2], entry[1], entry[3], entry[4])
-	button.LayoutOrder = index
+	openSlot[button] = entry[5]
 	button.Activated:Connect(function()
 		if target == "Céu" then
 			-- Janela própria (Sky.client): fecha a daqui, se houver, e pede a outra.
@@ -2182,6 +2236,15 @@ for index, entry in ipairs({
 	alertDots[target] = dot
 end
 
+-- Tecla Menu (tela larga): mostra e recolhe as outras sete.
+local menuKey = Theme.navigationAction(navKeys, "Menu", "menu", STEEL, "N")
+menuKey.LayoutOrder = 10
+local menuDot = alertDots["Loja"]:Clone()
+menuDot.Parent = menuKey
+local listHint = text(navKeys, "Tab mostra os jogadores", 12, DUST)
+listHint.Name = "ListHint"
+listHint.LayoutOrder = 12
+
 -- Telas pequenas: as teclas moram numa gaveta aberta por um botão só.
 local drawerOpen = false
 local layout
@@ -2196,23 +2259,32 @@ drawerDot.ZIndex = 11
 drawerDot.Visible = false
 local function setDrawer(open)
 	drawerOpen = open
-	playerGui:SetAttribute("GalaxyDrawerOpen", open) -- rádio e avisos saem da frente
 	layout()
+	if menuKey.Visible and open then Theme.pop(navigation, 0.04) end
 end
 drawerButton.Activated:Connect(function() setDrawer(not drawerOpen) end)
+menuKey.Activated:Connect(function() setDrawer(not drawerOpen) end)
+playerGui:GetAttributeChangedSignal("GalaxyMenuOpen"):Connect(function()
+	if drawerOpen and playerGui:GetAttribute("GalaxyMenuOpen") then setDrawer(false) end
+end)
 for _, button in ipairs(buttons) do
 	button.Activated:Connect(function() if drawerOpen then setDrawer(false) end end)
 end
 
 -- O aviso só "salta" quando aparece; nada pulsa continuamente.
+local menuOpened = false
 local function setAlert(name, visible)
 	local dot = alertDots[name]
-	if not dot then return end
 	task.defer(function()
-		local any = false
-		for _, other in pairs(alertDots) do any = any or other.Visible end
+		local any, tucked = false, false
+		for menu, other in pairs(alertDots) do
+			any = any or other.Visible
+			tucked = tucked or other.Visible and not MAIN[menu]
+		end
 		drawerDot.Visible = any
+		menuDot.Visible = tucked and not menuOpened -- só avisa do que está escondido atrás dela
 	end)
+	if not dot then return end
 	if visible and not dot.Visible then
 		dot.Visible = true
 		Theme.pop(dot, 0.3)
@@ -2259,6 +2331,10 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		[Enum.KeyCode.K] = "Premium",
 		[Enum.KeyCode.T] = "Top 50",
 	}
+	if input.KeyCode == Enum.KeyCode.N and menuKey.Visible and not currentMenu then
+		setDrawer(not drawerOpen)
+		return
+	end
 	local target = shortcuts[input.KeyCode]
 	-- Sem menu da HUD aberto, a própria loja trata a tecla L.
 	if target == "Loja" and not currentMenu then return end
@@ -2266,9 +2342,10 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 
 -- ---------- Layout responsivo ----------
--- Tela larga: instrumentos no canto superior esquerdo e teclado em coluna dupla
--- à esquerda. Estreita (celular): instrumentos numa faixa fina e o teclado numa
--- gaveta, para o jogo aparecer.
+-- O meio da tela é do jogo. Tela larga: instrumentos no canto superior esquerdo,
+-- uma coluna de quatro teclas à esquerda e, à direita, missão e próxima compra em
+-- duas linhas curtas. Estreita (celular): instrumentos numa faixa fina e o
+-- teclado inteiro numa gaveta.
 local wideLayout = true
 function layout()
 	local size = gui.AbsoluteSize
@@ -2279,11 +2356,23 @@ function layout()
 	-- Instrumentos.
 	currencies.AnchorPoint = (wide or split) and Vector2.new(0, 0) or Vector2.new(0.5, 0)
 	currencies.Position = wide and UDim2.fromOffset(12, 8) or split and UDim2.fromOffset(8, 4) or UDim2.new(0.5, 0, 0, 8)
-	currencies.Size = wide and UDim2.fromOffset(456, 60) or split and UDim2.new(0.5, -20, 0, 48) or UDim2.new(1, -24, 0, 56)
+	currencies.Size = wide and UDim2.fromOffset(396, 48) or split and UDim2.new(0.5, -20, 0, 48) or UDim2.new(1, -24, 0, 56)
 
-	-- Teclado: 2 colunas de teclas 72x64 (larga) ou gaveta de 4x2 (estreita).
-	local columns = wide and 2 or 4
-	local rows = math.ceil(#buttons / columns)
+	-- Teclado: uma coluna de teclas 72x64, ou três com o Menu aberto (larga);
+	-- gaveta de quatro colunas (estreita).
+	playerGui:SetAttribute("GalaxyDrawerOpen", drawerOpen and not wide) -- na estreita, rádio e avisos saem da frente
+	local columns = wide and (drawerOpen and 3 or 1) or 4
+	local rows = wide and 4 or math.ceil(#buttons / columns)
+	menuKey.Visible = wide
+	navGrid.HorizontalAlignment = wide and Enum.HorizontalAlignment.Left or Enum.HorizontalAlignment.Center
+	menuOpened = wide and drawerOpen
+	setAlert(nil) -- refaz o "!" da tecla Menu
+	listHint.Visible = wide and drawerOpen and UserInputService.KeyboardEnabled
+	Theme.setText(menuKey, drawerOpen and "Fechar" or "Menu")
+	for index, button in ipairs(buttons) do
+		button.Visible = not wide or drawerOpen or MAIN[button.Name] == true
+		button.LayoutOrder = wide and openSlot[button] or index
+	end
 	local drawerTop = split and 58 or 72
 	drawerButton.Visible = not wide
 	drawerButton.Position = UDim2.fromOffset(split and 8 or 12, drawerTop)
@@ -2298,7 +2387,7 @@ function layout()
 	navKeys.Size = UDim2.new(1, -16, 1, -19)
 	navGrid.CellSize = UDim2.fromOffset(72, 64)
 	navGrid.CellPadding = UDim2.fromOffset(8, 8)
-	for _, button in ipairs(buttons) do
+	for _, button in ipairs(navKeys:GetChildren()) do
 		local hint = button:FindFirstChild("KeyHint")
 		if hint then hint.Visible = wide and not UserInputService.TouchEnabled end
 		local face = button:FindFirstChild("Face")
@@ -2309,8 +2398,8 @@ function layout()
 
 	-- Larga: abaixo do nível. Celular: ao lado do botão Menu ou abaixo dele.
 	boostBar.AnchorPoint = Vector2.new(0, 0)
-	boostBar.Position = wide and UDim2.fromOffset(12, 114) or split and UDim2.fromOffset(88, 58) or UDim2.fromOffset(12, 164)
-	boostBar.Size = wide and UDim2.fromOffset(456, 28) or UDim2.new(0.5, -20, 0, 28)
+	boostBar.Position = wide and UDim2.fromOffset(12, 88) or split and UDim2.fromOffset(88, 58) or UDim2.fromOffset(12, 164)
+	boostBar.Size = wide and UDim2.fromOffset(396, 28) or UDim2.new(0.5, -20, 0, 28)
 	boostLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 	for _, entry in pairs(boostChips) do
 		entry.chip.Size = UDim2.fromOffset(wide and 168 or 128, 28)
@@ -2322,31 +2411,26 @@ function layout()
 	local toastLimit = toasts:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", toasts)
 	toastLimit.MaxSize = Vector2.new(400, 168)
 
-	-- Cartão de compra: completo à direita (tela larga) ou compacto no topo.
-	goalCard.AnchorPoint = wide and Vector2.new(1, 0.5) or split and Vector2.new(1, 0) or Vector2.new(0.5, 0)
+	-- Cartão de compra: uma linha logo abaixo da missão (tela larga) ou no topo.
+	goalCard.AnchorPoint = (wide or split) and Vector2.new(1, 0) or Vector2.new(0.5, 0)
 	-- Celular: o alerta ocupa o lugar do rastreador de missão.
-	goalCard.Position = wide and UDim2.new(1, -12, 0.5, 32) or split and UDim2.new(1, -10, 0, 40)
+	goalCard.Position = wide and UDim2.new(1, -14, 0, 74) or split and UDim2.new(1, -10, 0, 40)
 		or UDim2.new(0.5, 34, 0, 106)
-	goalCard.Size = wide and UDim2.fromOffset(248, 176) or split and UDim2.new(0.36, 0, 0, 52)
+	goalCard.Size = wide and UDim2.fromOffset(250, 58) or split and UDim2.new(0.36, 0, 0, 52)
 		or UDim2.new(1, -92, 0, 64)
-	goalDetail.Visible = not split
+	goalDetail.Visible = not split and not wide
 	local cardLimit = goalCard:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", goalCard)
-	cardLimit.MaxSize = Vector2.new(wide and 248 or 420, 176)
-	goalHeader.Visible = wide
-	goalButton.Visible = wide
-	goalHeader.Position = UDim2.fromOffset(16, 8)
-	goalHeader.Size = UDim2.new(1, -32, 0, 16)
-	goalBadgeHolder.Position = wide and UDim2.fromOffset(12, 32) or split and UDim2.fromOffset(6, 1)
+	cardLimit.MaxSize = Vector2.new(wide and 250 or 420, 64)
+	goalBadgeHolder.Position = wide and UDim2.fromOffset(5, 4) or split and UDim2.fromOffset(6, 1)
 		or UDim2.fromOffset(8, 6)
-	local left = wide and 72 or 64
-	goalName.Position = UDim2.fromOffset(left, wide and 32 or split and 4 or 6)
+	local left = wide and 60 or 64
+	goalName.Position = UDim2.fromOffset(left, wide and 3 or split and 4 or 6)
 	goalName.Size = UDim2.new(1, -(left + 8), 0, 22)
-	goalDetail.Position = UDim2.fromOffset(left, wide and 56 or 26)
+	goalDetail.Position = UDim2.fromOffset(left, 26)
 	goalDetail.Size = UDim2.new(1, -(left + 8), 0, 16)
-	goalTrack.Position = wide and UDim2.fromOffset(16, 88) or UDim2.fromOffset(left, split and 28 or 44)
-	goalTrack.Size = wide and UDim2.new(1, -32, 0, 20) or UDim2.new(1, -(left + 12), 0, 14)
-	goalButton.AnchorPoint = Vector2.new(0.5, 1)
-	goalButton.Position = UDim2.new(0.5, 0, 1, -11)
+	goalTrack.Position = UDim2.fromOffset(left, wide and 32 or split and 28 or 44)
+	goalTrack.Size = UDim2.new(1, -(left + 12), 0, wide and 16 or 14)
+	goalButton.Position = UDim2.fromOffset(left - 2, 26)
 
 	-- Mostradores: ícone menor e sem o do poder em telas estreitas.
 	local compact = currencies.AbsoluteSize.X < 470
@@ -2382,9 +2466,7 @@ local function updateGoal(s)
 	if full then
 		goalMode = "full"
 		key = "full"
-		goalHeader.Text = "Mochila cheia"
-		goalHeader.TextColor3 = BRICK
-		goalName.Text = "Vá vender."
+		goalName.Text = "Mochila cheia"
 		goalDetail.Text = "Leve a carga à Estação de Venda."
 		goalAmount.Text = Theme.compact(s.Weight) .. "/" .. Theme.compact(s.Capacity)
 		goalFill.BackgroundColor3 = BRICK
@@ -2395,10 +2477,8 @@ local function updateGoal(s)
 		Theme.setTint(goalButton, ORANGE)
 	elseif goal then
 		goalMode = "goal"
-		goalKind = goal.Kind
-		key = goal.Id
-		goalHeader.Text = goal.Kind == "Reinforce" and (s.Credits >= goal.Price and "Reforce agora" or "Próximo reforço") or "Próxima compra"
-		goalHeader.TextColor3 = DUST
+		goalKind, goalEgg = goal.Kind, goal.Id
+		key = goal.Id .. (s.Credits >= goal.Price and "+" or "") -- salta também quando passa a caber no saldo
 		goalName.Text = goal.Name
 		goalDetail.Text = goal.Detail
 		local ratio = math.clamp(s.Credits / goal.Price, 0, 1)
@@ -2408,14 +2488,11 @@ local function updateGoal(s)
 		Theme.tween(goalFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
 		goalStroke.Color = ratio >= 1 and MOSS or SHADOW
 		goalStroke.Thickness = ratio >= 1 and 2 or 1
-		Theme.setText(goalButton, goal.Kind == "Reinforce" and (ratio >= 1 and "Reforçar" or "Ver ferramenta")
-			or ratio >= 1 and "Comprar" or "Abrir loja")
+		Theme.setText(goalButton, goal.Kind == "Reinforce" and "Reforçar" or goal.Kind == "Egg" and "Ir ao OVNI" or "Comprar")
 		Theme.setTint(goalButton, ORANGE)
 	else
 		goalMode = "goal"
 		key = "done"
-		goalHeader.Text = "Catálogo esgotado"
-		goalHeader.TextColor3 = DUST
 		goalName.Text = "Nada mais na loja."
 		goalDetail.Text = "A Orion agradece o serviço."
 		goalAmount.Text = "100%"
@@ -2436,7 +2513,10 @@ local function updateGoal(s)
 		end
 		Theme.pop(goalCard, 0.05)
 	end
-	-- Em telas estreitas o cartão só aparece quando a mochila enche.
+	-- Na tela larga, a barra vira botão quando dá para agir. Na estreita, o
+	-- cartão só aparece com a mochila cheia (e o toque nele mostra o caminho).
+	goalButton.Visible = wideLayout and (full or goal ~= nil and s.Credits >= goal.Price)
+	goalTrack.Visible = not goalButton.Visible
 	goalCard.Visible = wideLayout or full
 end
 
@@ -2527,7 +2607,7 @@ local function showTutorial()
 			or "Siga a linha laranja até a mina, clique num minério e segure." },
 		{ "coin", MUSTARD, "Mochila cheia? A linha leva você até a venda." },
 		{ "shop", ORANGE, "Gaste na Loja Orion: ferramenta e mochila melhores." },
-		{ "egg", PLUM, "Abra um ovo no OVNI. O primeiro pet já dá bônus." },
+		{ "egg", PLUM, "Abra um ovo no OVNI pequeno. O primeiro pet já dá bônus." },
 	}
 	for index, step in ipairs(steps) do
 		local y = 52 + (index - 1) * 48
@@ -2865,10 +2945,48 @@ local function updateAlerts(s)
 	end
 	-- Só fala do mesmo item que o cartão "Próxima compra": um conselho por vez.
 	local goal = nextGoal(s)
-	if fresh and alertsReady and goal and goal.Id == fresh.Id then
+	-- Na tela larga o próprio cartão vira botão: não precisa de aviso no meio.
+	if fresh and alertsReady and not wideLayout and goal and goal.Id == fresh.Id then
 		notify("Já dá para comprar: " .. fresh.Name .. "!", "success")
 	end
 	alertsReady = true
+end
+
+-- ---------- Lista de jogadores do Roblox ----------
+-- No computador ela nasce aberta bem em cima da missão e da próxima compra.
+-- Começa recolhida; a tecla Tab mostra e, daí em diante, o Roblox cuida dela.
+if UserInputService.KeyboardEnabled then
+	local wanted = false
+	local function apply()
+		if not playerGui:GetAttribute("GalaxyCutscene") then
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, wanted)
+		end
+	end
+	apply()
+	-- A cena de entrada devolve a lista como a encontrou: recolhe de novo depois dela.
+	playerGui:GetAttributeChangedSignal("GalaxyCutscene"):Connect(function() task.defer(apply) end)
+	local waiting
+	waiting = UserInputService.InputBegan:Connect(function(input)
+		if input.KeyCode ~= Enum.KeyCode.Tab or playerGui:GetAttribute("GalaxyCutscene") then return end
+		waiting:Disconnect()
+		wanted = true
+		apply()
+	end)
+end
+
+-- ---------- Chat do Roblox ----------
+-- No computador ele abre em cima dos Créditos e das teclas. Aqui vai para o canto de
+-- baixo à direita, menor. No celular fica como o Roblox entrega (fechado).
+if UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled then
+	local function place(chat)
+		if not chat:IsA("ChatWindowConfiguration") then return end
+		chat.HorizontalAlignment = Enum.HorizontalAlignment.Right
+		chat.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		chat.WidthScale, chat.HeightScale = 0.75, 0.6
+	end
+	local TextChatService = game:GetService("TextChatService")
+	for _, child in ipairs(TextChatService:GetChildren()) do place(child) end
+	TextChatService.ChildAdded:Connect(place)
 end
 
 local dailyPrompted = false
@@ -2885,8 +3003,6 @@ ClientState.Subscribe(function(snapshot)
 		else
 			locate("Shop", "PurchaseDesk", "a Loja Orion", true)
 		end
-	elseif snapshot.GoTo == "Pets" then
-		locate("PetShop", "Terminal", "o OVNI", true)
 	end
 	-- Prêmio diário: abre sozinho uma vez por sessão, depois da placa de entrada.
 	if not dailyPrompted and snapshot.DailyAvailable then
@@ -2954,21 +3070,14 @@ ClientState.Subscribe(function(snapshot)
 		Theme.pop(cargoPill.frame, 0.12)
 	end
 	wasFull = full
-	if previous then
-		for _, entry in ipairs(oreList) do
-			local gained = (snapshot.Items[entry.id] or 0) - (previous.Items[entry.id] or 0)
-			if gained > 0 then
-				floatFrom(cargoPill, "+" .. gained .. " " .. entry.ore.Name, CHALK)
-			end
-		end
-	end
 
 	-- Poder: valor total e progresso do treino até o limite da mochila.
 	powerPill.value.Text = Theme.compact(snapshot.Power)
 	local maxed = snapshot.TrainingPower >= snapshot.PowerCap
-	powerPill.caption.Text = string.format("Poder, treino %d/%d", snapshot.TrainingPower, snapshot.PowerCap)
+	-- Treino completo não precisa de contagem nem de barra: some até o limite subir.
+	powerPill.caption.Text = maxed and "Poder" or string.format("Poder, treino %d/%d", snapshot.TrainingPower, snapshot.PowerCap)
+	powerPill.track.Visible = not maxed
 	setFill(trainingFill, maxed and 1 or snapshot.TrainingClicks / Config.TrainingClicksPerPoint)
-	trainingFill.BackgroundColor3 = maxed and MUSTARD or DUST
 	if previous and snapshot.Power > previous.Power then
 		Theme.pop(powerPill.frame, 0.1)
 	end
@@ -2977,7 +3086,6 @@ ClientState.Subscribe(function(snapshot)
 	for kind, left in pairs(snapshot.Boosts or {}) do boostRemaining[kind] = left end
 	paintBoosts()
 
-	playerGui:SetAttribute("GalaxyToolName", snapshot.ToolName)
 	-- Poder atual para as placas dos minérios (apresentação; o servidor calcula o dano).
 	playerGui:SetAttribute("GalaxyPower", snapshot.Power)
 	updateGoal(snapshot)

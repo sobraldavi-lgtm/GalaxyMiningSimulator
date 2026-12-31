@@ -382,19 +382,19 @@ task.spawn(function()
 end)
 
 -- ---------- Títulos de zona ----------
+local POST_NOTE = "Paga " .. math.round(Config.SalePost.Rate * 100) .. "% do preço, sem caminhada"
 -- { nome, subtítulo, caminho, raio, cor da etiqueta, [planeta] }
 local zones = {
 	{ "Praça Orion", "Ponto de chegada de Terra Nova", { "Arrival", "LandingPad" }, 20, PAL.Petrol },
 	-- A caverna vem antes da mina: fica dentro do raio da mina.
 	{ "Caverna Azul", "Tem um sinal estranho aqui dentro", { "Cave", "BackWall" }, 14, PAL.Petrol },
-	{ "Posto de Venda", "Paga 90% do preço, sem caminhada", { "SalePosts", "PostEast", "Counter" }, 11, PAL.Mustard },
-	{ "Posto de Venda", "Paga 90% do preço, sem caminhada", { "SalePosts", "PostWest", "Counter" }, 11, PAL.Mustard },
+	{ "Posto de Venda", POST_NOTE, { "SalePosts", "PostEast", "Counter" }, 11, PAL.Mustard },
+	{ "Posto de Venda", POST_NOTE, { "SalePosts", "PostWest", "Counter" }, 11, PAL.Mustard },
 	{ Config.Pit.Name, "Quem cavou isto?", { "Pit", "Lever" }, 13, PAL.Plum },
 	{ "Cratera", "Toque o gongo para chamar o guardião", { "MeteorSite", "Pad" }, 16, PAL.Brick },
 	{ "Mina de Terra Nova", "Ferro, cobre e cristal", { "MiningAreas", "MiningPlatform" }, 38, PAL.Orange },
-	{ "Loja Orion", "Ferramentas, mochilas e ovos", { "Shop", "Floor" }, 30, PAL.Mustard },
+	{ "Loja Orion", "Ferramentas e mochilas", { "Shop", "Floor" }, 30, PAL.Mustard },
 	{ "Estação de Venda", "Minério vira Créditos", { "SaleStation", "Counter" }, 22, PAL.Moss },
-	{ "Estação de Pets", "OVNI de resgate e ovos", { "PetShop", "Terminal" }, 30, PAL.Plum },
 	{ "Hangar Orion", "A Orion Scout aguarda", { "Hangar", "LandingPad" }, 34, PAL.Brick },
 }
 -- Cor de etiqueta: tom do MiningConfig, mais fosco (tinta, não neon).

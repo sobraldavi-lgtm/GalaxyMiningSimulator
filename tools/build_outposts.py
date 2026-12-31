@@ -33,7 +33,7 @@ def post(pl, name, at, face, code):
     m["Floor"] = pl.part(k + "/Floor", p(0, 0.62, 0), (13, 0.24, 11), CONCRETE, "Concrete", orient=(0, yaw, 0), query=False,
                          CastShadow=False, wear=0.06)
     counter = pl.part(k + "/Counter", p(0, 2.2, 0), (6, 3, 2.4), MUSTARD, "Metal", orient=(0, yaw, 0), wear=0.05)
-    counter["Panel"] = screen_gui("PAGA 90%", "Front")
+    counter["Panel"] = screen_gui("PAGA 95%", "Front")
     m["Counter"] = counter
     m["CounterTop"] = pl.part(k + "/CounterTop", p(0, 3.8, 0), (6.6, 0.25, 3), GRAPHITE, "Metal", orient=(0, yaw, 0), query=False)
     # caçamba atrás do balcão, com minério dentro

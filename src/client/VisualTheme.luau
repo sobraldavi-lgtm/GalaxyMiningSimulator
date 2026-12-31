@@ -871,6 +871,12 @@ iconDrawers.mission = function(p, accent, ink, light)
 	p:mark(11, 17, 11, 2, ink, 0, -4)
 	p:mark(11.5, 22, 7, 2, ink, 0, -4)
 end
+iconDrawers.menu = function(p, accent, ink, light)
+	p:fill(4, 4, 11, 11, light, 2)
+	p:fill(17, 4, 11, 11, accent, 2)
+	p:fill(4, 17, 11, 11, accent, 2)
+	p:fill(17, 17, 11, 11, light, 2)
+end
 iconDrawers.settings = function(p, accent, ink, light)
 	for _, y in ipairs({ 7, 15, 23 }) do
 		p:fill(4, y, 24, 3, light, 1)
@@ -941,6 +947,11 @@ iconDrawers.target = function(p, accent, ink, light)
 	p:mark(8, 8, 16, 16, accent, 8)
 	p:mark(12, 12, 8, 8, light, 4)
 	p:mark(14.5, 14.5, 3, 3, ink, 1.5)
+end
+-- Já tenho: um V grosso.
+iconDrawers.check = function(p, accent)
+	p:fill(4.5, 17, 12, 6, accent, 2, 45)
+	p:fill(9, 12.5, 21, 6, accent, 2, -49)
 end
 iconDrawers.sound = function(p, accent, ink, light)
 	p:fill(4, 12, 7, 9, light, 1)

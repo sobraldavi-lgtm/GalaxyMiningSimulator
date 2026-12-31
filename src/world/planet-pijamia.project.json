@@ -8008,6 +8008,15 @@
     },
     "Pit": {
       "$path": "pit-pijamia.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-pijamia.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-pijamia-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-pijamia-grande.project.json"
     }
   }
 }

@@ -41,11 +41,11 @@ end
 local sign = Instance.new("BillboardGui")
 sign.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 sign.Name = "GalaxyCrackSign"
-sign.Size = UDim2.fromOffset(136, 40)
+sign.Size = UDim2.fromOffset(112, 32)
 sign.StudsOffset = Vector3.new(0, 7.4, 0)
 sign.AlwaysOnTop = true
 sign.LightInfluence = 0
-sign.MaxDistance = 70
+sign.MaxDistance = 45
 sign.ResetOnSpawn = false
 sign.Enabled = false
 sign.Parent = playerGui
@@ -58,14 +58,14 @@ do
 	Theme.round(card, 5)
 	Theme.stroke(card, C.Ink, 2)
 	card.Parent = sign
-	local icon = Theme.badge(card, "crack", HOT, 38)
+	local icon = Theme.badge(card, "crack", HOT, 30)
 	icon.AnchorPoint = Vector2.new(0, 0.5)
 	icon.Position = UDim2.new(0, -14, 0.5, 0)
-	local label = Theme.label(card, "Dano " .. string.format("%.1f", Config.Crack.Factor):gsub("%.", ",") .. "x", 16, C.Ink)
+	local label = Theme.label(card, "Dano " .. string.format("%.1f", Config.Crack.Factor):gsub("%.", ",") .. "x", 14, C.Ink)
 	label.Font = Theme.Font.Label
-	label.Position = UDim2.fromOffset(26, 0)
-	label.Size = UDim2.new(1, -30, 1, 0)
-	Theme.fitText(label, 16, 9)
+	label.Position = UDim2.fromOffset(18, 0)
+	label.Size = UDim2.new(1, -22, 1, 0)
+	Theme.fitText(label, 14, 9)
 end
 
 local glow -- anel no chão, que respira
@@ -133,7 +133,9 @@ local function jump(from, to)
 	up:Play()
 end
 
+local struck, struckAt -- último depósito golpeado: quem já está nele não precisa da placa
 ReplicatedStorage:WaitForChild("MiningRequest").OnClientEvent:Connect(function(result)
+	if result.Target then struck, struckAt = result.Target, os.clock() end
 	local base = result.Crack
 	if base == nil or base == pointer.Value then return end
 	local old = pointer.Value
@@ -157,7 +159,7 @@ RunService.Heartbeat:Connect(function(dt)
 		forget()
 		return
 	end
-	sign.Enabled = not playerGui:GetAttribute("GalaxyMenuOpen")
+	sign.Enabled = not playerGui:GetAttribute("GalaxyMenuOpen") and not (struck == base and os.clock() - struckAt < 1.5)
 	local still = reduced()
 	local clock = os.clock()
 	if glow and not still then glow.Transparency = 0.55 + math.sin(clock * 5) * 0.2 end

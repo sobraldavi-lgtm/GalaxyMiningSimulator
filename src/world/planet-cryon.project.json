@@ -7506,6 +7506,15 @@
     },
     "Pit": {
       "$path": "pit-cryon.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-cryon.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-cryon-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-cryon-grande.project.json"
     }
   }
 }

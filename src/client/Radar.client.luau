@@ -72,7 +72,9 @@ local terraPoints = {
 	{ "Mina", { "MiningAreas", "MiningPlatform" }, P.Orange, "pickaxe" },
 	{ "Loja", { "Shop", "Floor" }, P.Bone, "shop" },
 	{ "Venda", { "SaleStation", "Counter" }, P.Mustard, "coin" },
-	{ "Pets", { "PetShop", "Terminal" }, P.Moss, "egg" },
+	{ "OVNI pequeno", { "PetShopSmall", "Terminal" }, P.Moss, "egg" },
+	{ "OVNI médio", { "PetShop", "Terminal" }, P.Moss, "egg" },
+	{ "OVNI grande", { "PetShopBig", "Terminal" }, P.Moss, "egg" },
 	{ "Hangar", { "Hangar", "LandingPad" }, P.Teal, "rocket" },
 	{ "Posto leste", { "SalePosts", "PostEast", "Counter" }, P.Mustard, "coin" },
 	{ "Posto oeste", { "SalePosts", "PostWest", "Counter" }, P.Mustard, "coin" },
@@ -84,6 +86,9 @@ local planetPoints = {
 	{ "Mina", { "MiningPlatform" }, P.Orange, "pickaxe" },
 	{ "Loja", { "ShopTerminal" }, P.Bone, "shop" },
 	{ "Venda", { "SaleStation", "Counter" }, P.Mustard, "coin" },
+	{ "OVNI pequeno", { "PetShopSmall", "Terminal" }, P.Moss, "egg" },
+	{ "OVNI médio", { "PetShop", "Terminal" }, P.Moss, "egg" },
+	{ "OVNI grande", { "PetShopBig", "Terminal" }, P.Moss, "egg" },
 	{ "Nave", { "ShipTerminal" }, P.Teal, "rocket" },
 	{ "Cratera", { "MeteorSite", "Pad" }, P.Brick, "meteor", true },
 	{ "Gongo", { "MeteorSite", "Gong" }, P.Mustard, "crown" },
@@ -112,8 +117,9 @@ gui.Parent = playerGui
 
 local dial = Instance.new("Frame")
 dial.Name = "Radar"
-dial.AnchorPoint = Vector2.new(1, 1)
-dial.Position = UDim2.new(1, -14, 1, -42)
+-- Abaixo da missão, da próxima compra e das faixas de evento: o canto de baixo é do chat.
+dial.AnchorPoint = Vector2.new(1, 0)
+dial.Position = UDim2.new(1, -14, 0, 250)
 dial.Size = UDim2.fromOffset(RADIUS * 2 + 16, RADIUS * 2 + 16)
 local bezel = plate(dial, P.Charcoal, 999)
 bezel.Color = P.Graphite
@@ -184,8 +190,8 @@ end
 
 -- Legenda do ponto mais próximo, abaixo do radar.
 local caption = text(gui, "", 12, P.Chalk, MONO)
-caption.AnchorPoint = Vector2.new(1, 1)
-caption.Position = UDim2.new(1, -14, 1, -42 - (RADIUS * 2 + 16) - 6)
+caption.AnchorPoint = Vector2.new(1, 0)
+caption.Position = UDim2.new(1, -14, 0, 250 + (RADIUS * 2 + 16) + 6)
 caption.Size = UDim2.fromOffset(RADIUS * 2 + 16, 18)
 caption.TextWrapped = false
 plate(caption, P.Charcoal, 3)
@@ -193,8 +199,8 @@ caption:SetAttribute("ClickThrough", true) -- não bloqueia o golpe no mundo
 
 local function visible()
 	local size = gui.AbsoluteSize
-	-- Só em telas largas e altas (não disputa espaço em celulares) e fora de menus.
-	return size.X >= 900 and size.Y >= 640 and not playerGui:GetAttribute("GalaxyMenuOpen")
+	-- Desligado de início (Ajustes > Radar). Só em telas largas e altas e fora de menus.
+	return playerGui:GetAttribute("GalaxyShowRadar") == true and size.X >= 900 and size.Y >= 640 and not playerGui:GetAttribute("GalaxyMenuOpen")
 end
 
 local elapsed = 0

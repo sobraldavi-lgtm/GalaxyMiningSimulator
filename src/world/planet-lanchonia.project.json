@@ -7733,6 +7733,15 @@
     },
     "Pit": {
       "$path": "pit-lanchonia.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-lanchonia.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-lanchonia-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-lanchonia-grande.project.json"
     }
   }
 }

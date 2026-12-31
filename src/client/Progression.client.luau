@@ -111,7 +111,7 @@ syncVisibility()
 local xpBar = Instance.new("Frame")
 xpBar.Name = "Experience"
 xpBar.AnchorPoint = Vector2.new(0.5, 0)
-plate(xpBar, P.Graphite, 4)
+local xpEdge = plate(xpBar, P.Graphite, 4)
 xpBar.Parent = gui
 local xpLimit = Instance.new("UISizeConstraint")
 xpLimit.MaxSize = Vector2.new(440, 30)
@@ -150,6 +150,13 @@ fragments.Position = UDim2.new(1, -10, 0.5, 0)
 fragments.Size = UDim2.fromOffset(70, 20)
 fragments.TextXAlignment = Enum.TextXAlignment.Right
 Theme.fitText(fragments, 14, 9)
+-- Tela larga: só a plaqueta e uma linha fina; os números aparecem com o mouse em cima.
+local xpHover = false
+local function xpDetails()
+	xpText.Visible = xpHover or xpBar.BackgroundTransparency == 0
+end
+xpBar.MouseEnter:Connect(function() xpHover = true xpDetails() end)
+xpBar.MouseLeave:Connect(function() xpHover = false xpDetails() end)
 
 -- ---------- Rastreador de missão ----------
 local tracker = Instance.new("TextButton")
@@ -163,15 +170,10 @@ local trackerBadgeHolder = Instance.new("Frame")
 trackerBadgeHolder.BackgroundTransparency = 1
 trackerBadgeHolder.Size = UDim2.fromOffset(48, 48)
 trackerBadgeHolder.Parent = tracker
-local trackerHeader = text(tracker, "", 11, P.Dust, MONO)
-trackerHeader.TextXAlignment = Enum.TextXAlignment.Left
-local trackerTitle = text(tracker, "", 16, P.Chalk)
-trackerTitle.TextXAlignment = Enum.TextXAlignment.Left
-Theme.fitText(trackerTitle, 16, 9)
-local trackerGoal = text(tracker, "", 11, P.Dust)
-trackerGoal.Font = Theme.Font.Body
+-- Uma linha só: o que fazer agora. Nome e número da missão ficam na janela Missões.
+local trackerGoal = text(tracker, "", 15, P.Chalk)
 trackerGoal.TextXAlignment = Enum.TextXAlignment.Left
-Theme.fitText(trackerGoal, 11, 7)
+Theme.fitText(trackerGoal, 15, 9)
 local trackerTrack = Instance.new("Frame")
 trackerTrack.Parent = tracker
 local trackerFill = Instance.new("Frame")
@@ -198,10 +200,10 @@ tracker.Activated:Connect(function()
 end)
 
 -- ---------- Aviso de modo de teste (sem DataStore) ----------
-local testChip = tag(gui, "Modo de teste. Progresso não é salvo.", 11, P.Mustard, P.Ink, Theme.Font.Label)
+local testChip = tag(gui, "Teste: não salva", 11, P.Mustard, P.Ink, Theme.Font.Label)
 testChip.AnchorPoint = Vector2.new(1, 1)
 testChip.Position = UDim2.new(1, -10, 1, -10)
-testChip.Size = UDim2.fromOffset(240, 22)
+testChip.Size = UDim2.fromOffset(118, 20)
 testChip.Visible = false
 testChip:SetAttribute("ClickThrough", true) -- não bloqueia o golpe no mundo
 
@@ -418,33 +420,37 @@ local function layout()
 	-- Celular deitado (estreito mas largo o bastante): nível e missão no canto
 	-- direito, instrumentos no esquerdo; o meio da tela fica para o jogo.
 	local split = not wide and size.X >= 560
-	xpBar.Position = wide and UDim2.fromOffset(248, 76) or split and UDim2.new(0.75, 4, 0, 6)
+	-- Tela larga: uma linha logo abaixo dos instrumentos, sem chapa atrás.
+	xpBar.Position = wide and UDim2.fromOffset(210, 64) or split and UDim2.new(0.75, 4, 0, 6)
 		or UDim2.new(0.5, 40, 0, 72)
-	xpBar.Size = wide and UDim2.fromOffset(440, 30) or split and UDim2.new(0.5, -40, 0, 28) or UDim2.new(1, -116, 0, 28)
+	xpBar.Size = wide and UDim2.fromOffset(396, 20) or split and UDim2.new(0.5, -40, 0, 28) or UDim2.new(1, -116, 0, 28)
+	xpBar.BackgroundTransparency = wide and 1 or 0
+	xpEdge.Enabled = not wide
+	fragments.Visible = not wide -- na larga, o saldo fica na aba Fragmentos da loja
+	levelBadge.Position = UDim2.new(0, wide and 0 or -12, 0.5, 0)
+	levelBadge.Size = wide and UDim2.fromOffset(34, 20) or UDim2.fromOffset(40, 30)
+	xpTrack.AnchorPoint = Vector2.new(0, 0.5)
+	xpTrack.Position = UDim2.new(0, wide and 40 or 32, 0.5, 0)
+	xpTrack.Size = wide and UDim2.new(1, -40, 0, 12) or UDim2.new(1, -112, 1, -12)
+	xpDetails()
 	tracker.AnchorPoint = (wide or split) and Vector2.new(1, 0) or Vector2.new(0.5, 0)
-	tracker.Position = wide and UDim2.new(1, -14, 0, 74) or split and UDim2.new(1, -10, 0, 40)
+	tracker.Position = wide and UDim2.new(1, -14, 0, 8) or split and UDim2.new(1, -10, 0, 40)
 		or UDim2.new(0.5, 34, 0, 106)
-	tracker.Size = wide and UDim2.fromOffset(250, 104) or split and UDim2.new(0.36, 0, 0, 50)
+	tracker.Size = wide and UDim2.fromOffset(250, 58) or split and UDim2.new(0.36, 0, 0, 50)
 		or UDim2.new(1, -92, 0, 50)
 	local trackerLimit = tracker:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", tracker)
-	trackerLimit.MaxSize = Vector2.new(wide and 250 or 420, 104)
+	trackerLimit.MaxSize = Vector2.new(wide and 250 or 420, 58)
 	-- Canto inferior livre para o botão Minerar no celular.
-	testChip.AnchorPoint = wide and Vector2.new(1, 1) or split and Vector2.zero or Vector2.new(0, 1)
-	testChip.Position = wide and UDim2.new(1, -10, 1, -10) or split and UDim2.fromOffset(8, 124) or UDim2.new(0, 12, 1, -80)
-	trackerHeader.Visible = wide
-	trackerGoal.Visible = wide
-	trackerBadgeHolder.Position = wide and UDim2.fromOffset(10, 28) or UDim2.fromOffset(6, 1)
-	local left = wide and 66 or 58
-	trackerHeader.Position = UDim2.fromOffset(14, 8)
-	trackerHeader.Size = UDim2.new(1, -28, 0, 14)
-	trackerTitle.Position = UDim2.fromOffset(left, wide and 28 or 4)
-	trackerTitle.Size = UDim2.new(1, -(left + 10), 0, 20)
-	trackerGoal.Position = UDim2.fromOffset(left, 50)
-	trackerGoal.Size = UDim2.new(1, -(left + 10), 0, 14)
-	trackerTrack.Position = UDim2.fromOffset(left, wide and 72 or 28)
-	trackerTrack.Size = UDim2.new(1, -(left + 12), 0, wide and 18 or 14)
-	-- Acima do painel de mineração e à esquerda do selo de combo.
-	dialog.Position = wide and UDim2.new(0, 206, 1, -128) or split and UDim2.new(0.2, 0, 1, -92) or UDim2.new(0, 26, 1, -170)
+	testChip.AnchorPoint = wide and Vector2.zero or split and Vector2.zero or Vector2.new(0, 1)
+	testChip.Position = wide and UDim2.fromOffset(418, 10) or split and UDim2.fromOffset(8, 124) or UDim2.new(0, 12, 1, -92)
+	trackerBadgeHolder.Position = wide and UDim2.fromOffset(5, 5) or UDim2.fromOffset(6, 1)
+	local left = wide and 60 or 58
+	trackerGoal.Position = UDim2.fromOffset(left, 3)
+	trackerGoal.Size = UDim2.new(1, -(left + 10), 0, wide and 30 or 23)
+	trackerTrack.Position = UDim2.fromOffset(left, wide and 36 or 28)
+	trackerTrack.Size = UDim2.new(1, -(left + 12), 0, 14)
+	-- Canto inferior esquerdo, abaixo das teclas: longe do minério e do personagem.
+	dialog.Position = wide and UDim2.new(0, 24, 1, -14) or split and UDim2.new(0.2, 0, 1, -92) or UDim2.new(0, 26, 1, -170)
 	dialog.Size = wide and UDim2.fromOffset(340, 92) or split and UDim2.new(0.5, 0, 0, 72) or UDim2.new(1, -40, 0, 84)
 	local dialogLimit = dialog:FindFirstChildOfClass("UISizeConstraint") or Instance.new("UISizeConstraint", dialog)
 	dialogLimit.MaxSize = Vector2.new(420, 92)
@@ -494,9 +500,7 @@ local function drawTracker(s)
 	trackerTab = request and "Diário" or mission and SKY_TABS[mission.Kind]
 	if request then
 		local ore = Config.Ores[item.Ore]
-		trackerHeader.Text = "PEDIDO DA VÓ " .. s.Pot.Done + 1 .. "/" .. #Config.Pot.Items
-		trackerTitle.Text = item.Name
-		trackerGoal.Text = "Minere " .. ore.Name .. " em " .. ArtStyle.oreWorld(item.Ore)
+		trackerGoal.Text = "Vó: minere " .. ore.Name .. " em " .. ArtStyle.oreWorld(item.Ore)
 		trackerCount.Text = have .. "/" .. item.Count
 		Theme.tween(trackerFill, Theme.Motion.Enter, { Size = UDim2.fromScale(math.clamp(have / item.Count, 0, 1), 1) })
 		local key = "pot" .. item.Ore
@@ -509,10 +513,7 @@ local function drawTracker(s)
 	end
 	if contract then
 		local label, icon, color = ArtStyle.contract(contract)
-		trackerHeader.Text = "CONTRATO ORION"
-		trackerTitle.Text = label
-		trackerGoal.Text = (contract.Credits > 0 and ("+" .. Theme.compact(contract.Credits) .. " Cr   ") or "")
-			.. "+" .. contract.Fragments .. " frag."
+		trackerGoal.Text = label
 		trackerCount.Text = Theme.compact(contract.Progress) .. "/" .. Theme.compact(contract.Count)
 		Theme.tween(trackerFill, Theme.Motion.Enter, { Size = UDim2.fromScale(math.clamp(contract.Progress / contract.Count, 0, 1), 1) })
 		local key = "contract" .. contract.Kind .. tostring(contract.Target) .. contract.Count
@@ -524,8 +525,6 @@ local function drawTracker(s)
 		end
 	end
 	if mission then
-		trackerHeader.Text = string.format("MISSÃO %d/%d", s.MissionIndex, #Config.Missions)
-		trackerTitle.Text = mission.Title
 		trackerGoal.Text = mission.Kind == "Pot" and wait and wait > 0 and "A Vó liga de novo daqui a pouco" or mission.Goal
 		local current, goal, progressText = ArtStyle.missionProgress(mission, s)
 		trackerCount.Text = progressText
@@ -1037,7 +1036,7 @@ local function terraNovaText()
 	for _, zone in ipairs(Config.Zones) do
 		if not zone.Planet then table.insert(names, zone.Name) end
 	end
-	return table.concat(names, ", ") .. ". OVNI de resgate e Loja Orion."
+	return table.concat(names, ", ") .. ". Três OVNIs de pets e a Loja Orion."
 end
 
 refreshHangar = function()

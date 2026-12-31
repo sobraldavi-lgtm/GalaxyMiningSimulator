@@ -98,7 +98,7 @@ local oreCount = 0
 for _ in pairs(Config.Ores) do oreCount += 1 end
 equal(oreCount, 39, "9 minérios de Terra Nova + 30 dos planetas")
 equal(#Config.Pets, 50, "6 pets de Terra Nova + 44 dos planetas")
-equal(#Config.Eggs, 13, "3 ovos de Terra Nova + 10 dos planetas")
+equal(#Config.Eggs, 33, "Três ovos em cada um dos onze mundos")
 local pets = InventoryModel.new(Config)
 pets.credits = 100
 equal(pets:HatchEgg("NovaEgg"), false, "Ovo Supernova sem saldo")

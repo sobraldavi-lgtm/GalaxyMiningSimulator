@@ -77,7 +77,7 @@
                     [1, 0]
                   ]
                 },
-                "Text": "PAGA 90%",
+                "Text": "PAGA 95%",
                 "TextColor3": [1.0, 0.702, 0.42],
                 "TextScaled": true,
                 "TextWrapped": true,
@@ -719,7 +719,7 @@
                     [1, 0]
                   ]
                 },
-                "Text": "PAGA 90%",
+                "Text": "PAGA 95%",
                 "TextColor3": [1.0, 0.702, 0.42],
                 "TextScaled": true,
                 "TextWrapped": true,

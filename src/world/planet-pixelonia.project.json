@@ -8976,6 +8976,15 @@
     },
     "Pit": {
       "$path": "pit-pixelonia.project.json"
+    },
+    "PetShop": {
+      "$path": "pets-pixelonia.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-pixelonia-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-pixelonia-grande.project.json"
     }
   }
 }
