@@ -67,10 +67,6 @@ local function text(parent, value, size, color, font)
 end
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-local folder = Instance.new("Folder")
-folder.Name = "GalaxyPrompts"
-folder.Parent = playerGui
-
 -- Cor de cada terminal, pelo nome do prompt criado no servidor.
 local accents = {
 	SellMinerals = P.Mustard,
@@ -141,7 +137,7 @@ local function build(prompt, inputType)
 	billboard.ResetOnSpawn = false
 	billboard.Active = true
 	billboard.Adornee = prompt.Parent
-	billboard.Parent = folder
+	billboard.Parent = playerGui -- nunca numa pasta: ao renascer, o Roblox apagaria os avisos
 
 	local root = Instance.new("Frame")
 	root.BackgroundTransparency = 1
@@ -244,7 +240,8 @@ end
 
 ProximityPromptService.PromptShown:Connect(function(prompt, inputType)
 	if prompt.Style ~= Enum.ProximityPromptStyle.Custom then return end
-	if prompt.Name:match("^OpenPets") then return end -- os OVNIs têm painel próprio (EggStands.client)
+	-- OVNIs e Máquina de Fusão têm painel próprio (EggStands.client e FusionStand.client)
+	if prompt.Name:match("^OpenPets") or prompt.Name == "FusePets" then return end
 	if active[prompt] then active[prompt].gui:Destroy() end
 	active[prompt] = build(prompt, inputType)
 end)

@@ -82,6 +82,11 @@ O usuário jogou 32 minutos e achou a tela poluída. Regra desde então: **o mei
 - Avisos do tipo "+1 minério", "venda feita" e "poder +1" saíram: o contador já mostra.
 - Painéis fixos cobrem cerca de 7% de uma janela de 1593×701. `cenario_ovnis` falha se passarem de 9%, se um cobrir outro ou se houver mais de quatro teclas.
 
+- **Nada em pasta dentro da `PlayerGui`:** ao renascer, o Roblox apaga dela tudo que não é uma tela direta com `ResetOnSpawn = false`. Painéis vão direto na
+  `PlayerGui`; sinais entre scripts (`ObjectValue`, `BindableEvent`) ficam no jogador. `cenario_renascer` falha se alguém esquecer.
+- **Painéis das estruturas** (`StandPanel.luau`): os OVNIs e a Máquina de Fusão não abrem menu. O painel fica ao lado da estrutura, desvia dos cartões do alto e, no
+  toque, a própria tecla desenhada é o botão. No celular em pé ele sobe, e durante a fusão desce, para não tapar o pet nascendo.
+
 ## Telas
 
 - **Carregamento** (`src/first/Loading.client.luau`, em ReplicatedFirst): céu estrelado, planeta com anel e lua orbitando, logotipo, barra de progresso e dicas.

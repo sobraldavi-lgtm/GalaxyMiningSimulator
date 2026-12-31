@@ -134,12 +134,15 @@ jobs:
           PARTE=3/3 python3 tools/simulador/simular.py tools/simulador/cenario_ovnis_mundos.luau
           wait $parte1
           wait $parte2
+          python3 tools/simulador/simular.py tools/simulador/cenario_fusao.luau & fusao=$!
           python3 tools/simulador/simular.py tools/simulador/cenario_conferencia.luau & conferencia=$!
           python3 tools/simulador/simular.py tools/simulador/cenario_meteoro_perdido.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_renascer.luau
           wait $buraco
           wait $fundo
           wait $desafio
           wait $conferencia
+          wait $fusao
 
       # Dez bots, um de cada perfil, por uma hora virtual: o jogo continua andando com vários jogadores.
       - name: Bots jogando (amostra)

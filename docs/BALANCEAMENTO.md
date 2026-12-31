@@ -8,7 +8,7 @@ jogadores reais; ajuste depois dos primeiros testes.
 
 - Golpes necessários = ⌈resistência ÷ poder total⌉ (GDD). Intervalo mínimo de **0,2 s**
   entre golpes aceitos pelo servidor; alcance de **18 studs** com linha de visão.
-- Poder total = poder da ferramenta × (1 + 4% por reforço) × (1 + bônus dos pets, máx. +170.000%) × (1 + Núcleo
+- Poder total = poder da ferramenta × (1 + 4% por reforço) × (1 + bônus dos pets, máx. +230.000%) × (1 + Núcleo
   Estelar) × (1 + relíquias) × (1 + constelações + cachecol) × (Boost de Mineração ×2, se ativo) × (evento Turbo Coletivo) + treino (cliques, até o limite da mochila).
 - Depósitos renovam imediatamente (decisão do usuário); cada jogador tem o próprio progresso.
 
@@ -131,12 +131,12 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 
   Cada ovo médio de planeta custa ≈ 2–4 min de mineração na fase dele (abrir 3 de uma vez).
 - **Espaços de pet:** 1 no início, 2 no nível 4 (GDD), 3 no nível 8; +2 com o passe.
-  Bônus somados, teto de +170.000% (era +125.000%), para as estrelas valerem também nos pets de Brainrot.
+  Bônus somados, teto de +230.000% (era +170.000%), para os três melhores pets de Brainrot caberem no nível da Galáxia (2 × 1.130 = 2.260).
 - **Reforço de ferramenta** (`Reinforce`): +4% de poder por nível, até +20%. Cada nível custa 5%, 7%, 9%, 12% e 15% do preço da própria
   ferramenta. O limite é +20% porque, no fim de Terra Nova, uma ferramenta é só 23% melhor que a anterior: com mais que isso, comprar a
   próxima deixaria o jogador mais fraco.
-- **Estrelas** (`PetStars`): até 5 por pet, cada uma com +5% do bônus original dele (era +10% até 31/12/2026). Com três OVNIs por mundo os bots
-  abrem 40% mais ovos e juntam mais estrelas; a +10% a campanha encurtava quase uma hora.
+- **Fusão** (`PetFusion`): cinco repetidos sobem um nível: +25%, +50% e +100% do bônus original do pet. No nível 1 cada repetido vale os mesmos
+  5% da estrela que ele substitui, só que tudo de uma vez, na quinta. O salto maior fica no último nível, que pede quinze repetidos.
 
 ## Guardiões, rachadura e eventos (29/12/2026)
 

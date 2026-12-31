@@ -301,9 +301,9 @@ return table.freeze({
 		table.freeze({ Id = "ToRecreio", Title = "Bateu o sinal", Kind = "Zone", Target = "Recreio", Count = 1,
 			Goal = "Compre a licença de Recreio", Credits = 3400000000, Fragments = 7,
 			Orbi = "Existe um planeta onde o recreio não acaba. Só cuidado com a Prova Surpresa." }),
-		table.freeze({ Id = "MidRecreio", Title = "Aluno repetente", Kind = "Star", Count = 4,
-			Goal = "Junte 4 estrelas nos pets com ovos repetidos", Credits = 4000000000, Fragments = 4,
-			Orbi = "Pet repetido não é azar, é reforço! Cada repetido dá uma estrela ao pet. Junte quatro." }),
+		table.freeze({ Id = "MidRecreio", Title = "Aluno repetente", Kind = "Fuse", Count = 1,
+			Goal = "Junte 5 pets repetidos e faça uma fusão", Credits = 4000000000, Fragments = 4,
+			Orbi = "Pet repetido não é azar, é ingrediente! Junte cinco do mesmo e leve à Máquina de Fusão: sai um pet de Ouro." }),
 		table.freeze({ Id = "BossRecreio", Title = "Valendo nota", Kind = "Guardian", Target = "Recreio", Count = 1,
 			Goal = "Vença a Prova Final na cratera de Recreio", Credits = 8000000000, Fragments = 4,
 			Orbi = "A Prova Final está solta na cratera. É sem consulta. Estude os golpes dela e passe direto." }),
@@ -462,9 +462,14 @@ return table.freeze({
 		table.freeze({ Id = "Brainrot", Name = "Don Sessentassete Supremo", Short = "Don Supremo", Look = "sixseven", Color = "#FFD21F", Health = 74000000000000000, Attacks = table.freeze({ "Wave", "Slam", "Sweep", "Wave" }), Relic = "O Terceiro Número",
 			Lines = table.freeze({ "SEEEEIS... SETEEEEEE!", "Quantos golpes faltam? Uns 67.", "Você venceu. Nota: 6 e 7." }) }),
 	}),
-	-- Estrelas: pet repetido sobe uma estrela no pet que você já tem (até Max) e cada
-	-- uma soma Bonus × o bônus original dele. Continua devolvendo parte do preço.
-	PetStars = table.freeze({ Max = 5, Bonus = 0.05 }),
+	-- Fusão (ideia do usuário): pet repetido fica guardado junto do que você já tem e, a cada
+	-- Copies repetidos, a Máquina de Fusão do mundo sobe um nível dele. Bonus soma ao bônus
+	-- original (não acumula: Galáxia é o dobro). O repetido continua devolvendo parte do preço.
+	PetFusion = table.freeze({ Copies = 5, Range = 20, Levels = table.freeze({
+		table.freeze({ Id = "Gold", Name = "de Ouro", Bonus = 0.25, Color = "#FFC53D" }),
+		table.freeze({ Id = "Crystal", Name = "de Cristal", Bonus = 0.5, Color = "#7FE3FF" }),
+		table.freeze({ Id = "Galaxy", Name = "da Galáxia", Bonus = 1, Color = "#A66BFF" }),
+	}) }),
 	-- Reforço: melhora a ferramenta que está na mão, de +1 a +5, em qualquer lugar.
 	-- Costs = parte do preço da própria ferramenta. Vale só para ela: a próxima começa
 	-- do zero, e por isso toda ferramenta tem de ser melhor que a anterior com +5.
@@ -672,7 +677,7 @@ return table.freeze({
 	-- fora do jogo. O prêmio é calculado na partida e espera para sempre: ninguém perde
 	-- nada por demorar a voltar. Pay = Rate × minutos × OresPerMinute × melhor minério.
 	Expeditions = table.freeze({
-		Zone = "West", Slots = 2, OresPerMinute = 4, StarPay = 0.05,
+		Zone = "West", Slots = 2, OresPerMinute = 4, LevelPay = 0.2,
 		Options = table.freeze({
 			table.freeze({ Id = "Walk", Name = "Passeio", Minutes = 15, Rate = 1, Cores = 1 }),
 			table.freeze({ Id = "Trip", Name = "Viagem", Minutes = 60, Rate = 0.8, Cores = 4 }),
@@ -750,13 +755,14 @@ return table.freeze({
 	}),
 	-- Espaços de pet equipados: 1 no início e mais por nível de explorador
 	-- (GDD: segundo espaço no nível 4). O passe "Espaços de Pet" soma PassBonus.
-	-- Os bônus de poder dos pets equipados são somados e limitados a BonusCap (+170.000%).
+	-- Os bônus de poder dos pets equipados são somados e limitados a BonusCap (+230.000%).
 	PetSlots = table.freeze({
 		Base = 1,
 		ByLevel = table.freeze({ { Level = 4, Slots = 2 }, { Level = 8, Slots = 3 } }),
 		-- +100% no GDD original; +500% com Nebulon; +170.000% com os pets de Brainrot
-		-- (cabem os três melhores com cinco estrelas: 1,5 × (670 + 270 + 190) = 1.695).
-		BonusCap = 1700,
+		-- (três melhores de Cristal: 1,5 × (670 + 270 + 190) = 1.695); +230.000% com a fusão,
+		-- para caberem os três melhores da Galáxia: 2 × 1.130 = 2.260.
+		BonusCap = 2300,
 	}),
 	-- Áreas de mineração. Ores = minérios que só podem ser extraídos com a área
 	-- liberada (validado no servidor). Price em Créditos, Level = nível mínimo,

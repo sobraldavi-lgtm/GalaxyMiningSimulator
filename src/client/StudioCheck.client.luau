@@ -107,6 +107,8 @@ local function checkWorld(id: string, name: string)
 	if sunk then table.insert(missing, "personagem afundando") end
 	if ores == 0 then table.insert(missing, "sem minérios") end
 	if not lever then table.insert(missing, "Buraco sem alavanca") end
+	local machine = model and model:FindFirstChild("FusionMachine")
+	if not machine or not machine:FindFirstChild("FusePets", true) then table.insert(missing, "sem Máquina de Fusão") end
 	if ovnis < #Config.PetShips then table.insert(missing, ovnis .. " de " .. #Config.PetShips .. " OVNIs de pets") end
 	if fps < 25 then table.insert(missing, "lento") end
 	add(#missing == 0, string.format("%s: %d quadros/s, pior quadro %d ms, %d minérios%s", name, math.round(fps), math.round(worst), ores,

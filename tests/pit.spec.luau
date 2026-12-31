@@ -488,12 +488,16 @@ do
 	inventory.ownedPets, inventory.equippedPets = { Bexigau = true, Pyrra = true }, { "Bexigau", "Pyrra" }
 	local late = Tip.of(Config, inventory:Snapshot())
 	assert(late and late.Text ~= "reforçar a ferramenta" and late.Icon == "egg", "sem ferramenta melhor, a dica é um ovo")
+	-- Fusão pronta vem antes de qualquer compra: não custa nada.
+	inventory.petCopies.Bexigau = Config.PetFusion.Copies
+	local fuse = Tip.of(Config, inventory:Snapshot())
+	assert(fuse.Icon == "fusion" and fuse.Cost == 0 and fuse.Paid and fuse.Gain > 0, "fusão pronta é a primeira dica")
 	-- Coleção completa: nada a sugerir.
 	local pets = table.clone(Config.Pets)
 	table.sort(pets, function(a, b) return a.Bonus > b.Bonus end)
 	inventory.equippedPets = {}
 	for index, pet in ipairs(pets) do
-		inventory.ownedPets[pet.Id], inventory.petStars[pet.Id] = true, Config.PetStars.Max
+		inventory.ownedPets[pet.Id], inventory.petLevels[pet.Id], inventory.petCopies[pet.Id] = true, #Config.PetFusion.Levels, nil
 		if index <= inventory:GetPetSlots() then table.insert(inventory.equippedPets, pet.Id) end
 	end
 	assert(Tip.of(Config, inventory:Snapshot()) == nil, "com tudo no máximo não inventa dica")

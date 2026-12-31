@@ -45,7 +45,7 @@ place(Vector3.new(center.X, 3.9, center.Z), iron.Base1.Position)
 Sim.followCamera(20, 12)
 Sim.run(0.3)
 local first = hit(iron.Base1)
-local cracked = gui.GalaxyCrack.Value
+local cracked = player.GalaxyCrack.Value
 assert(first and first.Damage and cracked and cracked.Parent == iron, "a rachadura não apareceu em um dos três depósitos")
 local plain
 for _, name in ipairs({ "Base0", "Base1", "Base2" }) do if iron[name] ~= cracked then plain = iron[name] end end
@@ -57,8 +57,8 @@ Sim.run(0.2)
 Sim.shot("r1")
 local before, moves = cracked, 0
 for _ = 1, 60 do
-	local result = hit(gui.GalaxyCrack.Value)
-	if gui.GalaxyCrack.Value ~= before then before = gui.GalaxyCrack.Value moves += 1 end
+	local result = hit(player.GalaxyCrack.Value)
+	if player.GalaxyCrack.Value ~= before then before = player.GalaxyCrack.Value moves += 1 end
 	if moves >= 2 or not result then break end
 end
 print("a rachadura mudou de depósito", moves, "vezes")
@@ -94,7 +94,7 @@ Sim.run(0.35)
 Sim.shot("g1")
 while body:GetAttribute("Phase") == "intro" do Sim.step() end
 assert(gui.GalaxyGuardian.BossBar.Visible, "barra do chefe não apareceu")
-assert(gui.GalaxyGuardianArt.Value, "a arte do guardião não existe")
+assert(player.GalaxyGuardianArt.Value, "a arte do guardião não existe")
 local blow = hit(body)
 assert(blow.Guardian and blow.Damage > 0 and blow.Maximum == guardian.Health, "o golpe não entrou")
 Sim.shot("g2")
@@ -163,7 +163,7 @@ assert(inventory.relics.TerraNova == 1 and state.Relics.TerraNova == 1, "relíqu
 assert(state.RelicBonus == settings.RelicPower, "a relíquia não dá poder")
 Sim.run(3)
 Sim.shot("g8")
-assert(not site:FindFirstChild("Guardian") and not gui.GalaxyGuardianArt.Value, "o guardião não foi embora")
+assert(not site:FindFirstChild("Guardian") and not player.GalaxyGuardianArt.Value, "o guardião não foi embora")
 assert(inventory.credits > 0, "o prêmio não foi pago")
 inventory.credits = 1e9
 local early, why = inventory:UnlockZone("Vulkar")

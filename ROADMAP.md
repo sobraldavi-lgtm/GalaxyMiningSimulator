@@ -82,7 +82,10 @@
 20. Três OVNIs por mundo (31/12/2026), ideia do usuário: 33 OVNIs, 33 ovos (20 novos), cada um só com pets do mundo dele, abertos na própria nave,
    sem menu; linha que leva ao OVNI certo. Mesmos pets. Verificado no simulador (cenario_ovnis e cenario_ovnis_mundos) e com 20 bots antes e depois;
    testes no Studio pendentes.
-21. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+21. Fusão de pets (31/12/2026), ideia do usuário: cinco repetidos viram um nível (Ouro, Cristal, Galáxia) na Máquina de Fusão de cada mundo; substitui
+   as estrelas. Avisos, painéis e linha do guia passam a sobreviver à morte do personagem. Verificado no simulador (cenario_fusao e cenario_renascer) e
+   com 40 bots antes e 40 depois; testes no Studio pendentes.
+22. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 

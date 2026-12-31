@@ -7515,6 +7515,9 @@
     },
     "PetShopBig": {
       "$path": "pets-cryon-grande.project.json"
+    },
+    "FusionMachine": {
+      "$path": "fusao-cryon.project.json"
     }
   }
 }

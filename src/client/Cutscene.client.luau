@@ -510,7 +510,7 @@ local shots = {
 		Focus = 17,
 		Start = function()
 			say("ORBI, torre de controle", "Ferro, cobre e cristal. Quebrou, nasce outro na hora.")
-			local hit = playerGui:FindFirstChild("GalaxyOreHit")
+			local hit = player:FindFirstChild("GalaxyOreHit")
 			local deposits = world:FindFirstChild("OreDeposits")
 			if not hit or not deposits then return end
 			-- Lascas voando dos depósitos, como numa mina em serviço (efeito local).

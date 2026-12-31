@@ -60,7 +60,8 @@ class Ship:
     """Peças em coordenadas locais: u = direita de quem olha, v = na direção de quem olha."""
 
     def __init__(self, pid, group="PetShop"):
-        spots = {"PetShop": planet_layout.PETS, "PetShopSmall": planet_layout.PETS_SMALL, "PetShopBig": planet_layout.PETS_BIG}[group]
+        spots = {"PetShop": planet_layout.PETS, "PetShopSmall": planet_layout.PETS_SMALL, "PetShopBig": planet_layout.PETS_BIG,
+                 "FusionMachine": planet_layout.FUSION}[group]
         self.pl, self.at, self.group = Planet(pid), spots[pid], group
         pad = (0, 0) if pid == "TerraNova" else planet_layout.LAYOUT[pid]["pad"]
         self.yaw = facing(self.at[0], self.at[1], *pad)
@@ -111,7 +112,7 @@ def euler(tilt, turn):
 
 
 def board(ship, at, size, rim, title, egg):
-    """Placa de duas faces, presa num poste ao lado: que OVNI é e que ovo vende."""
+    """Placa de duas faces, presa num poste ao lado: o que é (egg = segunda linha, menor)."""
     u, y, v = at
     ship.put("SignPost", u, y / 2 + 0.3, v - 0.35, (0.5, y, 0.5), IRON, "Metal", solid=True, CanQuery=False)
     plate = ship.put("SignBoard", u, y, v, (size[0], size[1], 0.3), BONE, roll=-3)

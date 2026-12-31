@@ -19,6 +19,7 @@ local Debris = game:GetService("Debris")
 local StarterGui = game:GetService("StarterGui")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local PetShips = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PetShips"))
+local PetFusion = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PetFusion"))
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local RankingView = require(script.Parent:WaitForChild("RankingView"))
@@ -654,7 +655,7 @@ local function locatePart(target, label, quiet)
 	marker = highlight
 	Debris:AddItem(highlight, 18)
 	-- A linha do guia troca de destino até o jogador chegar.
-	local guide = playerGui:FindFirstChild("GalaxyGuideTarget")
+	local guide = Players.LocalPlayer:FindFirstChild("GalaxyGuideTarget")
 	if guide and target:IsA("BasePart") then
 		guide:SetAttribute("Label", (label:gsub("^%l", string.upper)))
 		guide.Value = target
@@ -1005,7 +1006,7 @@ local function buildPets(body)
 		local bonus = text(petCard, "+" .. math.round(pet.Bonus * 100) .. "% de poder", 13, MOSS, MONO)
 		bonus.Position = UDim2.fromOffset(4, 110)
 		bonus.Size = UDim2.new(1, -8, 0, 16)
-		local stars, setStars = Theme.pips(petCard, 8, Config.PetStars.Max)
+		local stars, setStars = Theme.pips(petCard, 8, Config.PetFusion.Copies)
 		stars.AnchorPoint = Vector2.new(0.5, 0)
 		stars.Position = UDim2.new(0.5, 0, 0, 128)
 		local rarity = stamp(petCard, Theme.upper(pet.Rarity), rarityColor, 10)
@@ -1019,6 +1020,13 @@ local function buildPets(body)
 		inUse.Size = UDim2.fromOffset(52, 16)
 		inUse.ZIndex = 4
 		inUse.Visible = false
+		-- Já tem os repetidos: falta só levar à máquina.
+		local ready = stamp(petCard, "DÁ PARA FUNDIR", MUSTARD, 10)
+		ready.AnchorPoint = Vector2.new(0.5, 0)
+		ready.Position = UDim2.new(0.5, 0, 0, 127)
+		ready.Size = UDim2.fromOffset(104, 16)
+		ready.ZIndex = 5
+		ready.Visible = false
 		local button = Theme.action(petCard, "", ORANGE, { Size = UDim2.new(1, -16, 0, 40), TextSize = 15 })
 		button.AnchorPoint = Vector2.new(0.5, 1)
 		button.Position = UDim2.new(0.5, 0, 1, -11)
@@ -1037,7 +1045,7 @@ local function buildPets(body)
 				remote:FireServer("EquipPet", pet.Id)
 			end
 		end)
-		cards[pet.Id] = { pet = pet, look = look, locked = locked, button = button, edge = edge, name = name, inUse = inUse, bonus = bonus, stars = stars, setStars = setStars,
+		cards[pet.Id] = { pet = pet, look = look, locked = locked, button = button, edge = edge, name = name, inUse = inUse, bonus = bonus, stars = stars, setStars = setStars, ready = ready,
 			rim = rarityColor:Lerp(SHADOW, 0.35) }
 		if pet.Rarity == "Secreto" then
 			-- Secreto: brilho que dá a volta na moldura.
@@ -1051,7 +1059,18 @@ local function buildPets(body)
 			end
 		end
 	end)
-	wideAction(body, 2, "Ir ao OVNI mais perto", "egg", TEAL, function()
+	-- Os dois lugares do mapa que servem aos pets, lado a lado.
+	local paths = Instance.new("Frame")
+	paths.LayoutOrder = 2
+	paths.BackgroundTransparency = 1
+	paths.Size = UDim2.new(1, 0, 0, 48)
+	paths.Parent = body
+	local function path(side, value, kind, tint, callback)
+		local button = Theme.action(paths, value, tint, { Size = UDim2.new(0.5, -4, 1, 0), Icon = kind, TextSize = 16 })
+		button.Position = UDim2.new(side * 0.5, side * 4, 0, 0)
+		button.Activated:Connect(callback)
+	end
+	path(0, "Ir ao OVNI mais perto", "egg", TEAL, function()
 		local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 		local nearest, distance
 		for _, ship in ipairs(Config.PetShips) do
@@ -1062,6 +1081,11 @@ local function buildPets(body)
 		end
 		if nearest then locateEgg(nearest) end
 	end)
+	path(1, "Ir à Máquina de Fusão", "fusion", PLUM, function()
+		local world = PetShips.model(workspace, Players.LocalPlayer:GetAttribute("CurrentPlanet") or "TerraNova")
+		local machine = world and world:FindFirstChild("FusionMachine")
+		locatePart(machine and machine:FindFirstChild("Terminal"), "a Máquina de Fusão")
+	end)
 
 	view.update = function(s)
 		local used, slots = #(s.EquippedPets or {}), s.PetSlots or 1
@@ -1070,8 +1094,7 @@ local function buildPets(body)
 			if not nextSlot and s.Level < step.Level then nextSlot = step end
 		end
 		introText.Text = string.format("Vagas %d/%d. Bônus +%d%% de poder.%s", used, slots, math.round((s.PetBonus or 0) * 100),
-			nextSlot and string.format("\nNova vaga no nível %d. Pet repetido vira estrela.", nextSlot.Level)
-				or string.format("\nPet repetido vira estrela: +%d%% cada, até %d.", math.round(Config.PetStars.Bonus * 100), Config.PetStars.Max))
+			(nextSlot and string.format("\nNova vaga no nível %d. ", nextSlot.Level) or "\n") .. "Com 5 repetidos, a Máquina de Fusão melhora o pet.")
 		for _, note in ipairs(notes) do
 			local owned = 0
 			for _, pet in ipairs(note.list) do if s.OwnedPets[pet.Id] then owned += 1 end end
@@ -1086,12 +1109,17 @@ local function buildPets(body)
 			entry.look:Silhouette(not owned)
 			entry.locked.Visible = not owned
 			entry.inUse.Visible = equipped
-			entry.name.Text = owned and entry.pet.Name or "Não resgatado"
-			entry.name.TextColor3 = owned and CHALK or DUST
-			local earned = s.PetStars and s.PetStars[id] or 0
-			entry.stars.Visible = owned
-			entry.setStars(earned)
-			entry.bonus.Text = "+" .. math.round(entry.pet.Bonus * (1 + earned * Config.PetStars.Bonus) * 100) .. "% de poder"
+			-- Nível de fusão no nome, na cor e no bicho; os losangos contam os repetidos guardados.
+			local level = s.PetLevels[id] or 0
+			local step = PetFusion.step(Config, level)
+			entry.look:Level(level)
+			entry.name.Text = owned and PetFusion.title(Config, entry.pet, level) or "Não resgatado"
+			entry.name.TextColor3 = step and Color3.fromHex(step.Color) or owned and CHALK or DUST
+			local copies = math.min(s.PetCopies[id] or 0, Config.PetFusion.Copies)
+			entry.stars.Visible = owned and level < #Config.PetFusion.Levels and copies < Config.PetFusion.Copies
+			entry.setStars(copies)
+			entry.ready.Visible = copies >= Config.PetFusion.Copies
+			entry.bonus.Text = "+" .. math.round(PetFusion.bonus(Config, entry.pet, level) * 100) .. "% de poder"
 			entry.edge.Color = entry.secret and entry.rim or equipped and ORANGE or entry.rim
 			entry.edge.Thickness = (equipped or entry.secret) and 3 or 2
 			if equipped then
@@ -1538,7 +1566,7 @@ local function buildRebirth(body)
 		Theme.fitText(list, 14, 8)
 	end
 	column(0, "PERDE", BRICK, { "Créditos e carga", "Ferramentas", "Mochilas", "Treino da sessão" })
-	column(0.5, "FICA", MOSS, { "Pets, estrelas e relíquias", "Nível, licenças e missões", "Fragmentos e melhorias", "Bônus de venda, que soma" })
+	column(0.5, "FICA", MOSS, { "Pets, fusões e relíquias", "Nível, licenças e missões", "Fragmentos e melhorias", "Bônus de venda, que soma" })
 
 	local confirmUntil = 0
 	local button = Theme.action(body, "Renascer", ORANGE, { Size = UDim2.new(1, 0, 0, 56), Icon = "rebirth", TextSize = 22 })
@@ -2686,7 +2714,7 @@ local function revealOne(holder, hatch, x, size)
 		Theme.rays(holder, { Color = rarityColor, Alt = color, Length = 380 * scale, Width = 26 * scale, Count = 10,
 			Position = UDim2.fromScale(x, 0.42), Transparency = 0.55 })
 	end
-	local portrait = Portrait.show(holder, "Pet", pet.Id, { Size = size, Color = color })
+	local portrait = Portrait.show(holder, "Pet", pet.Id, { Size = size, Level = hatch.Level, Color = color })
 	portrait.AnchorPoint = Vector2.new(0.5, 0.5)
 	portrait.Position = UDim2.fromScale(x, 0.42)
 	portrait.ZIndex = 3
@@ -2711,19 +2739,19 @@ local function revealOne(holder, hatch, x, size)
 	end
 	local top = size * 0.56
 	line(Theme.upper(pet.Rarity), 18 * scale + 4, INK, top, 26 * scale + 4, rarityColor)
-	line(pet.Name, 44 * scale + 6, CHALK, top + 32 * scale + 4, 48 * scale + 6)
-	local detail = hatch.StarUp and ("Estrela nova! +" .. math.round(pet.Bonus * (1 + hatch.Stars * Config.PetStars.Bonus) * 100) .. "% de poder")
+	line(PetFusion.title(Config, pet, hatch.Level), 44 * scale + 6, CHALK, top + 32 * scale + 4, 48 * scale + 6)
+	local detail = hatch.Copied and (hatch.Copies >= Config.PetFusion.Copies and "Repetido. Já dá para fundir!" or "Repetido " .. hatch.Copies .. " de " .. Config.PetFusion.Copies .. " para a fusão")
 		or hatch.Duplicate and ("Repetido. +" .. Theme.compact(hatch.Refund) .. " Cr")
 		or ("Novo. +" .. math.round(pet.Bonus * 100) .. "% de poder")
-	local detailLabel = line(detail, 20 * scale + 4, hatch.Duplicate and not hatch.StarUp and DUST or MUSTARD, top + 82 * scale + 8, 24 * scale + 6)
+	local detailLabel = line(detail, 20 * scale + 4, hatch.Duplicate and not hatch.Copied and DUST or MUSTARD, top + 82 * scale + 8, 24 * scale + 6)
 	detailLabel.Font = MONO
-	if hatch.Duplicate then
-		local stars, setStars = Theme.pips(holder, 14 * scale + 2, Config.PetStars.Max)
+	if hatch.Copied then
+		local stars, setStars = Theme.pips(holder, 14 * scale + 2, Config.PetFusion.Copies)
 		stars.AnchorPoint = Vector2.new(0.5, 0)
 		stars.Position = UDim2.new(x, 0, 0.42, size * 0.5 - 24 * scale - 4) -- sobre o pé do retrato: cabe no celular deitado
 		stars.ZIndex = 5
-		setStars(hatch.Stars or 0)
-		if hatch.StarUp then Theme.pop(stars, 0.4) end
+		setStars(math.min(hatch.Copies, Config.PetFusion.Copies))
+		Theme.pop(stars, 0.4)
 	end
 	if hatch.Pity then
 		line("RARO GARANTIDO", 14 * scale + 4, INK, -size * 0.75, 22 * scale + 4, MUSTARD)
@@ -3096,7 +3124,8 @@ ClientState.Subscribe(function(snapshot)
 		playHatch(snapshot.Hatches)
 	elseif snapshot.Message and snapshot.Tone ~= "pickup"
 		and (snapshot.GoTo or not playerGui:GetAttribute("GalaxyShopOpen")) then
-		notify(snapshot.Message, snapshot.Tone)
+		-- A fusão conta o resultado no painel da própria máquina (FusionStand.client).
+		if not snapshot.Fusion then notify(snapshot.Message, snapshot.Tone) end
 	end
 	render()
 end)

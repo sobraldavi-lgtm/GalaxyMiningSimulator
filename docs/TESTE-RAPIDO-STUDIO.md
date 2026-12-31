@@ -9,7 +9,7 @@ Escolha um dos dois jeitos:
 - **Arquivo pronto (mais simples):** abra `GalaxyMiningSimulator.rbxlx` no Roblox Studio e não conecte o Rojo.
 - **Seu lugar, com o Rojo:** atualize a pasta do projeto, reinicie `rojo serve`, clique em **Connect** e aceite as mudanças. Na primeira vez a lista traz muitas remoções dentro de TerraNova e Planets: são peças de versões antigas.
 
-Depois abra a **Saída** (Output) e aperte **Play**. A primeira linha do jogo precisa ser `[Galaxy] Versão 2026.12.31-2`. Se aparecer outra versão, ou nenhuma, é um arquivo antigo.
+Depois abra a **Saída** (Output) e aperte **Play**. A primeira linha do jogo precisa ser `[Galaxy] Versão 2026.12.31-3`. Se aparecer outra versão, ou nenhuma, é um arquivo antigo.
 
 ## 2. Passeio automático (3 min)
 
@@ -39,7 +39,10 @@ Anote sim ou não. Uma foto ajuda quando algo estiver estranho.
 - [ ] Dá para achar os três OVNIs de pets a partir do pouso? Ao chegar perto, o painel aparece ao lado do ovo, sem tampar o ovo nem o seu personagem?
 - [ ] **E** abre 1 ovo e **F** abre 3? Sem Créditos, as teclas ficam cinza?
 - [ ] Em **Mochila > Pets**, tocar num pet que falta mostra a linha laranja até o OVNI certo? E se for de outro mundo, até a nave e depois até o OVNI?
-- [ ] O jogo ficou mais lento com as naves novas? (o relatório do passeio mostra o fps de cada mundo; antes, Terra Nova fez 31)
+- [ ] **Máquina de Fusão** (toque antes em **Ir para o fim do jogo**: o perfil emprestado já vem com repetidos): em **Mochila > Pets**, "Ir à Máquina de Fusão" mostra o
+      caminho? Os repetidos giram em volta da câmara e **E** funde? Dá para ver o pet novo nascer, sem o painel tampar? Ele aparece dourado ao seu lado?
+- [ ] **Morrer e voltar:** aperte **Esc > Redefinir personagem**. Depois, os avisos de vender, da loja e dos OVNIs ainda aparecem? A linha laranja ainda mostra o caminho?
+- [ ] O jogo ficou mais lento com as naves e a máquina? (o relatório do passeio mostra o fps de cada mundo; antes, Terra Nova fez 31)
 - [ ] Algum mundo está escuro, claro demais ou com peça flutuando?
 - [ ] Alguma parede deixa atravessar ou cair do mapa?
 

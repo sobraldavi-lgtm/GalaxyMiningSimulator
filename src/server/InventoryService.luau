@@ -138,6 +138,13 @@ function publish(player, message, tone, extra)
 	if player:GetAttribute("EquippedPets") ~= petList then
 		player:SetAttribute("EquippedPets", petList)
 	end
+	-- Nível de fusão de cada pet equipado, na mesma ordem: todos veem o pet de Ouro.
+	local levels = {}
+	for index, id in ipairs(snapshot.EquippedPets) do levels[index] = tostring(snapshot.PetLevels[id] or 0) end
+	local levelList = table.concat(levels, ",")
+	if player:GetAttribute("PetLevels") ~= levelList then
+		player:SetAttribute("PetLevels", levelList)
+	end
 	-- Áreas liberadas (o cliente usa para abrir as barreiras localmente;
 	-- o servidor continua validando mineração e posição).
 	local zoneList = {}
@@ -168,6 +175,7 @@ function publish(player, message, tone, extra)
 		logMissions(player, inventory, extra.Missions)
 		snapshot.LevelUp = extra.LevelUp
 		snapshot.Hatches = extra.Hatches
+		snapshot.Fusion = extra.Fusion -- fusão feita agora: { PetId, Level, Equipped }
 		snapshot.Relic = extra.Relic -- guardião vencido agora: a HUD mostra a relíquia
 		if extra.Missions and #extra.Missions > 0 then
 			local list = {}
@@ -881,6 +889,31 @@ local function setupPets(model, world)
 	end
 end
 
+-- Máquina de Fusão: junta 5 repetidos do pet mais forte que já dá para fundir. Como nos OVNIs,
+-- o cliente não diz nada: o painel e a animação são dele (FusionStand.client.luau).
+local lastFusion = setmetatable({}, { __mode = "k" })
+local function setupFusion(model, world)
+	task.spawn(function()
+		local machine = model:WaitForChild("FusionMachine", PLANET_PART_TIMEOUT)
+		local terminal = machine and machine:WaitForChild("Terminal", PLANET_PART_TIMEOUT)
+		if not terminal then
+			warn("[Planetas] " .. world .. ": FusionMachine.Terminal ausente; sem fusão ali.")
+			return
+		end
+		createPrompt(terminal, "FusePets", "Fundir", "Máquina de Fusão", 14).Triggered:Connect(function(player)
+			local root = alive(player)
+			local inventory = root and getInventory(player)
+			if not inventory or (root.Position - terminal.Position).Magnitude > Config.PetFusion.Range then return end
+			-- Intervalo cobre a animação no cliente.
+			local now = os.clock()
+			if now - (lastFusion[player] or -math.huge) < 2 then return end
+			lastFusion[player] = now
+			local ok, message, result = inventory:Fuse()
+			publish(player, message, ok and "success" or "warning", { Fusion = result, Missions = ok and inventory:Progress(nil) or nil })
+		end)
+	end)
+end
+
 -- Praça do Top 50: o terminal abre a lista completa no cliente.
 local function setupRanking(model, place)
 	task.spawn(function()
@@ -928,6 +961,7 @@ local function setupPlanet(model)
 		end
 	end)
 	setupPets(model, planet.Id)
+	setupFusion(model, planet.Id)
 end
 
 local function watchPlanets(folder)
@@ -961,6 +995,7 @@ function Service.Init()
 	setupRanking(world, "TerraNova")
 	local counter = world:WaitForChild("SaleStation"):WaitForChild("Counter")
 	setupPets(world, "TerraNova")
+	setupFusion(world, "TerraNova")
 
 	createSalePrompt(counter, "Estação de Venda")
 

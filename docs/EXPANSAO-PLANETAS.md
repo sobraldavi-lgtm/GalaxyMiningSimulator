@@ -47,7 +47,7 @@ que já tinham passado da missão 16 voltam a ela; licenças que o jogador já t
   Loja Orion. Ovos: cada mundo tem três OVNIs (pequeno, médio e grande), e cada um vende
   um ovo só com pets daquele mundo. O ovo se abre na nave, sem menu, e o servidor só aceita a até 20 studs do balcão do
   OVNI que o vende (`Config.PetShips`, `src/shared/PetShips.luau`) e com a área liberada.
-- Pets: bônus somados limitados a `PetSlots.BonusCap` (agora +170.000%). Raridade nova:
+- Pets: bônus somados limitados a `PetSlots.BonusCap` (agora +230.000%). Raridade nova:
   `Lendário`.
 - Tudo é validado no servidor; o cliente só pede e apresenta.
 
@@ -85,6 +85,7 @@ Filhos obrigatórios de cada planeta (nomes exatos, usados pelo servidor e clien
 | `ShipTerminal` | Part | prompt `OpenHangar` (abre o Hangar/mapa da galáxia) |
 | `SaleStation` | Model com `Counter` (Part) | prompt `SellMinerals` |
 | `ShopTerminal` | Part | prompt `OpenShop` |
+| `FusionMachine` | Model com `Terminal` e `Chamber` (Part), ligado por `$path` a `fusao-<id>.project.json` | Máquina de Fusão (`tools/build_fusao.py`); prompt `FusePets` |
 | `PetShopSmall`, `PetShop`, `PetShopBig` | Models com `Terminal` (Part), ligados por `$path` a `pets-<id>-pequeno`, `pets-<id>` e `pets-<id>-grande.project.json` | OVNIs pequeno, médio e grande; prompts `OpenPets` (abrir 1) e `OpenPetsMany` (abrir 3) (`tools/build_ovnis.py`; lugares em `tools/planet_layout.py`) |
 | `MiningPlatform` | Part, topo y=0,9 | piso principal da mina (os outros ficam em `MineTrim`) |
 | `OreDeposits` | Folder → `<OreId>` (Folder) → `Base0..2`, `Sample0..2` (Parts), `Name` | mesma convenção de `TerraNova.OreDeposits` |

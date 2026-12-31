@@ -5,6 +5,28 @@ do servidor e o mapa são os do jogo. O ritmo de clique, o tempo nos menus e as 
 são suposições minhas, listadas em `PERFIS`, no arquivo `tools/simular_bots.py`. Os tempos servem para
 comparar uma opção com outra; o tempo de um jogador real pode ser bem diferente.
 
+## Conferência rápida: fusão de pets (31/12/2026)
+
+Duas rodadas de 20 bots em cada versão, com os mesmos dois sorteios iniciais (40 contra 40). A pergunta: **trocar as estrelas pela fusão encurtou a
+campanha? Não.**
+
+| Medida | Com estrelas | Com fusão |
+| --- | --- | --- |
+| Zeraram | 40 de 40 | 40 de 40 |
+| Primeiro | 8h10 | 8h59 |
+| Bot do meio | 11h00 | 10h42 |
+| Média | 10h58 | 11h11 |
+| Último | 15h22 | 15h42 |
+| Ovos abertos, do meio | 84 | 90 |
+| Pets repetidos, média | 50 | 61 |
+| Fusões, do meio | não havia | 4 (de 1 a 10) |
+
+- **Primeira fusão:** por volta de 3h de jogo no bot do meio. Todos fizeram pelo menos uma.
+- **Níveis:** 154 fusões de Ouro, 17 de Cristal e 4 da Galáxia nos 40 bots. O pet da Galáxia ficou raro, como devia.
+- **Bot travado:** na primeira rodada, um Econômico ficou seis horas no andar 299 com dinheiro sobrando. O jogo já dizia "Mais força agora: abrir ovo",
+  mas o bot tinha um limite de três aberturas por ovo e ignorava o aviso. Agora ele segue o aviso depois de três derrotas sem recorde. A versão com
+  estrelas rodou com o bot antigo, mais teimoso; mesmo assim, a nova não ficou mais curta.
+
 ## Conferência rápida: três OVNIs por mundo (31/12/2026)
 
 Os mesmos 20 bots, com o mesmo sorteio inicial, indo até cada nave para abrir o ovo. A pergunta: **com 33 ovos, a campanha encurtou?**

@@ -132,7 +132,7 @@ equal(player:CurrentMission().Id, "BossTerraNova", "Agora é a vez do guardião"
 player.pitBest = 250
 -- Cada mundo: licença, missão do meio e guardião. O estado já alcançado conclui na hora.
 for _, planet in ipairs(Config.Planets) do player.relics[planet.Id] = 1 end
-player.petStars.Lumini = 5
+player.petLevels.Lumini = 1
 local kinds = {}
 while player:CurrentMission() and player:CurrentMission().Id ~= "SixSevenOre" do
 	local mission = player:CurrentMission()

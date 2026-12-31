@@ -180,7 +180,7 @@ end
 
 -- Ícone de cada tipo de missão de ORBI.
 local missionIcons = { Mine = "pickaxe", Sell = "coin", Buy = "shop", Pet = "pet", Transmitter = "robot",
-	Gold = "gem", Zone = "pin", Meteor = "meteor", Crack = "crack", Guardian = "crown", Hatch = "egg", Star = "star", Reinforce = "pickaxe", PitDepth = "pit", Pot = "pot", Sky = "sky", Expedition = "map" }
+	Gold = "gem", Zone = "pin", Meteor = "meteor", Crack = "crack", Guardian = "crown", Hatch = "egg", Fuse = "fusion", Reinforce = "pickaxe", PitDepth = "pit", Pot = "pot", Sky = "sky", Expedition = "map" }
 function ArtStyle.missionIcon(kind: string?): string
 	return kind and missionIcons[kind] or "mission"
 end
@@ -240,6 +240,12 @@ function ArtStyle.missionProgress(mission, s)
 	if mission.Kind == "PitDepth" then
 		local best = math.min(s.PitBest or 0, mission.Count)
 		return best, mission.Count, "Andar " .. best .. "/" .. mission.Count
+	end
+	if mission.Kind == "Fuse" then
+		-- Quantos repetidos já tem o pet mais perto da fusão.
+		local best, need = 0, Config.PetFusion.Copies
+		for _, copies in pairs(s.PetCopies or {}) do best = math.max(best, math.min(copies, need)) end
+		return best, need, best == need and "Pronto para fundir" or "Repetidos " .. best .. "/" .. need
 	end
 	if mission.Kind == "Pot" then
 		local done = math.min(s.Pot and s.Pot.Done or 0, mission.Count)

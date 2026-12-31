@@ -9,7 +9,7 @@ mochila → vender → comprar ferramentas e mochilas → liberar áreas e plane
    cada execução da aba **Actions** do GitHub, seção *Artifacts*).
 2. Abra o arquivo no Roblox Studio e clique em **Play** (F5). **Use sempre o arquivo
    novo, não um lugar antigo:** o Output do servidor deve mostrar
-   `[Galaxy] Versão 2026.12.31-2`. Sem essa linha, o Studio está rodando código antigo
+   `[Galaxy] Versão 2026.12.31-3`. Sem essa linha, o Studio está rodando código antigo
    (foi a causa do erro `InventoryService:128: attempt to call a nil value`).
 3. Sem acesso às APIs, o jogo roda em **modo de teste** (progresso só em memória e aviso
    "MODO DE TESTE"). Para testar o salvamento, veja "Testar o salvamento no Studio".
@@ -78,7 +78,7 @@ que ficar vermelho no chão e quebre os geradores quando ele erguer o escudo. Ca
 permanente. Regras em `src/server/GuardianFight.luau` e `GuardianService.luau`; desenho em `src/client/Guardian.client.luau`.
 
 Entre uma compra e outra há também a **rachadura** (o depósito aceso recebe 1,5 vez o dano), o **reforço** da ferramenta
-(Mochila, de +1 a +5), as **estrelas** dos pets repetidos e um **evento do servidor** a cada 5 minutos e meio.
+(Mochila, de +1 a +5), a **fusão** de pets repetidos (cinco iguais viram um melhor, na Máquina de Fusão de cada mundo) e um **evento do servidor** a cada 5 minutos e meio.
 
 Como viajar: vá ao **Hangar** (leste de Terra Nova) ou ao terminal da nave de um
 planeta e use o prompt **Ver nave e destinos**. O mapa galáctico mostra os planetas;
@@ -139,7 +139,7 @@ Conferir a prévia das alterações antes de aceitar a sincronização.
 **Antes do `rojo serve`, atualize a pasta local** com a versão do GitHub (no
 GitHub Desktop: *Fetch origin* e *Pull*; no terminal: `git pull`). Se o Rojo servir
 uma pasta antiga, o Studio roda o código antigo e o Output não mostra
-`[Galaxy] Versão 2026.12.31-2`.
+`[Galaxy] Versão 2026.12.31-3`.
 
 Rojo envia alterações dos arquivos locais para o Studio.
 Editar scripts gerenciados nos arquivos locais; não contar com exportação automática
@@ -284,7 +284,7 @@ renascimento fica no menu Renascer (tecla R).
 
 **Buraco Sem Fundo:** a torre torta de cada mundo (tecla E no elevador). Regras puras em `src/server/PitRun.luau`, ligação com o
 jogo em `src/server/PitService.luau`, tela em `src/client/Pit.client.luau` e bichos de pedra em `src/client/PitModels.luau`. A
-entrada é gerada por `tools/build_pit.py`; os três OVNIs de pets de cada mundo, por `tools/build_ovnis.py`. **Céu** (tecla C): constelações, expedições e diário, em `src/client/Sky.client.luau`.
+entrada é gerada por `tools/build_pit.py`; os três OVNIs de pets de cada mundo, por `tools/build_ovnis.py`; a Máquina de Fusão, por `tools/build_fusao.py`. **Céu** (tecla C): constelações, expedições e diário, em `src/client/Sky.client.luau`.
 
 **Desafio do dia:** o botão azul na entrada do Buraco. A regra e o sorteio de cada dia ficam em `src/shared/PitDaily.luau`, a tela em
 `src/client/DailyView.luau` e os chapéus em `src/client/HatModels.luau`.

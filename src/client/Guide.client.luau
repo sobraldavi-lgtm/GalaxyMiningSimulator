@@ -79,11 +79,11 @@ local missionTargets = {
 }
 
 -- Ovo que resolve uma missão de pet: o do bicho pedido, o próprio ovo ou, para juntar
--- estrelas, o mais barato do mundo atual.
+-- repetidos, o mais barato do mundo atual.
 local function missionEgg(mission, here)
 	if mission.Kind == "Pet" then return (PetShips.best(Config, mission.Target)) end
 	if mission.Kind == "Hatch" then return PetShips.egg(Config, mission.Target) end
-	if mission.Kind == "Star" then return PetShips.sold(Config, here, Config.PetShips[1].Id) end
+	if mission.Kind == "Fuse" then return PetShips.sold(Config, here, Config.PetShips[1].Id) end
 	return nil
 end
 
@@ -181,16 +181,21 @@ local function nearestOpenDeposit(here, origin, s)
 end
 
 -- ---------- Feixe e marcador ----------
-local targetAttachment = Instance.new("Attachment")
-targetAttachment.Name = "GalaxyGuideTarget"
-local sourceAttachment = Instance.new("Attachment")
-sourceAttachment.Name = "GalaxyGuideSource"
-sourceAttachment.Position = Vector3.new(0, -1.5, 0)
-
 local beam = Instance.new("Beam")
 beam.Name = "GalaxyGuide"
-beam.Attachment0 = sourceAttachment
-beam.Attachment1 = targetAttachment
+-- Prende uma ponta do feixe a uma peça. A ponta é sempre nova: a antiga é destruída junto com o
+-- personagem (ao morrer) ou com o destino, e uma peça destruída não pode mudar de lugar.
+local function hook(side, part, offset)
+	local old = beam[side]
+	if old and old.Parent == part then return false end
+	if old then old:Destroy() end
+	local point = Instance.new("Attachment")
+	point.Name = "GalaxyGuide" .. side
+	point.Position = offset
+	point.Parent = part
+	beam[side] = point
+	return true
+end
 beam.FaceCamera = true
 beam.Segments = 24
 beam.Width0 = 0.35
@@ -208,6 +213,7 @@ beam.Transparency = NumberSequence.new({
 	NumberSequenceKeypoint.new(1, 0.9),
 })
 beam.Enabled = false
+beam.Parent = workspace
 
 local marker = Instance.new("BillboardGui")
 marker.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -286,7 +292,7 @@ end
 -- mais que a missão até ele chegar perto. Quem pede é a HUD (Inventory.client).
 local chosen = Instance.new("ObjectValue")
 chosen.Name = "GalaxyGuideTarget"
-chosen.Parent = playerGui
+chosen.Parent = player
 
 -- Decide o alvo a partir do estado mais recente.
 local function resolve(origin)
@@ -318,12 +324,12 @@ local function resolve(origin)
 	if deep then return nearestOpenDeposit(here, origin, state), "Fique mais forte para descer mais" end
 	if mission and (mission.Kind == "Sky" or mission.Kind == "Expedition") then return nil end -- resolve-se na janela Céu
 	if mission and mission.Kind == "Gold" then
-		local vein = playerGui:FindFirstChild("GalaxyGoldVein")
+		local vein = player:FindFirstChild("GalaxyGoldVein")
 		if vein and vein.Value and vein.Value:IsDescendantOf(workspace) then return vein.Value, "Veio dourado" end
 		return nearestOpenDeposit(here, origin, state), "Quebre um depósito para achar o veio"
 	end
 	if mission and mission.Kind == "Crack" then
-		local crack = playerGui:FindFirstChild("GalaxyCrack")
+		local crack = player:FindFirstChild("GalaxyCrack")
 		if crack and crack.Value and crack.Value:IsDescendantOf(workspace) then return crack.Value, "Bata na rachadura" end
 		return nearestOpenDeposit(here, origin, state), "Minere para achar a rachadura"
 	end
@@ -381,6 +387,9 @@ local function resolve(origin)
 		return mineTarget(mission.Target, mission.Goal, here, origin)
 	end
 	if mission.Kind == "Sell" then return nearestCounter(here, origin), mission.Goal end
+	if mission.Kind == "Fuse" and state.NextFusion and state.NextFusion.Copies >= Config.PetFusion.Copies then
+		return findIn(here, "FusionMachine", "Terminal"), "Funda os 5 repetidos aqui"
+	end
 	local egg = missionEgg(mission, here)
 	if egg then
 		if PetShips.world(egg) == here then return PetShips.terminal(workspace, egg), mission.Goal end
@@ -421,14 +430,8 @@ RunService.Heartbeat:Connect(function(dt)
 	beam.Enabled = show
 	marker.Enabled = show
 	if not show then return end
-	if sourceAttachment.Parent ~= root then
-		sourceAttachment.Parent = root
-		beam.Parent = root
-	end
-	if targetAttachment.Parent ~= target then
-		targetAttachment.Parent = target
-		marker.Adornee = target
-	end
+	hook("Attachment0", root, Vector3.new(0, -1.5, 0))
+	if hook("Attachment1", target, Vector3.zero) then marker.Adornee = target end
 	label.Text = goal
 	distanceLabel.Text = math.floor(distance) .. " m"
 end)

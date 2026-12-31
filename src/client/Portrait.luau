@@ -1,8 +1,9 @@
 -- Retratos 3D da interface: o próprio modelo do pet, da ferramenta, da mochila
 -- ou do ovo dentro de um ViewportFrame (só apresentação).
 --   Portrait.show(pai, "Pet" | "Tool" | "Backpack" | "Egg" | "Guardian" | "Hat", id, opções) -> Frame, controle
--- opções: Size (px), Color (fundo), Bare (sem moldura).
--- controle:Silhouette(true) mostra só o contorno escuro (item ainda não obtido).
+-- opções: Size (px), Color (fundo), Bare (sem moldura), Level (nível de fusão do pet).
+-- controle:Silhouette(true) mostra só o contorno escuro (item ainda não obtido);
+-- controle:Level(n) refaz o pet no nível de fusão n.
 -- Montar dezenas de modelos de uma vez travaria a tela: cada retrato entra numa
 -- fila e só é montado quando está visível, poucos por quadro.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -190,10 +191,10 @@ local function find(list, id)
 end
 
 -- Devolve o modelo, a direção de onde a câmera olha e o giro do modelo.
-local function build(kind, id)
+local function build(kind, id, level)
 	if kind == "Pet" then
 		local pet = find(Config.Pets, id)
-		if pet then return (PetModels.build(pet)), v(-0.42, 0.2, -1), nil end
+		if pet then return (PetModels.build(pet, level)), v(-0.42, 0.2, -1), nil end
 	elseif kind == "Guardian" then
 		local guardian = find(Config.Guardians, id)
 		if guardian then return (GuardianModels.build(guardian)), v(-0.42, 0.16, -1), nil end
@@ -211,8 +212,8 @@ local function build(kind, id)
 end
 
 -- Só o modelo, para usar fora de um retrato (o ovo que gira no OVNI).
-function Portrait.model(kind, id)
-	return (build(kind, id))
+function Portrait.model(kind, id, level)
+	return (build(kind, id, level))
 end
 
 -- Câmera na distância exata em que o modelo cabe no quadro.
@@ -220,6 +221,7 @@ local function frameCamera(camera, model, direction)
 	local look = CFrame.lookAt(Vector3.zero, -direction.Unit)
 	local low, high, points = v(math.huge, math.huge, 0), v(-math.huge, -math.huge, 0), {}
 	for _, part in ipairs(model:GetChildren()) do
+		if part.Name == "Faisca" then continue end -- as faíscas da fusão não encolhem o bicho
 		local frame, half = look:Inverse() * part.CFrame, part.Size / 2
 		local r, u, b = frame.RightVector * half.X, frame.UpVector * half.Y, frame.LookVector * half.Z
 		local extent = v(math.abs(r.X) + math.abs(u.X) + math.abs(b.X), math.abs(r.Y) + math.abs(u.Y) + math.abs(b.Y), math.abs(r.Z) + math.abs(u.Z) + math.abs(b.Z))
@@ -247,7 +249,7 @@ local function shown(object)
 end
 
 local function fill(entry)
-	local model, direction, turn = build(entry.kind, entry.id)
+	local model, direction, turn = build(entry.kind, entry.id, entry.level)
 	if not model then return end
 	if turn then
 		for _, part in ipairs(model:GetChildren()) do part.CFrame = turn * part.CFrame end
@@ -320,12 +322,19 @@ function Portrait.show(parent, kind, id, options)
 	view.ZIndex = 2
 	view.Parent = holder
 	holder.Parent = parent
-	local entry = { view = view, kind = kind, id = id, gone = false }
+	local entry = { view = view, kind = kind, id = id, level = options.Level or 0, gone = false }
 	holder.Destroying:Connect(function() entry.gone = true end)
 	table.insert(waiting, 1, entry)
 	local control = {}
 	function control:Silhouette(on)
 		view.ImageColor3 = on and Color3.fromRGB(14, 16, 20) or Color3.new(1, 1, 1)
+	end
+	function control:Level(level)
+		if entry.level == level then return end
+		entry.level = level
+		if table.find(waiting, entry) then return end -- ainda na fila: sai certo de primeira
+		view:ClearAllChildren()
+		table.insert(waiting, 1, entry)
 	end
 	return holder, control
 end

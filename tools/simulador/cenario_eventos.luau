@@ -42,7 +42,7 @@ end
 assert(gold, "o depósito não ficou dourado na missão")
 Sim.run(0.6)
 Sim.shot("e1")
-assert(gui.GalaxyGoldVein.Value == base, "o guia não recebeu o veio dourado")
+assert(player.GalaxyGoldVein.Value == base, "o guia não recebeu o veio dourado")
 local before = inventory.credits
 local paid
 for _ = 1, 40 do

@@ -689,6 +689,25 @@ médio (`tests/planets.spec.luau` confere).
 chegar perto aparecem ao lado os bichos, as chances e o preço, e as teclas **E** (abrir 1) e **F**
 (abrir 3). A loja não vende ovos. O álbum diz em qual OVNI e mundo cada pet aparece e mostra o caminho.
 
+### Fusão de pets — 31/12/2026 (ideia do usuário)
+
+Pet repetido não ocupa vaga e não vira outro bicho: fica guardado junto do que você já tem. Com **cinco repetidos** do mesmo pet, a
+**Máquina de Fusão** junta todos e o pet sobe um nível. Ela substitui as estrelas, para não haver dois sistemas iguais.
+
+| Nível | Nome | Bônus do pet | Repetidos (somados) |
+| --- | --- | --- | --- |
+| 1 | de Ouro | +25% | 5 |
+| 2 | de Cristal | +50% | 10 |
+| 3 | da Galáxia | o dobro | 15 |
+
+- O pet muda de verdade: a mesma escultura em ouro, cristal ou roxo galáctico, com uma, duas ou três faíscas girando. Todos os jogadores veem.
+- Há uma Máquina de Fusão em cada mundo, perto dos OVNIs, com um enfeite próprio (liquidificador em Lanchônia, chuveiro em Banhônia…). É usada no
+  próprio mapa, sem menu: os repetidos guardados giram em volta da câmara, o painel mostra antes, depois e quanto falta, e **E** funde.
+- Fundir não custa nada e não tem sorteio: cinco viram um, sempre. A máquina escolhe o pet mais forte entre os que já dão.
+- O repetido continua devolvendo metade do preço do ovo. No último nível ele só devolve Créditos.
+- Renascer mantém repetidos e níveis. Num salvamento antigo, cada estrela vira um repetido.
+- Nada disso é vendido por Robux.
+
 ### Gacha: abrir 3 e garantia de raro — 08/11/2026 (aprovado pelo usuário)
 
 - **Abrir 3:** abre 3 ovos de uma vez pelo preço × 3 (sem desconto).
@@ -787,7 +806,7 @@ lado do elevador do Buraco, e o quinto, "Desafio do dia", só existe na janela (
 - Atualiza a cada 90 s. Quem está no servidor aparece com o valor do momento.
 - O ranking não dá prêmio.
 
-## Guardiões, rachadura, reforço, estrelas e eventos — 29/12/2026 (pedido do usuário)
+## Guardiões, rachadura, reforço e eventos — 29/12/2026 (pedido do usuário)
 
 O usuário pediu para corrigir o que ainda atrapalhava os bots, deixar o jogo dinâmico e um pouco mais
 difícil, e expandir. Decisões (números em `MiningConfig.luau` e em docs/BALANCEAMENTO.md):
@@ -804,8 +823,7 @@ difícil, e expandir. Decisões (números em `MiningConfig.luau` e em docs/BALAN
   para outro. Quem ignora minera como antes.
 - **Reforço de ferramenta:** de +1 a +5, cada um com +4% de poder, pago em Créditos e feito em qualquer lugar pela Mochila. Abre com o Abismo do
   Oeste. Vale só para a ferramenta em uso e se perde ao trocar ou renascer. É a compra menor entre uma ferramenta e a próxima.
-- **Estrelas de pet:** pet repetido sobe uma estrela no que você já tem (até 5), cada uma com +5% do bônus dele, e continua
-  devolvendo parte do preço.
+- **Pets repetidos:** eram estrelas; desde 31/12/2026 servem para a fusão (ver "Fusão de pets").
 - **Eventos do servidor:** a cada 330 s, entre dois meteoros, um de cinco: Febre do Ouro, Chuva de Estrelas, Feira da Orion, Turbo Coletivo ou Hora do Estudo.
 - **42 missões** (eram 20; hoje são 61): cada planeta tem abrir a licença, uma tarefa do mundo e o guardião.
 - **Mais difícil:** ferramentas, mochilas, ovos e licenças de Vulkar em diante custam mais, e renascer triplica de preço a cada vez.

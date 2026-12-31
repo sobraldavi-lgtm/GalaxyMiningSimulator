@@ -64,7 +64,8 @@ function InventoryModel.new(config, monetization)
 		contracts = {},
 		perks = {},
 		playSeconds = 0, -- tempo de jogo em segundos, só online
-		petStars = {}, -- [pet] = estrelas ganhas com repetidos (Config.PetStars)
+		petCopies = {}, -- [pet] = repetidos guardados para a fusão (Config.PetFusion)
+		petLevels = {}, -- [pet] = nível de fusão (1 = Ouro, 2 = Cristal, 3 = Galáxia)
 		relics = {}, -- [mundo] = 1 (guardião vencido) ou 2 (vencido sem levar golpe)
 		lessons = {}, -- [mundo] = derrotas seguidas contra o guardião (Config.Guardian.LessonPower)
 		pitBest = 0, -- andar mais fundo do Buraco Sem Fundo
@@ -191,19 +192,80 @@ function InventoryModel:GetPetSlots()
 	return slots + self:PassBonus("ExtraSlots")
 end
 
--- Bônus de um pet com as estrelas que ele já tem.
+-- Bônus de um pet no nível de fusão em que ele está.
 function InventoryModel:PetValue(id)
 	local pet = findPet(self.config, id)
-	return pet and pet.Bonus * (1 + (self.petStars[id] or 0) * self.config.PetStars.Bonus) or 0
+	local level = self.config.PetFusion.Levels[self.petLevels[id] or 0]
+	return pet and pet.Bonus * (1 + (level and level.Bonus or 0)) or 0
 end
 
-function InventoryModel:TotalStars()
+-- Fusões já feitas (soma dos níveis).
+function InventoryModel:FusionCount()
 	local total = 0
-	for _, stars in pairs(self.petStars) do total += stars end
+	for _, level in pairs(self.petLevels) do total += level end
 	return total
 end
 
--- Soma dos bônus dos pets equipados, com estrelas, limitada a PetSlots.BonusCap.
+-- Quantos repetidos ainda servem para este pet: zero no último nível.
+function InventoryModel:CopyRoom(id)
+	local fusion = self.config.PetFusion
+	return (#fusion.Levels - (self.petLevels[id] or 0)) * fusion.Copies - (self.petCopies[id] or 0)
+end
+
+function InventoryModel:CanFuse(id)
+	local fusion = self.config.PetFusion
+	return self.ownedPets[id] == true and (self.petLevels[id] or 0) < #fusion.Levels and (self.petCopies[id] or 0) >= fusion.Copies
+end
+
+-- Põe o pet em campo se houver vaga ou se ele for melhor que o equipado mais fraco.
+function InventoryModel:EquipIfBetter(id)
+	if self:IsPetEquipped(id) or self:IsPetAway(id) then return false end
+	if #self.equippedPets < self:GetPetSlots() then
+		table.insert(self.equippedPets, id)
+		return true
+	end
+	local weakest, weakestIndex
+	for index, other in ipairs(self.equippedPets) do
+		local value = self:PetValue(other)
+		if not weakest or value < weakest then weakest, weakestIndex = value, index end
+	end
+	if not weakest or self:PetValue(id) <= weakest then return false end
+	self.equippedPets[weakestIndex] = id
+	return true
+end
+
+-- Vez de quem na máquina: o pet mais forte que já dá para fundir ou, se nenhum dá, o que tem
+-- mais repetidos (empate: o mais forte). Ready = quantos já dão. nil = nenhum repetido guardado.
+function InventoryModel:NextFusion()
+	local copies = self.config.PetFusion.Copies
+	local best, bestCount, bestValue, ready = nil, 0, 0, 0
+	for id, amount in pairs(self.petCopies) do
+		local counted, value = math.min(amount, copies), self:PetValue(id)
+		if counted >= copies then ready += 1 end
+		if counted > bestCount or counted == bestCount and value > bestValue then best, bestCount, bestValue = id, counted, value end
+	end
+	return best and { PetId = best, Copies = bestCount, Ready = ready } or nil
+end
+
+-- Funde o pet da vez. Devolve { PetId, Level, Equipped }.
+function InventoryModel:Fuse()
+	local fusion, turn = self.config.PetFusion, self:NextFusion()
+	if not turn then return false, "Você ainda não tem pets repetidos. Eles saem nos ovos dos OVNIs." end
+	local chosen = findPet(self.config, turn.PetId)
+	if not self:CanFuse(turn.PetId) then
+		return false, "Faltam " .. fusion.Copies - turn.Copies .. " repetidos de " .. chosen.Name .. " para a fusão."
+	end
+	local id = chosen.Id
+	local copies = self.petCopies[id] - fusion.Copies
+	self.petCopies[id] = copies > 0 and copies or nil
+	self.petLevels[id] = (self.petLevels[id] or 0) + 1
+	local level = self.petLevels[id]
+	local equipped = self:EquipIfBetter(id)
+	return true, chosen.Name .. " " .. fusion.Levels[level].Name .. "! Agora dá +" .. math.round(self:PetValue(id) * 100) .. "% de poder.",
+		{ PetId = id, Level = level, Equipped = equipped }
+end
+
+-- Soma dos bônus dos pets equipados, com a fusão, limitada a PetSlots.BonusCap.
 function InventoryModel:GetPetBonus()
 	local total = 0
 	for _, id in ipairs(self.equippedPets) do total += self:PetValue(id) end
@@ -486,7 +548,7 @@ function InventoryModel:ExpeditionPay(petId, optionId)
 	local settings = self.config.Expeditions
 	local pet, option = findPet(self.config, petId), findOption(self.config, optionId)
 	if not pet or not option then return nil end
-	local worth = (settings.RarityPay[pet.Rarity] or 1) + (self.petStars[petId] or 0) * settings.StarPay
+	local worth = (settings.RarityPay[pet.Rarity] or 1) + (self.petLevels[petId] or 0) * settings.LevelPay
 	local ores = option.Minutes * settings.OresPerMinute * option.Rate * worth
 	return { Credits = math.floor(self:BestViableOre().Value * ores * self:GetSaleMultiplier()), Cores = math.floor(option.Cores * worth) }
 end
@@ -710,35 +772,21 @@ function InventoryModel:HatchOne(egg, roll)
 	local duplicate = self.ownedPets[petId] == true
 	local refund = 0
 	local equipped = false
-	local stars, starUp = self.petStars[petId] or 0, false
+	local copied = false
 	if duplicate then
 		refund = math.floor(egg.Price * config.DuplicateRefund)
 		self.credits += refund
-		if stars < config.PetStars.Max then
-			stars += 1
-			starUp = true
-			self.petStars[petId] = stars
+		if self:CopyRoom(petId) > 0 then
+			copied = true
+			self.petCopies[petId] = (self.petCopies[petId] or 0) + 1
 		end
 	else
 		self.ownedPets[petId] = true
-		-- Pet novo: ocupa um espaço livre ou substitui o equipado mais fraco, se for melhor.
-		if #self.equippedPets < self:GetPetSlots() then
-			table.insert(self.equippedPets, petId)
-			equipped = true
-		else
-			local weakest, weakestIndex
-			for index, id in ipairs(self.equippedPets) do
-				local value = self:PetValue(id)
-				if not weakest or value < weakest then weakest, weakestIndex = value, index end
-			end
-			if weakest and pet.Bonus > weakest then
-				self.equippedPets[weakestIndex] = petId
-				equipped = true
-			end
-		end
+		equipped = self:EquipIfBetter(petId)
 	end
 	return { Egg = egg.Id, PetId = petId, Duplicate = duplicate, Refund = refund,
-		Equipped = equipped, Pity = pityTriggered, Stars = stars, StarUp = starUp }
+		Equipped = equipped, Pity = pityTriggered,
+		Copied = copied, Copies = self.petCopies[petId] or 0, Level = self.petLevels[petId] or 0 }
 end
 
 -- Abre `count` ovos (1 ou MultiOpen). Cobra tudo antes; devolve a lista de resultados.
@@ -767,14 +815,16 @@ function InventoryModel:HatchEggs(eggId, count, roll)
 		local result = self:HatchOne(egg, roll)
 		table.insert(results, result)
 		local pet = findPet(self.config, result.PetId)
-		table.insert(names, pet.Name .. (result.StarUp and " (+1 estrela)" or result.Duplicate and "" or " (novo)"))
+		table.insert(names, pet.Name .. (result.Duplicate and " (repetido)" or " (novo)"))
 	end
 	local message
 	if count == 1 then
 		local pet = findPet(self.config, results[1].PetId)
-		if results[1].StarUp then
-			message = string.format("%s repetido: agora com %d de %d estrelas! +%d Créditos devolvidos.", pet.Name,
-				results[1].Stars, self.config.PetStars.Max, results[1].Refund)
+		local need = self.config.PetFusion.Copies
+		if results[1].Copied and results[1].Copies >= need then
+			message = string.format("%s repetido: já dá para fundir! +%d Créditos devolvidos.", pet.Name, results[1].Refund)
+		elseif results[1].Copied then
+			message = string.format("%s repetido: %d de %d para a fusão. +%d Créditos devolvidos.", pet.Name, results[1].Copies, need, results[1].Refund)
 		elseif results[1].Duplicate then
 			message = pet.Name .. " repetido: +" .. results[1].Refund .. " Créditos devolvidos."
 		else
@@ -1052,8 +1102,8 @@ function InventoryModel:MissionSatisfied(mission)
 		return self:IsZoneUnlocked(mission.Target)
 	elseif mission.Kind == "Guardian" then
 		return self.relics[mission.Target] ~= nil
-	elseif mission.Kind == "Star" then
-		return self:TotalStars() >= mission.Count
+	elseif mission.Kind == "Fuse" then
+		return self:FusionCount() >= mission.Count
 	elseif mission.Kind == "Reinforce" then
 		return self.toolLevel >= mission.Count
 	elseif mission.Kind == "PitDepth" then
@@ -1508,7 +1558,8 @@ function InventoryModel:Serialize()
 		Contracts = cloneContracts(self.contracts),
 		Perks = table.clone(self.perks),
 		PlaySeconds = math.floor(self.playSeconds),
-		PetStars = table.clone(self.petStars),
+		PetCopies = table.clone(self.petCopies),
+		PetLevels = table.clone(self.petLevels),
 		Relics = table.clone(self.relics),
 		Lessons = table.clone(self.lessons),
 		PitBest = self.pitBest,
@@ -1573,10 +1624,20 @@ function InventoryModel.fromData(config, data, monetization)
 			if owned == true and findPet(config, id) then inventory.ownedPets[id] = true end
 		end
 	end
-	if type(data.PetStars) == "table" then
-		for id, stars in pairs(data.PetStars) do
-			local value = math.min(count(stars), config.PetStars.Max)
-			if inventory.ownedPets[id] and value > 0 then inventory.petStars[id] = value end
+	if type(data.PetLevels) == "table" then
+		for id, level in pairs(data.PetLevels) do
+			local value = math.min(count(level), #config.PetFusion.Levels)
+			if inventory.ownedPets[id] and value > 0 then inventory.petLevels[id] = value end
+		end
+	end
+	-- Até 31/12/2026 cada repetido era uma estrela (PetStars, até 5): vira um repetido guardado.
+	local copies = data.PetCopies or data.PetStars
+	if type(copies) == "table" then
+		for id, amount in pairs(copies) do
+			if inventory.ownedPets[id] then
+				local value = math.min(count(amount), inventory:CopyRoom(id))
+				if value > 0 then inventory.petCopies[id] = value end
+			end
 		end
 	end
 	if type(data.Relics) == "table" then
@@ -1733,8 +1794,10 @@ function InventoryModel:Snapshot()
 		EquippedPet = self.equippedPets[1],
 		PetSlots = self:GetPetSlots(),
 		PetBonus = self:GetPetBonus(),
-		PetStars = table.clone(self.petStars),
-		Stars = self:TotalStars(),
+		PetCopies = table.clone(self.petCopies),
+		PetLevels = table.clone(self.petLevels),
+		Fusions = self:FusionCount(),
+		NextFusion = self:NextFusion(),
 		Relics = table.clone(self.relics),
 		RelicBonus = self:RelicBonus(),
 		Lessons = table.clone(self.lessons),

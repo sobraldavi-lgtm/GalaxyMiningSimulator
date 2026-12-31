@@ -174,6 +174,10 @@ PETS_SMALL = {"TerraNova": (-60, 50), "Vulkar": (35, 59), "Cryon": (44, 44), "Ne
 PETS_BIG = {"TerraNova": (-28, 74), "Vulkar": (-19, 35), "Cryon": (77, 5), "Nebulon": (-58, -7), "Lanchonia": (110, -52), "Banhonia": (68, 89),
             "Recreio": (-112, -13), "Pixelonia": (26, 95), "Pijamia": (41, 77), "Festolandia": (5, 53), "Brainrot": (-58, 74)}
 
+# Máquina de Fusão (build_fusao.py), perto dos OVNIs e virada para o pouso.
+FUSION = {"TerraNova": (-62, 26), "Vulkar": (-24, 62), "Cryon": (66, 86), "Nebulon": (-102, -14), "Lanchonia": (102, -24), "Banhonia": (2, 56),
+          "Recreio": (-90, 82), "Pixelonia": (20, 112), "Pijamia": (44, 6), "Festolandia": (82, 70), "Brainrot": (-18, 118)}
+
 LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon(), "Lanchonia": _lanchonia(),
           "Banhonia": _banhonia(), "Recreio": _recreio(),
           "Pixelonia": _pixelonia(), "Pijamia": _pijamia(), "Festolandia": _festolandia(), "Brainrot": _brainrot()}
@@ -198,7 +202,8 @@ def reserved_shapes(pid):
     sx, sz = lay["ship"]
     out = [("pouso", [((px + sx) / 2, (pz + sz) / 2)], 26), ("venda", [lay["sale"]], 18), ("loja", [lay["shop"]], 18),
            ("cratera", [lay["meteor"]], METEOR_RADIUS + 7), ("buraco", [lay["pit"]], 13), ("ovni", [lay["pets"]], 9),
-           ("ovni pequeno", [PETS_SMALL[pid]], 6), ("ovni grande", [PETS_BIG[pid]], 11)]
+           ("ovni pequeno", [PETS_SMALL[pid]], 6), ("ovni grande", [PETS_BIG[pid]], 11),
+           ("fusão", [FUSION[pid]], 7)]
     for i, floor in enumerate(lay["floors"]):
         if floor[0] == "disc":
             out.append((f"mina {i}", [floor[1]], floor[2] + 9))

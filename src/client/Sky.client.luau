@@ -318,7 +318,7 @@ local function drawTrips()
 		end
 		away[trip.Pet] = true
 		local pet, option = petById[trip.Pet], optionById[trip.Option]
-		local portrait = Portrait.show(card, "Pet", trip.Pet, { Size = tall == 92 and 74 or 40, Color = Color3.fromHex(pet.Color or "#7CE7FF") })
+		local portrait = Portrait.show(card, "Pet", trip.Pet, { Level = state.PetLevels[trip.Pet], Size = tall == 92 and 74 or 40, Color = Color3.fromHex(pet.Color or "#7CE7FF") })
 		portrait.Position = tall == 92 and UDim2.fromOffset(9, 9) or UDim2.fromOffset(26, 5)
 		local name = words(card, pet.Name .. " · " .. option.Name, 17, C.White, Theme.Font.Label, nil, 9)
 		name.Position = UDim2.fromOffset(92, tall == 92 and 6 or 3)
@@ -382,7 +382,7 @@ local function drawTrips()
 		Theme.round(button, 6)
 		Theme.stroke(button, chosenPet == pet.Id and C.Gold or C.Edge, chosenPet == pet.Id and 3 or 1)
 		button.Parent = content
-		local portrait = Portrait.show(button, "Pet", pet.Id, { Size = 60, Color = Color3.fromHex(pet.Color or "#7CE7FF") })
+		local portrait = Portrait.show(button, "Pet", pet.Id, { Level = state.PetLevels[pet.Id], Size = 60, Color = Color3.fromHex(pet.Color or "#7CE7FF") })
 		portrait.AnchorPoint = Vector2.new(0.5, 0)
 		portrait.Position = UDim2.new(0.5, 0, 0, 6)
 		local name = words(button, used and "em uso" or pet.Name, 13, used and C.Dust or C.White, Theme.Font.Label, MIDDLE, 7)
@@ -403,7 +403,7 @@ local function drawTrips()
 	local free = #state.Expeditions < slots
 	local pet = chosenPet and petById[chosenPet]
 	for index, option in ipairs(settings.Options) do
-		local worth = pet and settings.RarityPay[pet.Rarity] + ((state.PetStars or {})[pet.Id] or 0) * settings.StarPay or 1
+		local worth = pet and settings.RarityPay[pet.Rarity] + (state.PetLevels[pet.Id] or 0) * settings.LevelPay or 1
 		local credits = math.floor(state.TripOre * option.Minutes * option.Rate * settings.OresPerMinute * worth)
 		local cores = math.floor(option.Cores * worth)
 		local button = Theme.action(footer, "", free and pet and C.Bone or C.Gray, { Radius = 6, Name = "Send" .. option.Id })

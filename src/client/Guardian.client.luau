@@ -34,7 +34,7 @@ folder.Parent = workspace
 -- O contorno de mira usa a arte, porque a peça do servidor é invisível (Mining.client).
 local artPointer = Instance.new("ObjectValue")
 artPointer.Name = "GalaxyGuardianArt"
-artPointer.Parent = playerGui
+artPointer.Parent = player
 
 local function reduced() return playerGui:GetAttribute("GalaxyReduceMotion") == true end
 local function light() return playerGui:GetAttribute("GalaxyLowGraphics") == true end
