@@ -8396,6 +8396,9 @@
     },
     "PetShopBig": {
       "$path": "pets-banhonia-grande.project.json"
+    },
+    "FusionMachine": {
+      "$path": "fusao-banhonia.project.json"
     }
   }
 }

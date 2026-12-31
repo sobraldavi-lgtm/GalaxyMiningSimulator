@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
+local PetFusion = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PetFusion"))
 local PetModels = require(script.Parent:WaitForChild("PetModels"))
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui")
@@ -50,7 +51,7 @@ end
 local function measure(model)
 	local bottom, top, width = math.huge, -math.huge, 0
 	for _, part in ipairs(model:GetChildren()) do
-		if part:IsA("BasePart") then
+		if part:IsA("BasePart") and part.Name ~= "Faisca" then
 			local cf, size = part.CFrame, part.Size
 			local half = (math.abs(cf.RightVector.Y) * size.X + math.abs(cf.UpVector.Y) * size.Y
 				+ math.abs(cf.LookVector.Y) * size.Z) / 2
@@ -63,7 +64,7 @@ local function measure(model)
 end
 
 -- Sombra no chão e etiqueta com o nome.
-local function decorate(model, root, pet, owner, tagHeight, width)
+local function decorate(model, root, pet, level, owner, tagHeight, width)
 	local shadow = Instance.new("Part")
 	shadow.Name = "Sombra"
 	shadow.Shape = Cylinder
@@ -92,8 +93,9 @@ local function decorate(model, root, pet, owner, tagHeight, width)
 	label.BackgroundTransparency = 1
 	label.Font = TAG_FONT
 	label.TextSize = 19
-	label.Text = pet.Name
-	label.TextColor3 = Color3.fromHex("#F2EDE3")
+	local step = PetFusion.step(Config, level)
+	label.Text = PetFusion.title(Config, pet, level)
+	label.TextColor3 = Color3.fromHex(step and step.Color or "#F2EDE3")
 	label.TextStrokeColor3 = INK
 	label.TextStrokeTransparency = 0
 	label.Parent = tag
@@ -106,7 +108,7 @@ local function decorate(model, root, pet, owner, tagHeight, width)
 	bonus.RichText = true
 	bonus.Text = (owner == localPlayer and "" or owner.DisplayName .. " | ")
 		.. string.format('<font color="%s">%s</font> +%d%%', RARITY_TONE[pet.Rarity] or "#A39E92", pet.Rarity,
-			math.round(pet.Bonus * 100))
+			math.round(PetFusion.bonus(Config, pet, level) * 100))
 	bonus.TextColor3 = Color3.fromHex("#8CC46A")
 	bonus.TextStrokeColor3 = INK
 	bonus.TextStrokeTransparency = 0
@@ -133,12 +135,12 @@ local function applyQuality(entry)
 	end
 end
 
-local function buildOne(player, pet, slot)
-	local model, k, root = PetModels.build(pet)
+local function buildOne(player, pet, slot, level)
+	local model, k, root = PetModels.build(pet, level)
 	model.Name = player.Name .. "_" .. pet.Name
 	local rootOffset = root.CFrame
 	local bottom, top, width = measure(model)
-	local shadow = decorate(model, root, pet, player, top - rootOffset.Position.Y + 0.9, width)
+	local shadow = decorate(model, root, pet, level, player, top - rootOffset.Position.Y + 0.9, width)
 	-- Guarda o desenho original de cada peça (relativo ao centro) para animar.
 	local layout, parts = {}, {}
 	for _, part in ipairs(model:GetChildren()) do
@@ -183,16 +185,18 @@ local function clearPlayer(player)
 	companions[player] = nil
 end
 
--- Atributo EquippedPets = "Id1,Id2,…" (publicado pelo servidor); EquippedPet é o formato antigo.
+-- Atributos EquippedPets = "Id1,Id2,…" e PetLevels = "0,2,…" (nível de fusão, na mesma ordem),
+-- publicados pelo servidor; EquippedPet é o formato antigo.
 local function build(player)
 	clearPlayer(player)
 	local text = player:GetAttribute("EquippedPets")
 	if type(text) ~= "string" then text = player:GetAttribute("EquippedPet") or "" end
+	local levels = string.split(player:GetAttribute("PetLevels") or "", ",")
 	local list = {}
 	for id in string.gmatch(text, "[^,]+") do
 		local pet = findPet(id)
 		if pet and #list < #SLOT_OFFSETS then
-			local entry = buildOne(player, pet, #list + 1)
+			local entry = buildOne(player, pet, #list + 1, tonumber(levels[#list + 1]) or 0)
 			if entry then table.insert(list, entry) end
 		end
 	end
@@ -200,7 +204,20 @@ local function build(player)
 end
 
 local function track(player)
-	player:GetAttributeChangedSignal("EquippedPets"):Connect(function() build(player) end)
+	-- Os dois atributos costumam mudar juntos: monta uma vez só, no fim do quadro.
+	local pending = false
+	local function changed()
+		if pending then return end
+		pending = true
+		task.delay(player == localPlayer and 0.1 or 0, function()
+			-- O seu pet novo só aparece ao lado depois de sair do ovo ou da câmara de fusão.
+			while player == localPlayer and playerGui:GetAttribute("GalaxyHatching") do task.wait(0.1) end
+			pending = false
+			if player.Parent then build(player) end
+		end)
+	end
+	player:GetAttributeChangedSignal("EquippedPets"):Connect(changed)
+	player:GetAttributeChangedSignal("PetLevels"):Connect(changed)
 	build(player)
 end
 for _, player in ipairs(Players:GetPlayers()) do track(player) end
@@ -224,7 +241,7 @@ end
 -- Deslocamento animado de uma peça (balanço em torno de uma dobradiça).
 local function motionFrame(motion, t, phase, moving)
 	if motion.walk and not moving then return nil end
-	local angle = math.sin(t * motion.speed + motion.phase + phase) * motion.amp
+	local angle = motion.spin and t * motion.speed + motion.phase or math.sin(t * motion.speed + motion.phase + phase) * motion.amp
 	return CFrame.new(motion.center) * CFrame.fromAxisAngle(motion.axis, angle) * CFrame.new(-motion.center)
 end
 

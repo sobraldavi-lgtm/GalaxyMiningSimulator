@@ -14,10 +14,11 @@ local C = Theme.Color
 local HOT = Color3.fromHex(Config.Crack.Color)
 local FORGET = 60 -- studs: longe disso a marca some até o próximo golpe
 
--- O alvo automático do toque e o guia de missão leem daqui.
+-- O alvo automático do toque e o guia de missão leem daqui. Os sinais entre scripts ficam no
+-- jogador, e não na PlayerGui: ao renascer, o Roblox apaga dela tudo que não é tela.
 local pointer = Instance.new("ObjectValue")
 pointer.Name = "GalaxyCrack"
-pointer.Parent = playerGui
+pointer.Parent = player
 local folder = Instance.new("Folder")
 folder.Name = "GalaxyCrackArt"
 folder.Parent = workspace

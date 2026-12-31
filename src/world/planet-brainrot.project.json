@@ -7687,6 +7687,9 @@
     },
     "PetShopBig": {
       "$path": "pets-brainrot-grande.project.json"
+    },
+    "FusionMachine": {
+      "$path": "fusao-brainrot.project.json"
     }
   }
 }

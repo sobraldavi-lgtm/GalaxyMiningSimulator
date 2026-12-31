@@ -217,9 +217,6 @@ local function hitsFor(resistance)
 end
 
 -- ---------- Placas dos minérios no mundo ----------
-local plateFolder = Instance.new("Folder")
-plateFolder.Name = "GalaxyOrePlates"
-plateFolder.Parent = playerGui
 local plates = {}
 
 -- Etiqueta de dificuldade: cor da tinta e cor do texto sobre ela.
@@ -307,7 +304,7 @@ local function makePlate(anchor, oreType)
 	billboard.MaxDistance = PLATE_DISTANCE
 	billboard.LightInfluence = 0
 	billboard.ResetOnSpawn = false
-	billboard.Parent = plateFolder
+	billboard.Parent = playerGui -- nunca numa pasta: ao renascer, o Roblox apagaria as placas
 	-- Placa de mina: chapa osso com contorno tinta, faixa na cor do minério.
 	local card = Instance.new("Frame")
 	card.Position = UDim2.fromOffset(26 * PLATE_SCALE, 8 * PLATE_SCALE)
@@ -467,7 +464,7 @@ local goldBases = {} -- depósitos dourados para este jogador
 -- O guia da missão "Veio dourado" aponta para o último que apareceu.
 local goldPointer = Instance.new("ObjectValue")
 goldPointer.Name = "GalaxyGoldVein"
-goldPointer.Parent = playerGui
+goldPointer.Parent = player
 
 local function setBar(remaining, maximum)
 	if barTween then
@@ -556,7 +553,7 @@ local function selectPiece(piece)
 	for outlineIndex, part in ipairs({ base, sample }) do
 		local outline = outlines[outlineIndex]
 		-- Meteoro e guardião: o contorno segue a arte local (a peça do servidor fica oculta).
-		local art = eventTarget and playerGui:FindFirstChild("Galaxy" .. eventTarget.Event .. "Art")
+		local art = eventTarget and player:FindFirstChild("Galaxy" .. eventTarget.Event .. "Art")
 		outline.Adornee = art and art.Value or part
 		outline.OutlineColor = color
 		outline.FillColor = color
@@ -689,7 +686,7 @@ end
 
 -- Quem mostra a rachadura é Crack.client; aqui ela só decide o depósito preferido.
 local function crackedBase()
-	local pointer = playerGui:FindFirstChild("GalaxyCrack")
+	local pointer = player:FindFirstChild("GalaxyCrack")
 	return pointer and pointer.Value
 end
 
@@ -954,7 +951,7 @@ remote.OnClientEvent:Connect(function(result)
 		local broke = result.Remaining == 0
 		-- Arte do minério treme/renasce e a ferramenta balança (só visual).
 		bumpCombo()
-		local oreHit = playerGui:FindFirstChild("GalaxyOreHit")
+		local oreHit = player:FindFirstChild("GalaxyOreHit")
 		if oreHit then oreHit:Fire(result.Target, broke, result.Gold == true) end
 		playerGui:SetAttribute("GalaxySwing", os.clock())
 		if broke then

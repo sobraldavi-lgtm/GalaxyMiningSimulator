@@ -8294,6 +8294,9 @@
     },
     "PetShopBig": {
       "$path": "pets-recreio-grande.project.json"
+    },
+    "FusionMachine": {
+      "$path": "fusao-recreio.project.json"
     }
   }
 }

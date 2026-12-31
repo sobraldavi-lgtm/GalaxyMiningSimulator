@@ -6614,6 +6614,9 @@
     },
     "PetShopBig": {
       "$path": "pets-nebulon-grande.project.json"
+    },
+    "FusionMachine": {
+      "$path": "fusao-nebulon.project.json"
     }
   }
 }

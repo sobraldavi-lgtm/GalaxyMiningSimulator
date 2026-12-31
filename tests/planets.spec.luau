@@ -33,7 +33,7 @@ for _, id in ipairs({ "Vulkar", "Cryon", "Nebulon", "Lanchonia", "Banhonia", "Re
 	end
 end
 equal(InventoryModel.FindPlanet(Config, "TerraNova").Zone, nil, "Terra Nova sem licença")
-equal(Config.PetSlots.BonusCap, 1700, "Teto de bônus +170.000%")
+equal(Config.PetSlots.BonusCap, 2300, "Teto de bônus +230.000%")
 print("PASS: catálogo dos planetas.")
 
 -- ---------- Licença por nível, preço e ordem ----------
@@ -268,18 +268,18 @@ equal(kept.ownedPets.ReiCoxinha and kept.ownedPets.ChefaoFinal and kept.ownedPet
 equal(kept:IsZoneUnlocked("Festolandia"), true, "Licença de Festolândia salva")
 print("PASS: Lanchônia, Banhônia, Recreio, Pixelônia, Pijâmia e Festolândia: licença, ovo, ferramenta, mochila e salvamento.")
 
--- ---------- Teto de bônus de pets (+170.000%) ----------
+-- ---------- Teto de bônus de pets (+230.000%) ----------
 local tamer = InventoryModel.new(Config, Monetization)
-for _, pet in ipairs(Config.Pets) do tamer.ownedPets[pet.Id] = true tamer.petStars[pet.Id] = Config.PetStars.Max end
+for _, pet in ipairs(Config.Pets) do tamer.ownedPets[pet.Id] = true tamer.petLevels[pet.Id] = #Config.PetFusion.Levels end
 tamer.xp = xpFor(10)
 tamer:SetPass("PetSlots", true)
 tamer:EquipBest()
 equal(#tamer.equippedPets, tamer:GetPetSlots(), "Todos os espaços ocupados")
 equal(tamer.equippedPets[1], "SixSeven", "Don Sessentassete é o melhor pet")
--- Com cinco estrelas: 1,5 × (670 + 270 + 190 + 145 + 120) = 2.092 → limitado a 1.700.
-equal(tamer:GetPetBonus(), Config.PetSlots.BonusCap, "Bônus limitado a +170.000%")
+-- Todos da Galáxia: 2 × (670 + 270 + 190 + 145 + 120) = 2.790 → limitado a 2.300.
+equal(tamer:GetPetBonus(), Config.PetSlots.BonusCap, "Bônus limitado a +230.000%")
 equal(tamer:GetMiningPower(), Config.Power * (1 + Config.PetSlots.BonusCap), "Poder com bônus máximo")
-print("PASS: teto de bônus de +170.000%.")
+print("PASS: teto de bônus de +230.000%.")
 
 -- ---------- Equipamento dos planetas ----------
 local gear = InventoryModel.new(Config, Monetization)

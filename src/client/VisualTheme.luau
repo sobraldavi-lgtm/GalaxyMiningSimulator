@@ -163,10 +163,10 @@ end
 
 -- Quem continua depois de zerar passa dos quatrilhões; daí em diante, quintilhões e sextilhões.
 local COMPACT_UNITS = { { 1e21, " sex" }, { 1e18, " qui" }, { 1e15, " qua" }, { 1e12, " tri" }, { 1e9, " bi" }, { 1e6, " mi" } }
--- Fileira de estrelas de pet: losangos cheios (ganhas) e vazados (por ganhar).
+-- Fileira de losangos: cheios (o que já tem) e vazados (o que falta). Repetidos e reforço.
 function Theme.pips(parent, size, maximum)
 	local row = Instance.new("Frame")
-	row.Name = "Estrelas"
+	row.Name = "Pips"
 	row.BackgroundTransparency = 1
 	row.Size = UDim2.fromOffset(maximum * size * 1.5, size * 1.5)
 	local pips = {}
@@ -995,6 +995,16 @@ iconDrawers.egg = function(p, accent, ink, light)
 	p:mark(11, 8, 4, 4, shade(accent, 0.3), 2)
 	p:mark(18, 21, 4, 4, shade(accent, 0.3), 2)
 	p:mark(12, 22, 3, 3, shade(accent, 0.3), 1.5)
+end
+-- Fusão: três que descem e viram um maior.
+iconDrawers.fusion = function(p, accent, ink, light)
+	for _, x in ipairs({ 2, 12, 22 }) do p:fill(x, 2, 8, 8, light, 4) end
+	p:fill(5, 11, 3, 8, light, 1, -45)
+	p:fill(24, 11, 3, 8, light, 1, 45)
+	p:fill(14.5, 11, 3, 6, light, 1)
+	p:layer()
+	p:fill(8, 15, 16, 16, accent, 8)
+	p:mark(12, 19, 4, 4, tint(accent, 0.5), 2)
 end
 iconDrawers.rocket = function(p, accent, ink, light)
 	p:fill(13, 24, 6, 6, C.Orange, 2)

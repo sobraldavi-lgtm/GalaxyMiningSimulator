@@ -4217,6 +4217,9 @@
     },
     "PetShopBig": {
       "$path": "pets-terra-nova-grande.project.json"
+    },
+    "FusionMachine": {
+      "$path": "fusao-terra-nova.project.json"
     }
   }
 }

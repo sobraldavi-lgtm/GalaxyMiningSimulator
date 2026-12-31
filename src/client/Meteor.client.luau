@@ -24,7 +24,7 @@ folder.Parent = workspace
 -- Contorno de mira usa a arte local, porque a peça do servidor fica invisível.
 local artPointer = Instance.new("ObjectValue")
 artPointer.Name = "GalaxyMeteorArt"
-artPointer.Parent = playerGui
+artPointer.Parent = player
 
 local function reduced()
 	return playerGui:GetAttribute("GalaxyReduceMotion") == true
@@ -231,7 +231,7 @@ playerGui:GetAttributeChangedSignal("GalaxyBossBar"):Connect(layout)
 strip.Activated:Connect(function()
 	local site = siteOf(player:GetAttribute("CurrentPlanet") or "TerraNova")
 	local pad = site and site:FindFirstChild("Pad")
-	local guide = playerGui:FindFirstChild("GalaxyGuideTarget")
+	local guide = player:FindFirstChild("GalaxyGuideTarget")
 	if not pad or not guide then return end
 	Sound.play("click")
 	guide:SetAttribute("Label", "Cratera do meteoro")

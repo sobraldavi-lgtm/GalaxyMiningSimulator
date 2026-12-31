@@ -197,27 +197,67 @@ equal(hero:LessonBonus("Vulkar"), 0, "Vencer encerra a lição")
 hero.relics.Vulkar = nil
 print("PASS: derrotas ensinam, com teto.")
 
--- ---------- Estrelas ----------
+-- ---------- Fusão de pets repetidos ----------
+local Fusion = Config.PetFusion
 local tamer = InventoryModel.new(Config)
 tamer.credits = 75 * 100
+equal(select(2, tamer:Fuse()):find("repetidos", 1, true) ~= nil, true, "Sem repetidos, a máquina explica")
 tamer:HatchEgg("StarEgg")
-near(tamer:GetPetBonus(), 0.1, "Gato sem estrela")
-for star = 1, Config.PetStars.Max do
+near(tamer:GetPetBonus(), 0.1, "Gato normal")
+for copies = 1, Fusion.Copies do
 	local _, text, result = tamer:HatchEgg("StarEgg", function() return 0 end)
-	equal(result.StarUp, true, "Repetido vira estrela")
-	equal(result.Stars, star, "Conta de estrelas")
-	equal(text:find(star .. " de " .. Config.PetStars.Max, 1, true) ~= nil, true, "Mensagem mostra as estrelas")
-	near(tamer:GetPetBonus(), 0.1 * (1 + star * Config.PetStars.Bonus), "Bônus com " .. star .. " estrelas")
+	equal(result.Copied, true, "Repetido fica guardado")
+	equal(result.Copies, copies, "Conta de repetidos")
+	equal(text:find(copies < Fusion.Copies and copies .. " de " .. Fusion.Copies or "já dá para fundir", 1, true) ~= nil, true, "Mensagem diz quanto falta")
+	near(tamer:GetPetBonus(), 0.1, "Repetido guardado não dá bônus sozinho")
+	equal(tamer:CanFuse("Lumini"), copies == Fusion.Copies, "Só funde com " .. Fusion.Copies)
+	if copies == 3 then
+		local ok, why = tamer:Fuse()
+		equal(ok == false and why:find("Faltam 2", 1, true) ~= nil and tamer.petCopies.Lumini == 3, true, "Antes da hora não gasta nada")
+	end
 end
+local credits = tamer.credits
+local ok, text, result = tamer:Fuse()
+equal(ok and result.PetId == "Lumini" and result.Level == 1, true, "Cinco repetidos viram o nível 1")
+equal(text:find("de Ouro", 1, true) ~= nil, true, "A mensagem diz o nome novo")
+equal(tamer.petCopies.Lumini, nil, "Os repetidos foram usados")
+equal(tamer.credits, credits, "Fundir não custa Créditos")
+near(tamer:GetPetBonus(), 0.1 * (1 + Fusion.Levels[1].Bonus), "O bônus do nível 1")
+equal(tamer:Fuse(), false, "Não funde de novo sem repetidos")
+equal(tamer:FusionCount(), 1, "Uma fusão feita")
+for level = 2, #Fusion.Levels do
+	tamer.petCopies.Lumini = Fusion.Copies
+	tamer:Fuse()
+	near(tamer:PetValue("Lumini"), 0.1 * (1 + Fusion.Levels[level].Bonus), "O bônus do nível " .. level)
+end
+tamer.petCopies.Lumini = 99
+equal(tamer:Fuse(), false, "Depois do último nível não há mais fusão")
+equal(tamer.petLevels.Lumini, #Fusion.Levels, "E o nível não passa do máximo")
+tamer.petCopies.Lumini = nil
 local _, _, full = tamer:HatchEgg("StarEgg", function() return 0 end)
-equal(full.StarUp, false, "No máximo não sobe mais")
+equal(full.Copied == false and tamer.petCopies.Lumini == nil, true, "No último nível o repetido não é guardado")
 equal(full.Refund, math.floor(75 * Config.DuplicateRefund), "Mas ainda devolve Créditos")
-equal(tamer:TotalStars(), Config.PetStars.Max, "Total de estrelas")
-tamer.petStars.Lumini = nil
-tamer.ownedPets.Rokko, tamer.petStars.Rokko = true, 5
-tamer:EquipBest()
-equal(tamer.equippedPets[1], "Rokko", "O melhor pet conta as estrelas")
-print("PASS: estrelas de pet.")
+-- Repetidos guardados nunca passam do que o pet ainda pode usar.
+tamer.petLevels.Lumini, tamer.petCopies.Lumini = #Fusion.Levels - 1, Fusion.Copies - 1
+tamer:HatchEgg("StarEgg", function() return 0 end)
+tamer:HatchEgg("StarEgg", function() return 0 end)
+equal(tamer.petCopies.Lumini, Fusion.Copies, "Só guarda o que falta para o último nível")
+-- Vez de quem: o mais forte que já dá; o pet fundido entra em campo se for melhor.
+local many = InventoryModel.new(Config)
+for _, id in ipairs({ "Lumini", "Rokko", "Pyrra" }) do many.ownedPets[id] = true end
+many.petCopies.Lumini, many.petCopies.Rokko, many.petCopies.Pyrra = 5, 7, 4
+local turn = many:NextFusion()
+equal(turn.PetId == "Rokko" and turn.Ready == 2, true, "Vez do mais forte entre os prontos")
+many.equippedPets = { "Lumini" }
+local slots = many:GetPetSlots()
+local _, _, second = many:Fuse()
+equal(second.PetId == "Rokko" and many.petCopies.Rokko == 2, true, "Sobram os repetidos a mais")
+equal(second.Equipped and many:IsPetEquipped("Rokko") and #many.equippedPets <= slots, true, "O fundido mais forte entra em campo")
+many:EquipBest()
+equal(many.equippedPets[1], many:PetValue("Rokko") > many:PetValue("Pyrra") and "Rokko" or "Pyrra", "O melhor pet conta a fusão")
+many.petCopies.Bigodon = 9
+equal(many:CanFuse("Bigodon"), false, "Pet que não tem não funde")
+print("PASS: fusão de pets.")
 
 -- ---------- Eventos de mundo ----------
 local worker = InventoryModel.new(Config)
@@ -275,22 +315,26 @@ equal(smith.toolLevel, 0, "E o nível não muda")
 print("PASS: reforço da ferramenta.")
 
 -- ---------- Salvamento ----------
-hero.ownedPets.Lumini, hero.petStars.Lumini = true, 3
+hero.ownedPets.Lumini, hero.petCopies.Lumini, hero.petLevels.Lumini = true, 3, 2
 hero.worldEvent = event("Turbo")
 local data = hero:Serialize()
 equal(data.Version, InventoryModel.SaveVersion, "Formato atual")
 local back = InventoryModel.fromData(Config, data)
 equal(back.relics.TerraNova, 2, "Relíquia dourada salva")
-equal(back.petStars.Lumini, 3, "Estrelas salvas")
+equal(back.petCopies.Lumini == 3 and back.petLevels.Lumini == 2, true, "Repetidos e nível de fusão salvos")
 equal(back.worldEvent, nil, "Evento não é salvo")
 local fake = InventoryModel.fromData(Config, { Version = 5, MissionIndex = 1, OwnedPets = { Lumini = true },
-	PetStars = { Lumini = 99, SixSeven = 5, [7] = 1 }, Relics = { Vulkar = 9, Plutao = 1, [3] = 2, Cryon = -1, Nebulon = "2" } })
-equal(fake.petStars.Lumini, Config.PetStars.Max, "Estrelas acima do máximo são cortadas")
-equal(fake.petStars.SixSeven, nil, "Estrela de pet que não tem é descartada")
+	PetCopies = { Lumini = 99, SixSeven = 5, [7] = 1 }, PetLevels = { Lumini = 9, SixSeven = 2, [3] = 1 }, Relics = { Vulkar = 9, Plutao = 1, [3] = 2, Cryon = -1, Nebulon = "2" } })
+equal(fake.petLevels.Lumini, #Config.PetFusion.Levels, "Nível acima do máximo é cortado")
+equal(fake.petCopies.Lumini, nil, "No último nível não há repetido para guardar")
+equal(fake.petCopies.SixSeven == nil and fake.petLevels.SixSeven == nil, true, "Fusão de pet que não tem é descartada")
+-- Salvamento de antes da fusão: cada estrela vira um repetido, e cinco já fundem.
+local old = InventoryModel.fromData(Config, { Version = 7, MissionIndex = 1, OwnedPets = { Lumini = true, Rokko = true }, PetStars = { Lumini = 5, Rokko = 2, SixSeven = 4 } })
+equal(old:CanFuse("Lumini") and old.petCopies.Rokko == 2 and old.petCopies.SixSeven == nil, true, "Estrelas antigas viram repetidos")
 equal(fake.relics.Vulkar, 2, "Relíquia adulterada fica no máximo")
 equal(fake.relics.Plutao == nil and fake.relics.Cryon == nil and fake.relics.Nebulon == nil, true, "Relíquias inválidas descartadas")
 hero.credits = hero:RebirthCost()
 hero:Rebirth()
-equal(hero.relics.TerraNova == 2 and hero.petStars.Lumini == 3, true, "Renascer mantém relíquias e estrelas")
-print("PASS: relíquias e estrelas no salvamento.")
+equal(hero.relics.TerraNova == 2 and hero.petCopies.Lumini == 3 and hero.petLevels.Lumini == 2, true, "Renascer mantém relíquias e fusões")
+print("PASS: relíquias e fusões no salvamento.")
 print("PASS: guardian.spec concluído.")

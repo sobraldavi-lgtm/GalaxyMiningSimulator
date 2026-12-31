@@ -22,7 +22,7 @@ local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 local hitSignal = Instance.new("BindableEvent")
 hitSignal.Name = "GalaxyOreHit"
-hitSignal.Parent = playerGui
+hitSignal.Parent = Players.LocalPlayer -- na PlayerGui sumiria ao renascer
 
 local folder = Instance.new("Folder")
 folder.Name = "GalaxyOreArt"

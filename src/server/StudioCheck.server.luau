@@ -18,7 +18,7 @@ LogService.MessageOut:Connect(function(message, kind)
 	if #errors < 5 and not table.find(errors, message) then table.insert(errors, message) end
 end)
 
--- Perfil emprestado: mundos abertos, equipamento do Brainrot e Buraco no andar 250.
+-- Perfil emprestado: mundos abertos, equipamento do Brainrot, Buraco no andar 250 e repetidos para a Máquina de Fusão.
 local function lateGame(player)
 	local inventory = Inventory.BeginTest(player)
 	inventory.xp = 15000 -- nível 52, o de quem chega ao fim
@@ -50,6 +50,8 @@ local function lateGame(player)
 		inventory.ownedPets[pets[index].Id] = true
 		inventory:EquipPet(pets[index].Id)
 	end
+	-- Três fusões prontas (o melhor pet vai até Cristal) e uma pela metade.
+	inventory.petCopies = { [pets[1].Id] = 10, [pets[2].Id] = 5, [pets[3].Id] = 3 }
 	-- Renascimentos até a força dar conta do trecho final.
 	while inventory:PitLevel() < 265 and inventory.rebirths < 60 do inventory.rebirths += 1 end
 	inventory.credits = Config.Upgrades[tools[#tools].Id].Price

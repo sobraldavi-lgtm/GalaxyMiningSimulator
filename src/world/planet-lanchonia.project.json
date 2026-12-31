@@ -7742,6 +7742,9 @@
     },
     "PetShopBig": {
       "$path": "pets-lanchonia-grande.project.json"
+    },
+    "FusionMachine": {
+      "$path": "fusao-lanchonia.project.json"
     }
   }
 }

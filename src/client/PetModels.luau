@@ -749,13 +749,55 @@ end
 -- Devolve modelo, kit (olhos, movimento, efeitos) e peça raiz.
 PetModels.kit = kit -- as mesmas peças, para outros bichos (PitModels)
 
-function PetModels.build(pet)
+-- Pet fundido: a mesma escultura noutro material. Cada cor vira um tom do metal conforme o quanto
+-- é clara, então o desenho continua legível; olhos, boca e medalha ficam como são. Uma faísca
+-- por nível gira em volta.
+local FUSED = {
+	{ dark = hex("#8A4F00"), mid = hex("#F7B21B"), light = hex("#FFF2B0"), spark = hex("#FFE27A"), shine = 0.12 },
+	{ dark = hex("#1C5A94"), mid = hex("#5CCBF5"), light = hex("#EFFCFF"), spark = hex("#BFF3FF"), shine = 0.22 },
+	{ dark = hex("#1B0D42"), mid = hex("#7A3DE0"), light = hex("#EDB9FF"), spark = hex("#FF8CF0"), shine = 0.1 },
+}
+local KEEP = { Olho = true, Brilho = true, Iris = true, Boca = true, Medalha = true }
+local function fuse(k, level, root)
+	local tone = FUSED[level]
+	if not tone then return end
+	for _, part in ipairs(k.model:GetChildren()) do
+		if part:IsA("BasePart") and not KEEP[part.Name] then
+			local color = part.Color
+			local bright = color.R * 0.3 + color.G * 0.59 + color.B * 0.11
+			local metal = bright < 0.5 and tone.dark:Lerp(tone.mid, bright * 2) or tone.mid:Lerp(tone.light, bright * 2 - 1)
+			part.Color = metal:Lerp(color, 0.08)
+			if part.Material ~= Neon then
+				part.Material = Smooth
+				part.Reflectance = tone.shine
+			end
+		end
+	end
+	for index = 1, level do
+		local angle = index / level * 360 - 37 -- parado (retrato), nenhuma fica na frente do rosto
+		local spark = k.part("Faisca", v(0.2, 0.2, 0.2), rot(0, angle, 0) * cf(0, 0.6 + index * 0.2, -1.5) * rot(45, 0, 45), tone.spark, Neon)
+		k.motion[spark] = { axis = Vector3.yAxis, speed = 1.5, phase = 0, center = Vector3.zero, spin = true }
+	end
+	if level == #FUSED and not root:FindFirstChildOfClass("PointLight") then
+		local light = Instance.new("PointLight")
+		light.Color = tone.spark
+		light.Range = 8
+		light.Brightness = 0.7
+		light.Shadows = false
+		light.Parent = root
+		table.insert(k.effects, light)
+	end
+end
+
+-- level: nível de fusão (Config.PetFusion); vazio ou 0 = pet normal.
+function PetModels.build(pet, level)
 	local model = Instance.new("Model")
 	model.Name = pet.Name
 	local k = kit(model)
 	local builder = builders[pet.Look] or builders.cat
 	local root = builder(k)
 	medal(k, pet, root)
+	fuse(k, level or 0, root)
 	model.PrimaryPart = root
 	return model, k, root
 end

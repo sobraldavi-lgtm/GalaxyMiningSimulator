@@ -91,7 +91,7 @@ local function hatch(egg, name)
 	Sim.run(1.3) -- o servidor aceita uma abertura a cada 1,2 s
 	return (before - inventory.credits) / egg.Price
 end
-local guide = gui.GalaxyGuideTarget
+local guide = player.GalaxyGuideTarget
 -- ---------- A loja não tem mais aba de ovos ----------
 gui:SetAttribute("GalaxyShopRequest", os.clock())
 Sim.run(0.6)
@@ -119,7 +119,7 @@ for number, id in ipairs({ "TerraNova", "Vulkar", "Brainrot" }) do
 	show(terminal, "PromptShown", number == 3 and Enum.ProximityPromptInputType.Touch or Enum.ProximityPromptInputType.Keyboard)
 	Inventory.Publish(player)
 	Sim.run(1)
-	local panel = gui.GalaxyEggStands[egg.Id]
+	local panel = gui["GalaxyEgg" .. egg.Id]
 	assert(panel.Enabled and panel.Adornee == terminal.Parent.Egg, id .. ": o painel não apareceu no ovo")
 	assert(not gui:GetAttribute("GalaxyShopOpen"), id .. ": o OVNI abriu um menu")
 	assert(panel:FindFirstChild("EggName", true).Text == egg.Name, id .. ": nome do ovo no painel")
@@ -204,6 +204,6 @@ local pads = workspace.Planets
 assert(missionTarget("AlienFriend", "TerraNova", Vector3.new(0, 2, 20)) == workspace.TerraNova.PetShopSmall.Terminal, "primeiro ovo: OVNI pequeno de Terra Nova")
 assert(missionTarget("MidNebulon", "Nebulon", pads.Nebulon.ArrivalPad.Position) == pads.Nebulon.PetShop.Terminal, "Ovo Prismático: OVNI médio de Nebulon")
 assert(missionTarget("MidNebulon", "Vulkar", pads.Vulkar.ArrivalPad.Position + Vector3.new(40, 0, 40)) == pads.Vulkar.ShipTerminal, "de Vulkar, primeiro a nave")
-assert(missionTarget("MidRecreio", "Recreio", pads.Recreio.ArrivalPad.Position) == pads.Recreio.PetShopSmall.Terminal, "estrelas: o ovo mais barato daqui")
+assert(missionTarget("MidRecreio", "Recreio", pads.Recreio.ArrivalPad.Position) == pads.Recreio.PetShopSmall.Terminal, "repetidos: o ovo mais barato daqui")
 print("Missões de pet: a linha leva ao OVNI certo, e à nave quando ele fica em outro mundo")
 print("OVNIs e tela limpa: OK")

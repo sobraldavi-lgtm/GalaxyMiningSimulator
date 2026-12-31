@@ -372,6 +372,26 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 87. **Som:** música muda ao trocar de mundo, entrar no Buraco e lutar; Música e Efeitos se desligam separadamente em Ajustes.
 88. **Save da versão anterior:** quem já tinha vencido o andar 300 continua com a campanha concluída.
 
+## Entrega: fusão de pets (31/12/2026)
+
+| Verificação | Tipo | Resultado |
+| --- | --- | --- |
+| Compilação, lint, `check_blocks`, JSON, `rojo build` e `conferir_lugar` | Executado | OK |
+| Suítes de regras em `tests/`: cinco repetidos por nível, sobra guardada, último nível, salvar e carregar, estrela antiga vira repetido | Executado | PASS |
+| `cenario_fusao`: uma máquina em cada um dos 11 mundos, só funde de perto; pratos, painel, animação, movimento reduzido, álbum, guia e missão | Simulado (servidor real) | OK |
+| `cenario_renascer`: morrer duas vezes e usar venda, OVNI, máquina, placas e guia de novo | Simulado | OK |
+| Fotos das 11 máquinas, do painel em 1593×701 e 390×844, do álbum e dos três visuais | Simulado (desenho aproximado) | Revisado |
+| Campanha com 40 bots antes e 40 depois | Simulado | média de 10h58 e 11h11 |
+| Brilho, faíscas e giro da máquina de verdade, tecla no controle, fps | **Não executado** (sem Studio) | Pendente: "Mundos" em `TESTE-RAPIDO-STUDIO.md` |
+
+**Dois defeitos antigos corrigidos de passagem**, achados ao reler o código e confirmados pelo `cenario_renascer`:
+
+- Ao renascer, o Roblox apaga da `PlayerGui` tudo que está em pastas. Depois da primeira morte sumiriam os avisos das estações (vender, loja, nave), as placas dos
+  minérios e os painéis dos OVNIs. Agora ficam direto na `PlayerGui`, e os sinais entre scripts ficam no jogador.
+- A linha laranja do guia parava depois da primeira morte, porque a ponta dela era destruída junto com o personagem antigo.
+
+O simulador passou a limpar a `PlayerGui` a cada nascimento, como o Roblox faz segundo relatos no fórum de desenvolvedores; falta ver no Studio.
+
 ## Entrega: três OVNIs por mundo, ovo aberto na própria nave (31/12/2026)
 
 | Verificação | Tipo | Resultado |

@@ -1334,6 +1334,12 @@ local function limb(model, name, size, at, color)
 end
 function Sim.spawnCharacter(at, owner)
 	owner = owner or LocalPlayer
+	-- Como no Roblox: a cada nascimento só ficam na PlayerGui as telas que estão direto nela e
+	-- não pedem para recomeçar (ResetOnSpawn). Pastas, valores e sinais somem com tudo dentro.
+	local screens = owner == LocalPlayer and owner:FindFirstChild("PlayerGui")
+	for _, child in ipairs(screens and screens:GetChildren() or {}) do
+		if not child:IsA("LayerCollector") or child.ResetOnSpawn then child:Destroy() end
+	end
 	local model = create("Model", owner.Name)
 	local skin, shirt, trousers = c3(0.92, 0.76, 0.6), c3(0.2, 0.32, 0.46), c3(0.22, 0.23, 0.26)
 	local root = limb(model, "HumanoidRootPart", v3(2, 2, 1), at, skin)

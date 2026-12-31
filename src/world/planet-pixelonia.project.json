@@ -8985,6 +8985,9 @@
     },
     "PetShopBig": {
       "$path": "pets-pixelonia-grande.project.json"
+    },
+    "FusionMachine": {
+      "$path": "fusao-pixelonia.project.json"
     }
   }
 }

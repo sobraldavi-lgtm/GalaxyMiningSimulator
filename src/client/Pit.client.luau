@@ -658,7 +658,7 @@ shafts.DescendantAdded:Connect(function(object) if object:IsA("BasePart") then t
 -- Mira do painel de mineração: aponta para a arte, porque a peça do servidor é invisível.
 local artPointer = Instance.new("ObjectValue")
 artPointer.Name = "GalaxyPitArt"
-artPointer.Parent = playerGui
+artPointer.Parent = player
 playerGui:GetAttributeChangedSignal("GalaxyPitAim"):Connect(function()
 	local art = rocks[playerGui:GetAttribute("GalaxyPitAim")]
 	artPointer.Value = art and art.model or nil
@@ -1324,8 +1324,8 @@ local function drawResult(over)
 	if s then
 		local tip = over.Result == "timeout" and StrengthTip.of(Config, s)
 		if tip then
-			goalLine(body, y, tip.Icon, C.Orange, "Mais força agora: " .. tip.Text, s.Credits / tip.Cost,
-				tip.Paid and "já dá para pagar" or Theme.compact(s.Credits) .. "/" .. Theme.compact(tip.Cost) .. " Cr").Name = "StrengthTip"
+			goalLine(body, y, tip.Icon, C.Orange, "Mais força agora: " .. tip.Text, tip.Cost > 0 and s.Credits / tip.Cost or 1,
+				tip.Cost == 0 and "já dá, sem custo" or tip.Paid and "já dá para pagar" or Theme.compact(s.Credits) .. "/" .. Theme.compact(tip.Cost) .. " Cr").Name = "StrengthTip"
 			y += 58
 		end
 		local star = nextStar(s)
