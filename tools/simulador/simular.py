@@ -10,6 +10,7 @@ quadros com Sim.shot(nome). Os quadros viram imagens com tools/simulador/desenha
 A API do Roblox (classes, propriedades e enums) vem de globalTypes.d.luau, do
 projeto luau-lsp; propriedade inexistente gera erro. Não substitui o Studio.
 A variável LUGAR troca o .rbxlx (por exemplo, um lugar com sobras de versões antigas).
+PARTE=2/3 roda só a segunda de três partes, nos cenários que se dividem (PARTE e PARTES no Luau).
 """
 import os, re, subprocess, sys, tempfile, urllib.request
 import xml.etree.ElementTree as ET
@@ -230,7 +231,8 @@ def executar(programa, opcoes=()):
 def main():
     cenario = Path(sys.argv[1])
     pasta = Path(sys.argv[2]) if len(sys.argv) > 2 else None
-    r = executar(montar(cenario.read_text()))
+    parte, partes = os.environ.get("PARTE", "1/1").split("/")
+    r = executar(montar(f"local PARTE, PARTES = {int(parte)}, {int(partes)} " + cenario.read_text()))
     erros = None
     for linha in r.stdout.splitlines():
         if linha.startswith("QUADRO\t"):

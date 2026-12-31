@@ -5,6 +5,29 @@ do servidor e o mapa são os do jogo. O ritmo de clique, o tempo nos menus e as 
 são suposições minhas, listadas em `PERFIS`, no arquivo `tools/simular_bots.py`. Os tempos servem para
 comparar uma opção com outra; o tempo de um jogador real pode ser bem diferente.
 
+## Conferência rápida: três OVNIs por mundo (31/12/2026)
+
+Os mesmos 20 bots, com o mesmo sorteio inicial, indo até cada nave para abrir o ovo. A pergunta: **com 33 ovos, a campanha encurtou?**
+Na primeira tentativa, sim, quase uma hora. Com dois ajustes, voltou ao tempo de antes.
+
+| Medida | Um OVNI por mundo | Três, sem ajuste | Três, versão final |
+| --- | --- | --- | --- |
+| Zeraram | 20 de 20 | 20 de 20 | 20 de 20 |
+| Primeiro | 8h19 | 8h11 | 8h26 |
+| Bot do meio | 11h01 | 10h31 | 10h59 |
+| Média | 10h55 | 10h03 | 11h02 |
+| Último | 13h56 | 11h53 | 15h21 |
+| Ovos abertos, do meio | 57 | 93 | 87 |
+| Estrelas de pet, média | 31 | 57 | 48 |
+| Pets Secretos, nos 20 bots | 8 | 13 | 14 |
+
+- **O que encurtava:** mais ovos abertos dão mais pet repetido, e pet repetido vira estrela. Mudar só o preço dos ovos quase não fez diferença.
+- **Ajuste 1:** cada estrela vale +5% do bônus do pet (era +10%).
+- **Ajuste 2:** o Rochedo do andar 300 pede 8 qua de força (eram 5 qua). O trecho do 290 ao 300 era o único que tinha ficado mais rápido.
+- Ovos abertos por OVNI: 506 no pequeno, 819 no médio e 352 no grande. Nenhum ficou esquecido.
+
+A diferença entre 10h59 e 11h01 é menor que a do sorteio entre rodadas; com 20 bots, a do último também pode ser só sorte.
+
 ## Conferência rápida: um OVNI de pets em cada mundo (31/12/2026)
 
 Os mesmos 20 bots, com o mesmo sorteio inicial, na versão anterior e na nova. A pergunta: **com ovos em todos os mundos, a campanha ficou mais curta?

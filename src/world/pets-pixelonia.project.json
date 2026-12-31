@@ -221,8 +221,8 @@
       "$ignoreUnknownInstances": false,
       "$properties": {
         "Anchored": true,
-        "Size": [0.5, 5.6, 0.5],
-        "Position": [19162.059, 3.2, 81.782],
+        "Size": [0.5, 6, 0.5],
+        "Position": [19162.059, 3.3, 81.782],
         "Color": [0.2, 0.2, 0.23],
         "Material": "Metal",
         "TopSurface": "Smooth",
@@ -230,7 +230,7 @@
         "Orientation": [0, -101.976, 0],
         "CanQuery": false,
         "CastShadow": true,
-        "CFrame": [19162.059, 3.2, 81.782, -0.207502, 0, -0.978235, 0, 1, 0, 0.978235, 0, -0.207502]
+        "CFrame": [19162.059, 3.3, 81.782, -0.207502, 0, -0.978235, 0, 1, 0, 0.978235, 0, -0.207502]
       }
     },
     "SignBoard": {
@@ -272,7 +272,7 @@
                 [0.56, 0]
               ]
             },
-            "Text": "OVNI DE PETS",
+            "Text": "OVNI MÉDIO",
             "TextColor3": [0.13, 0.1, 0.14],
             "TextScaled": true,
             "TextWrapped": true,
@@ -362,7 +362,7 @@
                 [0.56, 0]
               ]
             },
-            "Text": "OVNI DE PETS",
+            "Text": "OVNI MÉDIO",
             "TextColor3": [0.13, 0.1, 0.14],
             "TextScaled": true,
             "TextWrapped": true,

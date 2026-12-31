@@ -9,7 +9,7 @@ Escolha um dos dois jeitos:
 - **Arquivo pronto (mais simples):** abra `GalaxyMiningSimulator.rbxlx` no Roblox Studio e não conecte o Rojo.
 - **Seu lugar, com o Rojo:** atualize a pasta do projeto, reinicie `rojo serve`, clique em **Connect** e aceite as mudanças. Na primeira vez a lista traz muitas remoções dentro de TerraNova e Planets: são peças de versões antigas.
 
-Depois abra a **Saída** (Output) e aperte **Play**. A primeira linha do jogo precisa ser `[Galaxy] Versão 2026.12.31-1`. Se aparecer outra versão, ou nenhuma, é um arquivo antigo.
+Depois abra a **Saída** (Output) e aperte **Play**. A primeira linha do jogo precisa ser `[Galaxy] Versão 2026.12.31-2`. Se aparecer outra versão, ou nenhuma, é um arquivo antigo.
 
 ## 2. Passeio automático (3 min)
 
@@ -36,7 +36,10 @@ Anote sim ou não. Uma foto ajuda quando algo estiver estranho.
 - [ ] Sentiu falta de alguma informação que sumiu?
 
 **Mundos** (botão **Próximo mundo**)
-- [ ] Dá para achar o OVNI de pets de cada mundo a partir do pouso? O balcão abre a loja já nos ovos daquele mundo?
+- [ ] Dá para achar os três OVNIs de pets a partir do pouso? Ao chegar perto, o painel aparece ao lado do ovo, sem tampar o ovo nem o seu personagem?
+- [ ] **E** abre 1 ovo e **F** abre 3? Sem Créditos, as teclas ficam cinza?
+- [ ] Em **Mochila > Pets**, tocar num pet que falta mostra a linha laranja até o OVNI certo? E se for de outro mundo, até a nave e depois até o OVNI?
+- [ ] O jogo ficou mais lento com as naves novas? (o relatório do passeio mostra o fps de cada mundo; antes, Terra Nova fez 31)
 - [ ] Algum mundo está escuro, claro demais ou com peça flutuando?
 - [ ] Alguma parede deixa atravessar ou cair do mapa?
 

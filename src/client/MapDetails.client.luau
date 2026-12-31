@@ -393,9 +393,8 @@ local zones = {
 	{ Config.Pit.Name, "Quem cavou isto?", { "Pit", "Lever" }, 13, PAL.Plum },
 	{ "Cratera", "Toque o gongo para chamar o guardião", { "MeteorSite", "Pad" }, 16, PAL.Brick },
 	{ "Mina de Terra Nova", "Ferro, cobre e cristal", { "MiningAreas", "MiningPlatform" }, 38, PAL.Orange },
-	{ "Loja Orion", "Ferramentas, mochilas e ovos", { "Shop", "Floor" }, 30, PAL.Mustard },
+	{ "Loja Orion", "Ferramentas e mochilas", { "Shop", "Floor" }, 30, PAL.Mustard },
 	{ "Estação de Venda", "Minério vira Créditos", { "SaleStation", "Counter" }, 22, PAL.Moss },
-	{ "Estação de Pets", "OVNI de resgate e ovos", { "PetShop", "Terminal" }, 30, PAL.Plum },
 	{ "Hangar Orion", "A Orion Scout aguarda", { "Hangar", "LandingPad" }, 34, PAL.Brick },
 }
 -- Cor de etiqueta: tom do MiningConfig, mais fosco (tinta, não neon).
@@ -447,7 +446,6 @@ for _, planet in ipairs(Config.Planets) do
 				{ "MiningPlatform" }, 40, color },
 			{ "Venda de " .. planet.Name, "Minério vira Créditos", { "SaleStation", "Counter" }, 16, color },
 			{ "Loja de " .. planet.Name, "Ferramentas e mochilas", { "ShopTerminal" }, 16, color },
-			{ "OVNI de " .. planet.Name, "Ovos e pets", { "PetShop", "Terminal" }, 14, color },
 		}
 		for _, zone in ipairs(list) do
 			zone[6] = planet.Id -- raiz do caminho: Workspace.Planets.<Id>

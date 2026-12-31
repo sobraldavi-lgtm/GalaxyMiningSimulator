@@ -167,6 +167,13 @@ PIT = {"Vulkar": (37, 79), "Cryon": (46, 77), "Nebulon": (-89, 25), "Lanchonia":
 PETS = {"Vulkar": (16, 49), "Cryon": (60, 24), "Nebulon": (-115, 43), "Lanchonia": (87, -29), "Banhonia": (41, 57), "Recreio": (-51, 26),
         "Pixelonia": (-41, 75), "Pijamia": (46, 43), "Festolandia": (15, 113), "Brainrot": (-35, 89)}
 
+# Os outros dois OVNIs de cada mundo, à vista de quem pousa e sem um esconder o outro. Em Terra
+# Nova os três formam um arco virado para a chegada (o médio está em terra-nova.project.json).
+PETS_SMALL = {"TerraNova": (-60, 50), "Vulkar": (35, 59), "Cryon": (44, 44), "Nebulon": (-70, 8), "Lanchonia": (65, 14), "Banhonia": (5, 80),
+              "Recreio": (-106, 47), "Pixelonia": (-25, 56), "Pijamia": (101, 23), "Festolandia": (71, 83), "Brainrot": (-28, 107)}
+PETS_BIG = {"TerraNova": (-28, 74), "Vulkar": (-19, 35), "Cryon": (77, 5), "Nebulon": (-58, -7), "Lanchonia": (110, -52), "Banhonia": (68, 89),
+            "Recreio": (-112, -13), "Pixelonia": (26, 95), "Pijamia": (41, 77), "Festolandia": (5, 53), "Brainrot": (-58, 74)}
+
 LAYOUT = {"Vulkar": _vulkar(), "Cryon": _cryon(), "Nebulon": _nebulon(), "Lanchonia": _lanchonia(),
           "Banhonia": _banhonia(), "Recreio": _recreio(),
           "Pixelonia": _pixelonia(), "Pijamia": _pijamia(), "Festolandia": _festolandia(), "Brainrot": _brainrot()}
@@ -190,7 +197,8 @@ def reserved_shapes(pid):
     px, pz = lay["pad"]
     sx, sz = lay["ship"]
     out = [("pouso", [((px + sx) / 2, (pz + sz) / 2)], 26), ("venda", [lay["sale"]], 18), ("loja", [lay["shop"]], 18),
-           ("cratera", [lay["meteor"]], METEOR_RADIUS + 7), ("buraco", [lay["pit"]], 13), ("ovni", [lay["pets"]], 9)]
+           ("cratera", [lay["meteor"]], METEOR_RADIUS + 7), ("buraco", [lay["pit"]], 13), ("ovni", [lay["pets"]], 9),
+           ("ovni pequeno", [PETS_SMALL[pid]], 6), ("ovni grande", [PETS_BIG[pid]], 11)]
     for i, floor in enumerate(lay["floors"]):
         if floor[0] == "disc":
             out.append((f"mina {i}", [floor[1]], floor[2] + 9))

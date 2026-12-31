@@ -948,6 +948,11 @@ iconDrawers.target = function(p, accent, ink, light)
 	p:mark(12, 12, 8, 8, light, 4)
 	p:mark(14.5, 14.5, 3, 3, ink, 1.5)
 end
+-- Já tenho: um V grosso.
+iconDrawers.check = function(p, accent)
+	p:fill(4.5, 17, 12, 6, accent, 2, 45)
+	p:fill(9, 12.5, 21, 6, accent, 2, -49)
+end
 iconDrawers.sound = function(p, accent, ink, light)
 	p:fill(4, 12, 7, 9, light, 1)
 	p:fill(8, 8, 7, 17, light, 1)

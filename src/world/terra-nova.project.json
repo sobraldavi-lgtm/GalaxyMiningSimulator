@@ -3666,16 +3666,76 @@
           "Anchored": true,
           "Size": [5.6, 4.4, 4.4],
           "Position": [-52, 4.1, 69],
-          "Color": [0.133, 0.827, 0.933],
+          "Color": [0.71, 0.549, 1.0],
           "Material": "SmoothPlastic",
           "Shape": "Cylinder",
           "Orientation": [0, 0, 90],
-          "Transparency": 1,
+          "Transparency": 0.82,
           "CanCollide": false,
           "CanTouch": false,
           "CanQuery": false,
           "CastShadow": false,
           "CFrame": [-52, 4.1, 69, 0, -1, 0, 1, 0, 0, 0, 0, 1]
+        }
+      },
+      "Egg": {
+        "$className": "Part",
+        "$ignoreUnknownInstances": false,
+        "$properties": {
+          "Anchored": true,
+          "Size": [2.3, 3, 2.3],
+          "Position": [-52, 3.6, 69],
+          "Color": [0.745, 0.603, 1.0],
+          "Material": "SmoothPlastic",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "CFrame": [-52, 3.6, 69, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+        },
+        "Oval": {
+          "$className": "SpecialMesh",
+          "$ignoreUnknownInstances": false,
+          "$properties": {
+            "MeshType": "Sphere"
+          }
+        },
+        "Light": {
+          "$className": "PointLight",
+          "$ignoreUnknownInstances": false,
+          "$properties": {
+            "Color": [0.71, 0.549, 1.0],
+            "Brightness": 1.3,
+            "Range": 18,
+            "Shadows": false
+          }
+        }
+      },
+      "EggBand": {
+        "$className": "Part",
+        "$ignoreUnknownInstances": false,
+        "$properties": {
+          "Anchored": true,
+          "Size": [2.42, 0.7, 2.42],
+          "Position": [-52, 3.5, 69],
+          "Color": [0.884, 0.82, 1.0],
+          "Material": "SmoothPlastic",
+          "TopSurface": "Smooth",
+          "BottomSurface": "Smooth",
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CastShadow": false,
+          "CFrame": [-52, 3.5, 69, 1, 0, 0, 0, 1, 0, 0, 0, 1]
+        },
+        "Oval": {
+          "$className": "SpecialMesh",
+          "$ignoreUnknownInstances": false,
+          "$properties": {
+            "MeshType": "Sphere"
+          }
         }
       },
       "SaucerHull": {
@@ -4058,7 +4118,7 @@
               },
               "BackgroundColor3": [0.914, 0.882, 0.812],
               "BackgroundTransparency": 0,
-              "Text": "Estação de Pets\nOVNI de resgate",
+              "Text": "OVNI MÉDIO\nOvo Cometa",
               "TextColor3": [0.102, 0.11, 0.118],
               "TextScaled": true,
               "TextWrapped": true,
@@ -4151,6 +4211,12 @@
     },
     "Pit": {
       "$path": "pit-terra-nova.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-terra-nova-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-terra-nova-grande.project.json"
     }
   }
 }

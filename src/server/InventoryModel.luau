@@ -835,7 +835,7 @@ function InventoryModel:EquipBest()
 		if self.ownedPets[pet.Id] and not self:IsPetAway(pet.Id) then table.insert(owned, pet) end
 	end
 	if #owned == 0 then
-		return false, "Abra um ovo no OVNI para conseguir seu primeiro pet."
+		return false, "Abra um ovo no OVNI pequeno para conseguir seu primeiro pet."
 	end
 	table.sort(owned, function(a, b) return self:PetValue(a.Id) > self:PetValue(b.Id) end)
 	self.savedPets = nil

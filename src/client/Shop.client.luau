@@ -1,6 +1,6 @@
 -- Loja Orion v6: ficha de almoxarifado. Cada item é uma linha com código,
 -- nome, dados em fonte de instrumento, preço em Créditos e botão de compra.
--- Ovos aparecem como caixotes etiquetados. Só apresentação: saldo, preços e
+-- Os ovos ficam nos OVNIs (EggStands.client). Só apresentação: saldo, preços e
 -- posse são validados no servidor.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -46,7 +46,6 @@ local MONO = Theme.Font.Mono or pickFont("RobotoMono", Enum.Font.Code)
 local categories = {
 	{ Id = "Backpacks", Name = "Mochilas", Icon = "pack", Accent = P.Orange },
 	{ Id = "Tools", Name = "Ferramentas", Icon = "drill", Accent = P.Bone },
-	{ Id = "Pets", Name = "Ovos", Icon = "egg", Accent = P.Moss },
 	{ Id = "Perks", Name = "Fragmentos", Icon = "star", Accent = P.Plum },
 }
 
@@ -73,22 +72,12 @@ for index, entry in ipairs(tools) do
 		Planet = entry.upgrade.Planet,
 	})
 end
--- Ovos de pet (gacha): o sorteio acontece no servidor; aqui mostramos as chances.
--- Ovos com Zone exigem a área/planeta liberado (validado no servidor).
+-- Nome e planeta de cada área (itens de planeta exigem a área liberada; o servidor confere).
 local zoneById, zonePlanet = {}, {}
 for _, zone in ipairs(Config.Zones) do
 	zoneById[zone.Id] = zone
 	zonePlanet[zone.Id] = zone.Planet
 end
-for index, egg in ipairs(Config.Eggs) do
-	table.insert(items, {
-		Id = egg.Id, Category = "Pets", Kind = "Egg", Order = index,
-		Name = egg.Name, Color = Color3.fromHex(egg.Color), Icon = "egg",
-		Price = egg.Price, Odds = egg.Odds,
-		Zone = egg.Zone, Planet = egg.Zone and zonePlanet[egg.Zone] or nil,
-	})
-end
-
 -- Melhorias permanentes compradas com Fragmentos Estelares (valem em qualquer lugar).
 for index, perk in ipairs(Config.Perks) do
 	table.insert(items, {
@@ -98,7 +87,7 @@ for index, perk in ipairs(Config.Perks) do
 	})
 end
 
-local EGG_HEIGHT = 114 -- altura do cartão de ovo (vitrine de pets)
+
 
 -- ---------- Peças de desenho ----------
 local function edge(object, color, thickness)
@@ -257,7 +246,7 @@ toastText.Size = UDim2.new(1, -28, 1, 0)
 toastText.TextTruncate = Enum.TextTruncate.None
 Theme.fitText(toastText, 15, 9)
 
-local hint = text(body, "Balcão da Loja Orion. Criaturas no OVNI de resgate.", 12, P.Dust, Theme.Font.Body)
+local hint = text(body, "Balcão da Loja Orion.", 12, P.Dust, Theme.Font.Body)
 hint.AnchorPoint = Vector2.new(0, 1)
 hint.Position = UDim2.new(0, 128, 1, 0)
 hint.Size = UDim2.new(1, -128, 0, 34)
@@ -305,12 +294,11 @@ end
 
 -- Linha da ficha: sombra sólida deslocada + face grafite com o conteúdo.
 local function makeCard(item)
-	local isEgg = item.Kind == "Egg"
 	local card = Instance.new("Frame")
 	card.Name = item.Id
 	card.LayoutOrder = item.Sort or item.Order
 	card.BackgroundTransparency = 1
-	card.Size = UDim2.new(1, -8, 0, isEgg and EGG_HEIGHT or 72)
+	card.Size = UDim2.new(1, -8, 0, 72)
 	local shadow = Instance.new("Frame")
 	shadow.Name = "Shadow"
 	shadow.Position = UDim2.fromOffset(3, 3)
@@ -347,27 +335,18 @@ local function makeCard(item)
 		icon = Portrait.show(face, item.Kind, item.Id, { Size = 54, Color = item.Color })
 	end
 	icon.AnchorPoint = Vector2.new(0, 0)
-	icon.Position = item.Kind == "Perk" and UDim2.fromOffset(9, 10) or UDim2.fromOffset(6, isEgg and 8 or 7)
+	icon.Position = item.Kind == "Perk" and UDim2.fromOffset(9, 10) or UDim2.fromOffset(6, 7)
 	icon.ZIndex = 3
 
-	-- Selo do planeta de origem e cadeado dos ovos de planeta.
+	-- Selo do planeta de origem.
 	if item.Planet then
 		local planet = ArtStyle.planet(item.Planet)
 		local seal = Theme.badge(face, ArtStyle.planetIcon(item.Planet), planet and Color3.fromHex(planet.Color) or item.Color, 20)
 		seal.Name = "PlanetSeal"
 		seal.AnchorPoint = Vector2.new(0.5, 0.5)
-		seal.Position = UDim2.fromOffset(50, isEgg and 52 or 54)
+		seal.Position = UDim2.fromOffset(50, 54)
 		seal.ZIndex = 4
 	end
-	local zoneLock
-	if item.Zone then
-		zoneLock = Theme.badge(face, "lock", C.Gray, 20)
-		zoneLock.AnchorPoint = Vector2.new(0.5, 0.5)
-		zoneLock.Position = UDim2.fromOffset(14, isEgg and 52 or 54)
-		zoneLock.ZIndex = 4
-		zoneLock.Visible = false
-	end
-
 	local name = text(face, item.Name, 18, P.Chalk)
 	name.Position = UDim2.fromOffset(70, 4)
 	Theme.fitText(name, 18, 9)
@@ -389,46 +368,6 @@ local function makeCard(item)
 	secondary.RichText = true
 	secondary.Position = UDim2.fromOffset(70, 46)
 	secondary.ZIndex = 3
-	if isEgg then
-		-- Vitrine no lugar das duas linhas de atributo: cada bicho que pode sair,
-		-- com nome e chance na cor da raridade.
-		primary.Visible = false
-		secondary.Visible = false
-	end
-	local odds = {}
-	local strip, stripScale, stripWidth
-	if isEgg then
-		strip = Instance.new("Frame")
-		strip.Name = "Odds"
-		strip.BackgroundTransparency = 1
-		strip.ZIndex = 3
-		strip.Parent = face
-		stripScale = Instance.new("UIScale")
-		stripScale.Parent = strip
-		local step = #item.Odds > 4 and 56 or 62 -- cinco bichos cabem com passo menor
-		stripWidth = #item.Odds * step
-		strip.Size = UDim2.fromOffset(stripWidth, 80)
-		for index, entry in ipairs(item.Odds) do
-			local pet = ArtStyle.pet(entry[1])
-			local rarity = Color3.fromHex(Config.Rarities[pet.Rarity] or "#FFFFFF")
-			local x = 3 + (index - 1) * step
-			local shot = Portrait.show(strip, "Pet", pet.Id, { Size = math.min(step - 4, 48), Color = item.Color })
-			shot.Position = UDim2.fromOffset(x + (step - math.min(step - 4, 48)) / 2 - 3, 0)
-			shot.ZIndex = 3
-			local chance = text(strip, "", 12, rarity, MONO)
-			chance.TextXAlignment = Enum.TextXAlignment.Center
-			chance.Position = UDim2.fromOffset(x - 3, 50)
-			chance.Size = UDim2.fromOffset(step, 14)
-			chance.ZIndex = 3
-			local label = text(strip, pet.Short or pet.Name:match("%S+"), 11, P.Chalk, Theme.Font.Body)
-			label.TextXAlignment = Enum.TextXAlignment.Center
-			label.Position = UDim2.fromOffset(x - 3, 64)
-			label.Size = UDim2.fromOffset(step, 14)
-			label.ZIndex = 3
-			Theme.fitText(label, 11, 7)
-			table.insert(odds, { id = pet.Id, chance = entry[2], label = chance })
-		end
-	end
 
 	-- Progresso até poder comprar (só quando falta saldo) ou nível da melhoria.
 	local track = Instance.new("Frame")
@@ -442,42 +381,23 @@ local function makeCard(item)
 	fill.Parent = track
 	Theme.meter(track, fill)
 
-	-- Preço em fonte de instrumento (ovos: unidade, lote e garantia).
+	-- Preço em fonte de instrumento.
 	local price = text(face, "", 15, P.Mustard, MONO)
 	price.RichText = true
 	price.TextXAlignment = Enum.TextXAlignment.Right
 	price.ZIndex = 3
 	price.TextTruncate = Enum.TextTruncate.None
-	if isEgg then
-		price.TextYAlignment = Enum.TextYAlignment.Top
-		Theme.fitText(price, 16, 11)
-	else
-		Theme.fitText(price, 15, 9)
-	end
+	Theme.fitText(price, 15, 9)
 
 	local button = Theme.action(face, "", P.Orange, { Size = UDim2.fromOffset(120, 38), TextSize = 16, Radius = 6 })
 	button.ZIndex = 3
-
-	-- Ovos: segundo botão para abrir vários de uma vez.
-	local multiButton
-	if isEgg then
-		multiButton = Theme.action(face, "", P.Graphite, { Size = UDim2.fromOffset(120, 36), TextSize = 15, Radius = 6 })
-		multiButton.ZIndex = 3
-		multiButton.Activated:Connect(function()
-			if item.Zone and not zoneUnlocked(item.Zone) then return end
-			if state and state.Credits >= item.Price * Config.MultiOpen then
-				remote:FireServer("HatchEgg", item.Id, Config.MultiOpen)
-			end
-		end)
-	end
 
 	-- Largo: texto à esquerda, preço e botão à direita. Estreito: preço e botão numa faixa embaixo.
 	local function apply()
 		local width = face.AbsoluteSize.X
 		if width <= 0 then return end
 		local narrow = width < 440
-		local base = isEgg and EGG_HEIGHT or 72
-		card.Size = UDim2.new(1, -8, 0, narrow and base + 46 or base)
+		card.Size = UDim2.new(1, -8, 0, narrow and 118 or 72)
 		local right = narrow and 10 or 8 + 120 + 10 + 96
 		name.Size = UDim2.new(1, -(70 + right), 0, 22)
 		primary.Size = UDim2.new(1, -(70 + right), 0, 16)
@@ -485,49 +405,20 @@ local function makeCard(item)
 		track.Position = UDim2.fromOffset(70, 64)
 		track.Size = UDim2.new(1, -(70 + right + 4), 0, 5)
 		if narrow then
-			local y = base - 4
+			local y = 68
 			price.AnchorPoint = Vector2.new(0, 0)
 			price.TextXAlignment = Enum.TextXAlignment.Left
 			price.Position = UDim2.fromOffset(12, y + 4)
-			price.Size = UDim2.new(1, -(isEgg and 272 or 148), 0, 34)
+			price.Size = UDim2.new(1, -148, 0, 34)
 			button.AnchorPoint = Vector2.new(1, 0)
 			button.Position = UDim2.new(1, -8, 0, y + 2)
-			if multiButton then
-				multiButton.AnchorPoint = Vector2.new(1, 0)
-				multiButton.Position = UDim2.new(1, -136, 0, y + 2)
-			end
 		else
 			price.AnchorPoint = Vector2.new(1, 0)
 			price.TextXAlignment = Enum.TextXAlignment.Right
-			price.Position = UDim2.new(1, -138, 0, isEgg and 10 or 0)
-			price.Size = UDim2.fromOffset(96, isEgg and 84 or 69)
-			button.AnchorPoint = Vector2.new(1, isEgg and 0 or 0.5)
-			button.Position = isEgg and UDim2.new(1, -8, 0, 8) or UDim2.new(1, -8, 0.5, 0)
-			if multiButton then
-				multiButton.AnchorPoint = Vector2.new(1, 1)
-				multiButton.Position = UDim2.new(1, -8, 1, -10)
-			end
-		end
-		if isEgg then
-			-- Celular em pé: bichos embaixo do ovo, depois preço e os dois botões.
-			-- AbsoluteSize já vem com a escala da janela; os deslocamentos, não.
-			local zoom = math.max(icon.AbsoluteSize.X, 1) / 54
-			local free = width / zoom
-			local tight = free < 73 + stripWidth + 8
-			strip.Position = tight and UDim2.fromOffset(8, 68) or UDim2.fromOffset(73, 29)
-			stripScale.Scale = tight and math.min(1, (free - 16) / stripWidth) or 1
-			button.Size = UDim2.fromOffset(120, 38)
-			multiButton.Size = UDim2.fromOffset(120, 36)
-			if tight then
-				local y = 68 + 80 * stripScale.Scale
-				card.Size = UDim2.new(1, -8, 0, y + 90)
-				price.Position = UDim2.fromOffset(12, y)
-				price.Size = UDim2.new(1, -24, 0, 40)
-				button.Size = UDim2.new(0.5, -11, 0, 38)
-				button.Position = UDim2.new(1, -8, 0, y + 44)
-				multiButton.Size = UDim2.new(0.5, -11, 0, 38)
-				multiButton.Position = UDim2.new(0.5, -3, 0, y + 44)
-			end
+			price.Position = UDim2.new(1, -138, 0, 0)
+			price.Size = UDim2.fromOffset(96, 69)
+			button.AnchorPoint = Vector2.new(1, 0.5)
+			button.Position = UDim2.new(1, -8, 0.5, 0)
 		end
 		ribbon.Position = UDim2.new(0, 70 + math.min(name.TextBounds.X, math.max(name.AbsoluteSize.X - 70, 0)) + 8, 0, 15)
 	end
@@ -540,13 +431,6 @@ local function makeCard(item)
 		if item.Kind == "Backpack" then
 			if state.BackpackId == item.Id then return end
 			remote:FireServer(state.OwnedBackpacks[item.Id] and "EquipBackpack" or "BuyBackpack", item.Id)
-		elseif item.Kind == "Egg" then
-			if item.Zone and not zoneUnlocked(item.Zone) then
-				say("Libere " .. (zoneById[item.Zone] and zoneById[item.Zone].Name or item.Zone)
-					.. " no Hangar primeiro.", "warning")
-			elseif state.Credits >= item.Price then
-				remote:FireServer("HatchEgg", item.Id)
-			end
 		elseif item.Kind == "Perk" then
 			local cost = item.Costs[((state.Perks and state.Perks[item.Id]) or 0) + 1]
 			if cost and state.Fragments >= cost then
@@ -559,7 +443,7 @@ local function makeCard(item)
 	card.Parent = scroller
 	return {
 		item = item, frame = card, button = button, edge = rowEdge, ribbon = ribbon, stripe = stripe,
-		multiButton = multiButton, odds = odds, zoneLock = zoneLock, price = price,
+		price = price,
 		primary = primary, secondary = secondary, track = track, fill = fill,
 	}
 end
@@ -580,8 +464,6 @@ end
 local function isOwned(item)
 	if not state then return false end
 	if item.Kind == "Backpack" then return state.OwnedBackpacks[item.Id] == true end
-	-- Ovos se repetem; o primeiro só é "meta" enquanto o jogador não tem pets.
-	if item.Kind == "Egg" then return next(state.OwnedPets) ~= nil end
 	if item.Kind == "Perk" then return ((state.Perks and state.Perks[item.Id]) or 0) >= #item.Costs end
 	return state.OwnedUpgrades[item.Id] == true or (item.Power ~= nil and item.Power <= state.ToolPower)
 end
@@ -598,13 +480,13 @@ local function nextGoal(category)
 	return best
 end
 
--- Dica do rodapé: diz em que balcão se está e onde ficam os ovos.
+-- Dica do rodapé: diz em que balcão se está; os ovos ficam nos OVNIs, não na loja.
 local function shopHint()
 	local planet = ArtStyle.planet(player:GetAttribute("CurrentPlanet"))
 	if planet and planet.Id ~= "TerraNova" then
-		return "Terminal de " .. planet.Name .. ". Mesmo catálogo. Ovos no OVNI, perto do pouso."
+		return "Terminal de " .. planet.Name .. ". Mesmo catálogo. Os ovos ficam nos OVNIs."
 	end
-	return "Balcão da Loja Orion. Criaturas no OVNI de resgate."
+	return "Balcão da Loja Orion. Os ovos ficam nos OVNIs."
 end
 
 local function credits(value)
@@ -633,38 +515,6 @@ local function refresh()
 					label, color = "Equipar", P.Teal
 				end
 				if state.OwnedBackpacks[item.Id] then priceText, priceColor = "no estoque", P.Dust end
-			elseif item.Kind == "Egg" then
-				-- Chances sempre visíveis; "ok" marca os pets já obtidos.
-				for _, entry in ipairs(card.odds) do
-					entry.label.Text = entry.chance .. "%" .. (state.OwnedPets[entry.id] and " ok" or "")
-				end
-				label = "Abrir"
-				color = state.Credits >= item.Price and P.Orange or C.Gray
-				local multiPrice = item.Price * Config.MultiOpen
-				Theme.setText(card.multiButton, "Abrir " .. Config.MultiOpen)
-				Theme.setTint(card.multiButton, state.Credits >= multiPrice and P.Graphite or C.Gray)
-				-- Garantia: quantas aberturas faltam para um Raro+ garantido.
-				local opened = state.Pity and state.Pity[item.Id] or 0
-				local left = math.max(Config.PityOpens - opened, 1)
-				local allRare = true
-				for _, entry in ipairs(item.Odds) do
-					if not Config.PityRarities[ArtStyle.pet(entry[1]).Rarity] then allRare = false end
-				end
-				local pity = allRare and "sempre raro+" or left == 1 and "raro garantido" or ("raro em " .. left)
-				-- Ovo de planeta bloqueado: cadeado e motivo no lugar do preço.
-				local zoneLocked = item.Zone ~= nil and not zoneUnlocked(item.Zone)
-				if card.zoneLock then card.zoneLock.Visible = zoneLocked end
-				if zoneLocked then
-					local zone = zoneById[item.Zone]
-					label, color = "Bloqueado", C.Gray
-					Theme.setText(card.multiButton, "Bloqueado")
-					Theme.setTint(card.multiButton, C.Gray)
-					pity = "exige " .. (zone and zone.Name or item.Zone)
-				end
-				priceText = string.format('%s\n<font color="%s">%dx %s</font>\n<font color="%s">%s</font>',
-					credits(item.Price), DUST_HEX, Config.MultiOpen, credits(multiPrice),
-					(allRare or left == 1) and not zoneLocked and "#" .. P.Mustard:ToHex() or DUST_HEX, pity)
-				priceColor = state.Credits >= item.Price and P.Mustard or P.Dust
 			elseif item.Kind == "Tool" then
 				card.primary.Text = "Poder " .. Theme.compact(item.Power) .. delta(item.Power, state.ToolPower * (1 + (state.ToolLevel or 0) * Config.Reinforce.Bonus))
 				card.secondary.Text = "Ferramenta"
@@ -711,12 +561,11 @@ local function refresh()
 			Theme.setText(card.button, label)
 			Theme.setTint(card.button, color)
 			local isGoal = card == goal
-			card.ribbon.Visible = isGoal and item.Kind ~= "Egg"
+			card.ribbon.Visible = isGoal
 			card.stripe.Visible = isGoal or highlight
 			card.stripe.BackgroundColor3 = highlight and P.Moss or P.Orange
 			card.edge.Color = highlight and P.Moss or isGoal and P.Orange or P.Shadow
-			-- Ovos usam o espaço da barra para a lista de chances.
-			local showProgress = not highlight and not affordable and item.Kind ~= "Egg" and not isOwned(item)
+			local showProgress = not highlight and not affordable and not isOwned(item)
 			card.track.Visible = showProgress
 			if showProgress then
 				card.fill.BackgroundColor3 = P.Mustard
@@ -740,22 +589,13 @@ local function refresh()
 		banner.frame.Visible = banner.category == selected
 		if state and banner.frame.Visible then
 			local owned, total = 0, 0
-			if selected == "Pets" then
-				for _, pet in ipairs(Config.Pets) do
-					if (pet.Planet or "TerraNova") == banner.planet.Id then
-						total += 1
-						if state.OwnedPets[pet.Id] then owned += 1 end
-					end
-				end
-			else
-				for _, card in ipairs(cards) do
-					if card.item.Category == selected and (card.item.Planet or "TerraNova") == banner.planet.Id then
-						total += 1
-						if isOwned(card.item) then owned += 1 end
-					end
+			for _, card in ipairs(cards) do
+				if card.item.Category == selected and (card.item.Planet or "TerraNova") == banner.planet.Id then
+					total += 1
+					if isOwned(card.item) then owned += 1 end
 				end
 			end
-			banner.note.Text = owned == total and "completo!" or owned .. "/" .. total .. (selected == "Pets" and " pets" or "")
+			banner.note.Text = owned == total and "completo!" or owned .. "/" .. total
 			banner.note.TextColor3 = owned == total and P.Mustard or P.Chalk
 		end
 	end
@@ -778,11 +618,6 @@ local function refresh()
 					total += #perk.Costs
 					owned += (state.Perks and state.Perks[perk.Id]) or 0
 				end
-			end
-			if id == "Pets" then
-				-- Na aba de ovos, o contador mostra a coleção de pets.
-				owned, total = 0, #Config.Pets
-				for _ in pairs(state.OwnedPets) do owned += 1 end
 			end
 			tab.count.Text = owned .. "/" .. total
 		end
@@ -817,7 +652,7 @@ do
 	for index, planet in ipairs(Config.Planets) do
 		worldIndex[planet.Id] = index
 		local color = Color3.fromHex(planet.Color)
-		for _, category in ipairs({ "Backpacks", "Tools", "Pets" }) do
+		for _, category in ipairs({ "Backpacks", "Tools" }) do
 			local banner, note = Theme.worldBanner(scroller, planet.Name, ArtStyle.planetIcon(planet.Id), color)
 			banner.LayoutOrder = index * 100
 			banner.Size = UDim2.new(1, -8, 0, 40)
@@ -888,7 +723,7 @@ for index, category in ipairs(categories) do
 end
 
 -- ---------- Abrir / fechar ----------
-local function open(world)
+local function open()
 	if shop.Overlay.Visible or playerGui:GetAttribute("GalaxyMenuOpen") then return end
 	playerGui:SetAttribute("GalaxyMenuOpen", true)
 	playerGui:SetAttribute("GalaxyShopOpen", true)
@@ -896,13 +731,7 @@ local function open(world)
 	hint.Visible = true
 	refresh()
 	Theme.openWindow(shop)
-	if world then
-		task.defer(scrollToWorld, world)
-		-- A janela abre 4% maior e encolhe: acerta de novo quando ela para.
-		task.delay(Theme.Motion.Enter.Time + 0.05, scrollToWorld, world)
-	else
-		scrollToGoal()
-	end
+	scrollToGoal()
 	if UserInputService:GetLastInputType().Name:match("^Gamepad") then
 		task.defer(function()
 			GuiService.SelectedObject = tabs[selected] and tabs[selected].button or nil
@@ -936,7 +765,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 end)
 playerGui:GetAttributeChangedSignal("GalaxyShopRequest"):Connect(function()
-	-- A HUD pode pedir uma aba específica (ex.: Ovos, a partir do cartão de meta).
+	-- A HUD pode pedir uma aba específica (a do item do cartão de meta).
 	local category = playerGui:GetAttribute("GalaxyShopCategory")
 	if category and tabs[category] and not shop.Overlay.Visible then
 		selected = category
@@ -949,11 +778,6 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt, triggeringPlayer
 	if prompt.Name == "OpenShop" then
 		selected = "Backpacks"
 		open()
-	elseif prompt.Name == "OpenPets" then
-		selected = "Pets"
-		-- No OVNI de um planeta, a lista já começa nos ovos daquele mundo.
-		local planet = ArtStyle.planet(player:GetAttribute("CurrentPlanet"))
-		open(planet and planet.Id ~= "TerraNova" and planet or nil)
 	end
 end)
 
@@ -967,8 +791,7 @@ ClientState.Subscribe(function(snapshot)
 	if shop.Overlay.Visible then
 		refresh()
 		if snapshot.Message and snapshot.Tone ~= "pickup" and snapshot.Tone ~= "power" then
-			-- Abertura de ovo tem animação própria (som e confete): a loja só mostra o texto.
-			say(snapshot.Message, snapshot.Hatch and "info" or snapshot.Tone)
+			say(snapshot.Message, snapshot.Tone)
 		end
 	end
 end)

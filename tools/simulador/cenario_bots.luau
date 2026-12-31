@@ -13,6 +13,7 @@ Sim.freezeWorld()
 
 local RS = game:GetService("ReplicatedStorage")
 local Config = require(RS.Shared.MiningConfig)
+local PetShips = require(RS.Shared.PetShips)
 local STATE, MINING, FIGHT, EVENT = RS.InventoryState, RS.MiningRequest, RS.GuardianEvent, RS.WorldEvent
 local PIT = RS.PitRequest
 local pitPowerAt = require(game:GetService("ServerScriptService"):FindFirstChild("InventoryModel", true)).PitPowerAt
@@ -32,7 +33,13 @@ local places = { TerraNova = { arrival = Vector3.new(150, 4, 27), ship = world.H
 local transmitter = world.Cave.Transmitter
 local worldOf, bases, zoneOf = {}, {}, {}
 places.TerraNova.pit = world.Pit
-places.TerraNova.ovni = world.PetShop.Terminal.Position
+-- Os três OVNIs do mundo: [modelo] = balcão.
+local function ovnis(model)
+	local list = {}
+	for _, ship in ipairs(Config.PetShips) do list[ship.Id] = model[ship.Id].Terminal.Position end
+	return list
+end
+places.TerraNova.ovnis = ovnis(world)
 for index, zone in ipairs(Config.Zones) do
 	for _, ore in ipairs(zone.Ores) do
 		worldOf[ore] = zone.Planet or "TerraNova"
@@ -43,7 +50,7 @@ for index, zone in ipairs(Config.Zones) do
 	if zone.Planet then
 		local model = planets[zone.Planet]
 		places[zone.Planet] = { arrival = model.ArrivalPad.Position + Vector3.new(0, 4, 0), ship = model.ShipTerminal.Position,
-			shop = model.ShopTerminal.Position, ovni = model.PetShop.Terminal.Position, site = model.MeteorSite, pit = model.Pit, sales = { { counter = model.SaleStation.Counter, rate = 1, name = "venda" } } }
+			shop = model.ShopTerminal.Position, ovnis = ovnis(model), site = model.MeteorSite, pit = model.Pit, sales = { { counter = model.SaleStation.Counter, rate = 1, name = "venda" } } }
 	end
 end
 local tools, packIndex, eggs, petById = {}, {}, Config.Eggs, {}
@@ -682,7 +689,7 @@ local function newBot(p)
 		end
 	end
 
-	-- Ovos: vão ao OVNI do mundo em que estão, abrem de 3 em 3 (ou 1) e equipam os melhores.
+	-- Ovos: vão ao OVNI que vende o ovo (viajando, se for em outro mundo), abrem de 3 em 3 (ou 1) e equipam os melhores.
 	local eggPlan = {} -- [ovo] = aberturas
 	local function eggWorth(egg)
 		if egg.Zone and not state.Zones[egg.Zone] then return false end
@@ -699,7 +706,10 @@ local function newBot(p)
 	end
 	local function openEggs(egg, count, forced)
 		local left, from = Sim.now, planet
-		walk(places[planet].ovni, 7)
+		local where = egg.Zone or "TerraNova"
+		if not travel(where) then return end
+		bot.eggWorlds = (bot.eggWorlds or 0) + (from ~= where and 1 or 0)
+		walk(places[where].ovnis[egg.Ship], 7)
 		menu(0.8)
 		for _ = 1, count do
 			local credits = state.Credits
@@ -707,9 +717,12 @@ local function newBot(p)
 			if credits < egg.Price then break end
 			local owned = 0
 			for _ in pairs(state.OwnedPets) do owned += 1 end
-			act("HatchEgg", egg.Id, many and 3 or nil)
+			-- Direto no OVNI: o prompt de abrir 1 ou o de abrir 3.
+			Sim.fire(PetShips.terminal(workspace, egg)[many and "OpenPetsMany" or "OpenPets"].Triggered, player)
 			for _, hatch in ipairs(state.Hatches or {}) do
 				bot.eggs += 1
+				bot.eggShips = bot.eggShips or { PetShopSmall = 0, PetShop = 0, PetShopBig = 0 }
+				bot.eggShips[egg.Ship] += 1
 				eggPlan[egg.Id] = (eggPlan[egg.Id] or 0) + 1
 				if hatch.Duplicate then bot.dupes += 1 end
 				if hatch.StarUp then bot.stars += 1 news() end
@@ -894,7 +907,7 @@ local function newBot(p)
 				local egg = eggs[index]
 				local open = not egg.Zone or state.Zones[egg.Zone]
 				local wanted = mission.Kind == "Hatch" and egg.Id == mission.Target
-				if mission.Kind == "Star" and open then
+				if mission.Kind == "Star" and open and egg.Ship ~= "PetShopBig" then
 					for _, entry in ipairs(egg.Odds) do
 						if state.OwnedPets[entry[1]] and (state.PetStars[entry[1]] or 0) < Config.PetStars.Max and entry[2] >= 15 then wanted = true end
 					end
@@ -977,7 +990,7 @@ for _, bot in ipairs(list) do
 	print("BOT\t" .. json:JSONEncode({ name = bot.name, kind = bot.kind, finish = bot.finish or 0, clicks = bot.clicks, blocked = bot.blocked,
 		time = bot.time, journal = bot.journal, denied = bot.denied, zones = bot.zones, missions = bot.missions, eggs = bot.eggs, dupes = bot.dupes,
 		eggCredits = bot.eggCredits, trips = bot.trips, levelWait = bot.levelWait, droughts = bot.droughts, rounds = bot.rounds, hitsSum = bot.hitsSum,
-		oresMined = bot.oresMined, meteors = bot.meteors, meteorsFailed = bot.meteorsFailed, autoSales = bot.autoSales, fights = bot.fights, quiet = bot.quiet, stars = bot.stars, reinforced = bot.reinforced or 0, shards = bot.shards, dives = bot.dives, sky = bot.sky, petTrips = bot.tripsPets, cards = bot.cards, pitBest = s.PitBest, cores = s.Cores, crackHits = bot.crackHits, struck = bot.struck, relics = s.Relics, relicBonus = s.RelicBonus, worstHits = bot.worstHits or 0, tooHard = bot.tooHard or 0, eggTrips = bot.eggTrips or 0, eggTripTime = bot.eggTripTime or 0,
+		oresMined = bot.oresMined, meteors = bot.meteors, meteorsFailed = bot.meteorsFailed, autoSales = bot.autoSales, fights = bot.fights, quiet = bot.quiet, stars = bot.stars, reinforced = bot.reinforced or 0, shards = bot.shards, dives = bot.dives, sky = bot.sky, petTrips = bot.tripsPets, cards = bot.cards, pitBest = s.PitBest, cores = s.Cores, crackHits = bot.crackHits, struck = bot.struck, relics = s.Relics, relicBonus = s.RelicBonus, worstHits = bot.worstHits or 0, tooHard = bot.tooHard or 0, eggTrips = bot.eggTrips or 0, eggTripTime = bot.eggTripTime or 0, eggWorlds = bot.eggWorlds or 0, eggShips = bot.eggShips,
 		worstOre = bot.worstOre or "", level = s.Level, lifetime = s.LifetimeCredits, rebirths = s.Rebirths, power = s.Power, petBonus = s.PetBonus,
 		pets = owned, secret = secret, equipped = equipped, tool = s.ToolName, pack = s.BackpackName, mission = s.MissionIndex, fragments = s.Fragments,
 		playSeconds = s.PlaySeconds or 0 }))

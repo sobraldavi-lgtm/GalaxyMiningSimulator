@@ -75,7 +75,6 @@ folder.Parent = playerGui
 local accents = {
 	SellMinerals = P.Mustard,
 	OpenShop = P.Orange,
-	OpenPets = P.Moss,
 	OpenZones = P.Teal,
 	OpenHangar = P.Teal,
 	OpenRanking = P.Mustard,
@@ -84,7 +83,6 @@ local accents = {
 local icons = {
 	SellMinerals = "coin",
 	OpenShop = "shop",
-	OpenPets = "pet",
 	OpenZones = "pin",
 	OpenHangar = "rocket",
 	OpenRanking = "trophy",
@@ -246,6 +244,7 @@ end
 
 ProximityPromptService.PromptShown:Connect(function(prompt, inputType)
 	if prompt.Style ~= Enum.ProximityPromptStyle.Custom then return end
+	if prompt.Name:match("^OpenPets") then return end -- os OVNIs têm painel próprio (EggStands.client)
 	if active[prompt] then active[prompt].gui:Destroy() end
 	active[prompt] = build(prompt, inputType)
 end)

@@ -671,7 +671,12 @@ end
 methods.FireAllClients = function(self, ...) methods.FireClient(self, LocalPlayer, ...) end
 methods.Fire = function(self, ...) fire(getSig(self, "Event"), ...) end
 methods.ChangeState = function(self, state) data[self].state = state end
-methods.InputHoldBegin = function(self) end
+-- Toque na tela: prompt sem tempo de espera dispara na hora, no servidor e no cliente.
+methods.InputHoldBegin = function(self)
+	if (self.HoldDuration or 0) > 0 then return end
+	Sim.fire(self.Triggered, LocalPlayer)
+	Sim.fire(game:GetService("ProximityPromptService").PromptTriggered, self, LocalPlayer)
+end
 methods.InputHoldEnd = function(self) end
 
 -- Terreno: guarda topo, base e material de cada coluna de 4 studs (o jogo só
@@ -850,7 +855,11 @@ function methods.WorldToViewportPoint(self, point)
 	local x, y = (p.X / (depth * h * size.X / size.Y) + 1) / 2 * size.X, (1 - p.Y / (depth * h)) / 2 * size.Y
 	return v3(x, y, depth), depth > 0 and x >= 0 and x <= size.X and y >= 0 and y <= size.Y
 end
-methods.WorldToScreenPoint = methods.WorldToViewportPoint
+-- Como AbsolutePosition: conta a partir de baixo da barra do topo.
+function methods.WorldToScreenPoint(self, point)
+	local at, inside = methods.WorldToViewportPoint(self, point)
+	return v3(at.X, at.Y - 58, at.Z), inside
+end
 
 -- ---------- Interface: tamanho e posição ----------
 Sim.viewport = v2(1280, 720)

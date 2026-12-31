@@ -7,6 +7,7 @@ local AnalyticsService = game:GetService("AnalyticsService")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
+local PetShips = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PetShips"))
 local InventoryModel = require(script.Parent:WaitForChild("InventoryModel"))
 local DataService = require(script.Parent:WaitForChild("DataService"))
 local Telemetry = require(script.Parent:WaitForChild("Telemetry"))
@@ -34,9 +35,6 @@ local goldRandom = Random.new() -- sorteio dos veios dourados
 local initialized = false
 local remote
 local shopFloor
--- Balcões dos OVNIs de pets (um por mundo). Ovos só abrem perto de um deles.
-local petShops = {}
-local PET_SHOP_RANGE = 40
 -- Terminais de loja dos planetas (Workspace.Planets.<Id>.ShopTerminal), registrados
 -- quando os modelos aparecem. Compras valem perto da Loja Orion ou de um deles.
 local planetShops = {}
@@ -422,11 +420,10 @@ local function nearShop(position)
 	return false
 end
 
-local function nearPets(position)
-	for terminal in pairs(petShops) do
-		if terminal.Parent and (position - terminal.Position).Magnitude <= PET_SHOP_RANGE then return true end
-	end
-	return false
+-- Perto do OVNI que vende este ovo?
+local function nearShip(position, egg)
+	local terminal = PetShips.terminal(workspace, egg)
+	return terminal ~= nil and (position - terminal.Position).Magnitude <= Config.PetShipRange
 end
 
 local function createPrompt(parent, name, action, object, distance, hold)
@@ -720,35 +717,6 @@ function handleAction(player, action, argument, extra)
 		publish(player) -- atualiza efeitos visíveis a todos (ex.: rastro cosmético)
 		return
 	end
-	if action == "HatchEgg" then
-		local root = alive(player)
-		-- Intervalo cobre a animação de abertura no cliente.
-		if typeof(argument) ~= "string" or not root then return end
-		if now - (lastHatch[player] or -math.huge) < 1.2 then
-			publish(player, "Aguarde o ovo terminar de abrir.", "warning")
-			return
-		end
-		lastHatch[player] = now
-		-- Ovos só perto do OVNI de algum mundo.
-		if not nearPets(root.Position) then
-			publish(player, "Os ovos ficam no OVNI. Siga a linha laranja.", "warning", { GoTo = "Pets" })
-			return
-		end
-		-- Quantidade: 1 ou Config.MultiOpen (validada no modelo).
-		local amount = extra == Config.MultiOpen and Config.MultiOpen or 1
-		local ok, message, results = inventory:HatchEggs(argument, amount, function()
-			return hatchRandom:NextNumber()
-		end)
-		local missions = ok and inventory:Progress("Pet", results[1].PetId) or nil
-		if ok then
-			for _, mission in ipairs(inventory:Progress("Hatch", argument, amount)) do table.insert(missions, mission) end
-			for _, contract in ipairs(inventory:UpdateContracts("Hatch", nil, amount)) do
-				table.insert(missions, contract)
-			end
-		end
-		publish(player, message, ok and "success" or "error", { Missions = missions, Hatches = results })
-		return
-	end
 	if action == "EquipPet" or action == "UnequipPet" or action == "EquipBestPets" then
 		if (action == "EquipPet" and typeof(argument) ~= "string")
 			or (action == "UnequipPet" and argument ~= nil and typeof(argument) ~= "string")
@@ -857,11 +825,60 @@ end
 local configuredPlanets = {}
 local PLANET_PART_TIMEOUT = 15
 
--- OVNI de pets: registra o balcão e põe o prompt que abre a aba de ovos.
-local function setupPets(terminal, title)
-	petShops[terminal] = true
-	terminal.Destroying:Connect(function() petShops[terminal] = nil end)
-	createPrompt(terminal, "OpenPets", "Abrir ovos / equipar pets", title, 10)
+-- Abre um ovo (ou Config.MultiOpen) no próprio OVNI: não há menu nem pedido do cliente que diga
+-- qual ovo é; quem diz é o balcão em que o prompt está.
+local function hatch(player, egg, amount)
+	local root = alive(player)
+	local inventory = root and getInventory(player)
+	if not inventory then return end
+	local now = os.clock()
+	-- Intervalo cobre a animação de abertura no cliente.
+	if now - (lastHatch[player] or -math.huge) < 1.2 then
+		publish(player, "Aguarde o ovo terminar de abrir.", "warning")
+		return
+	end
+	lastHatch[player] = now
+	if not nearShip(root.Position, egg) then
+		publish(player, "Chegue mais perto do " .. PetShips.place(Config, egg) .. ".", "warning")
+		return
+	end
+	local ok, message, results = inventory:HatchEggs(egg.Id, amount, function()
+		return hatchRandom:NextNumber()
+	end)
+	local missions = ok and inventory:Progress("Pet", results[1].PetId) or nil
+	if ok then
+		for _, mission in ipairs(inventory:Progress("Hatch", egg.Id, amount)) do table.insert(missions, mission) end
+		for _, contract in ipairs(inventory:UpdateContracts("Hatch", nil, amount)) do
+			table.insert(missions, contract)
+		end
+	end
+	publish(player, message, ok and "success" or "error", { Missions = missions, Hatches = results })
+end
+
+-- OVNIs de pets do mundo: em cada balcão, um prompt para abrir 1 ovo e outro para abrir vários.
+-- O painel com preço, bichos e chances é do cliente (EggStands.client.luau).
+local PET_PROMPTS = {
+	{ Name = "OpenPets", Amount = 1, Key = Enum.KeyCode.E, Pad = Enum.KeyCode.ButtonX },
+	{ Name = "OpenPetsMany", Amount = Config.MultiOpen, Key = Enum.KeyCode.F, Pad = Enum.KeyCode.ButtonY },
+}
+local function setupPets(model, world)
+	for _, ship in ipairs(Config.PetShips) do
+		task.spawn(function()
+			local egg = PetShips.sold(Config, world, ship.Id)
+			local station = model:WaitForChild(ship.Id, PLANET_PART_TIMEOUT)
+			local terminal = station and station:WaitForChild("Terminal", PLANET_PART_TIMEOUT)
+			if egg and terminal and terminal:IsA("BasePart") then
+				for _, option in ipairs(PET_PROMPTS) do
+					local prompt = createPrompt(terminal, option.Name, "Abrir " .. option.Amount, egg.Name, 14)
+					prompt.KeyboardKeyCode, prompt.GamepadKeyCode = option.Key, option.Pad
+					prompt.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton -- os dois ao mesmo tempo
+					prompt.Triggered:Connect(function(player) hatch(player, egg, option.Amount) end)
+				end
+			else
+				warn("[Planetas] " .. world .. ": " .. ship.Id .. ".Terminal ausente; ovo não vendido ali.")
+			end
+		end)
+	end
 end
 
 -- Praça do Top 50: o terminal abre a lista completa no cliente.
@@ -910,15 +927,7 @@ local function setupPlanet(model)
 			warn("[Planetas] " .. planet.Id .. ": ShopTerminal ausente; loja não criada.")
 		end
 	end)
-	task.spawn(function()
-		local station = model:WaitForChild("PetShop", PLANET_PART_TIMEOUT)
-		local terminal = station and station:WaitForChild("Terminal", PLANET_PART_TIMEOUT)
-		if terminal and terminal:IsA("BasePart") then
-			setupPets(terminal, "OVNI de " .. planet.Name)
-		else
-			warn("[Planetas] " .. planet.Id .. ": PetShop.Terminal ausente; ovos não vendidos ali.")
-		end
-	end)
+	setupPets(model, planet.Id)
 end
 
 local function watchPlanets(folder)
@@ -951,7 +960,7 @@ function Service.Init()
 	local world = workspace:WaitForChild("TerraNova")
 	setupRanking(world, "TerraNova")
 	local counter = world:WaitForChild("SaleStation"):WaitForChild("Counter")
-	setupPets(world:WaitForChild("PetShop"):WaitForChild("Terminal"), "OVNI de resgate")
+	setupPets(world, "TerraNova")
 
 	createSalePrompt(counter, "Estação de Venda")
 

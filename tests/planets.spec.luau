@@ -4,6 +4,7 @@
 local InventoryModel = require("../src/server/InventoryModel")
 local Config = require("../src/shared/MiningConfig")
 local Monetization = require("../src/shared/Monetization")
+local PetShips = require("../src/shared/PetShips")
 local function equal(actual, expected, message)
 	assert(actual == expected, message .. ": esperado " .. tostring(expected) .. ", recebido " .. tostring(actual))
 end
@@ -102,8 +103,7 @@ print("PASS: minérios de planeta exigem a licença (mineração e contratos).")
 
 -- ---------- Ovos com área ----------
 local hatcher = InventoryModel.new(Config, Monetization)
-local magma = Config.Eggs[4]
-equal(magma.Id, "MagmaEgg", "Quarto ovo é o de Magma")
+local magma = PetShips.egg(Config, "MagmaEgg")
 hatcher.credits = magma.Price * 5
 ok, message = hatcher:HatchEgg("MagmaEgg")
 equal(ok, false, "Ovo de Magma bloqueado sem Vulkar")
@@ -117,6 +117,46 @@ equal(result.PetId, "Pyrra", "Primeiro resultado com sorteio 0")
 equal(hatcher.credits, magma.Price * 4, "Cobra o preço do ovo")
 equal(select(1, hatcher:HatchEgg("FrostEgg")), false, "Ovo Glacial ainda bloqueado")
 print("PASS: ovos de planeta exigem a área liberada.")
+
+-- ---------- Três OVNIs por mundo ----------
+local petOf = {}
+for _, pet in ipairs(Config.Pets) do petOf[pet.Id] = pet end
+local function chanceOf(egg, id)
+	for _, entry in ipairs(egg.Odds) do if entry[1] == id then return entry[2] end end
+	return 0
+end
+local sellers = {}
+for _, planet in ipairs(Config.Planets) do
+	local trio = {}
+	for index, ship in ipairs(Config.PetShips) do
+		trio[index] = PetShips.sold(Config, planet.Id, ship.Id)
+		equal(trio[index] ~= nil, true, ship.Name .. " de " .. planet.Name .. " vende um ovo")
+		equal(sellers[trio[index]], nil, "um ovo por OVNI")
+		sellers[trio[index]] = true
+		for _, entry in ipairs(trio[index].Odds) do
+			equal(petOf[entry[1]].Planet or "TerraNova", planet.Id, trio[index].Name .. ": " .. entry[1] .. " é deste mundo")
+		end
+	end
+	local small, medium, big = trio[1], trio[2], trio[3]
+	equal(small.Price < medium.Price and medium.Price < big.Price, true, planet.Name .. ": pequeno, médio e grande em ordem de preço")
+	if planet.Id ~= "TerraNova" then
+		equal(big.Price >= medium.Price * 5, true, planet.Name .. ": o grande custa muito mais")
+		equal(small.Price * 2 >= medium.Price, true, planet.Name .. ": o pequeno não passa da metade do preço")
+		for _, entry in ipairs(medium.Odds) do
+			local id, rarity = entry[1], petOf[entry[1]].Rarity
+			if rarity == "Secreto" or rarity == "Lendário" then
+				equal(chanceOf(small, id), 0, planet.Name .. ": " .. id .. " não sai no pequeno")
+				equal(chanceOf(big, id) > entry[2], true, planet.Name .. ": " .. id .. " sai mais no grande")
+				-- Em média, o raro não fica mais barato: preço dividido pela chance.
+				equal(big.Price / chanceOf(big, id) >= medium.Price / entry[2], true, planet.Name .. ": " .. id .. " não fica mais barato no grande")
+			end
+		end
+	end
+end
+equal(PetShips.place(Config, PetShips.egg(Config, "Egg67")), "OVNI grande de Brainrot", "Lugar do Ovo 67")
+equal(PetShips.best(Config, "SixSeven").Id, "Egg67", "Melhor chance do Don 67")
+equal(PetShips.best(Config, "Lumini").Id, "StarEgg", "O gato sai do Ovo Estelar")
+print("PASS: três OVNIs por mundo, só com pets dali, e o Secreto não fica mais barato.")
 
 -- ---------- Garantia (pity) com Lendário ----------
 equal(Config.PityRarities["Lendário"], true, "Lendário conta na garantia")

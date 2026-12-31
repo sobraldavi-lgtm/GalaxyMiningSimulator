@@ -8390,6 +8390,12 @@
     },
     "PetShop": {
       "$path": "pets-banhonia.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-banhonia-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-banhonia-grande.project.json"
     }
   }
 }

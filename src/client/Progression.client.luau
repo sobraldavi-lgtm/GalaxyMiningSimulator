@@ -1036,7 +1036,7 @@ local function terraNovaText()
 	for _, zone in ipairs(Config.Zones) do
 		if not zone.Planet then table.insert(names, zone.Name) end
 	end
-	return table.concat(names, ", ") .. ". OVNI de resgate e Loja Orion."
+	return table.concat(names, ", ") .. ". Três OVNIs de pets e a Loja Orion."
 end
 
 refreshHangar = function()

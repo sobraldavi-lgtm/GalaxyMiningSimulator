@@ -7681,6 +7681,12 @@
     },
     "PetShop": {
       "$path": "pets-brainrot.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-brainrot-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-brainrot-grande.project.json"
     }
   }
 }

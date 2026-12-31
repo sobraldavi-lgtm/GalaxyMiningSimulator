@@ -7497,6 +7497,12 @@
     },
     "PetShop": {
       "$path": "pets-vulkar.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-vulkar-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-vulkar-grande.project.json"
     }
   }
 }

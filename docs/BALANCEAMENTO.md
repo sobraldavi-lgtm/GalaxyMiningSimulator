@@ -92,30 +92,51 @@ nunca é o limite (o jogador chega a Vulkar perto do nível 20); o preço é que
 | Festolândia | Emissor Cornetucano 720 mi / 250 tri; Martelo Presentatu 1,1 bi / 400 tri; Lâmina Pinhacórnio 1,7 bi / 650 tri; Picareta Bolossal 2,6 bi / 1 qua | Bexigau 275.000 / 1.500 / 160 tri; Presentatu 305.000 / 1.600 / 270 tri; Pinhacórnio 340.000 / 1.710 / 440 tri; Bolossal 385.000 / 1.830 / 680 tri |
 | Brainrot | Martelo Sapoleone 6,7 bi / 4,2 qua; Broca Espaguetini 24 bi / 11 qua; Emissor Vacalini 110 bi / 36 qua; Picareta 67 670 bi / 140 qua | Pombolini 420.000 / 2.000 / 3 qua; Sapoleone 500.000 / 2.700 / 6,8 qua; Espaguetini 580.000 / 4.000 / 20 qua; 67 670.000 / 6.700 / 68 qua |
 
-- Ovos com Créditos (nunca com Robux): Estelar 75, Cometa 600, Supernova 2.500, com
-  chances visíveis, primeiro pet garantido (Gato) e garantia de Raro+ na 10ª abertura.
-- Ovos dos planetas, no OVNI de qualquer mundo e com o planeta liberado:
+- Ovos com Créditos (nunca com Robux), com chances visíveis, primeiro pet garantido (Gato) e garantia de Raro+ na 10ª abertura.
+- Desde 31/12/2026 cada mundo tem três OVNIs, e cada um vende um ovo só com pets dali (planeta liberado). Os OVNIs estão em `Config.PetShips`:
 
-| Ovo | Preço | Planeta | Chances (bônus de poder) |
+| Mundo | OVNI pequeno | OVNI médio | OVNI grande |
 | --- | --- | --- | --- |
-| Ovo de Magma | 2,4 mi | Vulkar | Dinossauro 60% (+50%), Cérbero 32% (+65%), Fênix 8% (+85%, Lendário) |
-| Ovo Glacial | 17 mi | Cryon | Pinguim 60% (+60%), Urso-polar 32% (+80%), Raposa Boreal 8% (+105%, Lendário) |
-| Ovo Prismático | 87 mi | Nebulon | Coruja 60% (+95%), Capivara 32% (+120%), Dragão Galáctico 8% (+160%, Lendário) |
-| Ovo Lanche | 410 mi | Lanchônia | Salsichau 45% (+150%), Fritouriço 30% (+170%), Sashimiau 17% (+210%, Épico), Hipoburger 7% (+280%, Lendário), Rei Coxinha I 1% (+400%, Secreto) |
-| Ovo de Espuma | 3,7 bi | Banhônia | Patonildo 45% (+260%), Papelúcio 30% (+300%), Desentupolvo 17% (+370%, Épico), Banhossauro 7% (+500%, Lendário), Dom Chuveirante 1% (+750%, Secreto) |
-| Ovo de Caderno | 36 bi | Recreio | Lapirafa 45% (+480%), Mochiluga 30% (+550%), Colacol 17% (+700%, Épico), Dicionáguia 7% (+950%, Lendário), Prova Surpresa 1% (+1.500%, Secreto) |
-| Ovo de Pixel | 380 bi | Pixelônia | Controlagarto 45% (+900%), Joystinha 30% (+1.050%), Cartuchorro 17% (+1.350%, Épico), Miaupixel 7% (+1.850%, Lendário), Chefão Final 1% (+2.900%, Secreto) |
-| Ovo de Travesseiro | 3,6 tri | Pijâmia | Contovelha 45% (+1.700%), Pantufoca 30% (+2.000%), Abajuruja 17% (+2.600%, Épico), Bocejacaré 7% (+3.500%, Lendário), Monstro da Cama 1% (+5.600%, Secreto) |
-| Ovo de Festa | 32 tri | Festolândia | Bexigau 45% (+3.300%), Cornetucano 30% (+3.800%), Presentatu 17% (+5.000%, Épico), Pinhacórnio 7% (+6.800%, Lendário), Bolossal 1% (+11.000%, Secreto) |
-| Ovo Brainrot | 480 tri | Brainrot | Pombolini Tenisini 45% (+12.000%), Sapoleone Torradini 30% (+14.500%), Polvorino Espaguetini 17% (+19.000%, Épico), Vacalini Foguetini 7% (+27.000%, Lendário), Don Sessentassete 1% (+67.000%, Secreto) |
+| Terra Nova | **Ovo Estelar**, 75: Gato 70%, Corgi 25%, Coelho 5% | **Ovo Cometa**, 600: Corgi 40%, Coelho 35%, Axolote 20%, Panda 5% | **Ovo Supernova**, 2.500: Axolote 45%, Panda 35%, Unicórnio 20% |
+| Vulkar | **Ovo de Brasa**, 1,4 mi: Dinossauro 70%, Cérbero 30% | **Ovo de Magma**, 2,4 mi: Dinossauro 60%, Cérbero 32%, Fênix 8% | **Ovo de Erupção**, 12 mi: Cérbero 75%, Fênix 25% |
+| Cryon | **Ovo de Neve**, 10,2 mi: Pinguim 70%, Urso-polar 30% | **Ovo Glacial**, 17 mi: Pinguim 60%, Urso-polar 32%, Raposa 8% | **Ovo de Avalanche**, 85 mi: Urso-polar 75%, Raposa 25% |
+| Nebulon | **Ovo de Poeira**, 52,2 mi: Coruja 70%, Capivara 30% | **Ovo Prismático**, 87 mi: Coruja 60%, Capivara 32%, Dragão 8% | **Ovo de Eclipse**, 435 mi: Capivara 75%, Dragão 25% |
+| Lanchônia | **Ovo de Codorna**, 246 mi: Salsichau 70%, Fritouriço 30% | **Ovo Lanche**, 410 mi: Salsichau 45%, Fritouriço 30%, Sashimiau 17%, Hipoburger 7%, Rei Coxinha 1% | **Ovo de Banquete**, 4,1 bi: Sashimiau 72%, Hipoburger 24%, Rei Coxinha 4% |
+| Banhônia | **Ovo de Sabonete**, 2,2 bi: Patonildo 70%, Papelúcio 30% | **Ovo de Espuma**, 3,7 bi: Patonildo 45%, Papelúcio 30%, Desentupolvo 17%, Banhossauro 7%, Chuveirante 1% | **Ovo de Banheira**, 37 bi: Desentupolvo 72%, Banhossauro 24%, Chuveirante 4% |
+| Recreio | **Ovo de Borracha**, 21,6 bi: Lapirafa 70%, Mochiluga 30% | **Ovo de Caderno**, 36 bi: Lapirafa 45%, Mochiluga 30%, Colacol 17%, Dicionáguia 7%, Prova Surp. 1% | **Ovo de Boletim**, 360 bi: Colacol 72%, Dicionáguia 24%, Prova Surp. 4% |
+| Pixelônia | **Ovo de 8 Bits**, 228 bi: Controlagarto 70%, Joystinha 30% | **Ovo de Pixel**, 380 bi: Controlagarto 45%, Joystinha 30%, Cartuchorro 17%, Miaupixel 7%, Chefão 1% | **Ovo de Fase Final**, 3,8 tri: Cartuchorro 72%, Miaupixel 24%, Chefão 4% |
+| Pijâmia | **Ovo de Cochilo**, 2,2 tri: Contovelha 70%, Pantufoca 30% | **Ovo de Travesseiro**, 3,6 tri: Contovelha 45%, Pantufoca 30%, Abajuruja 17%, Bocejacaré 7%, Mons. Cama 1% | **Ovo de Sono Profundo**, 36 tri: Abajuruja 72%, Bocejacaré 24%, Mons. Cama 4% |
+| Festolândia | **Ovo de Confete**, 19,2 tri: Bexigau 70%, Cornetucano 30% | **Ovo de Festa**, 32 tri: Bexigau 45%, Cornetucano 30%, Presentatu 17%, Pinhacórnio 7%, Bolossal 1% | **Ovo de Fogos**, 320 tri: Presentatu 72%, Pinhacórnio 24%, Bolossal 4% |
+| Brainrot | **Ovo Meme**, 288 tri: Pombolini 70%, Sapoleone 30% | **Ovo Brainrot**, 480 tri: Pombolini 45%, Sapoleone 30%, Polvorino 17%, Vacalini 7%, Don 67 1% | **Ovo 67**, 4,8 qua: Polvorino 72%, Vacalini 24%, Don 67 4% |
 
-  Cada ovo de planeta custa ≈ 2–4 min de mineração na fase dele (abrir 3 de uma vez).
+  - **Médio:** o ovo que o mundo já tinha, com o mesmo preço e as mesmas chances.
+  - **Pequeno:** 60% do preço do médio, só com os dois pets mais comuns.
+  - **Grande:** 5 vezes o preço do médio nos mundos de três pets e 10 vezes nos de cinco, com 3 a 4 vezes a chance dos raros.
+    Em média, um Lendário ou Secreto custa mais caro ali que no médio: o ovo caro compra tempo, não desconto (`tests/planets.spec.luau`).
+
+- Bônus de poder de cada pet dos planetas:
+
+| Planeta | Bônus de poder |
+| --- | --- |
+| Vulkar | Dinossauro (+50%), Cérbero (+65%), Fênix (+85%, Lendário) |
+| Cryon | Pinguim (+60%), Urso-polar (+80%), Raposa Boreal (+105%, Lendário) |
+| Nebulon | Coruja (+95%), Capivara (+120%), Dragão Galáctico (+160%, Lendário) |
+| Lanchônia | Salsichau (+150%), Fritouriço (+170%), Sashimiau (+210%, Épico), Hipoburger (+280%, Lendário), Rei Coxinha I (+400%, Secreto) |
+| Banhônia | Patonildo (+260%), Papelúcio (+300%), Desentupolvo (+370%, Épico), Banhossauro (+500%, Lendário), Dom Chuveirante (+750%, Secreto) |
+| Recreio | Lapirafa (+480%), Mochiluga (+550%), Colacol (+700%, Épico), Dicionáguia (+950%, Lendário), Prova Surpresa (+1.500%, Secreto) |
+| Pixelônia | Controlagarto (+900%), Joystinha (+1.050%), Cartuchorro (+1.350%, Épico), Miaupixel (+1.850%, Lendário), Chefão Final (+2.900%, Secreto) |
+| Pijâmia | Contovelha (+1.700%), Pantufoca (+2.000%), Abajuruja (+2.600%, Épico), Bocejacaré (+3.500%, Lendário), Monstro da Cama (+5.600%, Secreto) |
+| Festolândia | Bexigau (+3.300%), Cornetucano (+3.800%), Presentatu (+5.000%, Épico), Pinhacórnio (+6.800%, Lendário), Bolossal (+11.000%, Secreto) |
+| Brainrot | Pombolini Tenisini (+12.000%), Sapoleone Torradini (+14.500%), Polvorino Espaguetini (+19.000%, Épico), Vacalini Foguetini (+27.000%, Lendário), Don Sessentassete (+67.000%, Secreto) |
+
+  Cada ovo médio de planeta custa ≈ 2–4 min de mineração na fase dele (abrir 3 de uma vez).
 - **Espaços de pet:** 1 no início, 2 no nível 4 (GDD), 3 no nível 8; +2 com o passe.
   Bônus somados, teto de +170.000% (era +125.000%), para as estrelas valerem também nos pets de Brainrot.
 - **Reforço de ferramenta** (`Reinforce`): +4% de poder por nível, até +20%. Cada nível custa 5%, 7%, 9%, 12% e 15% do preço da própria
   ferramenta. O limite é +20% porque, no fim de Terra Nova, uma ferramenta é só 23% melhor que a anterior: com mais que isso, comprar a
   próxima deixaria o jogador mais fraco.
-- **Estrelas** (`PetStars`): até 5 por pet, cada uma com +10% do bônus original dele.
+- **Estrelas** (`PetStars`): até 5 por pet, cada uma com +5% do bônus original dele (era +10% até 31/12/2026). Com três OVNIs por mundo os bots
+  abrem 40% mais ovos e juntam mais estrelas; a +10% a campanha encurtava quase uma hora.
 
 ## Guardiões, rachadura e eventos (29/12/2026)
 
@@ -154,7 +175,7 @@ A força de um andar é o poder com que ele gasta exatamente o tempo que devolve
 
 | Andar | 25 | 50 | 75 | 100 | 125 | 150 | 175 | 200 | 225 | 250 | 275 | 300 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Força | 22 mil | 105 mil | 400 mil | 1,6 mi | 10,5 mi | 87 mi | 860 mi | 8,9 bi | 100 bi | 2 tri | 200 tri | 5 qua |
+| Força | 22 mil | 105 mil | 400 mil | 1,6 mi | 10,5 mi | 87 mi | 860 mi | 8,9 bi | 100 bi | 2 tri | 200 tri | 8 qua |
 | Abre | Vulkar | Cryon | Nebulon | Lanchônia | Banhônia | Recreio | Pixelônia | Pijâmia | Festolândia | Brainrot | — | o fim |
 
 | Item | Regra | Por quê |

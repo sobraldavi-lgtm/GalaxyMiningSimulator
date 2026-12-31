@@ -372,6 +372,20 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 87. **Som:** música muda ao trocar de mundo, entrar no Buraco e lutar; Música e Efeitos se desligam separadamente em Ajustes.
 88. **Save da versão anterior:** quem já tinha vencido o andar 300 continua com a campanha concluída.
 
+## Entrega: três OVNIs por mundo, ovo aberto na própria nave (31/12/2026)
+
+| Verificação | Tipo | Resultado |
+| --- | --- | --- |
+| Compilação, lint, `check_blocks`, JSON, `rojo build` e `conferir_lugar` | Executado | OK |
+| Suítes de regras em `tests/`: 33 ovos, só pets do mundo, ovo grande nunca mais barato por raro | Executado | PASS |
+| `cenario_ovnis_mundos`: os 33 OVNIs, um a um; cada um só abre o seu ovo, nada abre a 60 studs, nenhum cenário no caminho | Simulado (servidor real) | OK |
+| `cenario_ovnis`: painel no ovo, tocar na tecla abre 1 ou 3, tecla cinza sem saldo, loja sem ovos, linha até o OVNI certo | Simulado | OK |
+| Fotos do painel em 1593×701, 844×390 e 390×844 | Simulado (desenho aproximado) | Revisado |
+| Campanha com 20 bots antes e depois | Simulado | 11h01 e 10h59 no bot do meio |
+| Teclas E e F, X e Y no controle, toque no painel, fps com 33 naves | **Não executado** (sem Studio) | Pendente: "Mundos" em `TESTE-RAPIDO-STUDIO.md` |
+
+Corrigido de passagem: o OVNI médio de Terra Nova, o mais antigo, não tinha ovo no feixe de luz.
+
 ## Entrega: OVNI de pets em cada mundo e tela limpa (31/12/2026)
 
 | Verificação | Tipo | Resultado |

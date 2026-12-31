@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local Theme = require(script.Parent:WaitForChild("VisualTheme"))
 local ArtStyle = require(script.Parent:WaitForChild("ArtStyle"))
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
+local PetShips = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PetShips"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local remote = ClientState.Remote
 local player = Players.LocalPlayer
@@ -74,11 +75,17 @@ local ARRIVE_DISTANCE = 14
 -- Onde fica o alvo de cada tipo de missão (caminhos dentro de TerraNova).
 local missionTargets = {
 	Buy = { "Shop", "PurchaseDesk", "Loja Orion" },
-	Pet = { "PetShop", "Terminal", "OVNI de resgate" },
-	Hatch = { "PetShop", "Terminal", "OVNI de resgate" },
-	Star = { "PetShop", "Terminal", "OVNI de resgate" },
 	Transmitter = { "Cave", "Transmitter", "Transmissor da caverna" },
 }
+
+-- Ovo que resolve uma missão de pet: o do bicho pedido, o próprio ovo ou, para juntar
+-- estrelas, o mais barato do mundo atual.
+local function missionEgg(mission, here)
+	if mission.Kind == "Pet" then return (PetShips.best(Config, mission.Target)) end
+	if mission.Kind == "Hatch" then return PetShips.egg(Config, mission.Target) end
+	if mission.Kind == "Star" then return PetShips.sold(Config, here, Config.PetShips[1].Id) end
+	return nil
+end
 
 local function find(group, name)
 	local world = workspace:FindFirstChild("TerraNova")
@@ -374,15 +381,16 @@ local function resolve(origin)
 		return mineTarget(mission.Target, mission.Goal, here, origin)
 	end
 	if mission.Kind == "Sell" then return nearestCounter(here, origin), mission.Goal end
+	local egg = missionEgg(mission, here)
+	if egg then
+		if PetShips.world(egg) == here then return PetShips.terminal(workspace, egg), mission.Goal end
+		return shipTarget(here), "Viaje até " .. PetShips.worldName(Config, egg) .. ": " .. mission.Goal
+	end
 	if away then
 		-- Compra também funciona no terminal do planeta.
 		if mission.Kind == "Buy" then
 			return findIn(here, "ShopTerminal"), mission.Goal
 		end
-		-- Cada mundo tem o seu OVNI de pets.
-		local spec = missionTargets[mission.Kind]
-		local ovni = spec and spec[1] == "PetShop" and findIn(here, "PetShop", "Terminal")
-		if ovni then return ovni, mission.Goal end
 		-- Caverna e o resto só existem em Terra Nova.
 		return shipTarget(here), "Volte pela nave: " .. mission.Goal
 	end

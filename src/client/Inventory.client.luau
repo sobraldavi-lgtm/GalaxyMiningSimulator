@@ -18,6 +18,7 @@ local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local StarterGui = game:GetService("StarterGui")
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MiningConfig"))
+local PetShips = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PetShips"))
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local RankingView = require(script.Parent:WaitForChild("RankingView"))
@@ -348,7 +349,7 @@ goalTap.Parent = goalCard
 local goalBadge
 local goalBadgeKey
 local goalMode = "goal"
-local goalKind -- tipo do item da meta atual (Egg, Tool, Backpack, Reinforce)
+local goalKind, goalEgg -- tipo do item da meta atual (Egg, Tool, Backpack, Reinforce) e, se for ovo, qual
 
 -- ---------- Notificações empilhadas ----------
 local toasts = Instance.new("Frame")
@@ -663,15 +664,15 @@ local function locatePart(target, label, quiet)
 end
 
 local function locate(groupName, partName, label, quiet)
-	-- Em outro planeta, a venda e os pets apontam para o balcão e o OVNI dali.
+	-- Em outro planeta, a venda aponta para o balcão dali.
 	local planet = ArtStyle.planet(Players.LocalPlayer:GetAttribute("CurrentPlanet"))
-	if (groupName == "SaleStation" or groupName == "PetShop") and planet and planet.Id ~= "TerraNova" then
+	if groupName == "SaleStation" and planet and planet.Id ~= "TerraNova" then
 		local planets = workspace:FindFirstChild("Planets")
 		local model = planets and planets:FindFirstChild(planet.Id)
 		local group = model and model:FindFirstChild(groupName)
 		local target = group and group:FindFirstChild(partName)
 		if target then
-			locatePart(target, (groupName == "PetShop" and "o OVNI de " or "o terminal de venda de ") .. planet.Name, quiet)
+			locatePart(target, "o terminal de venda de " .. planet.Name, quiet)
 			return
 		end
 	end
@@ -692,6 +693,32 @@ local function locate(groupName, partName, label, quiet)
 		return
 	end
 	locatePart(group and group:FindFirstChild(partName), label, quiet)
+end
+
+-- Caminho até o OVNI que vende um ovo. Se ele fica em outro mundo, primeiro a nave; ao
+-- chegar lá, a linha continua até o OVNI.
+local locateEgg
+do
+	local pending
+	function locateEgg(egg, quiet)
+		local here = Players.LocalPlayer:GetAttribute("CurrentPlanet") or "TerraNova"
+		pending = nil
+		if PetShips.world(egg) == here then
+			locatePart(PetShips.terminal(workspace, egg), "o " .. PetShips.ship(Config, egg).Name, quiet)
+			return
+		end
+		local model = PetShips.model(workspace, here)
+		local hangar = model and model:FindFirstChild("Hangar")
+		locatePart(hangar and hangar:FindFirstChild("Terminal") or model and model:FindFirstChild("ShipTerminal"),
+			"a nave: o ovo fica no " .. PetShips.place(Config, egg), quiet)
+		pending = egg
+	end
+	Players.LocalPlayer:GetAttributeChangedSignal("CurrentPlanet"):Connect(function()
+		local egg = pending
+		if egg and PetShips.world(egg) == Players.LocalPlayer:GetAttribute("CurrentPlanet") then
+			task.delay(1.5, function() if pending == egg then locateEgg(egg) end end)
+		end
+	end)
 end
 
 -- Construtores de conteúdo (recebem o ScrollingFrame da janela).
@@ -930,13 +957,6 @@ local function buildOres(body)
 end
 
 -- ----- Mochila: Pets -----
--- Em qual ovo cada pet pode nascer (o mais barato), para orientar o jogador.
-local eggSourceOf = {}
-for _, egg in ipairs(Config.Eggs) do
-	for _, entry in ipairs(egg.Odds) do
-		eggSourceOf[entry[1]] = eggSourceOf[entry[1]] or (egg.Name .. ", " .. entry[2] .. "%")
-	end
-end
 local function buildPets(body)
 	local intro = sectionWell(body, 1, 64)
 	local introText = text(intro, "", 14, CHALK)
@@ -1005,7 +1025,12 @@ local function buildPets(body)
 		button.Activated:Connect(function()
 			if not state then return end
 			if not state.OwnedPets[pet.Id] then
-				locate("PetShop", "Terminal", "o OVNI de resgate")
+				-- Diz o ovo, o OVNI e o mundo; mostra o caminho se o mundo já está liberado.
+				local egg, chance = PetShips.best(Config, pet.Id)
+				local open = not egg.Zone or state.Zones[egg.Zone]
+				if open then locateEgg(egg, true) end
+				notify(pet.Name .. ": " .. chance .. "% no " .. egg.Name .. ", " .. PetShips.place(Config, egg) .. "."
+					.. (open and "" or " Libere esse mundo no Hangar."), "warning")
 			elseif table.find(state.EquippedPets or {}, pet.Id) then
 				remote:FireServer("UnequipPet", pet.Id)
 			else
@@ -1026,8 +1051,16 @@ local function buildPets(body)
 			end
 		end
 	end)
-	wideAction(body, 2, "Ir ao OVNI de resgate", "pin", TEAL, function()
-		locate("PetShop", "Terminal", "o OVNI de resgate")
+	wideAction(body, 2, "Ir ao OVNI mais perto", "egg", TEAL, function()
+		local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+		local nearest, distance
+		for _, ship in ipairs(Config.PetShips) do
+			local egg = PetShips.sold(Config, Players.LocalPlayer:GetAttribute("CurrentPlanet") or "TerraNova", ship.Id)
+			local terminal = egg and PetShips.terminal(workspace, egg)
+			local far = root and terminal and (terminal.Position - root.Position).Magnitude
+			if far and (not distance or far < distance) then nearest, distance = egg, far end
+		end
+		if nearest then locateEgg(nearest) end
 	end)
 
 	view.update = function(s)
@@ -1074,7 +1107,8 @@ local function buildPets(body)
 				Theme.setText(entry.button, "Equipar")
 				Theme.setTint(entry.button, ORANGE)
 			else
-				Theme.setText(entry.button, eggSourceOf[entry.pet.Id] or "Sai em ovos")
+				local egg, chance = PetShips.best(Config, id)
+				Theme.setText(entry.button, egg.Name .. ", " .. chance .. "%")
 				Theme.setTint(entry.button, C.Gray)
 			end
 		end
@@ -2145,9 +2179,12 @@ local function goalAction()
 		else
 			toggleMenu("Mochila")
 		end
+	elseif goalKind == "Egg" then
+		-- Ovo se abre no OVNI: mostra o caminho.
+		locateEgg(PetShips.egg(Config, goalEgg))
 	else
 		-- Abre a loja já na aba do item da meta.
-		local categories = { Egg = "Pets", Tool = "Tools", Backpack = "Backpacks" }
+		local categories = { Tool = "Tools", Backpack = "Backpacks" }
 		playerGui:SetAttribute("GalaxyShopCategory", goalKind and categories[goalKind] or nil)
 		toggleMenu("Loja")
 	end
@@ -2440,7 +2477,7 @@ local function updateGoal(s)
 		Theme.setTint(goalButton, ORANGE)
 	elseif goal then
 		goalMode = "goal"
-		goalKind = goal.Kind
+		goalKind, goalEgg = goal.Kind, goal.Id
 		key = goal.Id .. (s.Credits >= goal.Price and "+" or "") -- salta também quando passa a caber no saldo
 		goalName.Text = goal.Name
 		goalDetail.Text = goal.Detail
@@ -2451,7 +2488,7 @@ local function updateGoal(s)
 		Theme.tween(goalFill, Theme.Motion.Enter, { Size = UDim2.fromScale(ratio, 1) })
 		goalStroke.Color = ratio >= 1 and MOSS or SHADOW
 		goalStroke.Thickness = ratio >= 1 and 2 or 1
-		Theme.setText(goalButton, goal.Kind == "Reinforce" and "Reforçar" or "Comprar")
+		Theme.setText(goalButton, goal.Kind == "Reinforce" and "Reforçar" or goal.Kind == "Egg" and "Ir ao OVNI" or "Comprar")
 		Theme.setTint(goalButton, ORANGE)
 	else
 		goalMode = "goal"
@@ -2570,7 +2607,7 @@ local function showTutorial()
 			or "Siga a linha laranja até a mina, clique num minério e segure." },
 		{ "coin", MUSTARD, "Mochila cheia? A linha leva você até a venda." },
 		{ "shop", ORANGE, "Gaste na Loja Orion: ferramenta e mochila melhores." },
-		{ "egg", PLUM, "Abra um ovo no OVNI. O primeiro pet já dá bônus." },
+		{ "egg", PLUM, "Abra um ovo no OVNI pequeno. O primeiro pet já dá bônus." },
 	}
 	for index, step in ipairs(steps) do
 		local y = 52 + (index - 1) * 48
@@ -2966,8 +3003,6 @@ ClientState.Subscribe(function(snapshot)
 		else
 			locate("Shop", "PurchaseDesk", "a Loja Orion", true)
 		end
-	elseif snapshot.GoTo == "Pets" then
-		locate("PetShop", "Terminal", "o OVNI", true)
 	end
 	-- Prêmio diário: abre sozinho uma vez por sessão, depois da placa de entrada.
 	if not dailyPrompted and snapshot.DailyAvailable then

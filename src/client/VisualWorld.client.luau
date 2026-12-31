@@ -95,7 +95,7 @@ world.DescendantAdded:Connect(tame)
 -- peças mineráveis, terminais, pouso ou piso da mina.
 local PLANET_NEON_MAX = 20
 local PROTECTED = { OreDeposits = true, ArrivalPad = true, ShipTerminal = true, ShopTerminal = true,
-	SaleStation = true, PetShop = true, MiningPlatform = true }
+	SaleStation = true, PetShop = true, PetShopSmall = true, PetShopBig = true, MiningPlatform = true }
 local function tamePlanet(part, planetModel)
 	if not part:IsA("BasePart") or part.Material ~= Enum.Material.Neon or part:GetAttribute("Mineable")
 		or part:GetAttribute("KeepNeon") then return end

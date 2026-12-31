@@ -6608,6 +6608,12 @@
     },
     "PetShop": {
       "$path": "pets-nebulon.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-nebulon-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-nebulon-grande.project.json"
     }
   }
 }

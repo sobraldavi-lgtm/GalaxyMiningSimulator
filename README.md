@@ -9,7 +9,7 @@ mochila → vender → comprar ferramentas e mochilas → liberar áreas e plane
    cada execução da aba **Actions** do GitHub, seção *Artifacts*).
 2. Abra o arquivo no Roblox Studio e clique em **Play** (F5). **Use sempre o arquivo
    novo, não um lugar antigo:** o Output do servidor deve mostrar
-   `[Galaxy] Versão 2026.12.31-1`. Sem essa linha, o Studio está rodando código antigo
+   `[Galaxy] Versão 2026.12.31-2`. Sem essa linha, o Studio está rodando código antigo
    (foi a causa do erro `InventoryService:128: attempt to call a nil value`).
 3. Sem acesso às APIs, o jogo roda em **modo de teste** (progresso só em memória e aviso
    "MODO DE TESTE"). Para testar o salvamento, veja "Testar o salvamento no Studio".
@@ -45,7 +45,7 @@ Para editar com sincronização ao vivo, veja "Sincronizar com o Studio" abaixo.
 
 Spawn no centro, livre de lojas. Cada instalação tem portal e placa próprios:
 Campo Inicial de mineração ao **norte**, Loja Orion a **oeste** (x = −140),
-Estação de Venda a **sudeste** (≈105 studs do spawn), OVNI de pets a **sudoeste**,
+Estação de Venda a **sudeste** (≈105 studs do spawn), três OVNIs de pets a **sudoeste**,
 Hangar a **leste** distante, praça do Top 50 perto do spawn. Dois **postos de venda** (95% do preço)
 ficam ao lado da mina central, e a **cratera** dos meteoros fica entre a praça e a mina. Áreas desbloqueáveis: **Minas do
 Leste** e **Abismo do Oeste**, cercadas por barreiras com requisitos na placa e
@@ -85,8 +85,8 @@ planeta e use o prompt **Ver nave e destinos**. O mapa galáctico mostra os plan
 compre a licença ali e escolha **viajar**. O servidor valida licença, personagem vivo e
 intervalo entre viagens (3 s) e leva você à plataforma de chegada; para voltar, use o
 terminal da nave do planeta. Ferramentas e mochilas dos planetas são vendidas na Loja
-Orion e nos terminais de loja; os ovos ficam nos OVNIs, um em cada mundo, e os dos planetas
-exigem o planeta liberado. Números: [docs/BALANCEAMENTO.md](docs/BALANCEAMENTO.md).
+Orion e nos terminais de loja; os ovos se abrem nos OVNIs, três em cada mundo (pequeno, médio e
+grande), cada um com um ovo só de pets dali: chegue perto e use **E** (abrir 1) ou **F** (abrir 3). Números: [docs/BALANCEAMENTO.md](docs/BALANCEAMENTO.md).
 
 ## Estrutura
 
@@ -139,7 +139,7 @@ Conferir a prévia das alterações antes de aceitar a sincronização.
 **Antes do `rojo serve`, atualize a pasta local** com a versão do GitHub (no
 GitHub Desktop: *Fetch origin* e *Pull*; no terminal: `git pull`). Se o Rojo servir
 uma pasta antiga, o Studio roda o código antigo e o Output não mostra
-`[Galaxy] Versão 2026.12.31-1`.
+`[Galaxy] Versão 2026.12.31-2`.
 
 Rojo envia alterações dos arquivos locais para o Studio.
 Editar scripts gerenciados nos arquivos locais; não contar com exportação automática
@@ -284,7 +284,7 @@ renascimento fica no menu Renascer (tecla R).
 
 **Buraco Sem Fundo:** a torre torta de cada mundo (tecla E no elevador). Regras puras em `src/server/PitRun.luau`, ligação com o
 jogo em `src/server/PitService.luau`, tela em `src/client/Pit.client.luau` e bichos de pedra em `src/client/PitModels.luau`. A
-entrada é gerada por `tools/build_pit.py`; o OVNI de pets de cada mundo, por `tools/build_ovnis.py`. **Céu** (tecla C): constelações, expedições e diário, em `src/client/Sky.client.luau`.
+entrada é gerada por `tools/build_pit.py`; os três OVNIs de pets de cada mundo, por `tools/build_ovnis.py`. **Céu** (tecla C): constelações, expedições e diário, em `src/client/Sky.client.luau`.
 
 **Desafio do dia:** o botão azul na entrada do Buraco. A regra e o sorteio de cada dia ficam em `src/shared/PitDaily.luau`, a tela em
 `src/client/DailyView.luau` e os chapéus em `src/client/HatModels.luau`.

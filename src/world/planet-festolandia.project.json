@@ -8585,6 +8585,12 @@
     },
     "PetShop": {
       "$path": "pets-festolandia.project.json"
+    },
+    "PetShopSmall": {
+      "$path": "pets-festolandia-pequeno.project.json"
+    },
+    "PetShopBig": {
+      "$path": "pets-festolandia-grande.project.json"
     }
   }
 }

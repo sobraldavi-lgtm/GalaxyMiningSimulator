@@ -79,7 +79,10 @@
    testes no Studio pendentes (docs/TESTE-RAPIDO-STUDIO.md).
 19. OVNI de pets em cada mundo e tela limpa (31/12/2026), a pedido do usuário depois de 32 minutos de jogo no Studio (passeio automático 25 de 25 na
    versão anterior; ritmo aprovado). Mesmos ovos, preços e chances. Verificado no simulador (cenario_ovnis) e com 20 bots antes e depois.
-20. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+20. Três OVNIs por mundo (31/12/2026), ideia do usuário: 33 OVNIs, 33 ovos (20 novos), cada um só com pets do mundo dele, abertos na própria nave,
+   sem menu; linha que leva ao OVNI certo. Mesmos pets. Verificado no simulador (cenario_ovnis e cenario_ovnis_mundos) e com 20 bots antes e depois;
+   testes no Studio pendentes.
+21. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 
