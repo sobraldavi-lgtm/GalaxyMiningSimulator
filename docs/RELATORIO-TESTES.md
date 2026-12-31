@@ -381,7 +381,9 @@ e morrer levava de volta a Terra Nova.
 | --- | --- | --- |
 | Morrer em cada um dos dez planetas volta à chegada do mesmo mundo; sem licença, a Terra Nova; viajar logo depois de renascer vale (`cenario_renascer`) | Simulado (servidor real) | OK |
 | `tests/framemeter.spec.luau` e `cenario_conferencia`: a conferência separa mundo lento de Studio em segundo plano | Executado / Simulado | PASS |
-| Velocidade dos seis mundos com o Studio em primeiro plano | **Não executado** | Pendente: repetir o Passeio automático |
+| Redefinir o personagem em outro planeta e voltar nele | **Studio, pelo usuário** (2026.12.31-4) | OK |
+| Passeio automático na 2026.12.31-4 | **Studio, pelo usuário** | Tudo certo menos a velocidade (abaixo) |
+| Velocidade e salvamento no aplicativo do Roblox | **Não executado** | Pendente: publicar como privado |
 
 **Leitura da lentidão:** os seis mundos marcaram 15 quadros por segundo cravados, Lanchônia marcou 60 e os outros ficaram no meio, como mistura dos dois. Segundo
 relatos no fórum de desenvolvedores, o Studio cai para um quarto da velocidade quando a janela perde o foco, e um quarto de 60 é 15. É a explicação mais provável, não uma certeza.
