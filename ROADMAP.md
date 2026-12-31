@@ -85,7 +85,8 @@
 21. Fusão de pets (31/12/2026), ideia do usuário: cinco repetidos viram um nível (Ouro, Cristal, Galáxia) na Máquina de Fusão de cada mundo; substitui
    as estrelas. Avisos, painéis e linha do guia passam a sobreviver à morte do personagem. Verificado no simulador (cenario_fusao e cenario_renascer) e
    com 40 bots antes e 40 depois; testes no Studio pendentes.
-22. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
+22. Renascer no mesmo mundo (31/12/2026), depois do teste do usuário no Studio (fusão aprovada). Verificado no simulador (cenario_renascer).
+23. Testes em celular e multiplayer no Studio, balanceamento e Alpha 0.1.
 
 ## Fora do MVP
 

@@ -9,7 +9,7 @@ mochila → vender → comprar ferramentas e mochilas → liberar áreas e plane
    cada execução da aba **Actions** do GitHub, seção *Artifacts*).
 2. Abra o arquivo no Roblox Studio e clique em **Play** (F5). **Use sempre o arquivo
    novo, não um lugar antigo:** o Output do servidor deve mostrar
-   `[Galaxy] Versão 2026.12.31-3`. Sem essa linha, o Studio está rodando código antigo
+   `[Galaxy] Versão 2026.12.31-4`. Sem essa linha, o Studio está rodando código antigo
    (foi a causa do erro `InventoryService:128: attempt to call a nil value`).
 3. Sem acesso às APIs, o jogo roda em **modo de teste** (progresso só em memória e aviso
    "MODO DE TESTE"). Para testar o salvamento, veja "Testar o salvamento no Studio".
@@ -139,7 +139,7 @@ Conferir a prévia das alterações antes de aceitar a sincronização.
 **Antes do `rojo serve`, atualize a pasta local** com a versão do GitHub (no
 GitHub Desktop: *Fetch origin* e *Pull*; no terminal: `git pull`). Se o Rojo servir
 uma pasta antiga, o Studio roda o código antigo e o Output não mostra
-`[Galaxy] Versão 2026.12.31-3`.
+`[Galaxy] Versão 2026.12.31-4`.
 
 Rojo envia alterações dos arquivos locais para o Studio.
 Editar scripts gerenciados nos arquivos locais; não contar com exportação automática

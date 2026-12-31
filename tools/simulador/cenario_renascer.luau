@@ -1,6 +1,7 @@
 -- Morrer e voltar: ao renascer, o Roblox apaga da PlayerGui tudo que não é uma tela direta com
 -- ResetOnSpawn desligado (o simulador faz igual). Placas, avisos das estações, painéis dos OVNIs e
 -- da Máquina de Fusão, contornos e a linha do guia têm de continuar funcionando depois.
+-- Quem morre volta ao mundo em que estava, se tiver a licença dele.
 Sim.viewport = Vector2.new(1593, 701)
 Sim.start()
 local gui, player = LocalPlayer.PlayerGui, LocalPlayer
@@ -66,13 +67,61 @@ local function everything(when)
 	screens(when)
 end
 everything("primeira vida")
-for life = 2, 3 do
+-- late: o Roblox põe o personagem no SpawnLocation um pouco depois de avisar que ele nasceu.
+local function die(late)
 	player.Character.Humanoid.Health = 0
 	Sim.run(0.5)
 	player.Character:Destroy()
 	Sim.run(1)
-	Sim.spawnCharacter(CFrame.new(workspace.SpawnLocation.Position + Vector3.new(0, 3.5, 0)))
+	local home = CFrame.new(workspace.SpawnLocation.Position + Vector3.new(0, 3.5, 0))
+	Sim.spawnCharacter(home)
+	if late then
+		Sim.run(0.15)
+		player.Character:PivotTo(home)
+	end
 	Sim.run(1)
+end
+for life = 2, 3 do
+	die()
+	assert(player:GetAttribute("CurrentPlanet") == "TerraNova", "morreu em Terra Nova, volta em Terra Nova")
 	everything("vida " .. life)
 end
 print("Morrer e voltar: avisos, placas, painéis, contornos e guia continuam")
+
+-- ---------- Volta ao mundo em que estava ----------
+local function gap(position) return (player.Character.HumanoidRootPart.Position - position).Magnitude end
+local function go(id)
+	player:SetAttribute("CurrentPlanet", id)
+	player.Character:PivotTo(CFrame.new(workspace.Planets[id].FusionMachine.Terminal.Position + Vector3.new(0, 3, 5)))
+	Sim.run(0.5)
+end
+for _, zone in ipairs(Config.Zones) do inventory.zones[zone.Id] = true end
+Inventory.Publish(player)
+for index, planet in ipairs(Config.Planets) do
+	if planet.Id == "TerraNova" then continue end
+	go(planet.Id)
+	die(index % 2 == 0)
+	assert(player:GetAttribute("CurrentPlanet") == planet.Id, planet.Id .. ": o mundo mudou ao morrer")
+	assert(gap(workspace.Planets[planet.Id].ArrivalPad.Position) < 15, planet.Id .. ": não voltou à chegada do mundo")
+end
+-- Os avisos de um planeta também continuam.
+local machine = workspace.Planets.Brainrot.FusionMachine.Terminal
+go("Brainrot")
+prompt(machine, "FusePets")
+assert(gui:FindFirstChild("GalaxyFusion") and gui.GalaxyFusion.Enabled, "a Máquina de Fusão de Brainrot não respondeu depois de morrer lá")
+-- Sem a licença, o lugar de volta é Terra Nova.
+inventory.zones.Brainrot = nil
+die()
+assert(player:GetAttribute("CurrentPlanet") == "TerraNova" and gap(workspace.SpawnLocation.Position) < 15, "sem licença, volta em Terra Nova")
+-- Morreu e viajou logo em seguida: vale a viagem.
+go("Vulkar")
+player.Character.Humanoid.Health = 0
+Sim.run(0.5)
+player.Character:Destroy()
+Sim.run(0.5)
+Sim.spawnCharacter(CFrame.new(workspace.SpawnLocation.Position + Vector3.new(0, 3.5, 0)))
+Sim.step()
+go("Cryon")
+Sim.run(1)
+assert(player:GetAttribute("CurrentPlanet") == "Cryon" and gap(workspace.Planets.Vulkar.ArrivalPad.Position) > 500, "a volta desfez uma viagem")
+print("Morrer longe de casa: volta ao mesmo mundo nos dez planetas; sem licença, a Terra Nova")

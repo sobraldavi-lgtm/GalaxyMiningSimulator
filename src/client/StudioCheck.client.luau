@@ -17,6 +17,7 @@ local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local Theme = require(script.Parent:WaitForChild("VisualTheme"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
 local MusicScore = require(script.Parent:WaitForChild("MusicScore"))
+local FrameMeter = require(script.Parent:WaitForChild("FrameMeter"))
 local server = ReplicatedStorage:WaitForChild("StudioCheck")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -39,13 +40,17 @@ local function add(ok: boolean?, text: string)
 	table.insert(lines, (ok == nil and "      " or ok and "OK    " or "FALHA ") .. text)
 end
 
-local function frames(seconds: number): (number, number)
-	local count, worst, since = 0, 0, os.clock()
-	while os.clock() - since < seconds do
-		worst = math.max(worst, RunService.RenderStepped:Wait())
-		count += 1
-	end
-	return count / (os.clock() - since), worst * 1000
+-- Sem foco o Studio segura o jogo em 15 quadros por segundo (FrameMeter).
+local focused, focusLost = true, 0
+UserInputService.WindowFocused:Connect(function() focused = true end)
+UserInputService.WindowFocusReleased:Connect(function()
+	focused = false
+	focusLost += 1
+end)
+local function frames(seconds: number)
+	local times, since, lostBefore, away = {}, os.clock(), focusLost, not focused
+	while os.clock() - since < seconds do table.insert(times, (RunService.RenderStepped:Wait())) end
+	return FrameMeter.read(times, away or focusLost > lostBefore)
 end
 
 local function waitFor(seconds: number, test): boolean
@@ -85,7 +90,8 @@ local function checkWorld(id: string, name: string)
 	local humanoid, root = body()
 	local floor = humanoid and humanoid.FloorMaterial ~= Enum.Material.Air
 	local before = root and root.Position.Y or 0
-	local fps, worst = frames(2.4)
+	waitFor(4, function() return focused end) -- dá tempo de voltar para a janela
+	local speed = frames(2.4)
 	local lost = not living()
 	local sunk = not lost and root and root.Parent and before - root.Position.Y > 6
 	local model = worldModel(id)
@@ -110,8 +116,10 @@ local function checkWorld(id: string, name: string)
 	local machine = model and model:FindFirstChild("FusionMachine")
 	if not machine or not machine:FindFirstChild("FusePets", true) then table.insert(missing, "sem Máquina de Fusão") end
 	if ovnis < #Config.PetShips then table.insert(missing, ovnis .. " de " .. #Config.PetShips .. " OVNIs de pets") end
-	if fps < 25 then table.insert(missing, "lento") end
-	add(#missing == 0, string.format("%s: %d quadros/s, pior quadro %d ms, %d minérios%s", name, math.round(fps), math.round(worst), ores,
+	if speed.Slow then table.insert(missing, "lento") end
+	if speed.Note then table.insert(missing, speed.Note) end
+	-- A observação sobre o Studio explica a medida, mas não reprova o mundo.
+	add(#missing == 0 or #missing == 1 and speed.Note ~= nil and not speed.Slow, string.format("%s: %d quadros/s, pior quadro %d ms, %d minérios%s", name, math.round(speed.Fps), math.round(speed.Worst), ores,
 		#missing > 0 and " (" .. table.concat(missing, ", ") .. ")" or ""))
 end
 
@@ -290,7 +298,7 @@ box.ClearTextOnFocus = false
 box.TextEditable = false
 box.TextXAlignment = Enum.TextXAlignment.Left
 box.TextYAlignment = Enum.TextYAlignment.Top
-box.Text = "Toque em Passeio automático e solte o controle por uns 2 minutos.\nNo fim, clique aqui, Ctrl+A, Ctrl+C e cole na conversa.\n\nIsto só existe no Studio. O perfil emprestado não mexe no seu progresso."
+box.Text = "Toque em Passeio automático e solte o controle por uns 2 minutos,\nsem trocar de janela: em segundo plano o Studio fica a 15 quadros por segundo.\nNo fim, clique aqui, Ctrl+A, Ctrl+C e cole na conversa.\n\nIsto só existe no Studio. O perfil emprestado não mexe no seu progresso."
 box.Parent = paper
 
 local busy = false

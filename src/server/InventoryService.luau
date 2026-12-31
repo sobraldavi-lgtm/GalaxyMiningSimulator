@@ -969,12 +969,32 @@ local function watchPlanets(folder)
 	for _, child in ipairs(folder:GetChildren()) do setupPlanet(child) end
 end
 
--- Planeta atual: todo personagem novo nasce em Terra Nova.
+-- Planeta atual: quem entra no jogo começa em Terra Nova; quem morre volta ao mundo em que estava
+-- (notado pelo usuário no teste do Studio), no ponto de chegada e só se tiver a licença.
+local RESPAWN_CHECKS, RESPAWN_STEP, RESPAWN_FAR = 4, 0.1, 40
 local function trackCharacter(player)
-	player.CharacterAdded:Connect(function()
-		player:SetAttribute("CurrentPlanet", "TerraNova")
-	end)
 	player:SetAttribute("CurrentPlanet", "TerraNova")
+	player.CharacterAdded:Connect(function(character)
+		local planetId = player:GetAttribute("CurrentPlanet")
+		if planetId == "TerraNova" then return end
+		local inventory = getInventory(player)
+		local target = inventory and inventory:CanTravel(planetId) and arrivalCFrame(planetId)
+		local root = target and character:WaitForChild("HumanoidRootPart", 10)
+		-- O Roblox põe o personagem no SpawnLocation de Terra Nova, às vezes depois deste evento: por
+		-- isso confere algumas vezes. Para se ele morrer de novo ou viajar nesse meio tempo.
+		for _ = 1, root and RESPAWN_CHECKS or 0 do
+			if player.Character ~= character or player:GetAttribute("CurrentPlanet") ~= planetId then return end
+			if character:IsDescendantOf(workspace) and (root.Position - target.Position).Magnitude > RESPAWN_FAR then
+				root.AssemblyLinearVelocity = Vector3.zero
+				character:PivotTo(target)
+			end
+			task.wait(RESPAWN_STEP)
+		end
+		if player.Character ~= character or player:GetAttribute("CurrentPlanet") ~= planetId then return end
+		if not root or not root.Parent or (root.Position - target.Position).Magnitude > RESPAWN_FAR then
+			player:SetAttribute("CurrentPlanet", "TerraNova") -- ficou em Terra Nova: o resto do jogo precisa saber
+		end
+	end)
 end
 
 function Service.Init()
