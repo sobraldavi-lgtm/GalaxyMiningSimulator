@@ -8,6 +8,7 @@ FrameMeter.Slow = 25 -- abaixo disso, o mundo está lento
 local HELD_FROM, HELD_TO = 0.057, 0.080 -- um quadro a 15 por segundo dura 0,067 s, com alguma folga
 local IN_A_ROW = 5 -- um tranco isolado do jogo não conta: segurado é uma sequência
 local ENOUGH = 0.4 -- segundos livres que já dão uma medida
+local QUICK = 40 -- um quarto de 60 só faz sentido se o resto do tempo corre perto de 60
 
 -- times = duração de cada quadro, em segundos; away = a janela ficou sem foco em algum momento.
 -- Devolve { Fps, Worst (ms), Slow, Note }. Note explica quando a medida não vale por inteiro.
@@ -35,8 +36,8 @@ function FrameMeter.read(times, away)
 	end
 	if total <= 0 then return { Fps = 0, Worst = 0, Slow = true, Note = "nenhum quadro medido" } end
 	local share, free = held / total, total - held
-	if share >= 0.15 and free >= ENOUGH then
-		local fps = (#times - heldCount) / free
+	local fps = free > 0 and (#times - heldCount) / free or 0
+	if share >= 0.15 and free >= ENOUGH and (away or fps >= QUICK) then
 		return { Fps = fps, Worst = worstFree * 1000, Slow = fps < FrameMeter.Slow,
 			Note = "Studio em segundo plano em " .. math.round(share * 100) .. "% da medida" }
 	end

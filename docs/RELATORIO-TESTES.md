@@ -386,6 +386,11 @@ e morrer levava de volta a Terra Nova.
 **Leitura da lentidão:** os seis mundos marcaram 15 quadros por segundo cravados, Lanchônia marcou 60 e os outros ficaram no meio, como mistura dos dois. Segundo
 relatos no fórum de desenvolvedores, o Studio cai para um quarto da velocidade quando a janela perde o foco, e um quarto de 60 é 15. É a explicação mais provável, não uma certeza.
 
+**Segundo relatório, já na 2026.12.31-4:** tudo certo menos a velocidade, de 7 a 14 quadros por segundo em todos os mundos, com a janela em foco. O segundo plano
+não explica isso. Entre as duas versões nada que desenha o mundo mudou (só o painel de teste e a regra de renascer), e Lanchônia tinha feito 60. A diferença deve vir do computador ou do Studio
+naquele momento; não foi medida. No simulador, três voltas pelos mundos e 12 mortes não deixam nenhum objeto a mais. Por decisão do usuário, os mapas
+não foram simplificados. Falta medir no aplicativo do Roblox, fora do Studio.
+
 ## Entrega: fusão de pets (31/12/2026)
 
 | Verificação | Tipo | Resultado |
