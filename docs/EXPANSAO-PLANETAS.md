@@ -38,8 +38,8 @@ que já tinham passado da missão 16 voltam a ela; licenças que o jogador já t
 - **Viagem:** ação `Travel` com o id do planeta. O servidor valida licença, vida,
   personagem e intervalo (`Config.TravelCooldown`) e teleporta para a `ArrivalPad` do
   planeta (Terra Nova: `TerraNova.Hangar.LandingPad`). Define o atributo do jogador
-  `CurrentPlanet` (`"TerraNova"`, `"Vulkar"`, `"Cryon"`, `"Nebulon"`, `"Lanchonia"`, `"Banhonia"`, `"Recreio"`, `"Pixelonia"`, `"Pijamia"`, `"Festolandia"`, `"Brainrot"`), também ao renascer
-  (renasce em Terra Nova → `"TerraNova"`).
+  `CurrentPlanet` (`"TerraNova"`, `"Vulkar"`, `"Cryon"`, `"Nebulon"`, `"Lanchonia"`, `"Banhonia"`, `"Recreio"`, `"Pixelonia"`, `"Pijamia"`, `"Festolandia"`, `"Brainrot"`), que não muda ao morrer: o personagem
+  volta à `ArrivalPad` do mundo em que estava (31/12/2026). Sem a licença, ou na primeira entrada, nasce em Terra Nova.
 - Minérios de planeta só podem ser minerados com o planeta liberado (mesma regra de
   `CanMine` das áreas).
 - Vender: o terminal de venda de cada planeta funciona como a Estação de Venda.

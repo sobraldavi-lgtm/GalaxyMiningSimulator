@@ -67,7 +67,9 @@ jobs:
 
       - name: Testes da trilha sonora (compassos, tom e uma melodia por lugar)
         if: always()
-        run: luau tests/music.spec.luau
+        run: |
+          luau tests/music.spec.luau
+          luau tests/framemeter.spec.luau
 
       - name: Testes de balanceamento (progressão crescente, chances, ovos dos planetas)
         if: always()

@@ -333,7 +333,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 57. **Fliperama de Pixelônia:** chegar perto da máquina: o jogo começa, o pulo do boneco faz o Miaupixel pular
     e o recorde fica até sair do servidor. Conferir se o texto da tela está nítido e se o jogo para ao se afastar.
 58. **Pista de dança:** cada quadrado acende ao ser pisado; com os 25 acesos aparece "PISTA PERFEITA!".
-59. **Gravidade de Pijâmia:** o pulo fica mais alto e lento só ali. Ao viajar, renascer ou morrer, a gravidade volta ao normal.
+59. **Gravidade de Pijâmia:** o pulo fica mais alto e lento só ali. Ao viajar para outro mundo, a gravidade volta ao normal; morrer mantém você em Pijâmia.
 60. **Festolândia:** encostar ou clicar numa bexiga estoura; "Assoprar as velas" apaga, solta fogos e as velas acendem
     de novo. Ligar "Movimento reduzido" e "Gráficos leves" e repetir. Com 2 jogadores, cada um vê o seu.
 61. **Save antigo em Brainrot:** uma conta com a licença de Brainrot da versão anterior continua entrando no planeta e
@@ -371,6 +371,20 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 86. **Desafio com 2 jogadores:** as mesmas pedras e cartas para os dois; o quadro mostra o melhor de cada um.
 87. **Som:** música muda ao trocar de mundo, entrar no Buraco e lutar; Música e Efeitos se desligam separadamente em Ajustes.
 88. **Save da versão anterior:** quem já tinha vencido o andar 300 continua com a campanha concluída.
+
+## Entrega: renascer no mesmo mundo (31/12/2026)
+
+O usuário testou a 2026.12.31-3 no Studio: a fusão funcionou, 0 erros no Output, menus, mineração e Buraco certos. Seis mundos reprovaram por lentidão,
+e morrer levava de volta a Terra Nova.
+
+| Verificação | Tipo | Resultado |
+| --- | --- | --- |
+| Morrer em cada um dos dez planetas volta à chegada do mesmo mundo; sem licença, a Terra Nova; viajar logo depois de renascer vale (`cenario_renascer`) | Simulado (servidor real) | OK |
+| `tests/framemeter.spec.luau` e `cenario_conferencia`: a conferência separa mundo lento de Studio em segundo plano | Executado / Simulado | PASS |
+| Velocidade dos seis mundos com o Studio em primeiro plano | **Não executado** | Pendente: repetir o Passeio automático |
+
+**Leitura da lentidão:** os seis mundos marcaram 15 quadros por segundo cravados, Lanchônia marcou 60 e os outros ficaram no meio, como mistura dos dois. Segundo
+relatos no fórum de desenvolvedores, o Studio cai para um quarto da velocidade quando a janela perde o foco, e um quarto de 60 é 15. É a explicação mais provável, não uma certeza.
 
 ## Entrega: fusão de pets (31/12/2026)
 
