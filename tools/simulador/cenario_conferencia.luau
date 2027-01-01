@@ -43,6 +43,7 @@ local report = check.Panel.Paper.Report.Text
 print(report)
 Sim.shot("relatorio")
 assert(string.find(report, "30 quadros/s", 1, true) and string.find(report, "segundo plano", 1, true), "o relatório separa o jogo do Studio em segundo plano")
+assert(string.find(report, "Loja premium: 7 de 7 IDs certos", 1, true), "os IDs da loja não foram conferidos")
 assert(string.find(report, "Buraco: volta", 1, true) and not string.find(report, "FALHA", 1, true), "algum item falhou")
 Sim.fire(check.Panel.Back.Activated)
 Sim.run(1)

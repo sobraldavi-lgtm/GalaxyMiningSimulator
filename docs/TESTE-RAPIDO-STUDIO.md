@@ -9,7 +9,7 @@ Escolha um dos dois jeitos:
 - **Arquivo pronto (mais simples):** abra `GalaxyMiningSimulator.rbxlx` no Roblox Studio e não conecte o Rojo.
 - **Seu lugar, com o Rojo:** atualize a pasta do projeto, reinicie `rojo serve`, clique em **Connect** e aceite as mudanças. Na primeira vez a lista traz muitas remoções dentro de TerraNova e Planets: são peças de versões antigas.
 
-Depois abra a **Saída** (Output) e aperte **Play**. A primeira linha do jogo precisa ser `[Galaxy] Versão 2026.12.31-4`. Se aparecer outra versão, ou nenhuma, é um arquivo antigo.
+Depois abra a **Saída** (Output) e aperte **Play**. A primeira linha do jogo precisa ser `[Galaxy] Versão 2026.12.31-5`. Se aparecer outra versão, ou nenhuma, é um arquivo antigo.
 
 ## 2. Passeio automático (3 min)
 

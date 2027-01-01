@@ -372,6 +372,16 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 87. **Som:** música muda ao trocar de mundo, entrar no Buraco e lutar; Música e Efeitos se desligam separadamente em Ajustes.
 88. **Save da versão anterior:** quem já tinha vencido o andar 300 continua com a campanha concluída.
 
+## Entrega: loja premium ligada (31/12/2026)
+
+| Verificação | Tipo | Resultado |
+| --- | --- | --- |
+| Os sete textos pagos batem com as regras do jogo (bônus, limite de pets, Buraco) e os IDs não se repetem (`tests/premium.spec.luau`) | Executado | PASS |
+| `cenario_premium`: preços na tela, compra cancelada, 4 passes, 3 produtos, recibo repetido e produto desconhecido | Simulado (servidor real, loja do Roblox de mentira) | OK |
+| `cenario_conferencia`: o Passeio automático confere os IDs da loja | Simulado | OK |
+| IDs informados pelo dono, consultados no endereço público do Roblox | Executado | Os 4 passes e os 3 produtos existem, são do tipo certo e têm preço. Na primeira lista os 3 produtos eram passes; o dono os refez e tirou os errados de venda |
+| Compra de teste no Studio e compra real no jogo publicado | **Não executado** | Pendente, com o dono da conta |
+
 ## Entrega: renascer no mesmo mundo (31/12/2026)
 
 O usuário testou a 2026.12.31-3 no Studio: a fusão funcionou, 0 erros no Output, menus, mineração e Buraco certos. Seis mundos reprovaram por lentidão,
@@ -381,10 +391,19 @@ e morrer levava de volta a Terra Nova.
 | --- | --- | --- |
 | Morrer em cada um dos dez planetas volta à chegada do mesmo mundo; sem licença, a Terra Nova; viajar logo depois de renascer vale (`cenario_renascer`) | Simulado (servidor real) | OK |
 | `tests/framemeter.spec.luau` e `cenario_conferencia`: a conferência separa mundo lento de Studio em segundo plano | Executado / Simulado | PASS |
-| Velocidade dos seis mundos com o Studio em primeiro plano | **Não executado** | Pendente: repetir o Passeio automático |
+| Redefinir o personagem em outro planeta e voltar nele | **Studio, pelo usuário** (2026.12.31-4) | OK |
+| Passeio automático na 2026.12.31-4 | **Studio, pelo usuário** | Tudo certo menos a velocidade (abaixo) |
+| Salvamento no jogo publicado: comprar um pet, sair e entrar de novo | **Jogo publicado (fechado ao público), pelo usuário** | OK, o pet continua |
+| Abrir e jogar no celular | **Jogo publicado, pelo usuário** | OK; velocidade no celular não medida |
+| Velocidade no computador, fora do Studio | **Jogo publicado, pelo usuário** | CPU 27 ms, GPU 23 ms, memória 1.209 MB: cerca de 37 quadros por segundo pela conta (1000 / 27), não medidos direto |
 
 **Leitura da lentidão:** os seis mundos marcaram 15 quadros por segundo cravados, Lanchônia marcou 60 e os outros ficaram no meio, como mistura dos dois. Segundo
 relatos no fórum de desenvolvedores, o Studio cai para um quarto da velocidade quando a janela perde o foco, e um quarto de 60 é 15. É a explicação mais provável, não uma certeza.
+
+**Segundo relatório, já na 2026.12.31-4:** tudo certo menos a velocidade, de 7 a 14 quadros por segundo em todos os mundos, com a janela em foco. O segundo plano
+não explica isso. Entre as duas versões nada que desenha o mundo mudou (só o painel de teste e a regra de renascer), e Lanchônia tinha feito 60. A diferença deve vir do computador ou do Studio
+naquele momento; não foi medida. No simulador, três voltas pelos mundos e 12 mortes não deixam nenhum objeto a mais. Por decisão do usuário, os mapas
+não foram simplificados. No aplicativo do Roblox, com o jogo publicado, o computador do usuário ficou perto de 37 quadros por segundo no começo do jogo, o que aponta para o Studio, e não para o mapa. Os outros mundos não foram medidos fora do Studio.
 
 ## Entrega: fusão de pets (31/12/2026)
 

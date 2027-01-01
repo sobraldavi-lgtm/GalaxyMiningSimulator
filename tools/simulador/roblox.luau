@@ -1036,6 +1036,19 @@ end
 methods.AddItem = function(_, object, seconds) assert(typeof(object) == "Instance") task.delay(seconds or 10, function() object:Destroy() end) end
 methods.RemoveDefaultLoadingScreen = function() end
 methods.PreloadAsync = function(_, list, callback) for _, item in ipairs(list) do if callback then callback(item, Enum.AssetFetchStatus.Success) end end end
+-- Loja do Roblox de mentira: conhece os IDs do próprio projeto. Sim.shop troca as respostas.
+local function shopItem(id, infoType)
+	if Sim.shop then return Sim.shop(id, infoType.Name) end
+	local catalog = require(service("ReplicatedStorage").Shared.Monetization)
+	for index, item in ipairs(infoType.Name == "GamePass" and catalog.GamePasses or infoType.Name == "Product" and catalog.Products or {}) do
+		if item.Id == id then return { Name = item.Name, PriceInRobux = index * 10 } end
+	end
+	return nil
+end
+methods.GetProductInfoAsync = function(_, id, infoType) return shopItem(id, infoType) or error("HTTP 400 (simulado): ID " .. id .. " desconhecido") end
+methods.UserOwnsGamePassAsync = function(_, _, id) return Sim.ownedPasses ~= nil and Sim.ownedPasses[id] == true end
+methods.PromptGamePassPurchase = function(_, _, id) Sim.prompt = { Kind = "GamePass", Id = id } end
+methods.PromptProductPurchase = function(_, _, id) Sim.prompt = { Kind = "Product", Id = id } end
 methods.InvokeServer = function(self, ...) return data[self].props.OnServerInvoke(LocalPlayer, ...) end
 methods.SetCoreGuiEnabled = function(_, kind, on) assert(typeof(kind) == "EnumItem") Sim.core = Sim.core or {} Sim.core[kind.Name] = on end
 methods.GetCoreGuiEnabled = function(_, kind) return not Sim.core or Sim.core[kind.Name] ~= false end
@@ -1071,11 +1084,6 @@ end
 local guid = 0
 methods.GenerateGUID = function() guid += 1 return string.format("sim-%08d", guid) end
 methods.LogEconomyEvent = function() end
-methods.UserOwnsGamePassAsync = function() return false end
-methods.GetProductInfo = function() error("sem rede no simulador") end
-methods.GetProductInfoAsync = methods.GetProductInfo
-methods.PromptProductPurchase = function() end
-methods.PromptGamePassPurchase = function() end
 methods.PromptPurchase = function() end
 methods.GetNameFromUserIdAsync = function(_, id) return Sim.names[id] or "Minerador" end
 Sim.names = {}
@@ -1274,6 +1282,7 @@ require = function(module)
 		assert(f, err)
 		setfenv(f, setmetatable({ script = module }, { __index = getfenv(0) }))
 		entry.value = f()
+		if Sim.catalog and module.Name == "Monetization" then entry.value = Sim.catalog(entry.value) end -- só no cenário da loja
 	end
 	assert(entry.value ~= nil, "módulo sem retorno: " .. module.Name)
 	return entry.value

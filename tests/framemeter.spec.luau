@@ -28,6 +28,10 @@ assert(not away.Slow and away.Note:find("sem valor"), "sem foco o tempo todo: n�
 local unsure = FrameMeter.read(run({ { 15, 2.4 } }), false)
 assert(unsure.Slow and unsure.Note:find("segundo plano"), "15 cravados com foco: reprova, mas diz a dúvida")
 
+-- Relatório de 31/12/2026: computador a 10 por segundo com alguns quadros de 70 ms. Não é o Studio em segundo plano.
+local busy = FrameMeter.read(run({ { 8, 1.2 }, { 14, 0.9 } }), false)
+assert(busy.Slow and not busy.Note and near(busy.Fps, 10.5), "tudo lento com foco: mede o tempo inteiro e não culpa o Studio")
+
 -- Trancos do próprio jogo, um a cada quatro quadros: não são o Studio.
 local hiccups = {}
 for index = 1, 60 do hiccups[index] = index % 4 == 0 and 0.067 or 0.0167 end

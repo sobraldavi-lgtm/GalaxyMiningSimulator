@@ -18,6 +18,8 @@ local Theme = require(script.Parent:WaitForChild("VisualTheme"))
 local Sound = require(script.Parent:WaitForChild("Sound"))
 local MusicScore = require(script.Parent:WaitForChild("MusicScore"))
 local FrameMeter = require(script.Parent:WaitForChild("FrameMeter"))
+local ProductInfo = require(script.Parent:WaitForChild("ProductInfo"))
+local Monetization = require(Shared:WaitForChild("Monetization"))
 local server = ReplicatedStorage:WaitForChild("StudioCheck")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -200,6 +202,27 @@ local function checkSounds()
 	add(#broken == 0, "Sons: " .. ready .. " carregados" .. (#broken > 0 and ", falharam: " .. table.concat(broken, ", ") or "") .. ", " .. own .. " áudios seus")
 end
 
+-- Cada ID da Loja premium, do jeito que o Roblox responde. Não compra nada.
+local function checkStore()
+	local results = ProductInfo.check(Monetization, function(id, kind) return ProductInfo.get(id, Enum.InfoType[kind]) end)
+	local right, prices, wrong = 0, {}, {}
+	for _, result in ipairs(results) do
+		if result.Problem then
+			table.insert(wrong, "  " .. result.Item.Name .. " (" .. result.Item.Id .. "): " .. result.Problem)
+		else
+			right += 1
+			table.insert(prices, result.Name .. " " .. result.Price)
+		end
+	end
+	if #results == 0 then
+		add(nil, "Loja premium: nenhum ID preenchido")
+		return
+	end
+	add(#wrong == 0, "Loja premium: " .. right .. " de " .. #results .. " IDs certos")
+	if #prices > 0 then add(nil, "  Preços em Robux: " .. table.concat(prices, ", ")) end
+	for _, text in ipairs(wrong) do add(nil, text) end
+end
+
 -- Um golpe de verdade no minério mais perto, com a resposta do servidor.
 local function checkMining()
 	server:InvokeServer("Visit", "TerraNova")
@@ -333,6 +356,7 @@ local function tour()
 	add(nil, string.format("Galaxy Mining Simulator %s · tela %d×%d%s · salvamento %s%s", Build.Version, screen.X, screen.Y,
 		UserInputService.TouchEnabled and " com toque" or "", status.Save and "ligado" or "só na memória", status.Borrowed and " · perfil emprestado" or ""))
 	checkSounds()
+	checkStore()
 	checkMining()
 	for _, world in ipairs(worlds) do checkWorld(world.Id, world.Name) end
 	for _, name in ipairs({ "Loja", "Mochila", "Missões", "Prêmio", "Áreas", "Top 50", "Renascer", "Premium", "Configurações" }) do checkMenu(name) end

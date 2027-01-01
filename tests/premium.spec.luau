@@ -7,6 +7,27 @@ local function equal(actual, expected, message)
 	assert(actual == expected, message .. ": esperado " .. tostring(expected) .. ", recebido " .. tostring(actual))
 end
 
+-- ---------- O que a loja promete é o que o jogo entrega ----------
+local function thousands(n)
+	local value, count = string.format("%.0f", n), 1
+	while count > 0 do value, count = string.gsub(value, "^(%d+)(%d%d%d)", "%1.%2") end
+	return value
+end
+local sold = {}
+for _, pass in ipairs(Monetization.GamePasses) do sold[pass.Key] = pass end
+for _, product in ipairs(Monetization.Products) do sold[product.Key] = product end
+local function says(key, piece) assert(string.find(sold[key].Benefit or sold[key].Note, piece, 1, true), key .. ": o texto não diz " .. piece) end
+says("VIP", "+" .. math.round(sold.VIP.SaleBonus * 100) .. "%")
+says("PetSlots", "+" .. sold.PetSlots.ExtraSlots .. " espaços")
+says("PetSlots", "+" .. thousands(Config.PetSlots.BonusCap * 100) .. "%")
+says("BigBackpack", "+" .. math.round(sold.BigBackpack.CapacityBonus * 100) .. "%")
+says("MiningBoost", "Buraco")
+local boosted = InventoryModel.new(Config, Monetization)
+local plain = boosted:GetMiningPower()
+boosted:AddBoost("Mining", 60)
+equal(boosted:GetMiningPower(), plain * sold.MiningBoost.Multiplier, "O boost vale na mineração comum")
+equal(boosted:GetMiningPower(true), plain, "O Buraco usa o poder sem boost")
+
 -- ---------- Espaços de pet ----------
 local p = InventoryModel.new(Config, Monetization)
 equal(p:GetPetSlots(), 1, "Nível 1: 1 espaço")
@@ -30,7 +51,7 @@ p:SetPass("PetSlots", true)
 p.xp = 2200 -- nível 10
 p:EquipBest()
 equal(#p.equippedPets, 5, "3 espaços por nível + 2 do passe")
--- 40 + 32 + 25 + 20 + 15 = +132%: abaixo do teto de +500% (planetas).
+-- 40 + 32 + 25 + 20 + 15 = +132%: abaixo do teto.
 equal(p:GetPetBonus(), 1.32, "Cinco melhores pets somados abaixo do teto")
 p:SetPass("PetSlots", false)
 equal(#p.equippedPets, 3, "Perder o passe remove os pets excedentes")
@@ -156,10 +177,38 @@ for _, product in ipairs(Monetization.Products) do
 	assert(product.Kind ~= "Credits", "Produto não pode vender Créditos: " .. product.Key)
 end
 
--- IDs: nenhum ID inventado no repositório.
+-- IDs: números inteiros informados pelo dono, um por item (0 = fora da loja).
+local seen, filled = {}, 0
 for _, list in ipairs({ Monetization.GamePasses, Monetization.Products }) do
 	for _, item in ipairs(list) do
-		equal(item.Id, 0, item.Key .. " sem ID (configurar no Creator Hub)")
+		assert(type(item.Id) == "number" and item.Id >= 0 and item.Id % 1 == 0, item.Key .. ": ID precisa ser um número inteiro")
+		if item.Id > 0 then
+			assert(not seen[item.Id], item.Key .. " repete o ID de " .. tostring(seen[item.Id]))
+			seen[item.Id], filled = item.Key, filled + 1
+		end
 	end
 end
-print("PASS: IDs de monetização não configurados (itens indisponíveis até o dono preencher).")
+
+-- Conferência dos IDs no Studio: acha passe no lugar de produto, IDs trocados e item sem preço.
+local ProductInfo = require("../src/client/ProductInfo")
+local catalog = {
+	GamePasses = { { Key = "A", Id = 1, Name = "Passe A" }, { Key = "B", Id = 2, Name = "Passe B" }, { Key = "Off", Id = 0, Name = "Desligado" } },
+	Products = { { Key = "C", Id = 3, Name = "Produto C" }, { Key = "D", Id = 4, Name = "Produto D" }, { Key = "E", Id = 5, Name = "Produto E" } },
+}
+local function problems(store)
+	local found = {}
+	for _, result in ipairs(ProductInfo.check(catalog, function(id, kind)
+		local entry = store[id]
+		if not entry or entry.Kind ~= kind then error("não encontrado") end
+		return entry
+	end)) do found[result.Item.Key] = result.Problem or "certo" end
+	return found
+end
+local function entry(kind, name, price) return { Kind = kind, Name = name, PriceInRobux = price } end
+local good = problems({ entry("GamePass", "Passe A", 10), entry("GamePass", "Outro nome", 20), entry("Product", "Produto C", 5), entry("Product", "Produto D", 5), entry("Product", "Produto E", 5) })
+equal(good.A, "certo", "Passe certo") equal(good.B, "certo", "Nome diferente não reprova") equal(good.C, "certo", "Produto certo") equal(good.Off, nil, "Sem ID fica de fora")
+local bad = problems({ entry("GamePass", "Passe B", 10), entry("GamePass", "Passe B", nil), entry("GamePass", "Produto C", 5), nil, entry("Product", "Produto E", 5) })
+assert(string.find(bad.A, "outro item", 1, true), "IDs trocados") assert(string.find(bad.B, "sem preço", 1, true), "Item sem preço")
+assert(string.find(bad.C, "criado como passe", 1, true), "Passe no lugar de produto") assert(string.find(bad.D, "não respondeu", 1, true), "ID desconhecido")
+equal(bad.E, "certo", "Os outros continuam certos")
+print("PASS: " .. filled .. " IDs de monetização preenchidos, sem repetição, e a conferência acha os errados.")
