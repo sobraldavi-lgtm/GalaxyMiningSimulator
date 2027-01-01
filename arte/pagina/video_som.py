@@ -1,22 +1,31 @@
-"""Trilha e efeitos do vídeo, feitos só com contas, e a montagem final.
+"""Trilha e efeitos dos vídeos, feitos só com contas, e a montagem final.
 
-A música usa as partituras do próprio jogo (Recreio e Brainrot, em src/client/MusicScore.luau),
-por isso não tem direito autoral de terceiros. Uso: python3 arte/pagina/video_som.py <quadros> <saida.mp4>
+A música usa as partituras do próprio jogo (src/client/MusicScore.luau); a ordem dos compassos e os
+efeitos ficam em roteiros.json. Uso: python3 arte/pagina/video_som.py <quadros> <roteiro> [--so-som]
 """
-import pathlib, re, subprocess, sys, wave
+import json, pathlib, re, subprocess, sys, wave
 import numpy as np
 
-SR, STEP, TOTAL = 44100, 0.125, 18.0  # 120 batidas por minuto, quatro passos por batida
-MAJOR = [0, 2, 4, 5, 7, 9, 11]
+here = pathlib.Path(__file__).parent
+plan = json.loads((here / "roteiros.json").read_text())[sys.argv[2]]
+SR, STEP, TOTAL = 44100, 0.125, float(plan["total"])  # 120 batidas por minuto, quatro passos por batida
 rng = np.random.default_rng(67)
 mix = np.zeros((int(SR * (TOTAL + 0.5)), 2))
-source = (pathlib.Path(__file__).parents[2] / "src/client/MusicScore.luau").read_text()
+source = (here.parents[1] / "src/client/MusicScore.luau").read_text()
+scales = {}  # "local MAJOR, MINOR = { 0, 2, ... }, { 0, 2, ... }"
+for names, lists in re.findall(r"^local ([A-Z]+(?:, [A-Z]+)*) = (\{ [\d, ]+ \}.*)$", source, re.M):
+    scales.update(zip(names.split(", "), ([int(n) for n in re.findall(r"\d+", part)] for part in re.findall(r"\{([^}]*)\}", lists))))
 
 
-def track(name):
+def bar(mark):
+    """Compasso de dois segundos. "Mundo:A1" = primeiro compasso da parte A; "Mundo:=notas:acorde" = compasso escrito aqui."""
+    name, part, *own = mark.split(":")
     text = source[source.index("\t" + name + " = {"):]
-    bars = [re.findall(r'"([1-7a-g.]{16})"', text[text.index(part + " = {"):].split("} }")[0]) for part in "AB"]
-    return bars[0], bars[1]
+    scale = scales[re.search(r"Scale = (\w+)", text)[1]]
+    if part[0] == "=":
+        return part[1:], int(own[0]), scale
+    line = re.search(part[0] + r" = \{ Chords = \{([\d, ]+)\}, Melody = \{([^}]*)\}", text)
+    return re.findall(r'"([^"]+)"', line[2])[int(part[1]) - 1], int(line[1].split(",")[int(part[1]) - 1]), scale
 
 
 def put(at, sound, gain=1.0, pan=0.0):
@@ -39,8 +48,8 @@ def tone(note, length, shape="square", attack=0.004, fall=6.0):
     return s * np.minimum(1, t / attack) * np.exp(-fall * t) * end
 
 
-def degree(mark):
-    return MAJOR["abcdefg".index(mark)] + 12 if mark.isalpha() else MAJOR[int(mark) - 1]
+def degree(mark, scale):
+    return scale["abcdefg".index(mark)] + 12 if mark.isalpha() else scale[int(mark) - 1]
 
 
 def kick():
@@ -62,19 +71,17 @@ def whoosh(length=0.3):
     return noise(length, 0, 14) * np.sin(np.pi * t) ** 2
 
 
-recreio, brain = track("Recreio"), track("Brainrot")
-# Um compasso = 2 s. O quinto é o tema do 6-7, na hora em que o Brainrot aparece.
-bars = [(recreio[0][0], 1), (recreio[0][2], 4), (recreio[0][3], 5), (recreio[0][1], 1), (brain[0][0], 4), (recreio[1][0], 1), (recreio[1][1], 4), (recreio[1][2], 5), (recreio[1][3], 1)]
-for b, (melody, chord) in enumerate(bars):
-    start, last = b * 2.0, b == len(bars) - 1
-    root = MAJOR[chord - 1]
-    third = MAJOR[(chord + 1) % 7] + (12 if chord + 1 >= 7 else 0)
-    fifth = MAJOR[(chord + 3) % 7] + (12 if chord + 3 >= 7 else 0)
+marks = plan["som"]["compassos"]
+assert len(marks) * 2 == TOTAL, "cada compasso dura 2 segundos"
+for b, (melody, chord, scale) in enumerate(map(bar, marks)):
+    assert len(melody) == 16, marks[b]
+    start, last = b * 2.0, b == len(marks) - 1
+    root, third, fifth = (scale[(chord + n) % 7] + 12 * ((chord + n) // 7) for n in (-1, 1, 3))
     for i, mark in enumerate(melody):
         if mark != ".":
             hold = 1.6 if last and i >= 8 else 0.34
-            put(start + i * STEP, tone(degree(mark) + 12, hold, "square", fall=3 if hold > 1 else 7), 0.17, 0.15)
-            put(start + i * STEP + 0.19, tone(degree(mark) + 12, 0.3, "bell", fall=9), 0.05, -0.5)
+            put(start + i * STEP, tone(degree(mark, scale) + 12, hold, "square", fall=3 if hold > 1 else 7), 0.17, 0.15)
+            put(start + i * STEP + 0.19, tone(degree(mark, scale) + 12, 0.3, "bell", fall=9), 0.05, -0.5)
     for i in range(16):
         at = start + i * STEP
         if last and i > 8:
@@ -90,21 +97,31 @@ for b, (melody, chord) in enumerate(bars):
                 put(at, tone(n, 0.16, "square", fall=13), 0.045, -0.25)
             put(at, tone(root - 12, 0.2, "sine", fall=8), 0.2)
 
-for cut in (2, 3.5, 5, 6.5, 8, 10, 13, 15):  # troca de cena
+for cut in [scene["from"] for scene in plan["cenas"][1:]] + [plan["fim"]]:  # troca de cena
     put(cut - 0.16, whoosh(), 0.1)
-for i in range(12):  # os gatos giram: notas subindo até a fusão
-    put(10.5 + i / 12, tone([0, 4, 7, 12][i % 4] + 12 * (i // 4), 0.14, "bell", fall=14), 0.05 + i * 0.006, (-1) ** i * 0.4)
-for i, n in enumerate((12, 16, 19, 24, 28, 31, 36)):  # o de Ouro aparece
-    put(11.5 + i * 0.045, tone(n, 0.9, "bell", fall=4.5), 0.12, (-1) ** i * 0.3)
-put(11.5, noise(0.5, 8, 6), 0.1)
-for at in (13.0, 13.5):  # passos do Rochedo
-    put(at, kick(), 0.5)
-    put(at, noise(0.3, 14, 40), 0.3)
+for kind, at, *more in plan["som"]["efeitos"]:
+    if kind == "fusao":  # notas subindo enquanto os gatos giram, e o de Ouro aparece
+        for i in range(12):
+            put(at - 1 + i / 12, tone([0, 4, 7, 12][i % 4] + 12 * (i // 4), 0.14, "bell", fall=14), 0.05 + i * 0.006, (-1) ** i * 0.4)
+        put(at, noise(0.5, 8, 6), 0.1)
+    if kind in ("fusao", "brilho"):
+        for i, n in enumerate((12, 16, 19, 24, 28, 31, 36)):
+            put(at + i * 0.045, tone(n, 0.9, "bell", fall=4.5), 0.12 if kind == "fusao" else 0.07, (-1) ** i * 0.3)
+    if kind == "sino":  # aparece um pet ou um mundo
+        for i, n in enumerate((24, 31)):
+            put(at + i * 0.07, tone(n, 0.6, "bell", fall=7), 0.09, 0.3 - i * 0.6)
+    if kind == "passos":  # passos do Rochedo
+        for step in (at, at + 0.5):
+            put(step, kick(), 0.5)
+            put(step, noise(0.3, 14, 40), 0.3)
+    if kind == "vento":  # o elevador caindo
+        t = np.linspace(0, 1, int(SR * (more[0] - at)))
+        put(at, noise(more[0] - at, 0, 30)[: len(t)] * np.minimum(1, np.minimum(t * 12, (1 - t) * 30)) * (0.75 + 0.25 * np.sin(t * 40)), 0.055)
 
 mix = np.tanh(mix * 1.25)
 mix[int(SR * (TOTAL - 0.35)):] *= np.linspace(1, 0, len(mix) - int(SR * (TOTAL - 0.35)))[:, None] ** 1.5
 mix = mix[: int(SR * TOTAL)] / np.abs(mix).max() * 0.84
-frames, out = pathlib.Path(sys.argv[1]), sys.argv[2]
+frames, out = pathlib.Path(sys.argv[1]), str(here / plan["arquivo"])
 with wave.open(str(frames / "trilha.wav"), "wb") as f:
     f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR)
     f.writeframes((mix * 32767).astype("<i2").tobytes())

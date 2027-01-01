@@ -64,9 +64,23 @@ local function go(id)
 	Sim.run(2.2)
 	return model, base.Position
 end
-for _, entry in ipairs({ { "TerraNova", "Lumini" }, { "Vulkar", "Fenix" }, { "Cryon", "Yetin" }, { "Lanchonia", "Hipoburger" }, { "Pixelonia", "Miaupixel" }, { "Brainrot", "SixSeven" } }) do
-	local model, arrival = go(entry[1])
-	local ship = model:FindFirstChild("PetShop")
+local ONLY = nil -- lista de nomes para gerar só algumas cenas
+local function wanted(name) return not ONLY or table.find(ONLY, name) ~= nil end
+for _, entry in ipairs({
+	-- { nome, mundo, pet, OVNI, altura }
+	{ "mundo_TerraNova", "TerraNova", "Lumini" }, { "mundo_Vulkar", "Vulkar", "Fenix" }, { "mundo_Cryon", "Cryon", "Yetin" },
+	{ "mundo_Lanchonia", "Lanchonia", "Hipoburger" }, { "mundo_Pixelonia", "Pixelonia", "Miaupixel" }, { "mundo_Brainrot", "Brainrot", "SixSeven" },
+	{ "secreto_1", "Lanchonia", "ReiCoxinha", "PetShopBig" }, { "secreto_2", "Banhonia", "Chuveirante", "PetShopBig" },
+	{ "secreto_3", "Recreio", "ProvaSurpresa", "PetShopBig" }, { "secreto_4", "Pixelonia", "ChefaoFinal", "PetShopBig" },
+	{ "secreto_5", "Pijamia", "MonstroCama", "PetShopBig" }, { "secreto_6", "Festolandia", "Bolossal", "PetShopBig" },
+	{ "secreto_7", "Brainrot", "SixSeven", "PetShopBig" },
+	{ "planeta_0", "TerraNova", "Rokko" }, { "planeta_1", "Banhonia", "Patonildo" }, { "planeta_2", "Recreio", "Lapirafa" },
+	{ "planeta_3", "Pijamia", "Contovelha" }, { "planeta_4", "Festolandia", "Bexigau" }, { "planeta_5", "Nebulon", "Astralis" },
+	{ "planeta_6", "Brainrot", "Vacalini" },
+}) do
+	if not wanted(entry[1]) then continue end
+	local model, arrival = go(entry[2])
+	local ship = model:FindFirstChild(entry[4] or "PetShop")
 	local center = ship:GetPivot().Position
 	for _, name in ipairs({ "SignBoard", "SignPost", "Sign" }) do local sign = ship:FindFirstChild(name) if sign then sign:Destroy() end end
 	for _, item in ipairs(ship:GetDescendants()) do if item:IsA("SurfaceGui") and item.Parent and not item.Parent.Name:find("^Logo") then local p = item.Parent item.Parent:Destroy() end end
@@ -75,8 +89,8 @@ for _, entry in ipairs({ { "TerraNova", "Lumini" }, { "Vulkar", "Fenix" }, { "Cr
 	local spot = floorAt(center + out * 15)
 	local eye = Vector3.new(center.X + out.X * 27.5, spot.Y + 3.4, center.Z + out.Z * 27.5)
 	player.Character:PivotTo(CFrame.new(arrival + Vector3.new(0, 300, 0)))
-	pose(entry[2], 0, spot, eye, 5.6)
-	if entry[1] == "TerraNova" then -- a picareta ao lado, para bater no chão no ritmo
+	pose(entry[3], 0, spot, eye, entry[5] or 5.6)
+	if entry[1] == "mundo_TerraNova" then -- a picareta ao lado, para bater no chão no ritmo
 		mark += 1
 		local tool = Gear.assemble((Gear.tool(Art.tool("Tool02"))))
 		local toward = CFrame.lookAt(spot, Vector3.new(eye.X, spot.Y, eye.Z))
@@ -91,10 +105,10 @@ for _, entry in ipairs({ { "TerraNova", "Lumini" }, { "Vulkar", "Fenix" }, { "Cr
 	end
 	camera.FieldOfView = 58
 	camera.CFrame = CFrame.lookAt(eye, Vector3.new(spot.X, spot.Y + 5.2, spot.Z))
-	shot("mundo_" .. entry[1])
+	shot(entry[1])
 end
 -- Fusão: cinco gatos iguais em volta da máquina e o de Ouro na frente.
-do
+if wanted("fusao") then
 	local model, arrival = go("Recreio")
 	local center = model.FusionMachine:GetPivot().Position
 	local out = ((arrival - center) * Vector3.new(1, 0, 1)).Unit
@@ -111,4 +125,24 @@ do
 	camera.CFrame = CFrame.lookAt(eye, Vector3.new(center.X, eye.Y + 1.4, center.Z))
 	print("MAQUINA", center)
 	shot("fusao")
+end
+-- Os sete secretos juntos, em três fileiras.
+if wanted("fila") then
+	local model, arrival = go("Festolandia")
+	local ship = model:FindFirstChild("PetShop")
+	local center = ship:GetPivot().Position
+	local out = ((arrival - center) * Vector3.new(1, 0, 1)).Unit
+	local right = Vector3.new(-out.Z, 0, out.X)
+	for _, item in ipairs(ship:GetDescendants()) do if item:IsA("SurfaceGui") and item.Parent and item.Parent ~= ship then item.Parent:Destroy() end end
+	local ground = floorAt(center + out * 18)
+	local eye = Vector3.new(center.X + out.X * 39, ground.Y + 12.5, center.Z + out.Z * 39)
+	player.Character:PivotTo(CFrame.new(arrival + Vector3.new(0, 300, 0)))
+	-- { pet, distância do OVNI, lado, altura }
+	for _, spot in ipairs({ { "ReiCoxinha", 24, -2.3, 3.5 }, { "Chuveirante", 24, 2.3, 3.5 }, { "ProvaSurpresa", 18, -4.5, 4.1 }, { "ChefaoFinal", 18, 0, 4.1 },
+		{ "MonstroCama", 18, 4.5, 4.1 }, { "Bolossal", 11.5, -3.3, 4.8 }, { "SixSeven", 11.5, 3.3, 4.8 } }) do
+		pose(spot[1], 0, floorAt(center + out * spot[2] - right * spot[3]), eye, spot[4])
+	end
+	camera.FieldOfView = 58
+	camera.CFrame = CFrame.lookAt(eye, Vector3.new(ground.X, ground.Y + 4.6, ground.Z))
+	shot("fila")
 end

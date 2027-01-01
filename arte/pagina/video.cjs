@@ -1,30 +1,21 @@
-// Vídeo curto de divulgação (1080×1920, 30 quadros/s): os mundos e pets do jogo em 3D, com a câmera andando.
-// Uso: THREE_DIR=<pasta do three> node arte/pagina/video.cjs <cenas> <Oswald-700.woff2> <saida> [--passo=N] [--cenas=a,b]
-//   --passo desenha só um a cada N quadros, para conferir antes. Depois: python3 arte/pagina/video_som.py <saida> video.mp4
+// Vídeos curtos de divulgação (1080×1920, 30 quadros/s): os mundos e pets do jogo em 3D, com a câmera andando.
+// Uso: THREE_DIR=<pasta do three> node arte/pagina/video.cjs <cenas> <Oswald-700.woff2> <saida> --roteiro=mundos|secretos|buraco|planetas [--passo=N] [--cenas=a,b]
+//   --passo desenha só um a cada N quadros, para conferir antes. Depois: python3 arte/pagina/video_som.py <saida> <roteiro>
 const fs = require("fs"), path = require("path"), http = require("http");
 const { chromium } = require("playwright");
 const [dir, font, out, ...rest] = process.argv.slice(2);
 const option = (name, or) => (rest.find(a => a.startsWith(`--${name}=`)) || `=${or}`).split("=")[1];
 const STEP = Number(option("passo", 1)), ONLY = option("cenas", ""), FPS = 30, W = 1080, H = 1920;
-const INK = "#1A1C1E", CHALK = "#F2EDE3", ORANGE = "#F26B1D", GOLD = "#E8B42C";
-
-// Cada batida da música dura meio segundo; os cortes caem sempre nela.
-const SHOTS = [
-	{ id: "mundo_TerraNova", from: 0, to: 2, move: "push", text: [[-1, "FIZ UM JOGO", CHALK, 176], [-1, "DE MINERAR NO ESPAÇO", GOLD, 96]] },
-	{ id: "mundo_Vulkar", from: 2, to: 3.5, move: "left", text: [[0, "AÍ FIZ UM PLANETA", CHALK, 118], [0.25, "DE LAVA", ORANGE, 190]] },
-	{ id: "mundo_Cryon", from: 3.5, to: 5, move: "right", text: [[0, "UM DE", CHALK, 118], [0, "GELO", "#8FD3E8", 220]] },
-	{ id: "mundo_Lanchonia", from: 5, to: 6.5, move: "left", text: [[0, "UM DE", CHALK, 118], [0, "LANCHE", GOLD, 220]] },
-	{ id: "mundo_Pixelonia", from: 6.5, to: 8, move: "right", text: [[0, "UM DE", CHALK, 118], [0, "VIDEOGAME", "#8CD867", 190]] },
-	{ id: "mundo_Brainrot", from: 8, to: 10, move: "shake", text: [[0, "E AÍ EU PERDI", CHALK, 140], [0.5, "O CONTROLE", "#FF8FC4", 190]] },
-	{ id: "fusao", from: 10, to: 13, move: "fusion", text: [[0, "5 GATOS IGUAIS", CHALK, 140, 1.5], [1.5, "VIRAM 1", CHALK, 140], [1.5, "DE OURO!", GOLD, 220]] },
-	{ id: "buraco_video", from: 13, to: 15, move: "pit", text: [[0, "E UM BURACO DE", CHALK, 124], [0.5, "300 ANDARES", GOLD, 164]] },
-];
-const END = { from: 15, to: 18 };
-module.exports = { SHOTS, END, FPS };
+const INK = "#1A1C1E", CHALK = "#F2EDE3";
+// Textos, cortes e música de cada vídeo ficam em roteiros.json. Cada batida dura meio segundo; os cortes caem sempre nela.
+const PLAN = JSON.parse(fs.readFileSync(path.join(__dirname, "roteiros.json"), "utf8"))[option("roteiro", "mundos")];
+const SHOTS = PLAN.cenas, END = { from: PLAN.fim, to: PLAN.total };
 
 const css = `@font-face{font-family:Oswald;src:url(data:font/woff2;base64,${fs.readFileSync(font).toString("base64")})}
 #letras{position:absolute;left:0;top:150px;width:${W}px;z-index:9;display:flex;flex-direction:column;align-items:center;gap:26px;font-family:Oswald;font-weight:700}
 #letras div{white-space:nowrap;line-height:1.06;-webkit-text-stroke:24px ${INK};paint-order:stroke fill;filter:drop-shadow(8px 10px 0 rgba(20,20,24,.75))}
+#letras .selo{-webkit-text-stroke:0;filter:none;color:${INK}!important;background:#E8B42C;border:9px solid ${INK};border-radius:20px;padding:0 .3em .09em;box-shadow:8px 10px 0 rgba(20,20,24,.75)}
+#numeros div{position:absolute;transform:translate(-50%,-100%) rotate(-3deg);font:700 62px/1 Oswald;background:#E8B42C;color:${INK};border:7px solid ${INK};border-radius:12px;padding:.04em .3em .12em;z-index:7}
 #clarao{position:absolute;inset:0;background:#fff;opacity:0;z-index:8}`;
 
 // Dentro da página: junta as peças de cada bicho num grupo e move tudo pelo tempo.
@@ -44,11 +35,19 @@ function setup() {
 	S.traverse(o => { if (o.isDirectionalLight) { o.shadow.mapSize.set(2048, 2048); o.shadow.map?.dispose(); o.shadow.map = null; } });
 	window.olhar = (from, to) => { const m = new T.Matrix4().lookAt(from, to, new T.Vector3(0, 1, 0)); m.setPosition(from); cam.matrix.copy(m); cam.matrixWorldNeedsUpdate = true; cam.updateMatrixWorld(true); };
 }
-function pose(move, t, span) {
+function pose(move, t, span, shot, now) {
 	const { T, comp } = window.cena, { groups, eye, side, look } = window.palco, u = t / span, V = (a) => a.clone();
 	const beat = (t * 2) % 1, hop = Math.max(0, Math.sin(beat * Math.PI)) ** 0.8;
 	const jump = (g, high, lean = 0) => { g.position.y = g.userData.base.y + hop * high; const q = 1 - 0.14 * Math.max(0, 1 - beat * 6) - 0.05 * Math.max(0, (beat - 0.85) * 6); g.scale.set(2 - q, q, 2 - q); g.rotation.set(0, lean, 0); };
 	let flash = 0;
+	if (shot.dark && !window.escuro) { window.escuro = new T.MeshBasicMaterial({ color: 0x150b2e }); for (const g of groups) g.traverse(o => { if (o.isMesh) o.material = window.escuro; }); }
+	if (move === "fall") return fall(t, u, hop, shot, now);
+	if (move === "lineup") {
+		groups.forEach((g, i) => { const b = (t * 2 + (i % 2) * 0.5) % 1; g.position.y = g.userData.base.y + Math.max(0, Math.sin(b * Math.PI)) * 0.7; g.rotation.z = Math.sin(t * Math.PI * 2 + i) * 0.06; });
+		const from = V(eye).addScaledVector(look, 2.2 * u).addScaledVector(side, -1 + 2 * u); window.olhar(from, V(eye).addScaledVector(look, 22));
+		if (shot.numbers) { const box = document.getElementById("numeros"), { cam } = window.cena, m = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorld.clone().invert()); box.replaceChildren(); groups.forEach((g, i) => { if (t < 0.5 + i * 0.125) return; const p = V(g.position); p.y += g.userData.size.y * 1.02; p.applyMatrix4(m); const e = document.createElement("div"); e.textContent = i + 1; e.style.left = (p.x + 1) / 2 * innerWidth + "px"; e.style.top = (1 - p.y) / 2 * innerHeight + "px"; box.append(e); }); }
+		comp.render(); return 0;
+	}
 	const main = groups[0], focus = main.userData.base.clone(); focus.y += main.userData.size.y * 0.72;
 	const orbit = (a, dist, up) => { const d = V(eye).sub(focus); d.y = 0; const r = d.length() * dist; d.normalize().applyAxisAngle(new T.Vector3(0, 1, 0), a).multiplyScalar(r); const from = V(focus).add(d); from.y = eye.y + up; window.olhar(from, V(focus).add(new T.Vector3(0, 1.6, 0))); };
 	if (move === "push") { jump(main, 1.1, Math.sin(t * Math.PI) * 0.25); const axe = groups[1]; if (axe) { const b = Math.min(1, beat * 1.6); axe.rotation.set(0.9 * Math.sin(b * Math.PI) ** 2, 0, 0); axe.position.copy(axe.userData.base).lerp(main.userData.base, 0.14); axe.position.y = axe.userData.base.y + 1.1 * Math.sin(b * Math.PI); } orbit(-0.22 + 0.34 * u, 1.5 - 0.35 * u, 0.6 - 0.6 * u); }
@@ -68,9 +67,26 @@ function pose(move, t, span) {
 	comp.render();
 	return flash;
 }
-function letters(list, t) {
+// O elevador despenca: a parede corre para cima e dá a volta, como no jogo, e o gato quase sai do chão.
+function fall(t, u, hop, shot, now) {
+	const { T, S, comp, pecas } = window.cena, { groups, eye } = window.palco, cat = groups[0], span = 84;
+	if (!window.queda) {
+		const walls = pecas.filter(([p]) => p.n === "Parede" || p.n === "Enfeite").map(([, o]) => [o, o.matrix.elements[13]]), low = Math.min(...walls.map(w => w[1])) - 7;
+		const wind = Array.from({ length: 22 }, (_, i) => { const m = new T.Mesh(new T.BoxGeometry(0.1, 6, 0.1), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })), a = i * 2.399, r = 9 + i % 5 * 1.4; m.position.set(cat.userData.base.x + Math.cos(a) * r, 0, cat.userData.base.z + Math.sin(a) * r); m.userData.at = i * 17; S.add(m); return m; });
+		window.queda = { walls, low, wind };
+	}
+	const { walls, low, wind } = window.queda, run = now * 62;
+	for (const [o, y] of walls) o.matrix.elements[13] = low + ((y - low + run) % span + span) % span;
+	for (const m of wind) m.position.y = low + 20 + (m.userData.at + now * 120) % 60;
+	cat.position.y = cat.userData.base.y + 0.8 + 0.35 * Math.sin(now * 9); cat.scale.set(0.96, 1.08, 0.96); cat.rotation.set(0, Math.sin(now * 4) * 0.35, Math.sin(now * 7) * 0.1);
+	const turn = shot.turn || 0, a = turn * (1.15 - 0.5 * u), b = cat.userData.base, far = 11.2 - 1.3 * u;
+	const from = new T.Vector3(b.x + Math.sin(a) * far, b.y + 5.6 + 0.12 * Math.sin(now * 31), b.z + Math.cos(a) * far); window.olhar(from, new T.Vector3(b.x + 0.1 * Math.sin(now * 23), b.y + 5.9, b.z));
+	comp.render();
+	return 0;
+}
+function letters(list, t, count, span) {
 	const box = document.getElementById("letras"); box.replaceChildren();
-	for (const [at, value, color, size, until] of list) { if (t < at || (until && t >= until)) continue; const a = Math.min(1, (t - at) / 0.16), z = a < 1 ? 0.5 + 0.62 * Math.sin(a * Math.PI * 0.62) : 1; const e = document.createElement("div"); e.textContent = value; e.style.cssText = `color:${color};font-size:${size}px;transform:scale(${z}) rotate(-2deg);opacity:${Math.min(1, 0.35 + a)}`; box.append(e); }
+	for (const [at, value, color, size, until] of list) { if (t < at || (until && t >= until)) continue; const a = Math.min(1, (t - at) / 0.16), z = a < 1 ? 0.5 + 0.62 * Math.sin(a * Math.PI * 0.62) : 1; const e = document.createElement("div"); if (/^\d$/.test(value)) e.className = "selo"; e.textContent = value.replace("{n}", count ? Math.min(count[1], Math.floor(count[0] + (count[1] - count[0] + 1) * t / span)) : ""); e.style.cssText = `color:${color};font-size:${size}px;transform:scale(${z}) rotate(-2deg);opacity:${Math.min(1, 0.35 + a)}`; box.append(e); }
 }
 
 async function main() {
@@ -84,6 +100,8 @@ async function main() {
 		const scene = JSON.parse(fs.readFileSync(file, "utf8")); scene.gui = []; scene.semplacas = true; scene.view = [W, H];
 		// Só o que aparece perto: o fundo distante continua, o resto do jogo não precisa ser desenhado.
 		const c = scene.cam; scene.parts = scene.parts.filter(p => (p.f[0] - c[0]) ** 2 + (p.f[2] - c[2]) ** 2 < (Math.max(...p.s) > 25 ? 1400 : 260) ** 2);
+		if (u.includes("queda")) scene.parts = scene.parts.filter(p => p.n !== "Placa"); // a placa do andar: o número vai no texto
+		if (u.includes("secreto_1")) scene.parts = scene.parts.filter(p => Math.max(...p.s) > 11 || (p.f[0] - c[0]) ** 2 + (p.f[2] - c[2]) ** 2 > 110); // a Máquina de Fusão ficava em volta da câmera
 		if (u.includes("fusao")) scene.parts = scene.parts.filter(p => !/^(Keel|Wing)\d_/.test(p.n)); // o avião de papel passava atrás do texto
 		for (const e of scene.light.c) if (e.class === "BloomEffect") e.p.Intensity = Math.min(e.p.Intensity || 0, u.includes("buraco") ? 0.14 : 0.35);
 		r.end(JSON.stringify(scene));
@@ -95,12 +113,12 @@ async function main() {
 		for (let s = jobs.shift(); s; s = jobs.shift()) {
 			const page = await browser.newPage({ viewport: { width: W, height: H } }); page.on("pageerror", e => { console.log(s.id, e.message); process.exitCode = 1; });
 			await page.goto(`http://localhost:${server.address().port}/?q=${s.id}`); await page.waitForFunction("!!window.pronto", null, { timeout: 90000 });
-			await page.addStyleTag({ content: css }); await page.evaluate(() => { for (const id of ["letras", "clarao"]) { const e = document.createElement("div"); e.id = id; document.body.append(e); } }); await page.evaluate(() => document.fonts.load("700 100px Oswald"));
-			await page.evaluate(setup); await page.addScriptTag({ content: `${pose}\n${letters}` });
+			await page.addStyleTag({ content: css }); await page.evaluate(() => { for (const id of ["letras", "numeros", "clarao"]) { const e = document.createElement("div"); e.id = id; document.body.append(e); } }); await page.evaluate(() => document.fonts.load("700 100px Oswald"));
+			await page.evaluate(setup); await page.addScriptTag({ content: `${pose}\n${fall}\n${letters}` });
 			const first = s.from * FPS, last = s.to * FPS, began = Date.now(); let n = 0;
 			for (let f = first; f < last; f += STEP) {
 				const file = path.join(out, `${String(f).padStart(4, "0")}.jpg`); if (STEP === 1 && fs.existsSync(file)) continue;
-				await page.evaluate(([move, t, span, text, first]) => { const flash = pose(move, t, span); letters(text, t); document.getElementById("clarao").style.opacity = Math.max(flash, t < 0.07 && first ? 0.35 : 0); }, [s.move, (f - first) / FPS, s.to - s.from, s.text, first]);
+				await page.evaluate(([shot, t, span, now, first]) => { const flash = pose(shot.move, t, span, shot, now); letters(shot.text, t, shot.count, span); document.getElementById("clarao").style.opacity = Math.max(flash, t < 0.07 && first ? 0.35 : 0); }, [s, (f - first) / FPS, s.to - s.from, f / FPS, first]);
 				await page.screenshot({ path: file, type: "jpeg", quality: 94 }); n++;
 			}
 			console.log(s.id, n, "quadros", ((Date.now() - began) / Math.max(1, n) / 1000).toFixed(2), "s cada"); await page.close();

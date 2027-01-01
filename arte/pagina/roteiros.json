@@ -1,0 +1,49 @@
+{
+  "mundos": { "arquivo": "video.mp4", "fim": 15, "total": 18, "cenas": [
+    { "id": "mundo_TerraNova", "from": 0, "to": 2, "move": "push", "text": [[-1, "FIZ UM JOGO", "#F2EDE3", 176], [-1, "DE MINERAR NO ESPAÇO", "#E8B42C", 96]] },
+    { "id": "mundo_Vulkar", "from": 2, "to": 3.5, "move": "left", "text": [[0, "AÍ FIZ UM PLANETA", "#F2EDE3", 118], [0.25, "DE LAVA", "#F26B1D", 190]] },
+    { "id": "mundo_Cryon", "from": 3.5, "to": 5, "move": "right", "text": [[0, "UM DE", "#F2EDE3", 118], [0, "GELO", "#8FD3E8", 220]] },
+    { "id": "mundo_Lanchonia", "from": 5, "to": 6.5, "move": "left", "text": [[0, "UM DE", "#F2EDE3", 118], [0, "LANCHE", "#E8B42C", 220]] },
+    { "id": "mundo_Pixelonia", "from": 6.5, "to": 8, "move": "right", "text": [[0, "UM DE", "#F2EDE3", 118], [0, "VIDEOGAME", "#8CD867", 190]] },
+    { "id": "mundo_Brainrot", "from": 8, "to": 10, "move": "shake", "text": [[0, "E AÍ EU PERDI", "#F2EDE3", 140], [0.5, "O CONTROLE", "#FF8FC4", 190]] },
+    { "id": "fusao", "from": 10, "to": 13, "move": "fusion", "text": [[0, "5 GATOS IGUAIS", "#F2EDE3", 140, 1.5], [1.5, "VIRAM 1", "#F2EDE3", 140], [1.5, "DE OURO!", "#E8B42C", 220]] },
+    { "id": "buraco_video", "from": 13, "to": 15, "move": "pit", "text": [[0, "E UM BURACO DE", "#F2EDE3", 124], [0.5, "300 ANDARES", "#E8B42C", 164]] }],
+    "som": { "compassos": ["Recreio:A1", "Recreio:A3", "Recreio:A4", "Recreio:A2", "Brainrot:A1", "Recreio:B1", "Recreio:B2", "Recreio:B3", "Recreio:B4"], "efeitos": [["fusao", 11.5], ["passos", 13]] } },
+
+  "secretos": { "arquivo": "video-2-secretos.mp4", "fim": 15, "total": 18, "cenas": [
+    { "id": "fila", "from": 0, "to": 2, "move": "lineup", "dark": true, "text": [[-1, "7 PETS SECRETOS", "#F2EDE3", 148], [-1, "SÓ 4% DE CHANCE", "#E8B42C", 124]] },
+    { "id": "secreto_1", "from": 2, "to": 3.5, "move": "left", "text": [[0, "1", "#E8B42C", 170], [0, "REI COXINHA", "#F2EDE3", 150]] },
+    { "id": "secreto_2", "from": 3.5, "to": 5, "move": "right", "text": [[0, "2", "#E8B42C", 170], [0, "DOM CHUVEIRANTE", "#F2EDE3", 124]] },
+    { "id": "secreto_3", "from": 5, "to": 6.5, "move": "left", "text": [[0, "3", "#E8B42C", 170], [0, "PROVA SURPRESA", "#F2EDE3", 128]] },
+    { "id": "secreto_4", "from": 6.5, "to": 8, "move": "right", "text": [[0, "4", "#E8B42C", 170], [0, "CHEFÃO FINAL", "#F2EDE3", 146]] },
+    { "id": "secreto_5", "from": 8, "to": 9.5, "move": "left", "text": [[0, "5", "#E8B42C", 170], [0, "MONSTRO DA CAMA", "#F2EDE3", 118]] },
+    { "id": "secreto_6", "from": 9.5, "to": 11, "move": "right", "text": [[0, "6", "#E8B42C", 170], [0, "BOLOSSAL", "#F2EDE3", 170]] },
+    { "id": "secreto_7", "from": 11, "to": 12.5, "move": "shake", "text": [[0, "7", "#E8B42C", 170], [0, "DON SESSENTASSETE", "#F2EDE3", 112]] },
+    { "id": "fila", "from": 12.5, "to": 15, "move": "lineup", "numbers": true, "text": [[0, "QUAL É O SEU?", "#F2EDE3", 160], [0.5, "COMENTA O NÚMERO", "#E8B42C", 116]] }],
+    "som": { "compassos": ["Pixelonia:A1", "Pixelonia:A2", "Pixelonia:A3", "Pixelonia:A4", "Pixelonia:B1", "Pixelonia:B2", "Pixelonia:B3", "Pixelonia:A3", "Pixelonia:=5.4.3...1.......:1"],
+      "efeitos": [["sino", 2], ["sino", 3.5], ["sino", 5], ["sino", 6.5], ["sino", 8], ["sino", 9.5], ["sino", 11], ["brilho", 12.5]] } },
+
+  "buraco": { "arquivo": "video-3-buraco.mp4", "fim": 13, "total": 16, "cenas": [
+    { "id": "queda_1", "from": 0, "to": 2, "move": "fall", "turn": 0.25, "text": [[-1, "ESTE BURACO TEM", "#F2EDE3", 130], [-1, "300 ANDARES", "#E8B42C", 170]] },
+    { "id": "queda_30", "from": 2, "to": 3, "move": "fall", "turn": -0.4, "count": [26, 50], "text": [[-1, "ANDAR", "#F2EDE3", 120], [-1, "{n}", "#E8B42C", 330]] },
+    { "id": "queda_55", "from": 3, "to": 4, "move": "fall", "turn": 0.4, "count": [51, 75], "text": [[-1, "ANDAR", "#F2EDE3", 120], [-1, "{n}", "#8FD3E8", 330]] },
+    { "id": "queda_105", "from": 4, "to": 5, "move": "fall", "turn": -0.3, "count": [101, 125], "text": [[-1, "ANDAR", "#F2EDE3", 120], [-1, "{n}", "#F2EDE3", 330]] },
+    { "id": "queda_130", "from": 5, "to": 6, "move": "fall", "turn": 0.45, "count": [126, 150], "text": [[-1, "ANDAR", "#F2EDE3", 120], [-1, "{n}", "#FF8FC4", 330]] },
+    { "id": "queda_155", "from": 6, "to": 7, "move": "fall", "turn": -0.45, "count": [151, 175], "text": [[-1, "ANDAR", "#F2EDE3", 120], [-1, "{n}", "#E8B42C", 330]] },
+    { "id": "queda_180", "from": 7, "to": 8, "move": "fall", "turn": 0.3, "count": [176, 200], "text": [[-1, "ANDAR", "#F2EDE3", 120], [-1, "{n}", "#8CD867", 330]] },
+    { "id": "queda_230", "from": 8, "to": 9, "move": "fall", "turn": -0.4, "count": [226, 250], "text": [[-1, "ANDAR", "#F2EDE3", 120], [-1, "{n}", "#F2EDE3", 330]] },
+    { "id": "queda_255", "from": 9, "to": 10, "move": "fall", "turn": 0.4, "count": [251, 275], "text": [[-1, "ANDAR", "#F2EDE3", 120], [-1, "{n}", "#FF8FC4", 330]] },
+    { "id": "buraco_video", "from": 10, "to": 13, "move": "pit", "text": [[0, "E NO 300 TEM ELE", "#F2EDE3", 130, 1.5], [1.5, "ATÉ ONDE", "#F2EDE3", 150], [1.5, "VOCÊ DESCE?", "#E8B42C", 170]] }],
+    "som": { "compassos": ["Boss:A1", "Boss:A2", "Boss:A3", "Boss:A4", "Boss:A1", "Boss:B1", "Boss:B2", "Boss:=5.4.3...1.......:1"], "efeitos": [["vento", 0, 10], ["passos", 10], ["passos", 11.5]] } },
+
+  "planetas": { "arquivo": "video-4-planetas.mp4", "fim": 15, "total": 18, "cenas": [
+    { "id": "planeta_0", "from": 0, "to": 2, "move": "push", "text": [[-1, "EM QUAL PLANETA", "#F2EDE3", 136], [-1, "VOCÊ IA MORAR?", "#E8B42C", 148]] },
+    { "id": "planeta_1", "from": 2, "to": 4, "move": "left", "text": [[0, "NO DO", "#F2EDE3", 118], [0, "BANHO", "#8FD3E8", 220]] },
+    { "id": "planeta_2", "from": 4, "to": 6, "move": "right", "text": [[0, "NO DO", "#F2EDE3", 118], [0, "RECREIO", "#8CD867", 210]] },
+    { "id": "planeta_3", "from": 6, "to": 8, "move": "left", "text": [[0, "NO DO", "#F2EDE3", 118], [0, "PIJAMA", "#C9A8F5", 220]] },
+    { "id": "planeta_4", "from": 8, "to": 10, "move": "right", "text": [[0, "NO DA", "#F2EDE3", 118], [0, "FESTA", "#FF8FC4", 220]] },
+    { "id": "planeta_5", "from": 10, "to": 12, "move": "left", "text": [[0, "NO DO", "#F2EDE3", 118], [0, "DRAGÃO", "#C9A8F5", 220]] },
+    { "id": "planeta_6", "from": 12, "to": 15, "move": "right", "text": [[0, "OU NO", "#F2EDE3", 118, 1.5], [0, "BRAINROT", "#E8B42C", 200, 1.5], [1.5, "MARCA QUEM IA", "#F2EDE3", 140], [1.5, "SER SEU VIZINHO", "#E8B42C", 130]] }],
+    "som": { "compassos": ["Festolandia:A1", "Banhonia:A1", "Banhonia:A2", "Banhonia:A3", "Banhonia:A4", "Banhonia:B1", "Banhonia:B2", "Banhonia:B3", "Banhonia:=5.3.2...1.......:1"],
+      "efeitos": [["sino", 2], ["sino", 4], ["sino", 6], ["sino", 8], ["sino", 10], ["brilho", 12]] } }
+}

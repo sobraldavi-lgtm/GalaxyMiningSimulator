@@ -40,17 +40,42 @@ Vocês pediram: [o que mudou, em uma frase].
 O progresso de todo mundo continua salvo. Entra e me conta: [LINK]
 ```
 
-## Vídeo pronto: `video.mp4`
+## Vídeos prontos
 
-18 segundos, em pé (1080×1920), com música. É um **trailer desenhado** com os mundos, pets e ferramentas reais do jogo, não uma gravação de alguém jogando:
-se perguntarem, diga isso. A trilha vem das partituras do próprio jogo (Recreio e o tema do 67), então não tem música de outras pessoas. Legenda sugerida:
+Quatro vídeos em pé (1080×1920), com música. São **trailers desenhados** com os mundos, pets e ferramentas reais do jogo, não gravações de
+alguém jogando: se perguntarem, diga isso. As trilhas vêm das partituras do próprio jogo, então não têm música de outras pessoas.
+Poste um por dia, nesta ordem, e intercale com gravações suas jogando.
+
+**1. `video.mp4`** (18 s): fiz um jogo de minerar no espaço e perdi o controle
 
 ```
 Fiz um jogo de minerar no espaço e perdi o controle 🪐⛏️ Em qual planeta você ia morar? (16+)
 #roblox #robloxbrasil #robloxdev #jogosroblox #simulator
 ```
 
-Para refazer: `cenas_video.luau` e `cena_buraco.luau` no simulador, depois `video.cjs` e `video_som.py` (o uso está no começo de cada arquivo).
+**2. `video-2-secretos.mp4`** (18 s): os sete pets secretos, cada um com um número. Os 4% são a chance no ovo do OVNI grande; no médio é 1%.
+
+```
+Tem 7 pets secretos no meu jogo e eu não consigo escolher 😭 Comenta o número do seu! (16+)
+#roblox #robloxbrasil #pets #jogosroblox #simulator
+```
+
+**3. `video-3-buraco.mp4`** (16 s): o gato despencando no Buraco Sem Fundo
+
+```
+Coloquei um buraco de 300 andares no meu jogo 🕳️ Até que andar você acha que chega? (16+)
+#roblox #robloxbrasil #robloxdev #desafio #jogosroblox
+```
+
+**4. `video-4-planetas.mp4`** (18 s): em qual planeta você ia morar?
+
+```
+Banho, recreio, pijama, festa, dragão ou Brainrot? 🪐 Marca quem ia ser seu vizinho! (16+)
+#roblox #robloxbrasil #robloxdev #jogosroblox #brainrot
+```
+
+Para refazer: rode `cenas_video.luau` e `cena_buraco.luau` no simulador, depois `video.cjs` e `video_som.py` (o uso está no começo de cada arquivo).
+Textos, cortes e música de cada vídeo ficam em `roteiros.json`.
 
 ## Roteiros de vídeo (vertical, 15 a 20 segundos)
 

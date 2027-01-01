@@ -144,5 +144,45 @@ for _, model in ipairs(workspace.GalaxyPit:GetChildren()) do
 end
 photo("buraco", root + Vector3.new(-6.6, 0.4, 8.4), root + Vector3.new(1.3, 5, -8), 60)
 
--- Em pé, para o vídeo.
+-- Em pé, para os vídeos.
 photo("buraco_video", root + Vector3.new(-5.4, 0.2, 10.5), root + Vector3.new(0.2, 3.6, -8), 66)
+-- A queda: o gato de capacete no elevador, com a parede de cada trecho.
+local scripts = player.PlayerScripts
+local PetModels = require(scripts:FindFirstChild("PetModels", true))
+local GuardianModels = require(scripts:FindFirstChild("GuardianModels", true))
+local HatModels = require(scripts:FindFirstChild("HatModels", true))
+local cat
+for _, pet in ipairs(Config.Pets) do if pet.Id == "Lumini" then cat = pet end end
+for _, depth in ipairs({ 1, 30, 55, 105, 130, 155, 180, 230, 255 }) do
+	surface()
+	dive(depth)
+	Sim.run(1.4)
+	local at = player.Character.HumanoidRootPart.Position - Vector3.new(0, 3, 0)
+	for _, item in ipairs(player.Character:GetDescendants()) do if item:IsA("BasePart") then item.Transparency = 1 end end
+	for _, model in ipairs(workspace.GalaxyPit:GetChildren()) do if model.Name ~= "Poco" then model:Destroy() end end
+	for _, name in ipairs({ "GalaxyPets", "GalaxyHats", "GalaxyGear", "GalaxyBackpacks" }) do local old = workspace:FindFirstChild(name) if old then old:ClearAllChildren() end end
+	local model, k = PetModels.build(cat, 0)
+	local giant = GuardianModels.enlarge(model, k, 1)
+	local scale = 4.6 / giant.height
+	model:Destroy()
+	model, k = PetModels.build(cat, 0)
+	giant = GuardianModels.enlarge(model, k, scale)
+	local ground = CFrame.lookAt(at, at + Vector3.new(0, 0, 1))
+	local top = 0
+	for _, item in ipairs(giant.items) do
+		item.part.CFrame = ground * item.rest
+		item.part.Reflectance = 0.0011
+		if item.part.Name ~= "Orelha" then top = math.max(top, item.part.Position.Y) end
+	end
+	local hat = HatModels.build("Cone")
+	for _, part in ipairs(hat:GetChildren()) do
+		part.Size *= 1.5
+		part.CFrame = ground * CFrame.new(0, 4.05, -0.5) * (part.CFrame.Rotation + part.CFrame.Position * 1.5)
+		part.Reflectance = 0.0011
+		part.Anchored = true
+	end
+	hat.Parent, model.Parent = workspace, workspace
+	photo("queda_" .. depth, at + Vector3.new(0, 7.5, 12.5), at + Vector3.new(0, 4.2, -4), 66)
+	hat:Destroy()
+	model:Destroy()
+end
