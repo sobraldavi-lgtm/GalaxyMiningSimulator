@@ -382,6 +382,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 | IDs informados pelo dono, consultados no endereço público do Roblox | Executado | Os 4 passes e os 3 produtos existem, são do tipo certo e têm preço. Na primeira lista os 3 produtos eram passes; o dono os refez e tirou os errados de venda |
 | Passeio automático na 2026.12.31-5: "Loja premium: 7 de 7 IDs certos", menus, mineração, Buraco e 0 erros | **Studio, pelo usuário** | OK, menos a velocidade (abaixo) |
 | Compra de teste do Boost de Mineração no Studio | **Studio, pelo usuário** | OK, o boost ligou |
+| Teste com duas pessoas (ver um ao outro, minerar junto, Créditos e pets separados, progresso ao voltar) | **Pelo usuário**, na 2026.12.31-5 | OK, segundo o usuário ("passou"); sem medição de velocidade informada |
 | Compra de teste dos outros seis itens e compra real no jogo publicado | **Não executado** | Pendente, com o dono da conta |
 
 **Página do jogo (arte/pagina):** ícone e três imagens feitos com os modelos reais pelo simulador e conferidos por mim em tamanho cheio e reduzido (o ícone também em 150 px).
