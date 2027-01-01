@@ -29,7 +29,8 @@ Para editar com sincronização ao vivo, veja "Sincronizar com o Studio" abaixo.
 1. Studio: **File > Publish to Roblox**.
 2. Configure passes e produtos e preencha os IDs: [docs/MONETIZACAO.md](docs/MONETIZACAO.md).
 3. Ajuste a experiência no Creator Hub (ícone, descrição, questionário de maturidade,
-   acesso público). Nada disso foi feito automaticamente.
+   acesso público). Nada disso foi feito automaticamente. Ícone, três imagens, descrição e
+   respostas sugeridas estão prontos em [arte/pagina/PAGINA.md](arte/pagina/PAGINA.md).
 4. Quem pode entrar (regras do Roblox lidas em resumos de busca; confira no Creator Hub):
    - **16 anos ou mais:** sem custo; pede conta com pelo menos 2 dias e confirmação de idade
      ([regras de publicação](https://create.roblox.com/docs/production/publishing/publish-games-and-places)).

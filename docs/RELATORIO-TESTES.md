@@ -384,6 +384,9 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 | Compra de teste do Boost de Mineração no Studio | **Studio, pelo usuário** | OK, o boost ligou |
 | Compra de teste dos outros seis itens e compra real no jogo publicado | **Não executado** | Pendente, com o dono da conta |
 
+**Página do jogo (arte/pagina):** ícone e três imagens feitos com os modelos reais pelo simulador e conferidos por mim em tamanho cheio e reduzido (o ícone também em 150 px).
+Ainda não foram enviados ao Roblox nem passaram pela moderação: isso é do dono da conta.
+
 **Velocidade no Studio, comparando os relatórios do usuário** (quadros por segundo). Os mapas não mudaram entre os três últimos:
 
 | Mundo | 2026.12.30-3 | 2026.12.31-3 | 2026.12.31-4 | 2026.12.31-5 |
