@@ -380,7 +380,21 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 | `cenario_premium`: preços na tela, compra cancelada, 4 passes, 3 produtos, recibo repetido e produto desconhecido | Simulado (servidor real, loja do Roblox de mentira) | OK |
 | `cenario_conferencia`: o Passeio automático confere os IDs da loja | Simulado | OK |
 | IDs informados pelo dono, consultados no endereço público do Roblox | Executado | Os 4 passes e os 3 produtos existem, são do tipo certo e têm preço. Na primeira lista os 3 produtos eram passes; o dono os refez e tirou os errados de venda |
+| Passeio automático na 2026.12.31-5: "Loja premium: 7 de 7 IDs certos", menus, mineração, Buraco e 0 erros | **Studio, pelo usuário** | OK, menos a velocidade (abaixo) |
 | Compra de teste no Studio e compra real no jogo publicado | **Não executado** | Pendente, com o dono da conta |
+
+**Velocidade no Studio, comparando os relatórios do usuário** (quadros por segundo). Os mapas não mudaram entre os três últimos:
+
+| Mundo | 2026.12.30-3 | 2026.12.31-3 | 2026.12.31-4 | 2026.12.31-5 |
+| --- | --- | --- | --- | --- |
+| Terra Nova | 31 | 26 | 8 | 25 |
+| Lanchônia | 45 | 60 | 8 | 11 |
+| Banhônia | 37 | 48 | 10 | 5 |
+| Brainrot | 35 | 15 | 8 | 33 |
+
+O mesmo mundo vai de 60 a 8 sem ninguém mexer nele. Medição dos scripts por quadro no simulador, fim de jogo com três pets, em cinco mundos: de 3,9 a 7,0 ms hoje,
+contra 5,1 a 7,8 ms na 2026.12.30-3, sem contar os raios (de 3 a 5 por quadro, nativos no Roblox). Os scripts não explicam a queda. O peso de desenhar o mapa não pode ser
+medido no simulador. O mais provável é o computador ou o Studio ocupado na hora; no aplicativo do Roblox o mesmo computador fez cerca de 37 no começo do jogo.
 
 ## Entrega: renascer no mesmo mundo (31/12/2026)
 
