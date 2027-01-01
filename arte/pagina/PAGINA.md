@@ -8,6 +8,7 @@ Tudo pronto para copiar. As imagens usam os mapas, pets e ferramentas do própri
 | `1-mundos.jpg` | Primeira imagem da página | 1920×1080 |
 | `2-fusao.jpg` | Segunda imagem | 1920×1080 |
 | `3-buraco.jpg` | Terceira imagem | 1920×1080 |
+| `4-vertical.jpg` | TikTok, Reels, Shorts e status (textos e roteiros em [DIVULGACAO.md](DIVULGACAO.md)) | 1080×1920 |
 
 ## Nome
 

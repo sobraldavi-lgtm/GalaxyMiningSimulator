@@ -1,4 +1,4 @@
-// Monta o ícone (512×512) e as três imagens (1920×1080) da página do jogo no Roblox.
+// Monta o ícone (512×512), as três imagens (1920×1080) da página e a vertical (1080×1920) de divulgação.
 // As cenas saem do próprio jogo: cenas.luau e cena_buraco.luau, pelo simulador.
 // Uso: THREE_DIR=<pasta do three> node arte/pagina/montar.cjs <pasta-dos-quadros> <Oswald-700.woff2> [--sem-desenhar]
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process");
@@ -61,20 +61,31 @@ const buraco = `<img class="a" src="${url("buraco")}">` + shade + text(70, 52, 1
 // Ícone: mascote recortado, com contorno de tinta, sobre planeta chapado. Lê bem em 150 px.
 const rays = Array.from({ length: 10 }, (_, i) => { const a = (i * 36 + 10) * Math.PI / 180, b = a + 0.31, q = z => `${512 + 900 * Math.cos(z)} ${560 + 900 * Math.sin(z)}`; return `<path d="M512 560L${q(a)}L${q(b)}Z" fill="#4A3A86"/>`; }).join("");
 const stars = [[110, 150, 15], [250, 70, 9], [70, 420, 9], [930, 560, 12], [600, 60, 10], [960, 820, 9], [60, 760, 12]].map(([x, y, r]) => `<path d="M${x} ${y - r * 2}L${x + r * 0.6} ${y - r * 0.6}L${x + r * 2} ${y}L${x + r * 0.6} ${y + r * 0.6}L${x} ${y + r * 2}L${x - r * 0.6} ${y + r * 0.6}L${x - r * 2} ${y}L${x - r * 0.6} ${y - r * 0.6}Z" fill="${CHALK}"/>`).join("");
-const icone = `<svg class="a" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+const defs = `<defs>
 <mask id="m" style="mask-type:luminance"><image href="${url("icone_mascara")}" width="1024" height="1024"/></mask>
 <filter id="o" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="11" result="d"/><feGaussianBlur in="d" stdDeviation="2"/><feComponentTransfer result="e"><feFuncA type="linear" slope="6" intercept="-2.4"/></feComponentTransfer><feFlood flood-color="${INK}"/><feComposite in2="e" operator="in" result="k"/><feOffset in="e" dx="16" dy="20" result="s"/><feFlood flood-color="#15102C" flood-opacity=".7"/><feComposite in2="s" operator="in" result="z"/><feMerge><feMergeNode in="z"/><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs><rect width="1024" height="1024" fill="#382B6B"/>${rays}${stars}
-<g stroke="${INK}" stroke-width="16"><circle cx="512" cy="1210" r="520" fill="${ORANGE}"/></g>
-<g fill="#C9510F"><ellipse cx="250" cy="850" rx="62" ry="26"/><ellipse cx="800" cy="900" rx="80" ry="30"/><ellipse cx="560" cy="985" rx="110" ry="30"/></g>
-<g filter="url(#o)"><g transform="ICONE"><image href="${url("icone")}" width="1024" height="1024" mask="url(#m)"/></g></g></svg>`.replace("ICONE", "translate(-92 -30) scale(1.06)");
+</defs>`;
+const planet = `<g stroke="${INK}" stroke-width="16"><circle cx="512" cy="1210" r="520" fill="${ORANGE}"/></g>
+<g fill="#C9510F"><ellipse cx="250" cy="850" rx="62" ry="26"/><ellipse cx="800" cy="900" rx="80" ry="30"/><ellipse cx="560" cy="985" rx="110" ry="30"/></g>`;
+const mascot = `<g filter="url(#o)"><g transform="translate(-92 -30) scale(1.06)"><image href="${url("icone")}" width="1024" height="1024" mask="url(#m)"/></g></g>`;
+const icone = `<svg class="a" width="1024" height="1024" viewBox="0 0 1024 1024">${defs}<rect width="1024" height="1024" fill="#382B6B"/>${rays}${stars}${planet}${mascot}</svg>`;
+
+// Divulgação: nada importante nos 120 px de cima, nos 340 de baixo nem nos 120 da direita, onde ficam os botões dos aplicativos.
+const card = (x, y, turn, id) => `<div class="a" style="left:${x}px;top:${y}px;width:330px;height:385px;border:10px solid ${INK};outline:7px solid ${BONE};outline-offset:-17px;border-radius:16px;transform:rotate(${turn}deg);box-shadow:10px 13px 0 rgba(20,16,44,.7);background:url(${url("mundo_" + id)}) ${id === "Brainrot" ? -136 : -108}px -362px / 527px auto"></div>`;
+const vertical = `<svg class="a" width="1080" height="1920" viewBox="0 0 1080 1920">${defs}<rect width="1080" height="1920" fill="#382B6B"/><g transform="translate(-512 -380) scale(2.05)">${rays}</g>
+<g>${stars}</g><g transform="translate(0 700)">${stars}</g></svg>`
+	+ card(62, 690, -7, "Lanchonia") + card(688, 690, 7, "Brainrot") + card(375, 655, 0, "Pixelonia")
+	+ `<svg class="a" width="1080" height="1920" viewBox="0 0 1080 1920"><circle cx="540" cy="2400" r="930" fill="${ORANGE}" stroke="${INK}" stroke-width="16"/>
+<g fill="#C9510F"><ellipse cx="250" cy="1590" rx="62" ry="22"/><ellipse cx="850" cy="1650" rx="80" ry="26"/><ellipse cx="470" cy="1810" rx="120" ry="34"/></g><g transform="translate(222 985) scale(.62)">${mascot}</g></svg>`
+	+ text(0, 112, 212, "GALAXY", "width:1080px;text-align:center") + text(0, 314, 212, "MINING", "width:1080px;text-align:center") + tag(540, 535, 84, "SIMULATOR", ORANGE, -2)
+	+ tag(216, 1030, 70, "11 MUNDOS", GOLD, -6) + tag(872, 1030, 70, "50 PETS", "#8FD3E8", 6) + tag(540, 1555, 92, "JOGUE NO ROBLOX", CHALK, -2);
 
 (async () => {
 	const browser = await chromium.launch();
-	const shots = [["1-mundos.jpg", mundos, 1920, 1080, 1], ["2-fusao.jpg", fusao, 1920, 1080, 1], ["3-buraco.jpg", buraco, 1920, 1080, 1], ["icone.png", icone, 1024, 1024, 1]];
+	const shots = [["1-mundos.jpg", mundos, 1920, 1080, 1], ["2-fusao.jpg", fusao, 1920, 1080, 1], ["3-buraco.jpg", buraco, 1920, 1080, 1], ["icone.png", icone, 1024, 1024, 1], ["4-vertical.jpg", vertical, 1080, 1920, 1]];
 	await Promise.all(shots.map(async ([name, body, width, height]) => {
 		const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: name === "icone.png" ? 0.5 : 1 });
-		await page.setContent(`<style>${css}${name === "icone.png" ? "body{width:1024px;height:1024px}" : ""}</style>${body}`);
+		await page.setContent(`<style>${css}body{width:${width}px;height:${height}px}</style>${body}`);
 		await page.evaluate(() => document.fonts.ready);
 		await page.screenshot({ path: path.join(__dirname, name), ...(name.endsWith("jpg") ? { type: "jpeg", quality: 93 } : {}) });
 	}));
