@@ -7,6 +7,27 @@ local function equal(actual, expected, message)
 	assert(actual == expected, message .. ": esperado " .. tostring(expected) .. ", recebido " .. tostring(actual))
 end
 
+-- ---------- O que a loja promete é o que o jogo entrega ----------
+local function thousands(n)
+	local value, count = string.format("%.0f", n), 1
+	while count > 0 do value, count = string.gsub(value, "^(%d+)(%d%d%d)", "%1.%2") end
+	return value
+end
+local sold = {}
+for _, pass in ipairs(Monetization.GamePasses) do sold[pass.Key] = pass end
+for _, product in ipairs(Monetization.Products) do sold[product.Key] = product end
+local function says(key, piece) assert(string.find(sold[key].Benefit or sold[key].Note, piece, 1, true), key .. ": o texto não diz " .. piece) end
+says("VIP", "+" .. math.round(sold.VIP.SaleBonus * 100) .. "%")
+says("PetSlots", "+" .. sold.PetSlots.ExtraSlots .. " espaços")
+says("PetSlots", "+" .. thousands(Config.PetSlots.BonusCap * 100) .. "%")
+says("BigBackpack", "+" .. math.round(sold.BigBackpack.CapacityBonus * 100) .. "%")
+says("MiningBoost", "Buraco")
+local boosted = InventoryModel.new(Config, Monetization)
+local plain = boosted:GetMiningPower()
+boosted:AddBoost("Mining", 60)
+equal(boosted:GetMiningPower(), plain * sold.MiningBoost.Multiplier, "O boost vale na mineração comum")
+equal(boosted:GetMiningPower(true), plain, "O Buraco usa o poder sem boost")
+
 -- ---------- Espaços de pet ----------
 local p = InventoryModel.new(Config, Monetization)
 equal(p:GetPetSlots(), 1, "Nível 1: 1 espaço")
@@ -30,7 +51,7 @@ p:SetPass("PetSlots", true)
 p.xp = 2200 -- nível 10
 p:EquipBest()
 equal(#p.equippedPets, 5, "3 espaços por nível + 2 do passe")
--- 40 + 32 + 25 + 20 + 15 = +132%: abaixo do teto de +500% (planetas).
+-- 40 + 32 + 25 + 20 + 15 = +132%: abaixo do teto.
 equal(p:GetPetBonus(), 1.32, "Cinco melhores pets somados abaixo do teto")
 p:SetPass("PetSlots", false)
 equal(#p.equippedPets, 3, "Perder o passe remove os pets excedentes")

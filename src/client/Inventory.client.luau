@@ -1862,8 +1862,8 @@ local function productDescription(product, s)
 	end
 	local effect = product.Boost == "Mining" and "poder de mineração" or "Créditos de venda"
 	local active = s and s.Boosts and s.Boosts[product.Boost]
-	return string.format("x%d em %s por %d min. Só corre com você no jogo e acumula até %d h.%s",
-		product.Multiplier, effect, product.Duration // 60, Monetization.MaxBoostSeconds // 3600,
+	return string.format("x%d em %s por %d min. %s Só corre com você no jogo e acumula até %d h.%s",
+		product.Multiplier, effect, product.Duration // 60, product.Note, Monetization.MaxBoostSeconds // 3600,
 		active and ("\nAtivo: faltam " .. formatDuration(active) .. ".") or "")
 end
 

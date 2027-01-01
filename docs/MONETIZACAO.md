@@ -13,9 +13,9 @@ Os preços **não** ficam no código: a Loja Premium consulta o preço real no
 
 | Chave (`Key`) | Nome no jogo | Benefício exato | Onde é aplicado |
 | --- | --- | --- | --- |
-| `VIP` | VIP Orion | +10% de Créditos em todas as vendas; etiqueta "★ VIP" dourada sobre o personagem | `InventoryModel:GetSaleMultiplier`, `Premium.server.luau` |
-| `PetSlots` | Espaços de Pet +2 | +2 espaços para equipar pets. O teto de bônus de pets (+500%) continua valendo | `InventoryModel:GetPetSlots` |
-| `BigBackpack` | Mochila Dimensional | +50% de capacidade em qualquer mochila | `InventoryModel:CapacityFactor` |
+| `VIP` | VIP Orion | +10% de Créditos nas vendas, somado aos outros bônus; etiqueta "★ VIP" dourada sobre o personagem | `InventoryModel:GetSaleMultiplier`, `Premium.server.luau` |
+| `PetSlots` | Espaços de Pet +2 | +2 espaços para equipar pets. O teto de bônus de pets (+230.000%) continua valendo: no fim do jogo, três pets de Galáxia já chegam perto dele | `InventoryModel:GetPetSlots` |
+| `BigBackpack` | Mochila Dimensional | +50% de capacidade em qualquer mochila, somado aos outros bônus | `InventoryModel:CapacityFactor` |
 | `NebulaTrail` | Rastro Nebuloso | Só cosmético: rastro de nebulosa no personagem; pode ser desligado em Ajustes | `Premium.server.luau` |
 
 ### Developer Products (repetíveis)
@@ -44,13 +44,28 @@ sair; o tempo restante é salvo com o progresso. Comprar de novo soma 15 minutos
   prêmio; se um dia der, separe quem usou boost.
   Se preferir uma postura ainda mais conservadora, deixe `CoinBoost` com `Id = 0`.
 
+## Textos, imagens e preços sugeridos
+
+Imagens prontas em `arte/loja/` (512×512, feitas para este jogo; `gerar.cjs` refaz). Os preços são só sugestão: quem decide é o dono da conta,
+e o jogo mostra o preço que estiver no Roblox.
+
+| Imagem | Nome | Descrição para colar | Sugestão |
+| --- | --- | --- | --- |
+| `1-vip-orion.png` | VIP Orion | +10% de Créditos nas vendas, somado aos seus outros bônus, e etiqueta VIP dourada sobre o personagem. | 199 |
+| `2-espacos-de-pet.png` | Espaços de Pet +2 | +2 espaços para equipar pets ao mesmo tempo. O bônus somado dos pets continua limitado a +230.000%. | 149 |
+| `3-mochila-dimensional.png` | Mochila Dimensional | +50% de capacidade em qualquer mochila equipada, somado aos seus outros bônus. | 99 |
+| `4-rastro-nebuloso.png` | Rastro Nebuloso | Só visual: um rastro de nebulosa atrás do personagem. Pode ser desligado em Ajustes. | 49 |
+| `5-pacote-de-fragmentos.png` | Pacote de Fragmentos | +5 Fragmentos Estelares na hora, para as melhorias da aba Fragmentos. Não compram ovos. | 49 |
+| `6-boost-de-mineracao.png` | Boost de Mineração | Poder de mineração x2 por 15 minutos. Não vale no Buraco. O tempo só corre com você no jogo. | 25 |
+| `7-boost-de-creditos.png` | Boost de Créditos | Créditos de venda x2 por 15 minutos. Não vale para missões e prêmios. O tempo só corre com você no jogo. | 25 |
+
 ## Passo a passo (exige a sua conta — não foi feito por mim)
 
 1. Publique o lugar: no Studio, **File > Publish to Roblox** (crie a experiência).
 2. No **Creator Hub** (create.roblox.com) > **Creations** > sua experiência > **Monetization**:
-   - **Passes** > *Create a Pass*: crie os 4 passes da tabela (nome, descrição e
+   - **Passes** > *Create pass*: crie os 4 passes da tabela (nome, descrição e
      imagem). Depois abra cada passe > **Sales** > ative *Item for Sale* e defina o preço.
-   - **Developer Products** > *Create a Developer Product*: crie os 3 produtos e defina o preço.
+   - **Developer Products** > *Create developer product*: crie os 3 produtos e defina o preço.
 3. Copie o **ID** de cada item (aparece na página do item / no menu "Copy Asset ID").
 4. Abra `src/shared/Monetization.luau` e troque `Id = 0` pelo número, por exemplo:
 

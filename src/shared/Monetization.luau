@@ -13,17 +13,17 @@ return table.freeze({
 	GamePasses = table.freeze({
 		table.freeze({
 			Key = "VIP", Id = 0, Name = "VIP Orion", Icon = "star", Color = "#FFC531",
-			Benefit = "+10% de Créditos em todas as vendas e etiqueta VIP dourada sobre o personagem.",
+			Benefit = "+10% de Créditos nas vendas, somado aos seus outros bônus, e etiqueta VIP dourada sobre o personagem.",
 			SaleBonus = 0.10,
 		}),
 		table.freeze({
 			Key = "PetSlots", Id = 0, Name = "Espaços de Pet +2", Icon = "pet", Color = "#FF6FB5",
-			Benefit = "+2 espaços para equipar pets ao mesmo tempo (o limite de bônus de +500% continua valendo).",
+			Benefit = "+2 espaços para equipar pets ao mesmo tempo. O bônus somado dos pets continua limitado a +230.000%.",
 			ExtraSlots = 2,
 		}),
 		table.freeze({
 			Key = "BigBackpack", Id = 0, Name = "Mochila Dimensional", Icon = "pack", Color = "#22E1FF",
-			Benefit = "+50% de capacidade em qualquer mochila equipada.",
+			Benefit = "+50% de capacidade em qualquer mochila equipada, somado aos seus outros bônus.",
 			CapacityBonus = 0.5,
 		}),
 		table.freeze({
@@ -42,11 +42,11 @@ return table.freeze({
 		}),
 		table.freeze({
 			Key = "MiningBoost", Id = 0, Kind = "Boost", Boost = "Mining", Name = "Boost de Mineração", Icon = "bolt",
-			Color = "#A65BFF", Multiplier = 2, Duration = 15 * 60,
+			Color = "#A65BFF", Multiplier = 2, Duration = 15 * 60, Note = "Não vale no Buraco.",
 		}),
 		table.freeze({
 			Key = "CoinBoost", Id = 0, Kind = "Boost", Boost = "Coins", Name = "Boost de Créditos", Icon = "coin",
-			Color = "#2EE59D", Multiplier = 2, Duration = 15 * 60,
+			Color = "#2EE59D", Multiplier = 2, Duration = 15 * 60, Note = "Não vale para missões e prêmios.",
 		}),
 	}),
 	-- Boosts: o tempo só corre enquanto o jogador está no jogo (pausa ao sair) e
