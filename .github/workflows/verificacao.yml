@@ -140,6 +140,7 @@ jobs:
           python3 tools/simulador/simular.py tools/simulador/cenario_conferencia.luau & conferencia=$!
           python3 tools/simulador/simular.py tools/simulador/cenario_meteoro_perdido.luau
           python3 tools/simulador/simular.py tools/simulador/cenario_renascer.luau
+          python3 tools/simulador/simular.py tools/simulador/cenario_premium.luau
           wait $buraco
           wait $fundo
           wait $desafio

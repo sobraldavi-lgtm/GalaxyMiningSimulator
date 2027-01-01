@@ -1,11 +1,15 @@
 # Monetização — configuração dos Game Passes e Developer Products
 
 Todos os IDs ficam em **um único arquivo**: `src/shared/Monetization.luau`.
-Hoje todos estão com `Id = 0`. Com `Id = 0` o item aparece na Loja Premium como
-**"Em breve / INDISPONÍVEL"** e nenhuma compra é aberta. Nenhum ID foi inventado.
+Os quatro passes estão preenchidos com os números que o dono criou no Creator Hub, conferidos no Roblox. Os três produtos
+estão com `Id = 0`: foram criados como passes por engano e precisam ser refeitos em **Developer Products**. Com `Id = 0` o item
+aparece na Loja premium como **"Em breve"** e nenhuma compra é aberta: serve para tirar um item da loja.
+
+**Conferência:** no Studio, **TESTE > Passeio automático** pergunta ao Roblox por cada ID e mostra "Loja premium: 4 de 4 IDs certos" (7 de 7 quando os produtos entrarem) com os preços.
+Ela acusa passe criado no lugar de produto, IDs trocados e item sem preço.
 
 Os preços **não** ficam no código: a Loja Premium consulta o preço real no
-`MarketplaceService` e mostra "R$ N". Se a consulta falhar, mostra "Preço indisponível".
+`MarketplaceService` e mostra "N Robux" (por extenso, porque no Brasil "R$" quer dizer reais). Se a consulta falhar, mostra "Preço indisponível".
 
 ## Tabela dos produtos
 
@@ -67,22 +71,17 @@ e o jogo mostra o preço que estiver no Roblox.
      imagem). Depois abra cada passe > **Sales** > ative *Item for Sale* e defina o preço.
    - **Developer Products** > *Create developer product*: crie os 3 produtos e defina o preço.
 3. Copie o **ID** de cada item (aparece na página do item / no menu "Copy Asset ID").
-4. Abra `src/shared/Monetization.luau` e troque `Id = 0` pelo número, por exemplo:
+4. Ponha o número em `Id`, em `src/shared/Monetization.luau`. Estado atual:
 
-   ```lua
-   Key = "VIP", Id = 0,            -- antes
-   Key = "VIP", Id = 123456789,    -- depois (use o SEU ID real)
-   ```
-
-   | Item | Linha a editar em `src/shared/Monetization.luau` |
-   | --- | --- |
-   | VIP Orion | `Key = "VIP", Id = 0` |
-   | Espaços de Pet +2 | `Key = "PetSlots", Id = 0` |
-   | Mochila Dimensional | `Key = "BigBackpack", Id = 0` |
-   | Rastro Nebuloso | `Key = "NebulaTrail", Id = 0` |
-   | Pacote de Fragmentos | `Key = "FragmentPack", Id = 0` |
-   | Boost de Mineração | `Key = "MiningBoost", Id = 0` |
-   | Boost de Créditos | `Key = "CoinBoost", Id = 0` |
+   | Item | Chave | ID informado |
+   | --- | --- | --- |
+   | VIP Orion | `VIP` | 2136019577 |
+   | Espaços de Pet +2 | `PetSlots` | 2135895816 |
+   | Mochila Dimensional | `BigBackpack` | 2136065246 |
+   | Rastro Nebuloso | `NebulaTrail` | 2136167176 |
+   | Pacote de Fragmentos | `FragmentPack` | falta criar como Developer Product |
+   | Boost de Mineração | `MiningBoost` | falta criar como Developer Product |
+   | Boost de Créditos | `CoinBoost` | falta criar como Developer Product |
 
 5. Rode `rojo build` (ou sincronize com `rojo serve`) e publique de novo.
 6. **Game Settings > Security**: ative *Enable Studio Access to API Services* para testar
@@ -107,7 +106,8 @@ e o jogo mostra o preço que estiver no Roblox.
 
 ## Pendências que dependem da sua conta
 
-- Criar os 4 passes e 3 produtos e preencher os IDs.
-- Definir os preços em Robux (a interface lê o preço do Roblox).
+- Criar os 3 produtos em **Monetization > Developer Products** e informar os IDs.
+- Tirar de venda os 3 passes criados por engano (Pacote de fragmentos, Boost de mineracao Intergaláctico e 2x Créditos - 15 minutos): quem comprar não recebe nada.
+- Ajustar os preços em Robux quando quiser (a interface lê o preço do Roblox).
 - Testar uma compra de teste de cada item no Studio e uma compra real no jogo
   publicado (servidor ao vivo), observando o Output do servidor.

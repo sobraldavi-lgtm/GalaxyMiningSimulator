@@ -372,6 +372,16 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 87. **Som:** música muda ao trocar de mundo, entrar no Buraco e lutar; Música e Efeitos se desligam separadamente em Ajustes.
 88. **Save da versão anterior:** quem já tinha vencido o andar 300 continua com a campanha concluída.
 
+## Entrega: loja premium ligada (31/12/2026)
+
+| Verificação | Tipo | Resultado |
+| --- | --- | --- |
+| Os sete textos pagos batem com as regras do jogo (bônus, limite de pets, Buraco) e os IDs não se repetem (`tests/premium.spec.luau`) | Executado | PASS |
+| `cenario_premium`: preços na tela, compra cancelada, 4 passes, 3 produtos, recibo repetido e produto desconhecido | Simulado (servidor real, loja do Roblox de mentira) | OK |
+| `cenario_conferencia`: o Passeio automático confere os IDs da loja | Simulado | OK |
+| IDs informados pelo dono, consultados no endereço público do Roblox | Executado | Os 4 passes estão certos. Os 3 "produtos" eram passes: ficaram fora do jogo (`Id = 0`) até serem criados como Developer Products |
+| Compra de teste no Studio e compra real no jogo publicado | **Não executado** | Pendente, com o dono da conta |
+
 ## Entrega: renascer no mesmo mundo (31/12/2026)
 
 O usuário testou a 2026.12.31-3 no Studio: a fusão funcionou, 0 erros no Output, menus, mineração e Buraco certos. Seis mundos reprovaram por lentidão,

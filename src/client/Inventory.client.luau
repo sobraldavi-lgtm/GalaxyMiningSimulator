@@ -23,6 +23,7 @@ local PetFusion = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild(
 local Monetization = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Monetization"))
 local ClientState = require(script.Parent:WaitForChild("ClientState"))
 local RankingView = require(script.Parent:WaitForChild("RankingView"))
+local ProductInfo = require(script.Parent:WaitForChild("ProductInfo"))
 local rankingData = ReplicatedStorage:WaitForChild("LeaderboardData")
 local Build = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Build"))
 local remote = ClientState.Remote
@@ -1830,14 +1831,7 @@ local function fetchPrice(id, infoType, callback)
 		return
 	end
 	task.spawn(function()
-		local ok, info = pcall(function()
-			-- GetProductInfoAsync é a versão nova; GetProductInfo continua como alternativa.
-			local hasAsync = pcall(function() return MarketplaceService.GetProductInfoAsync end)
-			if hasAsync and MarketplaceService.GetProductInfoAsync then
-				return MarketplaceService:GetProductInfoAsync(id, infoType)
-			end
-			return MarketplaceService:GetProductInfo(id, infoType)
-		end)
+		local ok, info = pcall(ProductInfo.get, id, infoType)
 		local price = ok and type(info) == "table" and info.PriceInRobux or false
 		if price then priceCache[key] = price end
 		callback(price)
@@ -1906,7 +1900,8 @@ local function premiumRow(body, order, item, isPass)
 		price.Text = "Consultando..."
 		fetchPrice(item.Id, infoType, function(value)
 			if price.Parent then
-				price.Text = value and ("R$ " .. Theme.format(value)) or "Sem preço"
+				-- Por extenso: no Brasil "R$" quer dizer reais.
+				price.Text = value and (Theme.format(value) .. " Robux") or "Sem preço"
 			end
 		end)
 	else
