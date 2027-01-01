@@ -30,6 +30,12 @@ Para editar com sincronização ao vivo, veja "Sincronizar com o Studio" abaixo.
 2. Configure passes e produtos e preencha os IDs: [docs/MONETIZACAO.md](docs/MONETIZACAO.md).
 3. Ajuste a experiência no Creator Hub (ícone, descrição, questionário de maturidade,
    acesso público). Nada disso foi feito automaticamente.
+4. Quem pode entrar (regras do Roblox lidas em resumos de busca; confira no Creator Hub):
+   - **16 anos ou mais:** sem custo; pede conta com pelo menos 2 dias e confirmação de idade
+     ([regras de publicação](https://create.roblox.com/docs/production/publishing/publish-games-and-places)).
+   - **Todas as idades (Kids e Select):** pede também verificação da conta, avaliação do jogo e assinatura por
+     2 meses ou uma taxa reembolsável
+     ([Kids e Select](https://create.roblox.com/docs/production/publishing/kids-and-select)). A decisão de pagar é do dono da conta.
 
 ## Documentos
 

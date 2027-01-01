@@ -383,7 +383,9 @@ e morrer levava de volta a Terra Nova.
 | `tests/framemeter.spec.luau` e `cenario_conferencia`: a conferência separa mundo lento de Studio em segundo plano | Executado / Simulado | PASS |
 | Redefinir o personagem em outro planeta e voltar nele | **Studio, pelo usuário** (2026.12.31-4) | OK |
 | Passeio automático na 2026.12.31-4 | **Studio, pelo usuário** | Tudo certo menos a velocidade (abaixo) |
-| Velocidade e salvamento no aplicativo do Roblox | **Não executado** | Pendente: publicar como privado |
+| Salvamento no jogo publicado: comprar um pet, sair e entrar de novo | **Jogo publicado (fechado ao público), pelo usuário** | OK, o pet continua |
+| Abrir e jogar no celular | **Jogo publicado, pelo usuário** | OK; velocidade no celular não medida |
+| Velocidade no computador, fora do Studio | **Jogo publicado, pelo usuário** | CPU 27 ms, GPU 23 ms, memória 1.209 MB: cerca de 37 quadros por segundo pela conta (1000 / 27), não medidos direto |
 
 **Leitura da lentidão:** os seis mundos marcaram 15 quadros por segundo cravados, Lanchônia marcou 60 e os outros ficaram no meio, como mistura dos dois. Segundo
 relatos no fórum de desenvolvedores, o Studio cai para um quarto da velocidade quando a janela perde o foco, e um quarto de 60 é 15. É a explicação mais provável, não uma certeza.
@@ -391,7 +393,7 @@ relatos no fórum de desenvolvedores, o Studio cai para um quarto da velocidade 
 **Segundo relatório, já na 2026.12.31-4:** tudo certo menos a velocidade, de 7 a 14 quadros por segundo em todos os mundos, com a janela em foco. O segundo plano
 não explica isso. Entre as duas versões nada que desenha o mundo mudou (só o painel de teste e a regra de renascer), e Lanchônia tinha feito 60. A diferença deve vir do computador ou do Studio
 naquele momento; não foi medida. No simulador, três voltas pelos mundos e 12 mortes não deixam nenhum objeto a mais. Por decisão do usuário, os mapas
-não foram simplificados. Falta medir no aplicativo do Roblox, fora do Studio.
+não foram simplificados. No aplicativo do Roblox, com o jogo publicado, o computador do usuário ficou perto de 37 quadros por segundo no começo do jogo, o que aponta para o Studio, e não para o mapa. Os outros mundos não foram medidos fora do Studio.
 
 ## Entrega: fusão de pets (31/12/2026)
 
