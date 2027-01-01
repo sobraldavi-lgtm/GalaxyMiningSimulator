@@ -35,7 +35,17 @@ Galaxy Mining Simulator
 Cuidado com o Rochedo. Ele leva o trabalho de porteiro muito a sério.
 ```
 
-## Questionário de conteúdo
+## Abrir ao público (caminho lido na documentação do Roblox, por resumos de busca)
+
+1. **Configurações de publicação > Detalhes do jogo:** nome, descrição e gênero preenchidos.
+2. **Configurações de publicação > Classificação de conteúdo > Obter uma classificação.** Para abrir só para 16 anos ou mais, a primeira pergunta basta:
+   "o jogo tem conteúdo restrito por idade?" Resposta: **Não**. A classificação vira "O conteúdo pode variar".
+3. **Configurações de publicação > Gerenciar público > Gerenciar acesso:** desligar **Amigos** para qualquer pessoa de 16+ entrar.
+
+O questionário inteiro, abaixo, só é preciso para chegar também a menores de 16 (Kids e Select).
+Fontes: https://create.roblox.com/docs/pt-br/production/promotion/content-ratings e https://create.roblox.com/docs/pt-br/production/publishing/publish-games-and-places
+
+## Questionário de conteúdo completo
 
 São sugestões pelo que existe no jogo na versão 2026.12.31-5. Quem responde e confirma é o dono da conta; se o texto da tela for diferente, vale o da tela.
 
