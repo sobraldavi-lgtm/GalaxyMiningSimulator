@@ -381,7 +381,8 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 | `cenario_conferencia`: o Passeio automático confere os IDs da loja | Simulado | OK |
 | IDs informados pelo dono, consultados no endereço público do Roblox | Executado | Os 4 passes e os 3 produtos existem, são do tipo certo e têm preço. Na primeira lista os 3 produtos eram passes; o dono os refez e tirou os errados de venda |
 | Passeio automático na 2026.12.31-5: "Loja premium: 7 de 7 IDs certos", menus, mineração, Buraco e 0 erros | **Studio, pelo usuário** | OK, menos a velocidade (abaixo) |
-| Compra de teste no Studio e compra real no jogo publicado | **Não executado** | Pendente, com o dono da conta |
+| Compra de teste do Boost de Mineração no Studio | **Studio, pelo usuário** | OK, o boost ligou |
+| Compra de teste dos outros seis itens e compra real no jogo publicado | **Não executado** | Pendente, com o dono da conta |
 
 **Velocidade no Studio, comparando os relatórios do usuário** (quadros por segundo). Os mapas não mudaram entre os três últimos:
 
