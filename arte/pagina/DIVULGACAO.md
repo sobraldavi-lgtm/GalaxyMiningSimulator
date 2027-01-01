@@ -40,6 +40,18 @@ Vocês pediram: [o que mudou, em uma frase].
 O progresso de todo mundo continua salvo. Entra e me conta: [LINK]
 ```
 
+## Vídeo pronto: `video.mp4`
+
+18 segundos, em pé (1080×1920), com música. É um **trailer desenhado** com os mundos, pets e ferramentas reais do jogo, não uma gravação de alguém jogando:
+se perguntarem, diga isso. A trilha vem das partituras do próprio jogo (Recreio e o tema do 67), então não tem música de outras pessoas. Legenda sugerida:
+
+```
+Fiz um jogo de minerar no espaço e perdi o controle 🪐⛏️ Em qual planeta você ia morar? (16+)
+#roblox #robloxbrasil #robloxdev #jogosroblox #simulator
+```
+
+Para refazer: `cenas_video.luau` e `cena_buraco.luau` no simulador, depois `video.cjs` e `video_som.py` (o uso está no começo de cada arquivo).
+
 ## Roteiros de vídeo (vertical, 15 a 20 segundos)
 
 ### 1. "5 gatos viram 1 gato de ouro" (comece por este)

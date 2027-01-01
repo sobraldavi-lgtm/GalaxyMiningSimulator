@@ -138,4 +138,11 @@ player:SetAttribute("EquippedBackpack", "Backpack3")
 Sim.run(1.2)
 local root = player.Character.HumanoidRootPart.Position
 for _, face in ipairs(player.Character:GetDescendants()) do if face:IsA("Decal") then face:Destroy() end end
+for _, item in ipairs(player.Character:GetDescendants()) do if item:IsA("BasePart") then item.Reflectance = 0.0022 end end
+for _, model in ipairs(workspace.GalaxyPit:GetChildren()) do
+	if model.Name == "Pedra" then for _, item in ipairs(model:GetDescendants()) do if item:IsA("BasePart") then item.Reflectance = 0.0011 end end end
+end
 photo("buraco", root + Vector3.new(-6.6, 0.4, 8.4), root + Vector3.new(1.3, 5, -8), 60)
+
+-- Em pé, para o vídeo.
+photo("buraco_video", root + Vector3.new(-5.4, 0.2, 10.5), root + Vector3.new(0.2, 3.6, -8), 66)
