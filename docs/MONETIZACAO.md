@@ -1,11 +1,11 @@
 # Monetização — configuração dos Game Passes e Developer Products
 
 Todos os IDs ficam em **um único arquivo**: `src/shared/Monetization.luau`.
-Os quatro passes estão preenchidos com os números que o dono criou no Creator Hub, conferidos no Roblox. Os três produtos
-estão com `Id = 0`: foram criados como passes por engano e precisam ser refeitos em **Developer Products**. Com `Id = 0` o item
+Os quatro passes e os três produtos estão preenchidos com os números que o dono criou no Creator Hub, conferidos no Roblox
+(tipo, preço e venda). Com `Id = 0` o item
 aparece na Loja premium como **"Em breve"** e nenhuma compra é aberta: serve para tirar um item da loja.
 
-**Conferência:** no Studio, **TESTE > Passeio automático** pergunta ao Roblox por cada ID e mostra "Loja premium: 4 de 4 IDs certos" (7 de 7 quando os produtos entrarem) com os preços.
+**Conferência:** no Studio, **TESTE > Passeio automático** pergunta ao Roblox por cada ID e mostra "Loja premium: 7 de 7 IDs certos" com os preços.
 Ela acusa passe criado no lugar de produto, IDs trocados e item sem preço.
 
 Os preços **não** ficam no código: a Loja Premium consulta o preço real no
@@ -79,9 +79,9 @@ e o jogo mostra o preço que estiver no Roblox.
    | Espaços de Pet +2 | `PetSlots` | 2135895816 |
    | Mochila Dimensional | `BigBackpack` | 2136065246 |
    | Rastro Nebuloso | `NebulaTrail` | 2136167176 |
-   | Pacote de Fragmentos | `FragmentPack` | falta criar como Developer Product |
-   | Boost de Mineração | `MiningBoost` | falta criar como Developer Product |
-   | Boost de Créditos | `CoinBoost` | falta criar como Developer Product |
+   | Pacote de Fragmentos | `FragmentPack` | 3757606861 |
+   | Boost de Mineração | `MiningBoost` | 3757607159 |
+   | Boost de Créditos | `CoinBoost` | 3757607350 |
 
 5. Rode `rojo build` (ou sincronize com `rojo serve`) e publique de novo.
 6. **Game Settings > Security**: ative *Enable Studio Access to API Services* para testar
@@ -106,8 +106,7 @@ e o jogo mostra o preço que estiver no Roblox.
 
 ## Pendências que dependem da sua conta
 
-- Criar os 3 produtos em **Monetization > Developer Products** e informar os IDs.
-- Tirar de venda os 3 passes criados por engano (Pacote de fragmentos, Boost de mineracao Intergaláctico e 2x Créditos - 15 minutos): quem comprar não recebe nada.
+- Manter fora de venda os 3 passes criados por engano (2136203107, 2136091183 e 2136454489): quem comprasse não receberia nada.
 - Ajustar os preços em Robux quando quiser (a interface lê o preço do Roblox).
 - Testar uma compra de teste de cada item no Studio e uma compra real no jogo
   publicado (servidor ao vivo), observando o Output do servidor.

@@ -379,7 +379,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 | Os sete textos pagos batem com as regras do jogo (bônus, limite de pets, Buraco) e os IDs não se repetem (`tests/premium.spec.luau`) | Executado | PASS |
 | `cenario_premium`: preços na tela, compra cancelada, 4 passes, 3 produtos, recibo repetido e produto desconhecido | Simulado (servidor real, loja do Roblox de mentira) | OK |
 | `cenario_conferencia`: o Passeio automático confere os IDs da loja | Simulado | OK |
-| IDs informados pelo dono, consultados no endereço público do Roblox | Executado | Os 4 passes estão certos. Os 3 "produtos" eram passes: ficaram fora do jogo (`Id = 0`) até serem criados como Developer Products |
+| IDs informados pelo dono, consultados no endereço público do Roblox | Executado | Os 4 passes e os 3 produtos existem, são do tipo certo e têm preço. Na primeira lista os 3 produtos eram passes; o dono os refez e tirou os errados de venda |
 | Compra de teste no Studio e compra real no jogo publicado | **Não executado** | Pendente, com o dono da conta |
 
 ## Entrega: renascer no mesmo mundo (31/12/2026)

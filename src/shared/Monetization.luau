@@ -32,21 +32,20 @@ return table.freeze({
 		}),
 	}),
 	-- Developer Products: compras repetíveis, concedidas só por ProcessReceipt.
-	-- Id = 0: os números informados eram de Game Passes, que o servidor não entrega como produto.
 	Products = table.freeze({
 		-- Não há pacote de Créditos: Créditos compram ovos aleatórios, e moeda que compra
 		-- itens aleatórios não é vendida por Robux. Fragmentos só compram melhorias
 		-- permanentes e determinísticas (Loja de Fragmentos), nunca ovos.
 		table.freeze({
-			Key = "FragmentPack", Id = 0, Kind = "Fragments", Name = "Pacote de Fragmentos", Icon = "star",
+			Key = "FragmentPack", Id = 3757606861, Kind = "Fragments", Name = "Pacote de Fragmentos", Icon = "star",
 			Color = "#FF6FB5", Amount = 5,
 		}),
 		table.freeze({
-			Key = "MiningBoost", Id = 0, Kind = "Boost", Boost = "Mining", Name = "Boost de Mineração", Icon = "bolt",
+			Key = "MiningBoost", Id = 3757607159, Kind = "Boost", Boost = "Mining", Name = "Boost de Mineração", Icon = "bolt",
 			Color = "#A65BFF", Multiplier = 2, Duration = 15 * 60, Note = "Não vale no Buraco.",
 		}),
 		table.freeze({
-			Key = "CoinBoost", Id = 0, Kind = "Boost", Boost = "Coins", Name = "Boost de Créditos", Icon = "coin",
+			Key = "CoinBoost", Id = 3757607350, Kind = "Boost", Boost = "Coins", Name = "Boost de Créditos", Icon = "coin",
 			Color = "#2EE59D", Multiplier = 2, Duration = 15 * 60, Note = "Não vale para missões e prêmios.",
 		}),
 	}),
