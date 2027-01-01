@@ -2,7 +2,7 @@
 
 - Ler docs/GDD.md e ROADMAP.md antes de alterar o projeto.
 - Trabalhar em português, em etapas pequenas, explicando decisões e validações.
-- Fase atual: versão publicável (áreas, pets, salvamento e monetização); testes no Studio pendentes.
+- Fase atual: jogo público no Roblox para 16+ (versão 2026.12.31-5, aberto pelo usuário em 01/01/2027 UTC). Há progresso real de jogadores: mudança no salvamento precisa ler os dados antigos e ser testada antes; toda atualização vai por cima do mesmo jogo.
 - Por decisão do usuário, depósitos renovam imediatamente após quebrar; manter intervalo de 0,2 s entre golpes do GDD.
 - O cenário estático fica em src/world/terra-nova.project.json e sincroniza em Workspace/TerraNova.
 - Editar o cenário gerenciado nos arquivos para preservar as alterações no Rojo. Mudar Position/Orientation e rodar `python3 tools/fechar_cenario.py` (grava o CFrame, sem o qual o arquivo pronto abre com o mapa empilhado); depois do build, `python3 tools/conferir_lugar.py`.

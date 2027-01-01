@@ -386,7 +386,7 @@ do Roblox (latência, limites de requisição, cache de `UserOwnsGamePassAsync`)
 | Compra de teste dos outros seis itens e compra real no jogo publicado | **Não executado** | Pendente, com o dono da conta |
 
 **Página do jogo (arte/pagina):** ícone e três imagens feitos com os modelos reais pelo simulador e conferidos por mim em tamanho cheio e reduzido (o ícone também em 150 px).
-Ainda não foram enviados ao Roblox nem passaram pela moderação: isso é do dono da conta.
+O usuário informou que já os colocou na página e que o jogo está público (01/01/2027 UTC). Eu não acessei a página nem a conta.
 
 **Velocidade no Studio, comparando os relatórios do usuário** (quadros por segundo). Os mapas não mudaram entre os três últimos:
 
